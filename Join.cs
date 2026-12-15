@@ -20,14 +20,28 @@ partial class Studio {
  bool paused=false;
  public void PauseFeeds(){paused=true;sampler.Stop();footer.Text="Odczyty dodatkowe wstrzymane.";}
  public void ResumeFeeds(){paused=false;sampler.Start();TickFeed();}
- public void BeginLive(){UpdateRows();ResumeFeeds();refresh.Tick+=(s,e)=>UpdateRows();refresh.Start();}
+ public void BeginLive(){StartWeb();UpdateRows();ResumeFeeds();refresh.Tick+=(s,e)=>UpdateRows();refresh.Start();}
  public void Finish(){
   paused=true;sampler.Stop();refresh.Stop();Dispose();
  }
  public void TestIntegrated(){
   rows=Read(120);if(rows.Count==0)throw new Exception("Brak historii");
   updating=true;for(int j=rows.Count-1;j>=0;j--)window.Items.Add("#"+((A)rows[j])[0]+"   "+Local((A)rows[j]));window.SelectedIndex=0;updating=false;
-  Play();if(!IsReady)throw new Exception("Widoki modelu");
+  var realRows=rows;
+  try{
+   rows=new A();
+   for(int i=0;i<4;i++){
+    var cells=new A();for(int k=0;k<4;k++)cells.Add(new A{k==3&&i==0?"brak":"OK",0,new D(),"",""});
+    rows.Add(new A{41+i,"2026-01-01T10:0"+i+":00Z",cells,new A{new A{0,1,1,0,"a"},new A{0,1,1,0,"b"}},1,1,1,"","","","","",1,0,new D()});
+   }
+   var g=new Engine(Engine.Default(),rows);
+   if(!TraceResult(g,2).Contains("R7 → R5 → R1 → K4 Security #41")||g.val[3].Last()!=1)throw new Exception("Ślad ciągłości");
+   ((A)rows[3])[1]=((A)rows[2])[1];
+   if(new Engine(Engine.Default(),rows).val[3].Last()!=-1)throw new Exception("Powtórzony czas");
+  }finally{rows=realRows;}
+  Play();CoveragePlan.Check();WebObservation.Check();Page(2);coverage.Show();coverage.BringToFront();RefreshCoverage();
+  if(coverageList.Items.Count<4||coverageSummary.Text.Length<30)throw new Exception("Coverage view");
+  coverage.Hide();if(!IsReady)throw new Exception("Widoki modelu");
   Locate(((A)rows[0])[0].ToString());if(map.index!=0)throw new Exception("Wybór okna");
   for(int j=0;j<5;j++){Page(j);if(!pages[j].Visible)throw new Exception("Panel "+j);}
  }

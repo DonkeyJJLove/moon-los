@@ -56,7 +56,7 @@ class Engine {
   DateTime prev=DateTime.MinValue;int streak=0;int last=0;
   foreach(A row in rows){
    DateTime t=DateTime.Parse((string)row[1]).ToUniversalTime();double dt=(t-prev).TotalSeconds;
-   streak=dt>=0&&dt<=90&&(int)row[0]==last+1?streak+1:1;prev=t;last=(int)row[0];
+   streak=dt>0&&dt<=90&&(int)row[0]==last+1?streak+1:1;prev=t;last=(int)row[0];
    A feeds=(A)row[2],models=(A)row[3];
    var v=new int[r.Count];var w=new string[r.Count];val.Add(v);why.Add(w);
    for(int j=0;j<4;j++){A f=(A)feeds[j];v[j]=(string)f[0]=="OK"?1:-1;w[j]=f[3]+" • "+f[0]+"   "+f[4]+"    |    Zdarzenia "+(f[1]??"—")+"    "+string.Join("    ",((D)f[2]).Select(z=>z.Key+" × "+z.Value));}

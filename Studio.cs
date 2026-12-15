@@ -32,7 +32,7 @@ partial class Studio:UserControl {
   string dest=Path.Combine(dir,file),tmp=dest+".tmp";File.WriteAllText(tmp,js.Serialize(data));if(File.Exists(dest))File.Replace(tmp,dest,null);else File.Move(tmp,dest);Journal.Log("Konfiguracja",file=="sources.json"?"Źródła":"Zapis modelu");
  }
  void Page(int i){if(OnPage!=null){OnPage(i);return;}Navigate(i);}
- public void Navigate(int i){for(int j=0;j<pages.Count;j++){pages[j].Visible=i==j;tabs[j].ForeColor=j==i?accent:fg;tabs[j].BackColor=j==i?Color.FromArgb(29,70,83):card;}pages[i].BringToFront();}
+ public void Navigate(int i){if(i!=2&&coverage!=null)coverage.Hide();if(i!=2&&webView!=null)webView.Hide();for(int j=0;j<pages.Count;j++){pages[j].Visible=i==j;tabs[j].ForeColor=j==i?accent:fg;tabs[j].BackColor=j==i?Color.FromArgb(29,70,83):card;}pages[i].BringToFront();}
  void ShowChannels(){
   if(rows.Count==0)return;
   int k=source.SelectedIndex,good=0,total=0;
@@ -57,10 +57,10 @@ partial class Studio:UserControl {
   proof.BeginUpdate();proof.Items.Clear();
   for(int j=rows.Count-1;j>=0;j--){
    var r=(A)rows[j];int a=orig.val[j].Last(),b=engine.val[j].Last();if(a!=b)diff++;if(b==1)yes++;if(b==0)no++;
-   var item=new ListViewItem(new[]{r[0].ToString(),Local(r),Engine.States[a+1],Engine.States[b+1],string.Join(", ",rules.Last().Inputs.Where(k=>engine.val[j][k]!=1).Select(Engine.Key)),r[7]+" / "+r[8]});item.Tag=j;if(a!=b)item.ForeColor=accent;else if(b<0)item.ForeColor=gold;proof.Items.Add(item);
+   var item=new ListViewItem(new[]{r[0].ToString(),Local(r),Engine.States[a+1],Engine.States[b+1],TraceResult(engine,j),r[7]+" / "+r[8]});item.ToolTipText="Baza: "+TraceResult(orig,j)+"  /  Projekt: "+item.SubItems[4].Text;item.Tag=j;if(a!=b)item.ForeColor=accent;else if(b<0)item.ForeColor=gold;proof.Items.Add(item);
   }
   proof.EndUpdate();score.Text="Wynik ostatniego węzła   •   "+rules.Last().Name+"    /    TAK "+yes+"    NIE "+no+"    BRAK "+(rows.Count-yes-no)+"    /    zmiany względem bazy "+diff;
-  SelectNode(Math.Min(map.selected,rules.Count-1));ShowChannels();
+  SelectNode(Math.Min(map.selected,rules.Count-1));ShowChannels();if(coverage!=null&&coverage.Visible)RefreshCoverage();
  }
  A Read(int limit){
   string path=Path.Combine(root,"engine15","observe5.py");
@@ -130,10 +130,10 @@ partial class Studio:UserControl {
   source.SelectedIndexChanged+=(s,e)=>ShowChannels();history.DoubleClick+=(s,e)=>Jump(history,source.SelectedIndex);
   InitFeeds();sampler.Stop();
   pages[2].Controls.Add(map);report=new TextBox{Dock=DockStyle.Bottom,Height=112,ReadOnly=true,Multiline=true,BackColor=card,ForeColor=fg,ScrollBars=ScrollBars.Vertical};pages[2].Controls.Add(report);map.pick=SelectNode;
-  var m=Bar(46);Add(m,Btn("Oceny okna",()=>{if(window.SelectedIndex>=0)OnRow((int)((A)rows[rows.Count-1-window.SelectedIndex])[0]);}),Btn("Edytuj węzeł",()=>{Refill(map.selected);Page(3);}),Btn("Nowa relacja",()=>{Refill(-1);Page(3);}),Btn("Źródło",()=>{if(map.selected<4){source.SelectedIndex=map.selected;Page(0);}else Page(1);}),"Kliknij węzeł, aby wyróżnić jego zależności.");pages[2].Controls.Add(m);
+  var m=Bar(46);Add(m,Btn("Oceny okna",()=>{if(window.SelectedIndex>=0)OnRow((int)((A)rows[rows.Count-1-window.SelectedIndex])[0]);}),Btn("Edytuj węzeł",()=>{Refill(map.selected);Page(3);}),Btn("Nowa relacja",()=>{Refill(-1);Page(3);}),Btn("Źródło",()=>{if(map.selected<4){source.SelectedIndex=map.selected;Page(0);}else Page(1);}),Btn("Pokrycie i plan",()=>{coverage.Show();coverage.BringToFront();RefreshCoverage();}),Btn("WWW",()=>{webView.Show();webView.BringToFront();RefreshWeb();}));pages[2].Controls.Add(m);InitCoverage();InitWeb();
   string config=Path.Combine(dir,"selected.json");if(File.Exists(config))try{var q=js.Deserialize<List<Rule>>(File.ReadAllText(config));new Engine(q,new A());rules=q;}catch{headline.Text="Nie udało się odczytać wersji.";}
-  Editor();proof=Grid("Okno|78","Czas lokalny|146","Baza|133","Projekt|135","Brak lub naruszenie|245","Wpis historyczny|204");pages[4].Controls.Add(proof);score=Line("",43,accent);pages[4].Controls.Add(score);pages[4].Controls.Add(Line("Symulacja na zapisanych danych. Dwuklik pokazuje przyczyny. Zmiana modelu nie zmienia decyzji Windows ani wpisów historycznych.",40,muted));proof.DoubleClick+=(s,e)=>Jump(proof,rules.Count-1);
-  range.SelectedIndexChanged+=(s,e)=>UpdateRows();window.SelectedIndexChanged+=(s,e)=>{if(!updating)SelectNode(map.selected);};
+  Editor();proof=Grid("Okno|78","Czas lokalny|146","Baza|133","Projekt|135","Ślad wyniku projektu|405","Wpis historyczny|204");pages[4].Controls.Add(proof);score=Line("",43,accent);pages[4].Controls.Add(score);pages[4].Controls.Add(Line("Symulacja na zapisanych danych. Dwuklik pokazuje przyczyny. Zmiana modelu nie zmienia decyzji Windows ani wpisów historycznych.",40,muted));proof.ShowItemToolTips=true;proof.DoubleClick+=(s,e)=>Jump(proof,rules.Count-1);
+  range.SelectedIndexChanged+=(s,e)=>UpdateRows();window.SelectedIndexChanged+=(s,e)=>{if(!updating){SelectNode(map.selected);if(coverage.Visible)RefreshCoverage();}};
   Page(2);
   Disposed+=(s,e)=>{sampler.Dispose();refresh.Dispose();};
  }

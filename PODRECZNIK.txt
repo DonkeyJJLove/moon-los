@@ -1,49 +1,101 @@
-MOON ŁOŚ   /   Centrum obserwacji i modelowania   /   15
-Podręcznik operatora • 15 grudnia 2026
+MOON ŁOŚ   /   15.1   /   Podręcznik operatora
 
-01   Jedna aplikacja
+## Od czego zacząć?
+
+1. Na Pulpicie sprawdź czas ostatniego okna. Jeśli pomiar jest nieaktualny, otwórz F8 → Dziennik pomiarów. Odszukaj ostatni udany odczyt i pierwszy błąd.
+2. Dla wybranego okna otwórz Mapę modelu. Sprawdź numer w polu Okno analizy. Nagłówek z ostatnim oknem może wskazywać późniejszy pomiar.
+3. Wybierz Pokrycie i plan. Zacznij od luk, potem oceń grupy bez reguły. Dla usługi lokalnej wybierz Wróć do grafu → WWW.
+4. W Porównaniu sprawdź przyczynę wyniku. Jeśli potrzebna jest dalsza obserwacja, w Alertach zapisz numer okna, dowód i warunek ponownej oceny.
+
+## Czy WWW odpowiada?
+
+Otwórz Mapę modelu → WWW. Adres 127.0.0.1 działa na tym komputerze. Port wybiera Windows przy każdym starcie. Usługa działa z interfejsem, również po ukryciu w zasobniku. Wstrzymanie monitora nie zatrzymuje WWW. Użyj Zatrzymaj WWW, by zakończyć nasłuch w tej sesji.
+
+Wybierz Otwórz /health. Oczekuj tekstu OK, wiersza HTTP 200 z czasem UTC oraz wzrostu licznika odpowiedzi. Porównaj z F8 → Działanie aplikacji → wpis WWW. Przeglądarka może dodatkowo poprosić o ikonę i dostać 404. Sam status 404 nie rozstrzyga przyczyny.
+
+Jeżeli nie widzisz wpisu, sprawdź aktualny port, stan usługi i zapis diagnostyczny. Połączenie może jeszcze czekać na odpowiedź. Błąd transportu oznacza, że nie potwierdzono poprawnego wysłania odpowiedzi. Próg 1 s dotyczy obsługi po przyjęciu połączenia. Czas oczekiwania w kolejce pozostaje nieznany.
+
+Widok przechowuje 60 ostatnich wyników. Uruchom WWW rozpoczyna nowe liczniki po zatrzymaniu. Dziennik zachowuje kod i czas bez żądań, adresów klientów i treści. Nie sumuj 4xx i wolnych odpowiedzi jako niezależnych spraw. Ten sam wynik może spełniać oba warunki. Wskazanie WWW pozostaje w diagnostyce, poza decyzjami modeli i Alertami próby.
+
+## Których zdarzeń brakuje?
+
+Mapa modelu → Pokrycie i plan analizuje dostępny zakres do wybranego okna włącznie. Czytaj kolejno trzy informacje.
+
+• Pełne odczyty mówią, w ilu zapisanych oknach źródło odpowiedziało poprawnie. Zero zdarzeń jest poprawnym wynikiem tylko przy pełnym odczycie.
+• Grupa ID / poziom mówi, w ilu pełnych oknach kanału pojawiła się co najmniej raz. Dwa wydarzenia w jednym oknie liczą się tu raz. Brak grupy na liście nie potwierdza jej wykluczenia przez filtr. Sprawdź dostawcę w Dziennikach Windows.
+• Droga do wyniku pokazuje zależność w aktualnym projekcie. Reguła ID obejmuje wszystkie poziomy danego ID w kanale. Sama suma nie rozróżnia grup. Reguła odłączona od ostatniego węzła nie wpływa na wynik.
+
+Przykład. Licznik grupy 3/8 przy 8/10 pełnych okien oznacza trzy potwierdzone wystąpienia w osobnych oknach i dwa okna nieznane. Nie wyciągaj wniosków o tych dwóch oknach na podstawie pozostałych ośmiu.
+
+## Jak sprawdzić propozycję?
+
+Zapisz obecny projekt. Wybierz grupę i Szkic reguły. Sprawdź kanał, ID i próg. Przy progu ≤ 0 pierwsze wystąpienie zmieni wynik warunku na niespełniony. Dla źródła dodatkowego próg dotyczy całego świeżego licznika. ID 0 w edytorze obejmuje wszystkie ID.
+
+Przelicz projekt i porównaj te same okna z bazą. Nowy ostatni węzeł sam staje się wynikiem. Aby zachować dotychczasowe wymagania, dodaj relację Wszystkie z poprzednim wynikiem i nowym warunkiem. Sprawdź też okno z luką. W razie pomyłki wczytaj zapisaną wersję.
+
+## Ile kosztuje odczyt?
+
+Wpisz budżet dodatkowych odczytów na godzinę i wybierz Przelicz plan. Plan preferuje nowe cele o najniższym koszcie. Dla odstępu 5 s liczy 720 odczytów na godzinę. Budżet 0 wyklucza nowe propozycje. Zmiana budżetu nie ogranicza już działających źródeł.
+
+Plan uwzględnia do 24 aktywnych źródeł dodatkowych. Katalog celów obejmuje wybrane dzienniki. Włączenie kanału nie gwarantuje dostępu. Sprawdź stan, powód i świeżość. Wybierz Pokaż źródło → Odczyt → Zastosuj. Zapisz wcześniejsze parametry, aby móc je przywrócić. W razie narastania kolejki wróć do poprzedniego ustawienia i porównaj luki.
+
+## Dlaczego nadal brak danych?
+
+Przykład syntetyczny. W #41 zabrakło Security. W #42 i #43 wszystkie kanały są pełne. Reguła R1 na mapie jest już spełniona. R5 nadal potrzebuje trzech kolejnych pełnych okien. W Porównaniu otwórz #43 i odczytaj ślad R7 → R5 → R1 → K4 Security #41.
+
+Jeżeli #44 jest pełne, indeksy kolejne i odstępy wynoszą od ponad 0 do 90 sekund, R5 odzyska ciągłość. Inne warunki nadal mogą blokować R7. Jeśli zakres jest zbyt krótki, poszerz go. Powrót odczytu nie zamyka sprawy. ALLOW dotyczy wpisu w rejestrze aplikacji.
+
+## Jedna aplikacja
+
 
 Użyj skrótu MOON ŁOŚ. Kolejne uruchomienie przywołuje główne okno. Menu po lewej grupuje 18 sekcji. Ctrl+1 otwiera pulpit, Ctrl+2 alerty, Ctrl+3 mapę modelu. F8 otwiera diagnostykę, F1 podręcznik. F5 odświeża. Przejście do innej sekcji zachowuje projekt w pamięci. Przed zakończeniem zapisz wersję modelu i zastosuj ustawienia wybranych kanałów.
 
 Zamknięcie okna krzyżykiem ukrywa je w zasobniku. Dwuklik ikony przywołuje okno. Wstrzymaj kończy odczyt po bieżącej próbie. Uruchom wszystko wznawia pomiar do oryginalnego terminu. Zakończ wszystko zatrzymuje monitor i interfejs. Zamknij tylko ikonę kończy interfejs i pomiar dodatkowy. Monitor i zatwierdzone liczniki Security pozostają aktywne. Systemowe okna uprawnień i Podgląd zdarzeń należą do Windows.
 
-02   Jak ocenić stan
+## Jak ocenić stan
+
 
 Najpierw sprawdź czas ostatniego okna. Po 125 sekundach bez świeżych danych panel oznacza dane jako nieaktualne. Pełny odczyt z zerem zdarzeń różni się od luki. Pierwsze cztery wiersze pokazują kompletność kanałów. Wiersze modeli pokazują zgodność oceny z regułą priorytetu, także gdy model rozpoznał lukę. Nie jest to miara wykrywania ataków. P95 to czas, którego nie przekroczyło przynajmniej 95% prób z zapisanym czasem modelu.
 
 Porównaj ostatnie okno, ostatnie 20 okien i pełną próbę. W Dzienniku pomiarów wybierz BŁĄD, LUKA lub UWAGA i wpisz nazwę źródła albo numer okna. Odstęp ponad 90 s sygnalizuje przerwę. Brak decyzji we wcześniejszej wersji pozostaje jawny. Odczyt wpisu sprawdza powiązanie decyzji z rodzajem wpisu. Kontrola skrótu jest dostępna na mapie i w alertach.
 
-03   Kanały, agenci i uprawnienia
+## Kanały, agenci i uprawnienia
+
 
 Dzienniki Windows pokazują lokalnie do 100 ostatnich rekordów wybranego źródła. Kanały 72 h pokazują zliczenia próby. Przycisk Security (UAC) uruchamia czytnik liczników na czas sesji po zgodzie administratora. Pełne opisy zdarzeń są dostępne w Podglądzie Windows zgodnie z uprawnieniami konta. Po włączeniu sprawdź trzy kolejne okna. Odmowa odczytu oznacza lukę.
 
 W Agenci AI dwuklik prowadzi do odpowiedzi. ALLOW i HOLD dotyczą tylko wpisu w rejestrze aplikacji. Zakres działań pozwala zasymulować ustawienia na maksymalnie 120 oknach, wdrożyć i przywrócić poprzednią wersję. Mitygacje są zaleceniami. Kontrola stanu i alerty nie zmieniają zabezpieczeń Windows.
 
-04   Adaptacja
+## Adaptacja
+
 
 Dodatkowe źródła mają własne odstępy. Poziom 1 lub 2, przekroczenie bądź osiągnięcie progu zdarzeń lub zaległości uruchamiają szybki odczyt. Wybierz kanał, ustaw zwykły i szybki odstęp, próg i liczbę spokojnych próbek. Kliknij Zastosuj. Wartość domyślna to 3. Wyższa wartość może ograniczyć liczbę przełączeń kosztem większej liczby szybkich odczytów. 
 
 W diagnostyce licznik przełączeń pomija ustawienie początkowe. Obejmuje do 500 ostatnich próbek kanału z końcowych 4 MB dwóch ostatnich plików dobowych. Ostrzeżenie pojawia się przy co najmniej ośmiu zmianach i udziale zmian od 20%. To próg roboczy. Monitor może sam generować zdarzenia PowerShell. Pomiary dodatkowe nie są doliczane do liczników czterech kanałów próby.
 
-05   Modelowanie i alerty
+## Modelowanie i alerty
+
 
 Kliknij punkt wykresu, wybierz Mapa okna, potem węzeł. Turkus oznacza spełniony warunek, bursztyn brak danych, czerwony naruszenie. W Edytorze wybierz wcześniejsze wejścia, operator i próg. Przelicz, zapisz wersję i porównaj z bazą. Ostatni węzeł stanowi wynik symulacji. Reguła ciągłości zaczyna serię od nowa po przerwie ponad 90 s. Edycja nie przepisuje wyników historycznych.
 
 Historia alertów pokazuje okno, dowody i zalecenie. Wzrost liczby zdarzeń wymaga przynajmniej 100 wpisów i ośmiokrotności większej z wartości 1 i mediany 5–20 pełnych okien. Współwystąpienie nowych par ID/poziom w co najmniej dwóch kanałach wymaga 20 poprzednich pełnych okien. Luka zeruje tę bazę. Ani skok aktywności, ani nowa kombinacja nie potwierdzają udziału AI lub wykorzystania zero-day. System nie odtwarza z liczników relacji procesu z użytkownikiem. Symuluj alert AI pokazuje fikcyjny przypadek bez zapisu.
 
-06   Diagnostyka i prywatność
+## Diagnostyka i prywatność
+
 
 Dane próby pozostają w runs. Dodatkowe pomiary i wersje modeli pozostają w model-local. Katalog diagnostics zawiera oddzielny plik health.sqlite z ostatnimi 50 000 wpisów diagnostycznych oraz app.jsonl z operacjami aplikacji. Plik operacji obraca się po osiągnięciu 2 MiB przy kolejnym wpisie. Zachowywane są trzy poprzednie części. Starsze części można przeglądać przez Otwórz folder logów. Widoki obejmują do 3000 pomiarów i 1500 operacji bieżącego pliku. Godziny widoków są lokalne poza kolumną oznaczoną UTC.
 
 Dziennik pomiarów jest odtwarzany z danych próby przy otwarciu diagnostyki i co minutę, podczas działania aplikacji. Dziennik operacji wersji 9 obejmuje uruchomienia, nawigację, czasy, kody błędów i wybrane zmiany ustawień. Nie zapisuje treści zdarzeń, odpowiedzi modeli, argumentów poleceń ani nazw użytkowników. Pliki są lokalne i nie są odporne na modyfikację przez operatora. Przejście do innej sekcji nie zatrzymuje próby. Przy problemach sprawdź czas ostatniej aktualizacji, dziennik operacji i dostępne miejsce na dysku.
 
-Odczyt Security
+## Odczyt Security
+
 
 Wybierz „Security (UAC) • włącz / wyłącz” i potwierdź SecurityCounts.exe w Windows na tym samym koncie. Zgoda na liczniki obowiązuje do wyłączenia przyciskiem, zakończenia procesu monitora albo upływu 72 h. Po ponownym otwarciu aplikacja próbuje połączyć się z działającym czytnikiem. Po restarcie monitora włącz liczniki ponownie. Nie zmieniamy uprawnień konta.
 
 Gotowość czytnika potwierdza połączenie. W „Kanały 72 h” wybierz Security i sprawdź trzy kolejne pełne okna. Zero zdarzeń przy pełnym odczycie jest prawidłowe. Brak danych oznacza lukę obserwacji. Gdy Windows ogranicza dostęp do treści zdarzeń, aplikacja pokazuje zapisane liczniki i grupy z ostatniego pomiaru, o ile są dostępne. Do treści służy Podgląd Windows (UAC).
 
-EWOLUCJA • F8 → Ewolucja
+## EWOLUCJA • F8 → Ewolucja
+
 
 Wybierz wiersz dla ostatnich 5 minut, 15 minut, godziny, 6 godzin, 24 godzin lub całej próby. Krótsze okresy obejmują obserwacje po lewej granicy i do końca przedziału włącznie. Po zakończeniu punktem odniesienia jest pierwotny termin. Puste okresy mają kreskę zamiast ilorazu. Przeciągnij separator, aby zmienić wysokość tabel.
 
@@ -55,7 +107,8 @@ Postęp mierzy upływ czasu. Plan to przybliżenie dla jednego pomiaru na minut�
 
 F8 → Adaptacja • ostatnia kolumna porównuje wyciszenie po 3 i 4 spokojnych odczytach przy progu 3 i odstępach 5 s oraz 30 s. Pojawia się przy częstych przełączeniach. Pierwsza para liczb opisuje zmiany tempa, druga liczbę decyzji o szybkim odczycie. Symulacja używa tych samych zapisanych paczek. Pomija nieznany stan początkowy i braki. Nie szacuje kosztu innego harmonogramu w czasie rzeczywistym i nie zmienia ustawień.
 
-ALERTY • OBSŁUGA SPRAWY
+## ALERTY • OBSŁUGA SPRAWY
+
 
 Wybierz wiersz w Alertach. Przesuń separator, aby zmienić szerokość listy i karty. Analiza pokazuje powód wskazania, ograniczenia, zalecenie i do trzech późniejszych pomiarów. Dane okna obejmują kanały, grupy ID i poziomów, oceny modeli oraz stan rejestru aplikacji. Bieżące mitygacje dotyczą ostatniego stanu. Historyczny krok sprawdzający znajdziesz w Analizie.
 
@@ -63,27 +116,32 @@ Dwuklik lub Obsłuż otwiera edytor. Wpisz ustalenia, wybierz stan i naciśnij Z
 
 Z Okien obserwacji wybierz Obsłuż alert. Jeżeli wystąpiło wiele wskazań dla jednego okna, otwiera się pierwsze według priorytetu. Każde ma osobny status i historię. Widok nie podejmuje działań administracyjnych.
 
-ALERTY • FILTRY I POWRÓT ODCZYTU
+## ALERTY • FILTRY I POWRÓT ODCZYTU
+
 
 Wybierz Otwarte, Luki, Bez luk lub konkretny stan. Wyszukaj #174, aby wskazać dokładnie okno 174. Bez znaku # wyszukiwany jest fragment danych, np. ID, nazwa kanału lub powód. Filtry działają w obrębie wybranego okresu. Starsze sprawy odszukaj przez „4320 okien”. Przy zmianie stanu sprawa może zniknąć z filtra przy następnym odświeżeniu. Wyczyść filtr, aby ją odnaleźć.
 
 Analiza luki pokazuje serię niepełnych pomiarów i pierwsze trzy kolejne pełne odczyty każdego dotkniętego kanału. Numery muszą być kolejne, a czas musi rosnąć z odstępem do 90 sekund. Pusty poprawny odczyt jest pełny. Przerwa, zaległości lub brak danych przerywają serię. Granice serii dotyczą danych wczytanych do analizy wraz z kontekstem do 20 wcześniejszych okien. Potwierdzenie powrotu dotyczy wskazanej chwili i nie zamyka sprawy. Przyczynę zdarzenia i skutki weryfikuj oddzielnie.
 
-WERSJA 13 • WIERSZE I NAWIGACJA
+## Wiersze i nawigacja
+
 Kliknij wiersz lub wybierz go strzałkami i naciśnij Enter. Panel po prawej pokazuje wartości z chwili wyboru, objaśnienie i dostępne przejścia. Esc zwija szczegóły. Kliknij ponownie, aby pobrać wartości z odświeżonej tabeli. Alerty mają własną kartę, Enter kieruje do obsługi. Przejścia do okna, mapy i alertu dotyczą wybranego numeru. Dla grupy zdarzeń używane jest ostatnie wystąpienie. Podsumowania okresów dotyczą wielu okien. Jeżeli starsze okno wypadło z zakresu, poszerz go i odśwież. Sam wybór nie zapisuje decyzji ani nie wdraża ustawień.
 
-WERSJA 15 • ZERO-DAY HUNTER
+## Zero-Day Hunter
+
 
 Wybierz Zero-Day Hunter obok Alertów. Wskaźniki opisują zachowanie kanałów. Nie rozpoznają sprawcy ani podatności. Na osi czasu wybierz pomiar, a w kolejce kliknij wiersz lub naciśnij Enter. Pomarańcz oznacza niepełny odczyt, czerwona kreska przerwę, niebieski wskazanie. Przy gęstej osi zawęź okres. Filtry dotyczą kolejki. Oś zachowuje cały okres jako kontekst.
 
-Co się zmieniło pokazuje liczby zdarzeń i wcześniejszą aktywność. R1 sprawdza 20 wcześniejszych przyjętych pełnych odczytów osobno dla każdej pary. Luka w niezależnym kanale nie zeruje tej podstawy; luka w badanej parze, przerwa ponad 90 s, nieciągły indeks lub cofnięcie czasu zerują właściwy kontekst. Bieżące wskazanie R1 nie wchodzi automatycznie do wzorca tej pary. Jeżeli dwa kanały wcześniej miały zdarzenia osobno, a teraz oba mają je w jednym oknie, zobaczysz nowe współwystąpienie. Gdy w tym samym oknie istnieje już sprawa nowego układu grup, otwórz tę kartę. Brak pełnego wzorca nie wyklucza sygnału z pojedynczego kanału. Dowody i braki pokazują też sąsiednie okna. Hipotezy modeli odróżniają ocenę całego okna od opinii na temat przyczyny. Skutki wskazują, co jeszcze sprawdzić.
+Co się zmieniło pokazuje liczby zdarzeń i wcześniejszą aktywność. R1 sprawdza 20 wcześniejszych przyjętych pełnych odczytów osobno dla każdej pary. Luka w niezależnym kanale nie zeruje tej podstawy. luka w badanej parze, przerwa ponad 90 s, nieciągły indeks lub cofnięcie czasu zerują właściwy kontekst. Bieżące wskazanie R1 nie wchodzi automatycznie do wzorca tej pary. Jeżeli dwa kanały wcześniej miały zdarzenia osobno, a teraz oba mają je w jednym oknie, zobaczysz nowe współwystąpienie. Gdy w tym samym oknie istnieje już sprawa nowego układu grup, otwórz tę kartę. Brak pełnego wzorca nie wyklucza sygnału z pojedynczego kanału. Dowody i braki pokazują też sąsiednie okna. Hipotezy modeli odróżniają ocenę całego okna od opinii na temat przyczyny. Skutki wskazują, co jeszcze sprawdzić.
 
 Wybierz Sprawa i notatka. Obserwuj przygotowuje szkic w stanie W analizie. Dopisz powód i wybierz Zapisz wpis. Zapisz obserwację, uzasadnij wyjaśnienie dowodem lub otwórz sprawę ponownie. Wróć przez Hunter w Alertach. Szkic pozostaje w pamięci, więc przed zamknięciem ikony zapisz ustalenia. Po błędzie sprawdź komunikat i ponów zapis. Historia korzysta ze wspólnego rejestru. W Miary porównaj okna wskazane przez monitor, sygnały, sprawy i wpisy. Liczniki dotyczą wybranego zakresu, liczba nominalna biegnie od początku próby. Nieustalona wersja zasad wymaga weryfikacji. Nie uzupełniaj jej dzisiejszymi ustawieniami.
 
 We Wzorcu wybierz Podgląd 20. Zatwierdzenie wymaga pełnej serii bez wskazań przed wyborem. Wstrzymaj lub przywróć poprzednie porównanie. Ten punkt odniesienia działa tylko w bieżącej sesji i nie zmienia oryginalnego wskazania ani tempa. Diagnostyka pokazuje warianty 3 i 4 na ostatnich maksymalnie 500 zapisach źródła. Porównuj równocześnie zmiany tempa i liczbę wyborów szybkiego trybu. Są to obliczenia na tych samych wejściach, bez pomiaru kosztu alternatywnej pracy.
 
-WYDANIE 15 • NIEZALEŻNE DOWODY I EPIZODY
-R1 ma osobną podstawę dla każdej pary kanałów. Kliknij nagłówek epizodu lub Enter, aby rozwinąć okna. Epizod nie jest sprawą; wybierz konkretne okno do notatki. Oś czasu nadal prowadzi do właściwego pomiaru. Dowody R1 pokazują numery okien i identyfikatory kanałów (wspólne źródło nie jest drugim potwierdzeniem). Wersja historyczna pochodzi z konkretnego zapisu projekcji diagnostycznej; brak rekordu oznacza „nieustalona”. Nie jest dowodem wersji monitora. Miary: ostatnie 20 prawidłowo ocenionych okien, pełne godziny UTC, segmenty ID, dostępu, wersji projekcji i tempa; koszty widoku w rotowanych dziennikach. W razie wycofania zachowaj dane, sprawy i szkice. Nie aktywuj pakietu podczas trwającej porównywalnej próby bez odrębnej decyzji.
+## Dowody i epizody
 
-ODBIÓR WYDANIA 15
+R1 ma osobną podstawę dla każdej pary kanałów. Kliknij nagłówek epizodu lub Enter, aby rozwinąć okna. Epizod nie jest sprawą. wybierz konkretne okno do notatki. Oś czasu nadal prowadzi do właściwego pomiaru. Dowody R1 pokazują numery okien i identyfikatory kanałów (wspólne źródło nie jest drugim potwierdzeniem). Wersja historyczna pochodzi z konkretnego zapisu projekcji diagnostycznej. brak rekordu oznacza „nieustalona”. Nie jest dowodem wersji monitora. Miary: ostatnie 20 prawidłowo ocenionych okien, pełne godziny UTC, segmenty ID, dostępu, wersji projekcji i tempa. koszty widoku w rotowanych dziennikach. W razie wycofania zachowaj dane, sprawy i szkice. Nie aktywuj pakietu podczas trwającej porównywalnej próby bez odrębnej decyzji.
+
+## Jak wrócić do sprawy?
+
 Epizod może grupować kolejne wskazania relacji o tej samej podstawie. Rozwiń go, aby wybrać pojedynczą sprawę. Przed zamknięciem aplikacji zapisz lub świadomie wyczyść szkice spraw. Przy błędzie zachowaj szkic. Wiek podstawy nie oznacza niezależnego potwierdzenia.

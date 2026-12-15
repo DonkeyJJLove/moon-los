@@ -30,7 +30,7 @@ static class Journal {
        if(File.Exists(src)){if(File.Exists(dest))File.Delete(dest);File.Move(src,dest);}
       }
      }
-     var data=new{utc=DateTime.UtcNow.ToString("o"),session=session,version=ReleaseInfo.Major,area=area,kind=kind,code=code,ms=ms};
+     var data=new{utc=DateTime.UtcNow.ToString("o"),session=session,version=ReleaseInfo.Major,ui=typeof(ReleaseInfo).Assembly.GetName().Version.ToString(2),area=area,kind=kind,code=code,ms=ms};
      File.AppendAllText(f,new JavaScriptSerializer().Serialize(data)+Environment.NewLine,new UTF8Encoding(false));
     }finally{if(own)gate.ReleaseMutex();}
    }
@@ -126,12 +126,20 @@ partial class Care:UserControl{
   filters.Controls.Add(level);filters.Controls.Add(search);filters.Controls.Add(new Label{Text="Szukaj po źródle, oknie lub wyniku",AutoSize=true,Margin=new Padding(8,6,0,0)});tabs.TabPages[1].Controls.Add(filters);search.TextChanged+=(s,e)=>Filter();level.SelectedIndexChanged+=(s,e)=>Filter();
   feeds=Table("Źródło|320","Ostatnie ≤500|125","Zmiany tempa|130","Braki|85","Odstęp|85","Ostatni odczyt UTC|185","Symulacja na tych samych danych 3 → 4 (5/30 s) |450");tabs.TabPages[2].Controls.Add(feeds);
   app=Table("Czas lokalny|148","Moduł|155","Operacja|235","Wynik|205","Czas ms|87","Sesja|145");tabs.TabPages[3].Controls.Add(app);
-  tabs.TabPages[4].Controls.Add(guide);
+  var paper=new Panel{Dock=DockStyle.Fill,Padding=new Padding(16,12,16,12),BackColor=card};
+  paper.Controls.Add(guide);tabs.TabPages[4].Controls.Add(paper);
+  var chapters=new ListBox{Dock=DockStyle.Left,Width=255,BackColor=bg,ForeColor=Color.White,Font=new Font("Segoe UI",10),BorderStyle=BorderStyle.None,IntegralHeight=false,HorizontalScrollbar=true};
+  tabs.TabPages[4].Controls.Add(chapters);
+  paper.Resize+=(s,e)=>{int pad=Math.Max(12,(paper.Width-830)/2);paper.Padding=new Padding(pad,12,pad,12);};
   var find=new TextBox{Width=215};var tools=new FlowLayoutPanel{Height=43,Dock=DockStyle.Top};
   var next=new Button{Text="Znajdź dalej",AutoSize=true,FlatStyle=FlatStyle.Flat};
   next.Click+=(s,e)=>{if(find.Text.Length==0)return;int n=guide.Text.IndexOf(find.Text,guide.SelectionStart+guide.SelectionLength,StringComparison.CurrentCultureIgnoreCase);if(n<0)n=guide.Text.IndexOf(find.Text,StringComparison.CurrentCultureIgnoreCase);if(n>=0){guide.Focus();guide.Select(n,find.Text.Length);guide.ScrollToCaret();}else MessageBox.Show("Brak wyników.");};
   tools.Controls.Add(find);tools.Controls.Add(next);tabs.TabPages[4].Controls.Add(tools);
   guide.Text=File.ReadAllText(Path.Combine(Journal.root,"PODRECZNIK.txt"),Encoding.UTF8).Replace("\r","").Replace("\n","\r\n");
+  var headings=guide.Lines.Where(x=>x.StartsWith("## ")).ToList();
+  foreach(var title in headings)chapters.Items.Add(title.Substring(3));
+  chapters.SelectedIndexChanged+=(s,e)=>{if(chapters.SelectedIndex<0)return;int n=guide.Text.IndexOf(headings[chapters.SelectedIndex],StringComparison.Ordinal);if(n>=0){guide.Select(guide.TextLength,0);guide.ScrollToCaret();guide.Select(n,headings[chapters.SelectedIndex].Length);guide.ScrollToCaret();}};
+  if(headings.Count>0)chapters.SelectedIndex=0;
   timer.Tick+=(s,e)=>RefreshLog();Disposed+=(s,e)=>timer.Dispose();
  }
  public void Verify(){

@@ -19,3 +19,18 @@ konkretnego dowodu. Build manifest i aktywacja to różne dokumenty.
 Testuj dokładność skróconego zasiewania historii par wobec pełnego odtworzenia. Nie skracaj zamrożonej podstawy bez dowodu synchronizacji. Grupowanie relacji nie zmienia kluczy spraw. Nie zamykaj aplikacji z niezapisanymi szkicami spraw.
 
 Weryfikuj widoczny tytuł formularza i numer wersji pliku w teście Windows --check. Numer interfejsu i wersja diagnostyki mają pochodzić z ReleaseInfo, a nie z kopiowanego literału.
+
+## Interfejs 15.1
+
+WebObservation.cs uruchamia lokalny nasłuch w Studio.BeginLive i kończy
+w Dispose. Jeden klient na raz, limit nagłówka 4096 bajtów, licznik połączeń
+przed odczytem. Journal.Log zapisuje wyniki do rotowanego dziennika.
+Nie łącz próbek WWW z czterema kanałami próby. Sprawdź WebObservation.Check
+dla 200 i 404 oraz oznaczenie w historii. Nie otwieraj interfejsu sieciowego
+poza loopback. Nie zapisuj danych klienta.
+
+Coverage.cs wyznacza przodków ostatniego węzła i proponuje cele zachłannie
+według przyrostu pokrycia na odczyt. To częściowy katalog i koszt nominalny.
+Testuj CoveragePlan.Check, TraceResult i powtórzony czas w TestIntegrated.
+Zachowaj limit 24 źródeł, zapisane wyłączenia i rozdzielenie próbki od reguły.
+Wersję UI identyfikuje ui_version w manifeście i ui w diagnostyce.

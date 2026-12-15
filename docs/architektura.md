@@ -129,3 +129,18 @@ model-local ani szkiców. Wydanie 15 nie migruje bazy próby.
 
 ### Integralność kandydata 15
 Manifest kompilacji schematu 2 obejmuje także assets (ikonę, events.ps1 i podręcznik). Manifest aktywacji musi być zapisany osobno dopiero po autoryzowanym przełączeniu: commit, skrót manifestu i EXE, czas, identyfikator procesu, próba oraz pierwszy poprawny pomiar. Nie odtwarzaj historycznej wersji monitora z danych projekcji. Rozróżnij brak pliku, brak rekordu, niezgodny schemat, błąd odczytu i konflikt wersji.
+
+## Interfejs 15.1
+
+WebObservation.cs uruchamia lokalny nasłuch w Studio.BeginLive i kończy
+w Dispose. Jeden klient na raz, limit nagłówka 4096 bajtów, licznik połączeń
+przed odczytem. Journal.Log zapisuje wyniki do rotowanego dziennika.
+Nie łącz próbek WWW z czterema kanałami próby. Sprawdź WebObservation.Check
+dla 200 i 404 oraz oznaczenie w historii. Nie otwieraj interfejsu sieciowego
+poza loopback. Nie zapisuj danych klienta.
+
+Coverage.cs wyznacza przodków ostatniego węzła i proponuje cele zachłannie
+według przyrostu pokrycia na odczyt. To częściowy katalog i koszt nominalny.
+Testuj CoveragePlan.Check, TraceResult i powtórzony czas w TestIntegrated.
+Zachowaj limit 24 źródeł, zapisane wyłączenia i rozdzielenie próbki od reguły.
+Wersję UI identyfikuje ui_version w manifeście i ui w diagnostyce.

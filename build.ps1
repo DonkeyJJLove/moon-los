@@ -25,7 +25,7 @@ try {
  $pin=Join-Path $bin 'ReaderPin.cs'
  [IO.File]::WriteAllText($pin,('static class ReaderPin { public const string Sha256="'+$digest+'"; }'))
  $output=Join-Path $bin 'MOON-LOS.exe'
- & $csc /nologo /target:winexe /codepage:65001 /win32icon:Los.ico "/out:$output" /reference:System.Web.Extensions.dll /reference:System.Management.dll Los.cs Inspector.cs Hunter.cs Navigation.cs Cockpit.cs Bound.cs Pins3.cs Join.cs Live.cs Logic.cs Map.cs Studio.cs Alert.cs Care.cs Version15.cs $pin
+ & $csc /nologo /target:winexe /codepage:65001 /win32icon:Los.ico "/out:$output" /reference:System.Web.Extensions.dll /reference:System.Management.dll Los.cs Coverage.cs WebObservation.cs Inspector.cs Hunter.cs Navigation.cs Cockpit.cs Bound.cs Pins3.cs Join.cs Live.cs Logic.cs Map.cs Studio.cs Alert.cs Care.cs Version15.cs $pin
  if($LASTEXITCODE){throw 'MOON LOS compile error'}
  $engine=Join-Path $bin 'engine15'
  New-Item $engine -ItemType Directory -Force | Out-Null
@@ -35,7 +35,7 @@ try {
  Get-ChildItem -LiteralPath $engine -File | Sort-Object Name | ForEach-Object {$engineHashes[$_.Name]=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash}
  $assets=[ordered]@{}
  foreach($name in @('Los.ico','events.ps1','PODRECZNIK.txt')){$assets[$name]=(Get-FileHash -LiteralPath (Join-Path $bin $name) -Algorithm SHA256).Hash}
- $manifest=[ordered]@{schema=2;assets=$assets;release=15;source_commit=$commit;dirty=$dirty;build_utc=[DateTime]::UtcNow.ToString('o');exe_sha256=(Get-FileHash -LiteralPath $output -Algorithm SHA256).Hash;engine=$engineHashes;reader_sha256=$digest;reader_binary_sha256=$readerBuiltHash;reader_mode=$(if($InstalledReaderHash){'retain-installed'}else{'new-reader'});manual_sha256=(Get-FileHash -LiteralPath (Join-Path $bin 'PODRECZNIK.txt')).Hash}
+ $manifest=[ordered]@{schema=2;assets=$assets;release=15;ui_version=[Diagnostics.FileVersionInfo]::GetVersionInfo($output).FileVersion;source_commit=$commit;dirty=$dirty;build_utc=[DateTime]::UtcNow.ToString('o');exe_sha256=(Get-FileHash -LiteralPath $output -Algorithm SHA256).Hash;engine=$engineHashes;reader_sha256=$digest;reader_binary_sha256=$readerBuiltHash;reader_mode=$(if($InstalledReaderHash){'retain-installed'}else{'new-reader'});manual_sha256=(Get-FileHash -LiteralPath (Join-Path $bin 'PODRECZNIK.txt')).Hash}
  $manifest | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $bin 'build-manifest.json') -Encoding UTF8
  Write-Output $output
 } finally {Pop-Location}

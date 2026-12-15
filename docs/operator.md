@@ -98,3 +98,19 @@ uniemożliwia obliczenie FPR, FNR i czułości. Czas projekcji z odczytem,
 renderowania i szczegółów jest zapisywany w rotowanych logach lokalnych.
 
 Kolejne relacje R1 o identycznej podstawie mogą współdzielić nagłówek epizodu. Szczegóły pokazują wiek zachowanej podstawy w oknach; powtórzenie nie jest niezależnym potwierdzeniem. Przed zamknięciem ikony lub całej aplikacji zapisz albo świadomie wyczyść szkice spraw. Błąd zapisu pozostawia szkic i podaje typ błędu bez ujawniania ścieżek.
+
+## Obserwacja lokalna w 15.1
+
+Mapa modelu → WWW pokazuje lokalny adres i wyniki od pierwszego połączenia.
+GET /health zwraca 200. Błąd HTTP, błąd połączenia lub obsługa od 1 s
+dostają oznaczenie do sprawdzenia. Diagnostyka WWW jest odrębna od próby.
+Zatrzymaj WWW kończy nasłuch do ręcznego wznowienia lub kolejnego startu UI.
+
+Mapa modelu → Pokrycie i plan łączy grupy ID i poziomu z regułami osiągalnymi
+od wyniku. Plan uwzględnia koszt nowego celu i wolne miejsca. Pokaż źródło
+prowadzi do odczytu, Szkic reguły do symulacji. W Porównaniu sprawdź
+łańcuch przyczyn aż do źródła i wcześniejszego okna. F1 otwiera spis tematów.
+
+Do domyślnych odczytów dodatkowych dołączają WindowsUpdateClient,
+CodeIntegrity, GroupPolicy i dziennik zapory Firewall, o ile istnieją
+i mieszczą się w limicie. Zapisane ustawienia mają pierwszeństwo.

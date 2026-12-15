@@ -2,7 +2,7 @@
 
 # MOON ŁOŚ · Łowca Odchyleń Systemowych
 
-**Windows x64 · Wydanie 15 · Lokalna obserwacja przez 72 godziny**
+**Windows x64 · Wydanie 15.1 · Lokalna obserwacja przez 72 godziny**
 
 Czy w dzienniku Windows rzeczywiście panowała cisza, czy przez kilka minut zabrakło odczytu? ŁOŚ pozwala sprawdzić, co system zarejestrował, kiedy obserwacja się urwała i od którego okna można znów śledzić zdarzenia. W jednym oknie porównasz wskazania reguł i dwóch lokalnych modeli, przejrzysz historię alertu i zapiszesz ustalenia.
 
@@ -80,6 +80,23 @@ Gotowość czytnika potwierdza połączenie. W „Kanały 72 h” wybierz Securi
 - Pliki źródłowe są przechowywane z zakończeniami LF. Przy modyfikacji obserwatorów sprawdź i uaktualnij odpowiednie sumy w Pins3.cs, Alert.cs, Studio.cs i Care.cs przed wydaniem.
 
 Repozytorium zawiera kod, ikonę, testy i dokumentację. Dane operacyjne, lokalne modele, wyniki z hosta, kopie baz i ustawienia pozostają poza repozytorium.
+
+
+## Obserwacja lokalna w 15.1
+
+Mapa modelu → WWW pokazuje lokalny adres i wyniki od pierwszego połączenia.
+GET /health zwraca 200. Błąd HTTP, błąd połączenia lub obsługa od 1 s
+dostają oznaczenie do sprawdzenia. Diagnostyka WWW jest odrębna od próby.
+Zatrzymaj WWW kończy nasłuch do ręcznego wznowienia lub kolejnego startu UI.
+
+Mapa modelu → Pokrycie i plan łączy grupy ID i poziomu z regułami osiągalnymi
+od wyniku. Plan uwzględnia koszt nowego celu i wolne miejsca. Pokaż źródło
+prowadzi do odczytu, Szkic reguły do symulacji. W Porównaniu sprawdź
+łańcuch przyczyn aż do źródła i wcześniejszego okna. F1 otwiera spis tematów.
+
+Do domyślnych odczytów dodatkowych dołączają WindowsUpdateClient,
+CodeIntegrity, GroupPolicy i dziennik zapory Firewall, o ile istnieją
+i mieszczą się w limicie. Zapisane ustawienia mają pierwszeństwo.
 
 ## Hunter w wydaniu 15
 

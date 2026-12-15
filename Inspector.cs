@@ -67,7 +67,7 @@ partial class Tray {
     int mask;if(cells.Length>4&&int.TryParse(cells[4],out mask))for(int j=0;j<bits.Length;j++)info.AppendLine(((mask&(1<<j))!=0?"TAK   ":"NIE   ")+bits[j].Text);
     ToPage("Zakres działań",6);ToPage("Agenci AI",3);break;
    case "channel":caption="Kanał • "+studio.ActiveSource();column=0;help="Pełny odczyt z zerem zdarzeń różni się od braku dostępu.";break;
-   case "proof":caption="Porównanie";column=0;help="Wynik symulacji na zapisanych danych. Historyczna decyzja pozostaje bez zmian.";break;
+   case "proof":info.AppendLine(item.ToolTipText);caption="Porównanie";column=0;help="Wynik symulacji na zapisanych danych. Historyczna decyzja pozostaje bez zmian.";break;
    case "pace":caption="Zmiana tempa";if(cells.Length>2)SourceRoute(cells[2]);break;
    case "feed":caption="Czujnik";var f=item.Tag as Feed;
     if(f!=null)info.AppendLine(f.Name).AppendLine(f.Ids);

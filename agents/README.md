@@ -98,3 +98,18 @@ Nie uruchamiają zapytań. Dwa identyczne błędne ID odrzuć oddzielnie.
 
 ### Walidacja kandydata 15
 Pakiet hipotezy wiąże próbę, rewizję projekcji i zestaw dowodów przez deterministyczny skrót. Odpowiedź musi zwrócić packet_id i oczekiwany model_id; to kontrola powiązania, nie dowód tożsamości transportowej. Odrzucaj nieznane lub powtórzone ID. Prefiks widoku można pominąć jedynie po udowodnionej synchronizacji każdej pary: luce albo 20 kolejnych odczytach bez wspólnej aktywności. Długa zamrożona referencja nadal jest odtwarzana. Epizody grupują też kolejne relacje tego samego typu, zbioru kanałów i identycznej podstawy; klucze spraw pozostają bez zmian.
+
+## Interfejs 15.1
+
+WebObservation.cs uruchamia lokalny nasłuch w Studio.BeginLive i kończy
+w Dispose. Jeden klient na raz, limit nagłówka 4096 bajtów, licznik połączeń
+przed odczytem. Journal.Log zapisuje wyniki do rotowanego dziennika.
+Nie łącz próbek WWW z czterema kanałami próby. Sprawdź WebObservation.Check
+dla 200 i 404 oraz oznaczenie w historii. Nie otwieraj interfejsu sieciowego
+poza loopback. Nie zapisuj danych klienta.
+
+Coverage.cs wyznacza przodków ostatniego węzła i proponuje cele zachłannie
+według przyrostu pokrycia na odczyt. To częściowy katalog i koszt nominalny.
+Testuj CoveragePlan.Check, TraceResult i powtórzony czas w TestIntegrated.
+Zachowaj limit 24 źródeł, zapisane wyłączenia i rozdzielenie próbki od reguły.
+Wersję UI identyfikuje ui_version w manifeście i ui w diagnostyce.

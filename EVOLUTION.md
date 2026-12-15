@@ -31,3 +31,19 @@ wycofania zachowując historię i szkice. Manifest kompilacji nie stanowi
 dowodu aktywacji; przypisanie wersji projekcji nie ustala wersji monitora.
 
 Werdykt porównania projekcji wymaga identycznego zbioru, jawnego zakresu widoku, rozdzielenia kosztów i liczności pomiarów. Krótki widok nie może zmienić referencji R1. Stan dowodów wersji projekcji nie identyfikuje monitora.
+
+## Obserwacja lokalna w 15.1
+
+Mapa modelu → WWW pokazuje lokalny adres i wyniki od pierwszego połączenia.
+GET /health zwraca 200. Błąd HTTP, błąd połączenia lub obsługa od 1 s
+dostają oznaczenie do sprawdzenia. Diagnostyka WWW jest odrębna od próby.
+Zatrzymaj WWW kończy nasłuch do ręcznego wznowienia lub kolejnego startu UI.
+
+Mapa modelu → Pokrycie i plan łączy grupy ID i poziomu z regułami osiągalnymi
+od wyniku. Plan uwzględnia koszt nowego celu i wolne miejsca. Pokaż źródło
+prowadzi do odczytu, Szkic reguły do symulacji. W Porównaniu sprawdź
+łańcuch przyczyn aż do źródła i wcześniejszego okna. F1 otwiera spis tematów.
+
+Do domyślnych odczytów dodatkowych dołączają WindowsUpdateClient,
+CodeIntegrity, GroupPolicy i dziennik zapory Firewall, o ile istnieją
+i mieszczą się w limicie. Zapisane ustawienia mają pierwszeństwo.

@@ -52,14 +52,17 @@ partial class Studio {
  ListView liveList,changes;Label liveInfo;CheckBox active,adapt;NumericUpDown slow,fast,trigger,calm;
  Timer sampler=new Timer{Interval=1000};bool sampling;Button use;
  static string Short(string s){return s.Replace("Microsoft-Windows-","").Replace("/Operational","");}
- static readonly string[] defaults={"PowerShell/Operational","WMI-Activity/Operational","Hyper-V-VmSwitch-Operational","AppModel-Runtime/Admin","Security-Mitigations/KernelMode","NetworkProfile/Operational","Ntfs/Operational","Kernel-PnP/Device Management"};
+ static readonly string[] defaults={"PowerShell/Operational","WMI-Activity/Operational","Hyper-V-VmSwitch-Operational","AppModel-Runtime/Admin","Security-Mitigations/KernelMode","NetworkProfile/Operational","Ntfs/Operational","Kernel-PnP/Device Management","WindowsUpdateClient/Operational","CodeIntegrity/Operational","GroupPolicy/Operational","Windows Firewall With Advanced Security/Firewall"};
  void InitFeeds(){
   var path=Path.Combine(dir,"sources.json");List<Feed> prefs=new List<Feed>();
   if(File.Exists(path))prefs=js.Deserialize<List<Feed>>(File.ReadAllText(path));
   var names=EventLogSession.GlobalSession.GetLogNames().Where(n=>n!="Security").ToArray();
+  int available=Math.Max(0,24-prefs.Count(y=>y.On&&names.Contains(y.Name)));
   foreach(string n in names.OrderByDescending(n=>defaults.Contains(n.Replace("Microsoft-Windows-",""))).ThenBy(n=>n)){
    var prior=prefs.FirstOrDefault(y=>y.Name==n);
-   var x=new Feed{Name=n,On=prior==null?defaults.Contains(n.Replace("Microsoft-Windows-","")):prior.On};
+   bool automatic=prior==null&&available>0&&defaults.Contains(n.Replace("Microsoft-Windows-",""));
+   if(automatic)available--;
+   var x=new Feed{Name=n,On=prior==null?automatic:prior.On};
    if(prior!=null){x.Calm=Math.Max(1,Math.Min(12,prior.Calm));x.Auto=prior.Auto;x.Normal=Math.Min(300,Math.Max(5,prior.Normal));x.Fast=Math.Min(x.Normal,Math.Max(3,prior.Fast));x.Threshold=Math.Min(2000,Math.Max(1,prior.Threshold));}
    feeds.Add(x);
   }
