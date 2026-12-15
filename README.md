@@ -114,3 +114,5 @@ bez utraty pojedynczych okien, pokazuje pochodzenie wersji diagnostycznej
 i zapisuje lokalny manifest kompilacji. Dane aktywnej próby nie są migrowane.
 Zobacz [atrybucję wersji](docs/architektura.md#atrybucja-wersji-i-manifest-wydania-15)
 oraz [epizody](docs/operator.md#epizody-i-miary-w-wydaniu-15).
+
+Kandydat 15 zachowuje klucze spraw przy grupowaniu powtórzeń relacji oraz rozróżnia stany pochodzenia projekcji. Przed zamknięciem aplikacji zapisz lub wyczyść szkice spraw. Manifest kompilacji obejmuje również zasoby; nie zastępuje manifestu aktywacji.

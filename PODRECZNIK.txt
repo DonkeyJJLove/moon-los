@@ -84,3 +84,6 @@ We Wzorcu wybierz Podgląd 20. Zatwierdzenie wymaga pełnej serii bez wskazań p
 
 WYDANIE 15 • NIEZALEŻNE DOWODY I EPIZODY
 R1 ma osobną podstawę dla każdej pary kanałów. Kliknij nagłówek epizodu lub Enter, aby rozwinąć okna. Epizod nie jest sprawą; wybierz konkretne okno do notatki. Oś czasu nadal prowadzi do właściwego pomiaru. Dowody R1 pokazują numery okien i identyfikatory kanałów (wspólne źródło nie jest drugim potwierdzeniem). Wersja historyczna pochodzi z konkretnego zapisu projekcji diagnostycznej; brak rekordu oznacza „nieustalona”. Nie jest dowodem wersji monitora. Miary: ostatnie 20 prawidłowo ocenionych okien, pełne godziny UTC, segmenty ID, dostępu, wersji projekcji i tempa; koszty widoku w rotowanych dziennikach. W razie wycofania zachowaj dane, sprawy i szkice. Nie aktywuj pakietu podczas trwającej porównywalnej próby bez odrębnej decyzji.
+
+ODBIÓR WYDANIA 15
+Epizod może grupować kolejne wskazania relacji o tej samej podstawie. Rozwiń go, aby wybrać pojedynczą sprawę. Przed zamknięciem aplikacji zapisz lub świadomie wyczyść szkice spraw. Przy błędzie zachowaj szkic. Wiek podstawy nie oznacza niezależnego potwierdzenia.

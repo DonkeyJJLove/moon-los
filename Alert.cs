@@ -39,7 +39,7 @@ partial class Tray {
  static string AlertPath(string name){return Path.Combine(AppDomain.CurrentDomain.BaseDirectory,name);}
  static Batch ReadBatch(int limit){
   var clock=Stopwatch.StartNew();
-  using(var sha=SHA256.Create())if(BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(AlertPath("engine15/alarm12.py")))).Replace("-","")!="87D5A8E98252A225F012D346A6E2531401F8412B2EF133701DB1C8B29DBE7EED")throw new IOException();
+  using(var sha=SHA256.Create())if(BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(AlertPath("engine15/alarm12.py")))).Replace("-","")!="04ACE05D08B29CDC22F78A024B422266BE7FD7D2BF2A850F44C496BC76F9417D")throw new IOException();
   string python=Journal.Python();
   using(var p=Process.Start(new ProcessStartInfo(python,"-I -S -B alarm12.py "+limit){CreateNoWindow=true,UseShellExecute=false,WorkingDirectory=AlertPath("engine15"),RedirectStandardOutput=true})){
    var read=p.StandardOutput.ReadToEndAsync();if(!p.WaitForExit(20000)||p.ExitCode!=0)throw new IOException();
@@ -147,6 +147,8 @@ partial class Tray {
  void Remember(){
   if(activeId!="")drafts[activeId]=new CaseDraft{text=noteInput.Text,index=outcome.SelectedIndex};
  }
+ bool HasUnsavedCases(){Remember();return drafts.Values.Any(d=>!String.IsNullOrWhiteSpace(d.text));}
+ bool ConfirmCaseClose(){if(!HasUnsavedCases())return true;MessageBox.Show("Pozostały niezapisane szkice spraw. Zapisz lub świadomie wyczyść szkice przed zamknięciem.");return false;}
  void SelectCase(Signal x){
   bool changed=activeId!=x.id;
   if(changed)Remember();
@@ -180,7 +182,7 @@ partial class Tray {
    using(var writer=new StreamWriter(stream)){writer.Write(json);writer.Flush();stream.Flush(true);}
    if(File.ReadAllText(file+".tmp")!=json)throw new IOException();
    File.Move(file+".tmp",file);
-  }catch{caseStatus.Text="Nie zapisano. Notatka pozostaje w edytorze.";return;}
+  }catch(Exception e){caseStatus.Text="Nie zapisano ("+e.GetType().Name+"). Notatka pozostaje w edytorze.";Journal.Log("Sprawy","Błąd zapisu",e.GetType().Name);return;}
   if(!entries.ContainsKey(activeId))entries[activeId]=new List<Entry>();
   entries[activeId].Add(r);noteInput.Clear();drafts.Remove(activeId);
   alerts.SelectedItems[0].SubItems[2].Text=chosen.state=r.state;
@@ -281,7 +283,7 @@ partial class Tray {
    if(entries[id].Count!=3||LastState(id)!="Otwarta ponownie")throw new Exception("Case reopen");
    var original=storeDir;storeDir=Directory.GetFiles(original,"*.json").First();
    noteInput.Text="zachowaj";SaveCase();storeDir=original;
-   if(entries[id].Count!=3||noteInput.Text!="zachowaj")throw new Exception("Write error");
+   if(entries[id].Count!=3||noteInput.Text!="zachowaj"||!HasUnsavedCases()||!caseStatus.Text.Contains("Exception"))throw new Exception("Write error or lost draft");
    findCase.Text="#999";if(alerts.Items.Count!=0)throw new Exception("Window filter");
    CaseFor(2);if(chosen==null||chosen.number!=2||noteInput.Text!="zachowaj")throw new Exception("Window return");
   }finally{if(Directory.Exists(storeDir))Directory.Delete(storeDir,true);}

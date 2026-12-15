@@ -96,3 +96,5 @@ Miary obejmują surowe okna, epizody, wpisy, czas do pierwszego wpisu, ostatnie
 identyfikatory i wersję projekcji diagnostycznej. Brak niezależnych etykiet
 uniemożliwia obliczenie FPR, FNR i czułości. Czas projekcji z odczytem,
 renderowania i szczegółów jest zapisywany w rotowanych logach lokalnych.
+
+Kolejne relacje R1 o identycznej podstawie mogą współdzielić nagłówek epizodu. Szczegóły pokazują wiek zachowanej podstawy w oknach; powtórzenie nie jest niezależnym potwierdzeniem. Przed zamknięciem ikony lub całej aplikacji zapisz albo świadomie wyczyść szkice spraw. Błąd zapisu pozostawia szkic i podaje typ błędu bez ujawniania ścieżek.

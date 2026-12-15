@@ -95,3 +95,6 @@ pakiet dla obu modeli (projekcja, numer okna, agregaty i identyfikatory
 dowodów w obrębie próby). Każda odpowiedź musi podać zmianę, alternatywę,
 falsyfikator, sprawdzenie oraz niewiadome. Niedostępny odczyt ma count=null.
 Nie uruchamiają zapytań. Dwa identyczne błędne ID odrzuć oddzielnie.
+
+### Walidacja kandydata 15
+Pakiet hipotezy wiąże próbę, rewizję projekcji i zestaw dowodów przez deterministyczny skrót. Odpowiedź musi zwrócić packet_id i oczekiwany model_id; to kontrola powiązania, nie dowód tożsamości transportowej. Odrzucaj nieznane lub powtórzone ID. Prefiks widoku można pominąć jedynie po udowodnionej synchronizacji każdej pary: luce albo 20 kolejnych odczytach bez wspólnej aktywności. Długa zamrożona referencja nadal jest odtwarzana. Epizody grupują też kolejne relacje tego samego typu, zbioru kanałów i identycznej podstawy; klucze spraw pozostają bez zmian.

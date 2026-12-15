@@ -148,7 +148,7 @@ partial class Tray : Form {
  }
  void StopMonitor(){Shutdown(false);}
  async void Shutdown(bool exit){
-  if(stopping||MessageBox.Show(exit?"Zakończyć monitor i aplikację po bieżącym odczycie? Historia pozostanie na dysku.":"Wstrzymać monitor i pozostawić otwarte okno?",Text,MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
+  if(stopping||(exit&&!ConfirmCaseClose())||MessageBox.Show(exit?"Zakończyć monitor i aplikację po bieżącym odczycie? Historia pozostanie na dysku.":"Wstrzymać monitor i pozostawić otwarte okno?",Text,MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
   stopping=true;Journal.Log("Monitor","Żądanie zatrzymania");studio.PauseFeeds();Revoke();
   try{
    for(int j=0;j<180;j++){
@@ -216,7 +216,7 @@ partial class Tray : Form {
   menu.Items.Add("Zdarzenia Windows",null,(s,e)=>{ToggleView();OpenPage(1);});menu.Items.Add("Mitygacje AI",null,(s,e)=>Advice());
   menu.Items.Add("Panel i agenci",null,(s,e)=>{ToggleView();OpenPage(3);});menu.Items.Add("Podgląd Windows",null,(s,e)=>Viewer(false));
   menu.Items.Add("Zabezpieczenia Windows",null,(s,e)=>Open("windowsdefender:"));menu.Items.Add("Uruchom wszystko",null,(s,e)=>StartMonitor());menu.Items.Add("Zatrzymaj monitor",null,(s,e)=>StopMonitor());
-  menu.Items.Add("Zakończ wszystko",null,(s,e)=>Shutdown(true));menu.Items.Add("Zamknij tylko ikonę",null,(s,e)=>{quitting=true;Close();});
+  menu.Items.Add("Zakończ wszystko",null,(s,e)=>Shutdown(true));menu.Items.Add("Zamknij tylko ikonę",null,(s,e)=>{if(!ConfirmCaseClose())return;quitting=true;Close();});
   icon.ContextMenuStrip=menu;icon.Icon=Icon;icon.Text="MOON ŁOŚ";icon.DoubleClick+=(s,e)=>ToggleView();icon.BalloonTipClicked+=(s,e)=>Advice();
   FormClosing+=(s,e)=>{if(!quitting&&e.CloseReason==CloseReason.UserClosing){e.Cancel=true;Hide();}};
   FormClosed+=(s,e)=>{timer.Stop();studio.Finish();Detach();if(watch!=null)watch.Dispose();icon.Visible=false;icon.Dispose();};

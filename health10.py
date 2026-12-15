@@ -144,7 +144,8 @@ def evolution(db,now,versions=None):
         actual=len(data),breaks=breaks,lost=sum(max(0,d-60) for _,d in breaks),
         latest=data[-1][-1] if data else 0,windows={})
     table=[];models=[]
-    versions=versions or {}
+    versions={} if versions is None else versions
+    report["version_evidence_status"]=getattr(versions,"status","not_provided")
     # Absolute UTC clock hours, not a sliding sample count.
     boundary=math.floor(stop/3600)*3600
     periods=[(title,[r for r in data if minutes is None or stop-minutes*60<r[0]<=stop])
@@ -217,7 +218,9 @@ def run(root):
             if db.execute("select 1 from sqlite_master where name='config'").fetchone():
                 if sys.flags.isolated:sys.path.insert(0,str(Path(__file__).resolve().parent))
                 from alarm12 import observer_versions
-                report,result['periods'],result['timings']=evolution(db,now,observer_versions(root,name))
+                versions=observer_versions(root,name)
+                report,result['periods'],result['timings']=evolution(db,now,versions)
+                if versions.status!="ok":result['notes'].append(versions.source_for(0))
                 result['progress']=f"Czas próby {report['progress']:.2f}%   •   okna {report['actual']} / ~{report['expected']} przy 60 s   •   przerwy {len(report['breaks'])}   •   szacowana strata {report['lost']} s"
                 if '--check' not in sys.argv and report['latest']==result['last']:record(out,name,report)
             out.execute("delete from readings where rowid in (select rowid from readings order by t desc,rowid desc limit -1 offset 50000)")

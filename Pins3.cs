@@ -6,7 +6,7 @@ static class Pins { public static readonly Dictionary<string,string> Hashes=new 
 {"monitor3.py","c919d02af5f33747b5153d29b0d6fd716ef1f557fbc7644607724592e70d5042"},
 {"gate3.py","9ffead28af760d55f8b736af48140ad87ed74fc430f84503064aa6d420f3ecf5"},
 {"advice3.py","972e7d41ef8015dc63ed84f0273a268f41921056e01b840dbd3bd7207e32b2b5"},
-{"alarm12.py","87d5a8e98252a225f012d346a6e2531401f8412b2ef133701db1c8b29dbe7eed"},
-{"health10.py","9406ef3d5b978f5a56471ddfad20de9bcd4567112b7bbf4ade00ef5a3f441e81"},
+{"alarm12.py","04ace05d08b29cdc22f78a024b422266be7fd7d2bf2a850f44c496bc76f9417d"},
+{"health10.py","05a51fe962c45a21c82e11d189a2a7f1057e2ee0624552d9d7215344ce250458"},
 {"observe5.py","c9f51064e28fb2e63fc5df50b587033223213ea9b13eb59b411ccb24a5ca59f6"},
 };}

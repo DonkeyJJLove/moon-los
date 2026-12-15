@@ -9,6 +9,7 @@ class PairBasis {
  public int[] sources{get;set;} public int n{get;set;} public int[] before{get;set;}
  public int? first{get;set;} public int? last{get;set;} public int[] windows{get;set;}
  public bool available{get;set;} public bool changed{get;set;}
+ public int reference_age_windows{get;set;} public bool retained{get;set;}
 }
 class Episode {
  public string key{get;set;} public int[] sources{get;set;} public int first{get;set;} public int last{get;set;}
@@ -214,7 +215,7 @@ partial class Tray {
    focusEpisode=episode.id;focusKey="";focusNumber=0;selectedSignal=null;selectedPoint=null;
    hSelection.Text="Epizod #"+episode.episode.first+"–"+episode.episode.last;
    change.Text="Wskazania "+episode.visible.Count+"/"+episode.all.Count+" • "+string.Join(", ",episode.episode.sources.Select(j=>channelNames[j]))+"\r\n"+string.Join("\r\n",episode.all.Select(x=>"#"+x.number+" • "+x.state+" • "+Counts(index[x.number])))+"\r\nRozwiń epizod i wybierz konkretne okno.";
-   proofBox.Text="Epizod nie stanowi odrębnej sprawy ani nowego dowodu.";
+   proofBox.Text="Epizod nie stanowi odrębnej sprawy ani nowego dowodu. Powtarzające się relacje mogą mieć tę samą podstawę odniesienia.";
    trail.Text=string.Join("\r\n",episode.all.Where(x=>entries.ContainsKey(x.id)).Select(x=>"#"+x.number+" • "+entries[x.id].Last().utc+" • "+LastState(x.id)));
    opinion.Clear();effect.Clear();baseBox.Clear();
    if(activate)ToggleEpisode();
@@ -247,7 +248,7 @@ partial class Tray {
    "\r\n\r\n"+(p.broken?"Przerwa czasowa. ":"")+(p.backlog.Length>0?"Kolejka. Czas wystąpienia nieustalony. ":"")+(x==null?"":x.recovery+"\r\n"+x.step);
   proofBox.Text="R1   •   interfejs 15   •   projekcja historyczna "+Observer(p)+"\r\nŹródło: "+(p.observer_source??"nieustalona")+"\r\nWersja monitora: nieustalona.\r\n"+p.time+"   •   "+(p.Full?"pełne kanały":"niepełne kanały")+"\r\n"+(p.unbound?"Wersja zasad nieustalona. Do kontroli.\r\n":"")+
    (x==null?Counts(p):x.facts)+"\r\n\r\nDowody R1 (w obrębie próby; ten sam kanał i okno = wspólne źródło)\r\n"+
-   (p.pairs==null?"":string.Join("\r\n",p.pairs.Where(b=>b.changed).Select(b=>channelNames[b.sources[0]]+" + "+channelNames[b.sources[1]]+" • okna "+string.Join(", ",b.windows)+" • ID "+string.Join(", ",b.sources.SelectMany(j=>b.windows.Concat(new[]{p.number}).Select(n=>"w"+n+":"+channelNames[j]))))))+"\r\n\r\nSąsiednie okna w zakresie\r\n"+string.Join("\r\n",batch.points.Where(y=>Math.Abs(y.number-p.number)<=3).Select(y=>"#"+y.number+"  "+Counts(y)));
+   (p.pairs==null?"":string.Join("\r\n",p.pairs.Where(b=>b.changed).Select(b=>channelNames[b.sources[0]]+" + "+channelNames[b.sources[1]]+" • okna "+string.Join(", ",b.windows)+" • wiek podstawy "+b.reference_age_windows+" okien"+(b.retained?" • zachowana; nie jest nowym niezależnym dowodem":"")+" • ID lokalne "+string.Join(", ",b.sources.SelectMany(j=>b.windows.Concat(new[]{p.number}).Select(n=>"w"+n+":"+channelNames[j]))))))+"\r\n\r\nSąsiednie okna w zakresie\r\n"+string.Join("\r\n",batch.points.Where(y=>Math.Abs(y.number-p.number)<=3).Select(y=>"#"+y.number+"  "+Counts(y)));
   opinion.Text="−1 luka  •  0 bez wskazań  •  1 błąd  •  2 krytyczne  •  3 Defender\r\nOceny okna   •   Bielik / GPT-OSS   "+string.Join(" / ",p.votes.Select(v=>v.HasValue?v.ToString():"brak"))+
    (p.votes.All(v=>v.HasValue)&&p.votes[0]!=p.votes[1]?"   •   rozbieżność":"")+
    "\r\nID: "+(p.model_ids==null?"brak":string.Join(" / ",p.model_ids.Select(m=>m??"brak")))+"\r\nOceny hipotezy obu modeli niedostępne. Te same liczniki mają wspólne źródło.\r\n\r\nPytanie do niezależnej oceny\r\nCo się zmieniło? Podaj ID dowodów, alternatywne wyjaśnienie, obserwację obalającą wniosek oraz najprostszy sposób sprawdzenia na dostępnych danych. Czego nie da się ustalić?";

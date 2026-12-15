@@ -99,8 +99,15 @@ HYPOTHESIS_QUESTION=("Co się zmieniło? Wskaż identyfikatory dowodów, alterna
                      "obserwację obalającą wniosek i najprostszy sposób sprawdzenia go na dostępnych danych. "
                      "Czego nie da się ustalić?")
 
-def hypothesis_packet(number,pairs,observations):
-    """Pure local design contract; no model calls, identifiers scoped to this run."""
+def _packet_digest(packet):
+    fields={k:v for k,v in packet.items() if k!='packet_id'}
+    return hashlib.sha256(json.dumps(fields,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
+
+def hypothesis_packet(run,number,pairs,observations,revision):
+    """Pure local design contract. No calls; bind the immutable data to run and revision."""
+    if type(run) is not str or not run or type(revision) is not str or not revision:
+        raise ValueError('run/revision')
+    scope=hashlib.sha256(json.dumps([run,revision],separators=(',',':')).encode()).hexdigest()
     wanted={(number,j) for j in range(4)}
     for pair in pairs:
         wanted.update((n,j) for n in pair['windows'] for j in pair['sources'])
@@ -108,16 +115,28 @@ def hypothesis_packet(number,pairs,observations):
     for n,j in sorted(wanted):
         if n not in observations:continue
         row=observations[n];channel=row[j]
-        evidence.append(dict(evidence_id=f'w{n}:{NAMES[j]}',window=n,channel=NAMES[j],
-            complete=complete(channel),count=channel['count'] if complete(channel) else None))
-    return dict(projection='R1-15',window=number,question=HYPOTHESIS_QUESTION,evidence=evidence)
+        ok=complete(channel)
+        evidence.append(dict(evidence_id=f'{scope}:w{n}:{NAMES[j]}',window=n,channel=NAMES[j],
+            complete=ok,count=channel['count'] if ok else None))
+    packet=dict(run=run,projection=revision,window=number,question=HYPOTHESIS_QUESTION,evidence=evidence)
+    packet['packet_id']=_packet_digest(packet)
+    return packet
 
-def validate_hypothesis(reply,packet):
-    if type(reply) is not dict:return False
+def validate_hypothesis(reply,packet,expected_model):
+    """Check local packet binding, not independent proof of model identity or truth."""
+    if type(reply) is not dict or type(packet) is not dict or type(expected_model) is not str or not expected_model:
+        return False
     fields=('change','alternative','falsifier','check','unknown')
-    available={e['evidence_id'] for e in packet['evidence']}
-    return (set(reply)==set(fields)|{'evidence_ids'} and evidence_ids(reply.get('evidence_ids'),available)
-            and all(type(reply.get(k)) is str and 0<len(reply[k].strip())<=2000 for k in fields))
+    try:
+        if packet.get('packet_id')!=_packet_digest(packet):return False
+        available={e['evidence_id'] for e in packet['evidence']}
+        ids=reply.get('evidence_ids')
+        return (set(reply)==set(fields)|{'evidence_ids','packet_id','model_id'}
+                and reply['packet_id']==packet['packet_id'] and reply['model_id']==expected_model
+                and evidence_ids(ids,available) and len(ids)==len(set(ids))
+                and all(type(reply.get(k)) is str and 0<len(reply[k].strip())<=2000 for k in fields))
+    except (TypeError,KeyError,ValueError):
+        return False
 
 def relation(current,history):
     """Fixed retrospective contrast. Never update a trained model from an alert."""
@@ -139,7 +158,7 @@ class PairHistory:
         self.rows.append((no,a,b))
         self.a+=a;self.b+=b;self.both+=a and b
 
-def pair_context(past,number,counts,broken):
+def pair_context(past,number,counts,broken,emit=True):
     """Compact per-pair coverage; exact evidence windows for indications only."""
     if broken:past.clear()
     coverage=[];changes=[]
@@ -151,38 +170,57 @@ def pair_context(past,number,counts,broken):
         if history is None:history=past[key]=PairHistory()
         n=len(history.rows);coverage.append(n)
         if n==20 and a and b and history.a and history.b and not history.both:
-            changes.append(dict(sources=[j,k],n=n,before=[history.a,history.b],
-                                first=history.rows[0][0],last=history.rows[-1][0],
-                                windows=[x[0] for x in history.rows],available=True,changed=True))
+            if emit:
+                last=history.rows[-1][0]
+                changes.append(dict(sources=[j,k],n=n,before=[history.a,history.b],
+                                    first=history.rows[0][0],last=last,
+                                    windows=[x[0] for x in history.rows],available=True,changed=True,
+                                    reference_age_windows=number-last,retained=number-last>1))
         else:
             history.add(number,bool(a),bool(b))
     return coverage,changes
 
+class VersionEvidence(dict):
+    def __init__(self,status,entries=None):
+        super().__init__(entries or {})
+        self.status=status
+    def source_for(self,number):
+        return self.get(number,{}).get('source',{
+            'ok':'health.sqlite / evolution: brak rekordu dla okna',
+            'missing_file':'health.sqlite: brak pliku',
+            'schema':'health.sqlite: nieobsługiwany schemat evolution',
+            'read_error':'health.sqlite: błąd odczytu'
+        }[self.status])
+
 def observer_versions(root,run):
-    """Diagnostic projection records, not proof of the active monitor binary."""
+    """Diagnostic projection records, never proof of the active monitor binary."""
     file=root/'diagnostics'/'health.sqlite'
-    if not file.is_file():return {}
+    if not file.is_file():return VersionEvidence('missing_file')
     try:
         with closing(sqlite3.connect(file.as_uri()+'?mode=ro',uri=True,timeout=.25)) as db:
             db.execute('BEGIN')
             columns={r[1] for r in db.execute('pragma table_info(evolution)')}
-            if not {'run','window_id','version'}<=columns:return {}
+            if not {'run','window_id','version'}<=columns:return VersionEvidence('schema')
             entries=db.execute('select window_id,version from evolution where run=?',(run,)).fetchall()
-    except sqlite3.Error:return {}
+    except sqlite3.Error:return VersionEvidence('read_error')
     grouped={}
     for number,version in entries:grouped.setdefault(number,set()).add(version)
-    return {n:dict(version=next(iter(v)),source='health.sqlite / evolution, konkretny numer; wersja projekcji diagnostycznej, nie dowód wersji monitora')
-            if len(v)==1 else dict(version=None,source='health.sqlite / evolution: sprzeczne wersje projekcji')
-            for n,v in grouped.items()}
+    return VersionEvidence('ok',{n:dict(version=next(iter(v)),source='health.sqlite / evolution, konkretny numer; wersja projekcji diagnostycznej, nie dowód wersji monitora')
+            if len(v)==1 and all(type(x) is int and x>0 for x in v) else dict(version=None,source='health.sqlite / evolution: sprzeczne lub nieprawidłowe wersje projekcji')
+            for n,v in grouped.items()})
 
 def episode_groups(items,points):
     """Presentation grouping only: never replace stable raw case keys."""
     index={p['number']:p for p in points}
     groups=[];latest={}
     for s in sorted(items,key=lambda x:(x['number'],x['key'])):
-        key=(s['key'],tuple(s['sources']))
+        # Group only consecutive same-kind signals with the same exact reference.
+        # A nonconsecutive or changed basis is a new presentation episode, not new proof.
+        basis=tuple((tuple(p['sources']),tuple(p['windows'])) for p in s.get('relations',[]))
+        key=(s['key'],tuple(s['sources']),basis)
         matching=latest.get(key)
-        if s['key']=='gap' and matching and matching['last']+1==s['number'] and not index[s['number']]['broken']:
+        groupable=s['key']=='gap' or s['key'] in ('relation','novel') and bool(basis)
+        if groupable and matching and matching['last']+1==s['number'] and not index[s['number']]['broken']:
             matching['last']=s['number'];matching['windows'].append(s['number'])
         else:
             group=dict(key=s['key'],sources=s['sources'],first=s['number'],last=s['number'],windows=[s['number']])
@@ -190,20 +228,47 @@ def episode_groups(items,points):
     return groups
 
 def seed_pairs(db,first_index):
-    """Use complete earlier history, even if a retained R1 reference predates the view."""
-    history={};last=None
-    for i,utc,raw in db.execute('select i,utc,channels from cycles where answer is not null and i<? order by i',(first_index,)):
+    """Exact suffix seeding. A gap or twenty consecutive non-both readings
+    synchronizes that pair regardless of the older state; never truncate a
+    frozen reference merely because it predates the visible range.
+    """
+    query='select i,utc,channels from cycles where answer is not null and i<? order by i desc'
+    pending=set(PAIR_KEYS);streak={k:0 for k in PAIR_KEYS}
+    suffix=[];newer=None;earliest=None
+    for i,utc,raw in db.execute(query,(first_index,)):
         t=dt.datetime.fromisoformat(utc);number=i+1
-        broken=last is not None and (number!=last[0]+1 or not 0<(t-last[1]).total_seconds()<=90)
+        if newer is not None and (newer[0]!=number+1 or not 0<(newer[1]-t).total_seconds()<=90):
+            break
         counts=[c['count'] if complete(c) else None for c in json.loads(raw)]
-        pair_context(history,number,counts,broken)
+        # Keep a bounded compact buffer; rare arbitrarily old retained history
+        # can be streamed once more without growing memory indefinitely.
+        if len(suffix)<513:suffix.append((number,t,counts))
+        earliest=i;newer=number,t
+        for j,k in tuple(pending):
+            a,b=counts[j],counts[k];key=j,k
+            if a is None or b is None:pending.remove(key)
+            elif a and b:streak[key]=0
+            else:
+                streak[key]+=1
+                if streak[key]==20:pending.remove(key)
+        if not pending:break
+    history={};last=None
+    if earliest is None:return history,last
+    if len(suffix)<=512:
+        rows=reversed(suffix)
+    else:
+        rows=((i+1,dt.datetime.fromisoformat(utc),[c['count'] if complete(c) else None for c in json.loads(raw)])
+              for i,utc,raw in db.execute('select i,utc,channels from cycles where answer is not null and i>=? and i<? order by i',(earliest,first_index)))
+    for number,t,counts in rows:
+        broken=last is not None and (number!=last[0]+1 or not 0<(t-last[1]).total_seconds()<=90)
+        pair_context(history,number,counts,broken,emit=False)
         last=number,t
     return history,last
 
 def projection(db,records,samples,result,limit,versions=None):
     points=[];past=[];extra=[];last=None
     pair_history,pair_last=seed_pairs(db,records[0][0])
-    versions=versions or {}
+    versions={} if versions is None else versions
     totals=dict(valid=[0,0],match=[0,0],lab=[0,0],agree=0,verified=0,review=0,unbound=0,missing=0,allow=0,hold=0,notes=0)
     whole=db.execute('select start,deadline from config').fetchone()
     names=['Bielik','GPT-OSS']
@@ -259,7 +324,7 @@ def projection(db,records,samples,result,limit,versions=None):
         points.append(dict(number=no,time=utc,counts=counts,broken=broken,prior=len(prior),before=before,
             backlog=[j for j,x in enumerate(cc) if x['more']],denied=[j for j,x in enumerate(cc) if x.get('category')=='denied'],
             votes=votes,unbound=bool(decision and (rev is None or mask is None)),pair_n=pair_n,pairs=changes,
-            observer=versions.get(no,{}).get("version"),observer_source=versions.get(no,{}).get("source","nieustalona"),
+            observer=versions.get(no,{}).get("version"),observer_source=versions.source_for(no) if isinstance(versions,VersionEvidence) else versions.get(no,{}).get("source","nieustalona"),
             model_ids=[(model.get(m) or {}).get("model") for m in names]))
     if whole and samples:
         start,end=whole
@@ -309,6 +374,7 @@ def alerts(db,limit,versions=None,through=None):
                 k,v=max(groups.items(),key=lambda z:z[1])
                 add(2,'burst'+str(j),name+'   /   '+str(count)+' zdarzeń w oknie','ID '+k.split('/')[0]+' × '+str(v)+'   •   mediana z '+str(len(base))+' okien wynosi '+str(median(base))+'   •   sprawca nieustalony','Porównaj z aktywnością administracyjną w tej samej minucie. Sprawdź źródło w Podglądzie zdarzeń.')
             hist[j].append(count)
+            if len(hist[j])>20:hist[j].pop(0)
         controls={**channels[0].get('profiles',{}),**channels[0].get('protection',{})}
         changed=[k for k in ('Service','Antivirus','Realtime','Signatures','EventLog','Domain','Private','Public') if previous.get(k) is True and controls.get(k) is False]
         if changed:add(3,'change','Zmiana stanu ochrony','Włączone → wyłączone lub nieaktualne   •   '+', '.join(changed),'Sprawdź bieżący stan Windows oraz czy zmiana była planowana. Przyczyna nieustalona.')
@@ -323,6 +389,7 @@ def alerts(db,limit,versions=None,through=None):
                 if len(evidence)>=2:
                     add(2,'novel','Nowy układ zdarzeń w kilku kanałach','ID / poziom niewidziane w 20 pełnych oknach   •   '+'   |   '.join(evidence),'Porównaj czasy i dostawców. Sprawdź planowe aktualizacje. Wspólne okno nie dowodzi wspólnej przyczyny.')
             baseline.append(features)
+            if len(baseline)>20:baseline.pop(0)
         if missing:
             reasons=[]
             for channel,f in zip(NAMES,channels):

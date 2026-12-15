@@ -126,3 +126,6 @@ pierwotny zapis. Brak manifestu nie jest podstawą do przypisania wersji.
 Wycofanie: przywróć poprzedni komplet EXE, manifestu kompilacji, podręcznika i
 przypiętego silnika. Nie modyfikuj historii aktywacji, runs, diagnostics, cases,
 model-local ani szkiców. Wydanie 15 nie migruje bazy próby.
+
+### Integralność kandydata 15
+Manifest kompilacji schematu 2 obejmuje także assets (ikonę, events.ps1 i podręcznik). Manifest aktywacji musi być zapisany osobno dopiero po autoryzowanym przełączeniu: commit, skrót manifestu i EXE, czas, identyfikator procesu, próba oraz pierwszy poprawny pomiar. Nie odtwarzaj historycznej wersji monitora z danych projekcji. Rozróżnij brak pliku, brak rekordu, niezgodny schemat, błąd odczytu i konflikt wersji.

@@ -29,3 +29,5 @@ na walidację, a liczniki i percentyle raportuj z mianownikiem. Nie obniżaj
 progów po replayu. Sprawdź UI, koszt projekcji i renderowania oraz możliwość
 wycofania zachowując historię i szkice. Manifest kompilacji nie stanowi
 dowodu aktywacji; przypisanie wersji projekcji nie ustala wersji monitora.
+
+Werdykt porównania projekcji wymaga identycznego zbioru, jawnego zakresu widoku, rozdzielenia kosztów i liczności pomiarów. Krótki widok nie może zmienić referencji R1. Stan dowodów wersji projekcji nie identyfikuje monitora.

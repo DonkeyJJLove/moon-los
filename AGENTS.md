@@ -15,3 +15,5 @@ Buduj pakiet w czystym katalogu. Zachowaj podkatalog engine15, jego sumy oraz ws
 Dla R1 testuj kontrprzykład z luką niezależnego kanału i zmianą badanego
 kanału. Epizod nie jest nową sprawą. Nie wstawiaj wersji do historii bez
 konkretnego dowodu. Build manifest i aktywacja to różne dokumenty.
+
+Testuj dokładność skróconego zasiewania historii par wobec pełnego odtworzenia. Nie skracaj zamrożonej podstawy bez dowodu synchronizacji. Grupowanie relacji nie zmienia kluczy spraw. Nie zamykaj aplikacji z niezapisanymi szkicami spraw.

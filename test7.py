@@ -192,10 +192,70 @@ class HunterReplay(unittest.TestCase):
         import alarm12
         c=[dict(ok=True,gap=False,more=False,count=0) for _ in range(4)]
         c[3]['gap']=True
-        p=alarm12.hypothesis_packet(1,[],{1:c})
+        p=alarm12.hypothesis_packet('run-a',1,[],{1:c},'R1-15')
         self.assertIsNone(p['evidence'][-1]['count'])
-        base=dict(change='zmiana',alternative='plan',falsifier='brak',check='porównaj',unknown='przyczyna')
+        base=dict(packet_id=p['packet_id'],model_id='Bielik',change='zmiana',alternative='plan',falsifier='brak',check='porównaj',unknown='przyczyna')
         a=dict(base,evidence_ids=['w1:fake']);b=dict(a)
-        self.assertFalse(alarm12.validate_hypothesis(a,p))
-        self.assertFalse(alarm12.validate_hypothesis(b,p))
-        self.assertTrue(alarm12.validate_hypothesis(dict(base,evidence_ids=['w1:System']),p))
+        self.assertFalse(alarm12.validate_hypothesis(a,p,'Bielik'))
+        self.assertFalse(alarm12.validate_hypothesis(b,p,'GPT-OSS'))
+        self.assertTrue(alarm12.validate_hypothesis(dict(base,evidence_ids=[p['evidence'][0]['evidence_id']]),p,'Bielik'))
+
+    def test_hypothesis_cross_run_revision_and_integrity(self):
+        import alarm12,copy
+        c=[dict(ok=True,gap=False,more=False,count=0) for _ in range(4)]
+        p=alarm12.hypothesis_packet('run-a',1,[],{1:c},'R1-15')
+        q=alarm12.hypothesis_packet('run-b',1,[],{1:c},'R1-15')
+        r=alarm12.hypothesis_packet('run-a',1,[],{1:c},'R1-15-revised')
+        reply=dict(packet_id=p['packet_id'],model_id='Bielik',evidence_ids=[p['evidence'][0]['evidence_id']],
+                   change='zmiana',alternative='plan',falsifier='brak',check='porownaj',unknown='przyczyna')
+        self.assertTrue(alarm12.validate_hypothesis(reply,p,'Bielik'))
+        self.assertFalse(alarm12.validate_hypothesis(reply,p,'GPT-OSS'))
+        self.assertFalse(alarm12.validate_hypothesis(reply,q,'Bielik'))
+        self.assertFalse(alarm12.validate_hypothesis(reply,r,'Bielik'))
+        tampered=copy.deepcopy(p);tampered['evidence'][0]['count']=12
+        self.assertFalse(alarm12.validate_hypothesis(reply,tampered,'Bielik'))
+        duplicate=dict(reply,evidence_ids=reply['evidence_ids']*2)
+        self.assertFalse(alarm12.validate_hypothesis(duplicate,p,'Bielik'))
+    def test_observer_status(self):
+        import alarm12,pathlib,tempfile,sqlite3
+        with tempfile.TemporaryDirectory() as d:
+            root=pathlib.Path(d);(root/'diagnostics').mkdir()
+            self.assertEqual(alarm12.observer_versions(root,'a').status,'missing_file')
+            f=root/'diagnostics'/'health.sqlite'
+            db=sqlite3.connect(f);db.execute('create table evolution(run)');db.commit();db.close()
+            self.assertEqual(alarm12.observer_versions(root,'a').status,'schema')
+            f.unlink();f.write_text('not a database')
+            self.assertEqual(alarm12.observer_versions(root,'a').status,'read_error')
+    def test_repeat_episode_keeps_raw_keys(self):
+        for i in range(20):self.add(i,[2,0,0,0] if i%2 else [0,2,0,0])
+        for i in range(20,25):self.add(i,[1,1,0,0],3)
+        z=self.view()
+        self.assertEqual([x['number'] for x in z['extra']],list(range(21,26)))
+        self.assertEqual([e['windows'] for e in z['episodes'] if e['key']=='relation'],[list(range(21,26))])
+        self.assertEqual(z['points'][-1]['pairs'][0]['reference_age_windows'],5)
+        self.assertTrue(z['points'][-1]['pairs'][0]['retained'])
+
+    def test_seed_exact_against_forward_replay(self):
+        import alarm12,random,datetime,json
+        r=random.Random(15)
+        start=datetime.datetime(2026,1,1,tzinfo=datetime.timezone.utc)
+        now=start
+        for i in range(260):
+            if i==70:now+=datetime.timedelta(seconds=200)
+            # Mixture of random independent gaps, long quiet history and sustained activity.
+            counts=[r.randrange(3) if i<80 else 0 if i<145 else int(j<2) for j in range(4)]
+            if 145<=i<170:counts=[int(i%2==j) for j in range(4)]
+            cc=[dict(ok=True,gap=False,more=False,count=v,groups={}) for v in counts]
+            if i<80 and i%9==0:cc[3]['gap']=True
+            self.db.execute('insert into cycles values(?,?,?,?,?,?)',(i,now.isoformat(),json.dumps(cc),'{}','{}','{}'))
+            now+=datetime.timedelta(seconds=60)
+        for through in (0,1,25,70,71,100,150,180,220,260):
+            expected={};last=None
+            for i,utc,ch in self.db.execute('select i,utc,channels from cycles where i<? order by i',(through,)):
+                stamp=datetime.datetime.fromisoformat(utc);n=i+1
+                broken=last is not None and (n!=last[0]+1 or not 0<(stamp-last[1]).total_seconds()<=90)
+                alarm12.pair_context(expected,n,[c['count'] if alarm12.complete(c) else None for c in json.loads(ch)],broken)
+                last=n,stamp
+            actual,seen=alarm12.seed_pairs(self.db,through)
+            self.assertEqual(last,seen)
+            self.assertEqual({k:list(v.rows) for k,v in expected.items()},{k:list(v.rows) for k,v in actual.items()})
