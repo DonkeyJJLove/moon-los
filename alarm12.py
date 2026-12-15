@@ -49,11 +49,54 @@ def followup(after,indices):
         seq.append('Okno '+str(n+1)+'   •   '+'   |   '.join(NAMES[j]+' '+(str(channels[j]['count']) if complete(channels[j]) else 'luka') for j in indices))
     return '\r\n'.join(seq) or 'Brak późniejszych pomiarów.'
 
+def recovery(samples):
+    """Retrospective evidence only. Do not feed subsequent windows into triage."""
+    results={}
+    for j in range(4):
+        pending=[];streak=[];previous=None;start=None
+        for number,stamp,channels in samples:
+            if previous is None or number!=previous[0]+1 or not 0<(stamp-previous[1]).total_seconds()<=90:
+                streak=[];start=None
+            previous=number,stamp
+            if not complete(channels[j]):
+                streak=[]
+                if start is None:start=number
+                pending.append(number)
+                results[number,j]=[start,number,None,0]
+                continue
+            start=None
+            if not pending:continue
+            streak.append(number)
+            if len(streak)==3:
+                for n in pending:results[n,j][2:]=[number,3]
+                pending=[];streak=[]
+        for n in pending:results[n,j][3]=len(streak)
+        end=None
+        for number,_,_ in reversed(samples):
+            if (number,j) not in results:continue
+            row=results[number,j]
+            if end is None:end=number
+            row[1]=end
+            if row[0]==number:end=None
+    return results
+
+def recovery_text(states,number,indices):
+    lines=[]
+    for j in indices:
+        first,last,confirmed,count=states[number,j]
+        gap=f'{NAMES[j]}   •   okno #{first}' if first==last else f'{NAMES[j]}   •   seria #{first}–{last}   •   liczba okien {last-first+1}'
+        check=(f'Powrót odczytu potwierdzony w oknach #{confirmed-2}–{confirmed}.' if confirmed else
+               f'Brak potwierdzenia powrotu. Kolejne pełne odczyty {count}/3.')
+        lines.append(gap+'\r\n'+check)
+    return '\r\n'.join(lines)
+
 def alerts(db,limit):
     if limit not in (15,60,120,360,1440,4320):raise ValueError()
     records=db.execute('''select c.i,c.utc,c.channels,c.host,c.answer,a.decision,a.proposed,n.kind,a.cycle_hash,n.digest,a.agent,b.rev,p.mask from cycles c
     left join actions a using(i) left join notes n using(i) left join bindings b using(i) left join policies p on p.rev=b.rev
     where c.answer is not null order by c.i desc limit ?''',(limit+20,)).fetchall()[::-1]
+    samples=[(r[0]+1,dt.datetime.fromisoformat(r[1]),json.loads(r[2])) for r in records]
+    states=recovery(samples)
     result=[];hist=[[] for _ in range(4)]
     baseline=[];previous={};priorTime=None
     for pos,(i,utc,ch,h,answer,decision,prop,note,digest,nd,agent,rev,mask) in enumerate(records):
@@ -62,9 +105,9 @@ def alerts(db,limit):
             if key.startswith('burst'):details+='   •   próg ≥100 i ≥8 × max(1, mediana)'
             result.append(dict(number=i+1,time=utc,rank=rank,key=key,title=title,details=details,step=next_step,
                 facts=facts(channels,agents,decision,prop,note,agent,rev),impact=impact(key),
+                recovery=recovery_text(states,i+1,indices) if key=='gap' else '',
                 after=followup(records[pos+1:pos+4],indices)))
-        channels=json.loads(ch);agents=json.loads(answer)
-        now=dt.datetime.fromisoformat(utc)
+        _,now,channels=samples[pos];agents=json.loads(answer)
         if priorTime is None or not 0<(now-priorTime).total_seconds()<=90:
             baseline.clear();previous={};hist=[[] for _ in range(4)]
         priorTime=now
@@ -93,7 +136,13 @@ def alerts(db,limit):
                 if len(evidence)>=2:
                     add(2,'novel','Nowy układ zdarzeń w kilku kanałach','ID / poziom niewidziane w 20 pełnych oknach   •   '+'   |   '.join(evidence),'Porównaj czasy i dostawców. Sprawdź planowe aktualizacje. Wspólne okno nie dowodzi wspólnej przyczyny.')
             baseline.append(features)
-        if missing:add(1,'gap','Luka obserwacji','Niepełny odczyt   •   '+', '.join(missing),'Sprawdź dostęp i ciągłość kanału. Brak danych nie rozstrzyga o incydencie.')
+        if missing:
+            reasons=[]
+            for channel,f in zip(NAMES,channels):
+                if complete(f):continue
+                why='odmowa dostępu' if f.get('category')=='denied' else 'brak odczytu' if not f['ok'] else 'zaległości' if f['more'] else 'nieciągłość'
+                reasons.append(channel+' — '+why)
+            add(1,'gap','Luka obserwacji','   •   '.join(reasons),'Sprawdź dostęp i ciągłość kanału. Brak danych nie rozstrzyga o incydencie.')
         if any(k.endswith('/1') for f in channels for k in f['groups']):add(2,'critical','Zdarzenie krytyczne Windows','Wykryto zdarzenie poziomu 1. Przyczyna nieustalona.','Sprawdź dostawcę i wpływ zdarzenia na pracę systemu.')
         if rev is not None and decision:
             binding=hashlib.sha256(json.dumps((utc,ch,h,answer)).encode()).hexdigest()

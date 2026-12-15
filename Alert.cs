@@ -9,7 +9,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Security.Cryptography;
 class Signal {
- public string facts{get;set;} public string impact{get;set;} public string after{get;set;} public string id,state;
+ public string recovery{get;set;} public string facts{get;set;} public string impact{get;set;} public string after{get;set;} public string id,state;
  public int number{get;set;} public int rank{get;set;} public string key{get;set;} public string time{get;set;} public string title{get;set;} public string details{get;set;} public string step{get;set;}
  public string Clock(){return DateTime.Parse(time).ToLocalTime().ToString("dd.MM HH:mm:ss");}
  public string Level(){return rank==3?"PILNE":rank==2?"DO SPRAWDZENIA":"OBSERWACJA";}
@@ -37,9 +37,9 @@ partial class Tray {
  Notice notice;Batch batch;bool checking;int newest=-1;
  static string AlertPath(string name){return Path.Combine(AppDomain.CurrentDomain.BaseDirectory,name);}
  static Batch ReadBatch(int limit){
-  using(var sha=SHA256.Create())if(BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(AlertPath("alarm11.py")))).Replace("-","")!="5F4FFC267839B1B1D9E15E3074970DF3150C6ADC1F88BF451BA3BF623DCABE5C")throw new IOException();
+  using(var sha=SHA256.Create())if(BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(AlertPath("alarm12.py")))).Replace("-","")!="7AFCE9159B351C4397D4917CA192DD5A907C3ED519B4EF1F4C0CF4245F3AE507")throw new IOException();
   string python=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),@"Programs\Python\Python312\python.exe");
-  using(var p=Process.Start(new ProcessStartInfo(python,"-I -S -B alarm11.py "+limit){CreateNoWindow=true,UseShellExecute=false,WorkingDirectory=AppDomain.CurrentDomain.BaseDirectory,RedirectStandardOutput=true})){
+  using(var p=Process.Start(new ProcessStartInfo(python,"-I -S -B alarm12.py "+limit){CreateNoWindow=true,UseShellExecute=false,WorkingDirectory=AppDomain.CurrentDomain.BaseDirectory,RedirectStandardOutput=true})){
    var read=p.StandardOutput.ReadToEndAsync();if(!p.WaitForExit(20000)||p.ExitCode!=0)throw new IOException();
    return new JavaScriptSerializer{MaxJsonLength=32000000}.Deserialize<Batch>(read.Result);
   }
@@ -94,6 +94,26 @@ partial class Tray {
  Label caseHead,caseStatus;
  ComboBox outcome=new ComboBox{Width=154,DropDownStyle=ComboBoxStyle.DropDownList};
  bool rebuilding;
+ ComboBox stateFilter=new ComboBox{Width=154,DropDownStyle=ComboBoxStyle.DropDownList};
+ TextBox findCase=new TextBox{Width=130};
+ bool Matches(Signal x){
+  if(stateFilter.SelectedIndex==1&&(x.state=="Wyjaśniona"||x.state=="Fałszywy alarm"))return false;
+  if(stateFilter.SelectedIndex==2&&x.key!="gap")return false;
+  if(stateFilter.SelectedIndex==3&&x.key=="gap")return false;
+  if(stateFilter.SelectedIndex>3&&x.state!=stateFilter.Text)return false;
+  string q=findCase.Text.Trim();
+  if(q.StartsWith("#"))return x.number.ToString()==q.Substring(1);
+  return (x.title+" "+x.details+" "+x.facts+" "+x.state).IndexOf(q,StringComparison.OrdinalIgnoreCase)>=0;
+ }
+ void ClearFilter(){
+  rebuilding=true;findCase.Clear();stateFilter.SelectedIndex=0;rebuilding=false;
+ }
+ void FilterAlerts(){
+  if(rebuilding)return;
+  DisplayAlerts();
+  if(chosen==null&&alerts.Items.Count>0)alerts.Items[0].Selected=true;
+ }
+
  string activeId="";
  class Entry {public string id,utc,state,text;}
  class CaseDraft {public string text;public int index;}
@@ -128,7 +148,7 @@ partial class Tray {
   if(changed)Remember();
   activeId=x.id;chosen=x;
   caseHead.Text="#"+x.number+"   •   "+x.Clock()+"   •   "+x.Level()+"   •   "+LastState(x.id);
-  var text=x.title+"\r\n\r\nPOWÓD WSKAZANIA\r\n"+x.details+"\r\n\r\nWPŁYW I OGRANICZENIA\r\n"+x.impact+
+  var text=x.title+"\r\n\r\nPOWÓD WSKAZANIA\r\n"+x.details+(String.IsNullOrEmpty(x.recovery)?"":"\r\n\r\nCIĄGŁOŚĆ PO LUCE   /   analiza późniejszych pomiarów\r\n"+x.recovery)+"\r\n\r\nWPŁYW I OGRANICZENIA\r\n"+x.impact+
     "\r\n\r\nCO SPRAWDZIĆ\r\n"+x.step+"\r\n\r\nKOLEJNE ODCZYTY   /   liczba zdarzeń\r\n"+x.after+
     "\r\n\r\nSygnał nie rozstrzyga o użyciu AI ani o sprawcy.";
   if(evidence.Text!=text)evidence.Text=text;
@@ -180,6 +200,16 @@ partial class Tray {
   outcome.SelectedIndex=0;acts.Controls.Add(outcome);ButtonFor(acts,"Zapisz wpis",SaveCase);layout.Controls.Add(acts);
   noteInput.ReadOnly=false;noteInput.MaxLength=4000;noteInput.BackColor=Notice.ink;noteInput.Dock=DockStyle.Top;noteInput.Height=85;layout.Controls.Add(noteInput);
   layout.Controls.Add(Line("Ustalenia, działanie i wynik weryfikacji",30,aqua));
+  var filters=Tools(42);page.Controls.Add(filters);
+  stateFilter.Items.AddRange(new[]{"Wszystkie","Otwarte","Luki","Bez luk"});
+  stateFilter.Items.AddRange(outcome.Items.Cast<object>().ToArray());
+  stateFilter.SelectedIndex=0;filters.Controls.Add(stateFilter);
+  filters.Controls.Add(new Label{Text="Numer # lub ID",ForeColor=aqua,AutoSize=true,Margin=new Padding(8,6,0,0)});
+  filters.Controls.Add(findCase);
+  ButtonFor(filters,"Wyczyść",()=>{ClearFilter();DisplayAlerts();});
+  ButtonFor(filters,"4320 okien",()=>{period.SelectedIndex=5;});
+  findCase.TextChanged+=(s,e)=>FilterAlerts();
+  stateFilter.SelectedIndexChanged+=(s,e)=>FilterAlerts();
   ReadCases();
   alertInfo=Line("Trwa odczyt…",33,aqua);page.Controls.Add(alertInfo);
   var tools=Tools(48);page.Controls.Add(tools);
@@ -195,7 +225,7 @@ partial class Tray {
  void CaseFor(int number){
   var x=batch==null?null:batch.items.FirstOrDefault(v=>v.number==number);
   if(x==null){Say("Brak alertu dla tego okna w bieżącym zakresie.");return;}
-  Remember();chosen=x;OpenPage(14);
+  ClearFilter();Remember();chosen=x;OpenPage(14);
  }
  void DisplayAlerts(){
   string wanted=chosen==null?"":chosen.id??CaseKey(batch.run,chosen);
@@ -203,18 +233,18 @@ partial class Tray {
   alertInfo.Text=batch==null?"Luka obserwacji":(Stale(batch)?"Dane historyczne":"Ostatnie okno "+batch.last)+"    •    Baza zachowań "+batch.training+" / 20    •    Wskazania "+batch.items.Count;
   ListViewItem match=null;
   if(batch!=null)foreach(var x in batch.items){
-   x.id=CaseKey(batch.run,x);x.state=LastState(x.id);
+   x.id=CaseKey(batch.run,x);x.state=LastState(x.id);if(!Matches(x))continue;
    var item=new ListViewItem(new[]{x.Clock(),x.number.ToString(),x.state,x.Level(),x.title}){Tag=x,ForeColor=x.rank==3?Notice.red:x.rank==2?Notice.amber:Color.LightSteelBlue};
    alerts.Items.Add(item);
    if(wanted==x.id)match=item;
   }
-  alerts.EndUpdate();
+  alerts.EndUpdate();alertInfo.Text+="   •   Widoczne "+alerts.Items.Count;
   if(match==null&&alerts.Items.Count>0&&wanted=="")match=alerts.Items[0];
   if(match!=null){match.Selected=true;match.EnsureVisible();SelectCase((Signal)match.Tag);}
   else{
    Remember();activeId="";chosen=null;noteInput.Clear();caseTrail.Clear();rawFacts.Clear();caseStatus.Text="";
    caseHead.Text="Wybierz sprawę";cardTabs.SelectedIndex=0;
-   evidence.Text=batch==null?"Brak aktualnego odczytu.":wanted!=""?"Sprawa poza zakresem. Poszerz zakres okien.":"Brak wskazań w tym zakresie.";
+   evidence.Text=batch==null?"Brak aktualnego odczytu.":wanted!=""?"Sprawa poza zakresem lub filtrem. Poszerz zakres albo wyczyść filtr.":"Brak wskazań w tym zakresie.";
   }
   rebuilding=false;
  }
@@ -232,11 +262,23 @@ partial class Tray {
    if(chosen==null||rawFacts.Text!="ID 1"||cardTabs.Width<200)throw new Exception("Case selection");
    cardTabs.SelectedIndex=2;outcome.SelectedIndex=2;noteInput.Text="próba ść";DisplayAlerts();
    if(noteInput.Text!="próba ść"||cardTabs.SelectedIndex!=2)throw new Exception("Case refresh");
+   stateFilter.SelectedIndex=3;
+   if(chosen==null||chosen.key!="change"||noteInput.Text!="")throw new Exception("Case filter");
+   ClearFilter();DisplayAlerts();alerts.Items[0].Selected=true;
+   if(chosen.key!="gap"||noteInput.Text!="próba ść")throw new Exception("Case draft");
+   cardTabs.SelectedIndex=2;
    SaveCase();string id=activeId;
    entries.Clear();ReadCases();
    if(LastState(id)!="W analizie"||entries[id][0].text!="próba ść"||LastState(signals[1].id)!="Nowa")throw new Exception("Case storage "+caseStatus.Text);
    noteInput.Text="wynik";outcome.SelectedIndex=4;SaveCase();
    if(entries[id].Count!=2||LastState(id)!="Wyjaśniona")throw new Exception("Case history");
+   outcome.SelectedIndex=6;noteInput.Text="ponownie";SaveCase();
+   if(entries[id].Count!=3||LastState(id)!="Otwarta ponownie")throw new Exception("Case reopen");
+   var original=storeDir;storeDir=Directory.GetFiles(original,"*.json").First();
+   noteInput.Text="zachowaj";SaveCase();storeDir=original;
+   if(entries[id].Count!=3||noteInput.Text!="zachowaj")throw new Exception("Write error");
+   findCase.Text="#999";if(alerts.Items.Count!=0)throw new Exception("Window filter");
+   CaseFor(2);if(chosen==null||chosen.number!=2||noteInput.Text!="zachowaj")throw new Exception("Window return");
   }finally{if(Directory.Exists(storeDir))Directory.Delete(storeDir,true);}
  }
 }

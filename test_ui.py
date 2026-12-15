@@ -15,7 +15,7 @@ class Structure(unittest.TestCase):
     def test_pins(self):
         for name,value in re.findall(r'\{"(.*?)","([\da-f]{64})"\}',(ROOT/'Pins3.cs').read_text(encoding='utf-8')):
             self.assertEqual(hashlib.sha256((ROOT/name).read_bytes()).hexdigest(),value)
-        for source,target in [('observe5.py','Studio.cs'),('health10.py','Care.cs'),('alarm11.py','Alert.cs')]:
+        for source,target in [('observe5.py','Studio.cs'),('health10.py','Care.cs'),('alarm12.py','Alert.cs')]:
             self.assertIn(hashlib.sha256((ROOT/source).read_bytes()).hexdigest().upper(),(ROOT/target).read_text(encoding='utf-8'))
     def test_security_session(self):
         ui=(ROOT/'Los.cs').read_text(encoding='utf-8')

@@ -1,5 +1,5 @@
 # MOON ŁOŚ
-Łowca Odchyleń Systemowych • Windows • wydanie 11
+Łowca Odchyleń Systemowych • Windows • wydanie 12
 
 Jedna aplikacja z ikoną w zasobniku obsługuje obserwację Windows, porównanie dwóch lokalnych modeli, analizę zdarzeń, edycję reguł i diagnostykę. Wszystkie sekcje mają wspólną nawigację. Drugie uruchomienie przywołuje istniejące okno.
 
@@ -29,7 +29,7 @@ Reguły trójwartościowe rozróżniają spełnienie warunku, naruszenie i brak 
 
 - Los.cs i Navigation.cs odpowiadają za jedyne okno, cykl życia i menu. Pozostałe moduły interfejsu korzystają z paneli i kontrolek osadzonych w tym oknie.
 - monitor3.py i events.ps1 prowadzą pomiar. gate3.py i scope3.py obsługują wpisy, wersje reguł i symulacje. advice3.py przygotowuje zalecenia.
-- Logic.cs, Map.cs i observe5.py obsługują modelowanie. alarm11.py i health10.py analizują zapisaną historię.
+- Logic.cs, Map.cs i observe5.py obsługują modelowanie. alarm12.py i health10.py analizują zapisaną historię.
 - Testy Pythona korzystają z lokalnych danych syntetycznych. Na Windows po zapisaniu co najmniej jednego okna można użyć `Start-Process .\dist\MOON-LOS.exe -ArgumentList '--check' -Wait -PassThru`. Kod wyjścia 0 potwierdza test techniczny. Test sprawdza między innymi liczbę okien podczas przejść, 17 sekcji, pięć zakładek diagnostyki i przypięte sumy kontrolne.
 - Pliki źródłowe są przechowywane z zakończeniami LF. Przy modyfikacji obserwatorów sprawdź i uaktualnij odpowiednie sumy w Pins3.cs, Alert.cs, Studio.cs i Care.cs przed wydaniem.
 
@@ -48,3 +48,7 @@ F8 → Ewolucja porównuje sześć okresów i dwa modele. [Metoda i ograniczenia
 ## Wydanie 11
 
 Alerty mają wbudowaną kartę analizy, danych i historii operatora. Klucz sprawy uwzględnia próbę, numer okna, czas UTC i rodzaj sygnału. Każdy zapis tworzy oddzielny plik lokalny. Test Windows --check sprawdza również szkic, dwa wpisy i rozdzielenie dwóch wskazań dla jednego okna w tymczasowym katalogu. Zobacz PODRECZNIK.txt.
+
+## Wydanie 12
+
+Alerty obsługują filtrowanie po stanie sprawy, grupie, numerze okna (#) oraz fragmencie danych. Dla luk karta pokazuje późniejsze potwierdzenie ciągłości. [Metoda sprawdzania ciągłości](EVOLUTION.md). Lokalny dziennik spraw pozostaje zgodny z wydaniem 11.
