@@ -11,7 +11,7 @@ class Structure(unittest.TestCase):
     def test_navigation(self):
         nav=(ROOT/'Navigation.cs').read_text(encoding='utf-8')
         items=re.findall(r'group\(".*?",new\[\]\{([\d,]+)\}',nav)
-        self.assertEqual(sorted(int(v) for row in items for v in row.split(',')),list(range(18)))
+        self.assertEqual(sorted(int(v) for row in items for v in row.split(',')),list(range(19)))
     def test_pins(self):
         for name,value in re.findall(r'\{"(.*?)","([\da-f]{64})"\}',(ROOT/'Pins3.cs').read_text(encoding='utf-8')):
             self.assertEqual(hashlib.sha256((ROOT/name).read_bytes()).hexdigest(),value)

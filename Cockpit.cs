@@ -106,7 +106,7 @@ partial class Tray {
   section.Text=nav[i].Text.Trim();
   if(i==13||i==16){if(care.Parent!=pages[i])pages[i].Controls.Add(care);if(!testing)care.Go(i==16?4:0);}
   if(i==14)DisplayAlerts();if(i==HunterPage){if(rangeOnLeave>=0){period.SelectedIndex=rangeOnLeave;rangeOnLeave=-1;}RenderHunter();}((FlowLayoutPanel)nav[i].Parent).ScrollControlIntoView(nav[i]);
-  pages[i].BringToFront();if(i==1)RefreshEvents();if(i==5)ReadAdvice();
+  if(i==ArenaPage)ArenaRefresh();pages[i].BringToFront();if(i==1)RefreshEvents();if(i==5)ReadAdvice();
  }
  void FocusRow(int id){
   search.Clear();OpenPage(2);var grid=tables["trace"];
@@ -202,7 +202,7 @@ partial class Tray {
   }
   var actions=Tools(96);actions.Dock=DockStyle.None;actions.Width=720;ButtonFor(actions,"Wstrzymaj wpisy w projekcie",()=>Draft(0));ButtonFor(actions,"Symuluj",()=>UpdateData("preview"));ButtonFor(actions,"Wdróż",()=>UpdateData("apply"));ButtonFor(actions,"Cofnij wdrożenie",()=>UpdateData("undo"));stack.Controls.Add(actions);stack.Controls.Add(msg);
   pages[7].Controls.Add(Grid("logs","Wersja/96|UTC/190|Operator/160|Operacja/156|Zakres/100"));pages[7].Controls.Add(Line("Suma uprawnień   •   Bielik 1 i 2   •   GPT-OSS 4 i 8   •   zgłaszanie luk 16   /   ostatnie 30 wersji",48,aqua));
-  care=new Care();pages[13].Controls.Add(care);BuildAlerts();BuildHunter();BuildDemo();
+  care=new Care();pages[13].Controls.Add(care);BuildAlerts();BuildHunter();BuildDemo();BuildArena();
   studio=new Studio();
   studio.Dock=DockStyle.Fill;
   studio.OnPage=idx=>OpenPage(8+idx);

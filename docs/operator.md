@@ -114,3 +114,10 @@ prowadzi do odczytu, Szkic reguły do symulacji. W Porównaniu sprawdź
 Do domyślnych odczytów dodatkowych dołączają WindowsUpdateClient,
 CodeIntegrity, GroupPolicy i dziennik zapory Firewall, o ile istnieją
 i mieszczą się w limicie. Zapisane ustawienia mają pierwszeństwo.
+
+## ARENA WWW 15.2
+
+[Podręcznik eksperymentatora i pomiary](../docs/arena.md).
+W jednym formularzu działa 19 sekcji. Arena utrzymuje odrębne źródło WWW
+dla Alertów, Huntera i Mapy. Nie dodawaj jego wyników do mianownika próby Windows.
+Zachowaj przy aktualizacji katalog arena-local i sprawdź sumy arena152 w manifeście.

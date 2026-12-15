@@ -34,3 +34,10 @@ według przyrostu pokrycia na odczyt. To częściowy katalog i koszt nominalny.
 Testuj CoveragePlan.Check, TraceResult i powtórzony czas w TestIntegrated.
 Zachowaj limit 24 źródeł, zapisane wyłączenia i rozdzielenie próbki od reguły.
 Wersję UI identyfikuje ui_version w manifeście i ui w diagnostyce.
+
+## ARENA WWW 15.2
+
+[Podręcznik eksperymentatora i pomiary](docs/arena.md).
+W jednym formularzu działa 19 sekcji. Arena utrzymuje odrębne źródło WWW
+dla Alertów, Huntera i Mapy. Nie dodawaj jego wyników do mianownika próby Windows.
+Zachowaj przy aktualizacji katalog arena-local i sprawdź sumy arena152 w manifeście.

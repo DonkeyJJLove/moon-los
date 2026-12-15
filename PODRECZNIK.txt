@@ -1,4 +1,32 @@
-MOON ŁOŚ   /   15.1   /   Podręcznik operatora
+MOON ŁOŚ   /   15.2   /   Podręcznik operatora
+
+## ARENA WWW • pierwsza operacja
+
+Wybierz ARENA WWW w grupie Obserwacja. Start WWW uruchamia lokalny serwis zgłoszeń i osobny proces obserwatora. Odczekaj do pięciu sekund albo wybierz Odśwież. Otwórz serwis prowadzi do aplikacji w domyślnej przeglądarce. Nie używaj rzeczywistych danych. Starszy przycisk WWW w Mapie modelu obsługuje wyłącznie stronę diagnostyczną 15.1.
+
+Dodaj zgłoszenie „Wymiana lampy testowej”. Otwórz Historię na stronie, wybierz Następny stan i wyszukaj zgłoszenie. Porównaj stan w katalogu, wpis historii i licznik W toku. Zmiana zapisuje odpowiedź 303, po której przeglądarka zwykle pobiera widok 200. Jedno kliknięcie może więc wywołać kilka operacji. Raport zbiorczy widać nad katalogiem. Pole wyszukiwania filtruje listę, suma w nagłówku obejmuje całą bazę.
+
+Zatrzymaj WWW kończy serwis Areny. Zamknięcie interfejsu kończy też Arenę uruchomioną z tego okna. Ukrycie w zasobniku pozostawia ją aktywną. Nie zatrzymuj głównego monitora w celu wyłączenia Areny. Usługa uruchomiona osobno pozostaje niezależna. Baza zachowuje zgłoszenia i historię po ponownym otwarciu.
+
+## Jak odczytać wynik Areny?
+
+Stan aplikacji pokazuje wiek i identyfikator procesu w szczegółach wpisu. Obserwacja i Zdarzenia pokazują ostatnie 120 operacji. Wybierz wiersz lub naciśnij Enter. Na dole znajdziesz numer operacji, czas UTC, pola dowodowe, poprzednie i następne ID, regułę, wynik oraz opóźnienie zapisu obserwatora. Znak — oznacza brak pomiaru. Nie porównuj ID Areny z numerami okien Windows.
+
+Kanały pokazują dostępne dowody. Cztery dzienniki Windows stanowią osobny kontekst czasowy. Nie przypisuj zdarzenia systemowego do operacji WWW na podstawie bliskości czasów. Świeżość procesu wygasa po sześciu sekundach. Zanim dostępne są trzy wcześniejsze operacje, część ocen pozostaje nierozstrzygnięta. Stary wpis pozostaje historyczny po zatrzymaniu usługi.
+
+W Relacjach porównaj stan zgłoszenia i historię. Niezmienniki i Metaniezmienniki pokazują drogę L0–L8 ostatniej operacji. Z Alertów i Zero-Day Hunter wybierz ARENA WWW. Luki obserwacyjne pokazują zarówno wskazania, jak i niepełne dowody. Przykład kontrolny zachowuje HTTP 200 i 25 ms. Zmiana wyłącznie stanu historii na inny niż stan karty musi dać jedno wskazanie. Wspólna baza nie jest niezależnym źródłem potwierdzenia.
+
+## Porównanie i wycofanie
+
+W Adaptacji wybierz symulację. Zatwierdź wariant podglądu zapisuje wybór i czas. Przywróć poprzedni zapisuje nową wersję odtwarzającą poprzedni wybór. W szczegółach zdarzenia porównaj podgląd z wynikiem E. Historia zawiera ostatnie wybory. Oryginalny zapis pozostaje bez zmian. Wariant -adapt wyłącza próg zależny od wcześniejszej mediany, -cycle kontrolę przejścia, -extra część dowodów bazy, -meta kontrolę kompletności i tempa.
+
+Próba 100 tworzy oddzielny zestaw syntetyczny. Eksperymenty pokazują skróty danych po zamrożeniu. Wyniki zawierają macierz i przedziały Wilsona. F w tym przycisku używa atrap ocen. Aby ocenić rzeczywiste modele, skorzystaj z procedury par w docs/arena.md. Nie sumuj spraw na podstawie liczby żądań.
+
+## Brak danych lub błąd
+
+Sprawdź, czy serwis jest uruchomiony i czy katalog arena-local jest zapisywalny. Gdy oczekujące operacje nie znikają, porównaj liczbę zapisów i najnowsze ID w desk.sqlite oraz proof.sqlite. Oczekujące dotyczą tylko widocznego zakresu. Przy błędzie sumy przywróć razem zgodny plik EXE i cały katalog arena152. Nie kasuj historii, aby usunąć ostrzeżenie. Przywracaj komplet obu baz z tej samej kopii offline. Zachowaj nowsze dane przed przywróceniem.
+
+Pełne pokrycie wymaga potwierdzenia odczytu każdego wymaganego źródła i związku z decyzją. Ten wariant pokazuje częściowe pokrycie, ponieważ zasoby i kontekst Windows pozostają pomocnicze. Wynik zamrożony opisuje zakończenie zapisu, bez oceny skuteczności ochrony.
 
 ## Od czego zacząć?
 
@@ -48,7 +76,7 @@ Jeżeli #44 jest pełne, indeksy kolejne i odstępy wynoszą od ponad 0 do 90 se
 ## Jedna aplikacja
 
 
-Użyj skrótu MOON ŁOŚ. Kolejne uruchomienie przywołuje główne okno. Menu po lewej grupuje 18 sekcji. Ctrl+1 otwiera pulpit, Ctrl+2 alerty, Ctrl+3 mapę modelu. F8 otwiera diagnostykę, F1 podręcznik. F5 odświeża. Przejście do innej sekcji zachowuje projekt w pamięci. Przed zakończeniem zapisz wersję modelu i zastosuj ustawienia wybranych kanałów.
+Użyj skrótu MOON ŁOŚ. Kolejne uruchomienie przywołuje główne okno. Menu po lewej grupuje 19 sekcji. Ctrl+1 otwiera pulpit, Ctrl+2 alerty, Ctrl+3 mapę modelu. F8 otwiera diagnostykę, F1 podręcznik. F5 odświeża. Przejście do innej sekcji zachowuje projekt w pamięci. Przed zakończeniem zapisz wersję modelu i zastosuj ustawienia wybranych kanałów.
 
 Zamknięcie okna krzyżykiem ukrywa je w zasobniku. Dwuklik ikony przywołuje okno. Wstrzymaj kończy odczyt po bieżącej próbie. Uruchom wszystko wznawia pomiar do oryginalnego terminu. Zakończ wszystko zatrzymuje monitor i interfejs. Zamknij tylko ikonę kończy interfejs i pomiar dodatkowy. Monitor i zatwierdzone liczniki Security pozostają aktywne. Systemowe okna uprawnień i Podgląd zdarzeń należą do Windows.
 

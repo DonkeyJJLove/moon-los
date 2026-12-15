@@ -2,11 +2,11 @@
 
 # MOON ŁOŚ · Łowca Odchyleń Systemowych
 
-**Windows x64 · Wydanie 15.1 · Lokalna obserwacja przez 72 godziny**
+**Windows x64 · Wydanie 15.2 · Lokalna obserwacja przez 72 godziny**
 
 Czy w dzienniku Windows rzeczywiście panowała cisza, czy przez kilka minut zabrakło odczytu? ŁOŚ pozwala sprawdzić, co system zarejestrował, kiedy obserwacja się urwała i od którego okna można znów śledzić zdarzenia. W jednym oknie porównasz wskazania reguł i dwóch lokalnych modeli, przejrzysz historię alertu i zapiszesz ustalenia.
 
-[Dla agentów · architektura](agents/README.md) · [Od pierwszego odczytu do zamknięcia sprawy](docs/operator.md) · [Architektura i reguły](docs/architektura.md) · [Podręcznik 18 sekcji](PODRECZNIK.txt) · [Metoda porównania modeli](EVOLUTION.md)
+[Dla agentów · architektura](agents/README.md) · [Od pierwszego odczytu do zamknięcia sprawy](docs/operator.md) · [Architektura i reguły](docs/architektura.md) · [Podręcznik 19 sekcji](PODRECZNIK.txt) · [Metoda porównania modeli](EVOLUTION.md)
 
 ## Co widać w jednym oknie pomiarowym
 
@@ -76,11 +76,19 @@ Gotowość czytnika potwierdza połączenie. W „Kanały 72 h” wybierz Securi
 - Los.cs i Navigation.cs odpowiadają za jedyne okno, cykl życia i menu. Pozostałe moduły interfejsu korzystają z paneli i kontrolek osadzonych w tym oknie.
 - monitor3.py i events.ps1 prowadzą pomiar. gate3.py i scope3.py obsługują wpisy, wersje reguł i symulacje. advice3.py przygotowuje zalecenia.
 - Logic.cs, Map.cs i observe5.py obsługują modelowanie. alarm12.py i health10.py analizują zapisaną historię.
-- Testy Pythona korzystają z lokalnych danych syntetycznych. Na Windows po zapisaniu co najmniej jednego okna można użyć `Start-Process .\dist\MOON-LOS.exe -ArgumentList '--check' -Wait -PassThru`. Kod wyjścia 0 potwierdza test techniczny. Test sprawdza między innymi liczbę okien podczas przejść, 18 sekcji, sześć zakładek diagnostyki i przypięte sumy kontrolne.
+- Testy Pythona korzystają z lokalnych danych syntetycznych. Na Windows po zapisaniu co najmniej jednego okna można użyć `Start-Process .\dist\MOON-LOS.exe -ArgumentList '--check' -Wait -PassThru`. Kod wyjścia 0 potwierdza test techniczny. Test sprawdza między innymi liczbę okien podczas przejść, 19 sekcji, sześć zakładek diagnostyki i przypięte sumy kontrolne.
 - Pliki źródłowe są przechowywane z zakończeniami LF. Przy modyfikacji obserwatorów sprawdź i uaktualnij odpowiednie sumy w Pins3.cs, Alert.cs, Studio.cs i Care.cs przed wydaniem.
 
 Repozytorium zawiera kod, ikonę, testy i dokumentację. Dane operacyjne, lokalne modele, wyniki z hosta, kopie baz i ustawienia pozostają poza repozytorium.
 
+
+
+## ARENA WWW 15.2
+
+[Podręcznik eksperymentatora i pomiary](docs/arena.md).
+W jednym formularzu działa 19 sekcji. Arena utrzymuje odrębne źródło WWW
+dla Alertów, Huntera i Mapy. Nie dodawaj jego wyników do mianownika próby Windows.
+Zachowaj przy aktualizacji katalog arena-local i sprawdź sumy arena152 w manifeście.
 
 ## Obserwacja lokalna w 15.1
 

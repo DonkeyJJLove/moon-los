@@ -1,8 +1,8 @@
 using System.Reflection;
 [assembly: AssemblyTitle("MOON ŁOŚ")]
 [assembly: AssemblyProduct("MOON ŁOŚ")]
-[assembly: AssemblyVersion("15.1.0.0")]
-[assembly: AssemblyFileVersion("15.1.0.0")]
+[assembly: AssemblyVersion("15.2.0.0")]
+[assembly: AssemblyFileVersion("15.2.0.0")]
 
 // The window and runtime diagnostics use the assembly's release, not copied literals.
 static class ReleaseInfo {

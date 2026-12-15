@@ -6,7 +6,7 @@ partial class Tray {
  Care care;
  Label section;
  bool testing;
- readonly string[] labels9={"Pulpit","Dzienniki Windows","Okna obserwacji","Agenci AI","Niezmienniki","Mitygacje","Zakres działań","Historia zasad","Kanały 72 h","Adaptacja","Mapa modelu","Edytor reguł","Porównanie","Diagnostyka","Alerty","Symulacja alertu AI","Podręcznik","Zero-Day Hunter"};
+ readonly string[] labels9={"Pulpit","Dzienniki Windows","Okna obserwacji","Agenci AI","Niezmienniki","Mitygacje","Zakres działań","Historia zasad","Kanały 72 h","Adaptacja","Mapa modelu","Edytor reguł","Porównanie","Diagnostyka","Alerty","Symulacja alertu AI","Podręcznik","Zero-Day Hunter","ARENA WWW"};
  Panel BuildNavigation(){
   var side=new Panel{Dock=DockStyle.Left,Width=231,BackColor=card};
   var brand=new Panel{Dock=DockStyle.Top,Height=88};
@@ -25,7 +25,7 @@ partial class Tray {
    list.Controls.Add(new Label{Text="   "+title,Font=new Font("Segoe UI",8,FontStyle.Bold),ForeColor=Color.FromArgb(137,170,191),Width=190,Height=26,TextAlign=ContentAlignment.MiddleLeft,Margin=new Padding(0,5,0,0)});
    foreach(int i in ids)list.Controls.Add(nav[i]);
   };
-  group("OBSERWACJA",new[]{0,14,17,1,2,8,9});
+  group("OBSERWACJA",new[]{0,14,17,18,1,2,8,9});
   group("AGENCI I ZASADY",new[]{3,5,6,7});
   group("MODELOWANIE",new[]{4,10,11,12,15});
   group("SYSTEM",new[]{13,16});

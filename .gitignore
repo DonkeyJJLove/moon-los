@@ -14,3 +14,4 @@ model-local/
 validation/
 STOP
 check*.txt
+arena-local/
