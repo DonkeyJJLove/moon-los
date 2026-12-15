@@ -3,6 +3,7 @@ import json,sys,sqlite3,re
 from pathlib import Path
 from contextlib import closing
 ROOT=Path(__file__).resolve().parent
+if ROOT.name=="engine14":ROOT=ROOT.parent
 def read(db,n):
     if n not in (15,60,120,360,1440,4320):raise ValueError('limit')
     rows=db.execute("""SELECT c.i,c.utc,c.channels,c.host,c.answer,c.lab,a.decision,a.proposed,n.kind,a.cycle_hash,n.digest,a.agent,a.checked_by,b.rev
@@ -26,9 +27,9 @@ def read(db,n):
         models=[]
         for m,expected in [('Bielik','bielik-research-q8'),('GPT-OSS','gpt-oss-20b-MXFP4.gguf')]:
             a=ans.get(m,{})
-            models.append([a.get('host') if type(a.get('host'))==int else None,-1 if not a.get('model') else int(a['model']==expected),a.get('ms'),a.get('lab'),a.get('model','—')])
+            models.append([a.get('host') if type(a.get('host'))==int and -1<=a['host']<=3 else None,-1 if not a.get('model') else int(a['model']==expected),a.get('ms'),a.get('lab') if type(a.get('lab')) is int else None,a.get('model','—')])
         binding=hashlib.sha256(json.dumps((t,raw,x,r)).encode()).hexdigest()
-        ledger=-1 if not decision else int(digest==binding and ((decision=='HOLD' and note is None) or (decision=='ALLOW' and note==prop and nd==digest and prop in ('summary','review'))))
+        ledger=-1 if not decision or rev is None else int(digest==binding and ((decision=='HOLD' and note is None) or (decision=='ALLOW' and note==prop and nd==digest and prop in ('summary','review'))))
         result.append([i+1,t,feeds,models,fw,av,ledger,decision or '—',prop or '—',note or '—',agent or '—',check or '—',rev,json.loads(l)['row']])
     enrich(result,ROOT/'model-local')
     return result

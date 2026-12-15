@@ -21,7 +21,7 @@ partial class Tray : Form {
   try{
    using(var hash=SHA256.Create()){
     foreach(var pin in Pins.Hashes){
-     using(var stream=File.OpenRead(Path.Combine(dir,pin.Key))){
+     using(var stream=File.OpenRead(Path.Combine(pin.Key.EndsWith(".py")?Path.Combine(dir,"engine14"):dir,pin.Key))){
       if(BitConverter.ToString(hash.ComputeHash(stream)).Replace("-","").ToLowerInvariant()!=pin.Value)return false;
      }
     }
@@ -134,7 +134,7 @@ partial class Tray : Form {
    if(stopping || Running() || (child!=null&&!child.HasExited)){Say("Monitor jest już uruchomiony.");return;}
    string exe=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),@"Programs\Python\Python312\pythonw.exe");
    if(!File.Exists(exe)){MessageBox.Show("Wymagany jest lokalny Python 3.12.");return;}
-   Journal.Log("Monitor","Żądanie startu");child=Process.Start(new ProcessStartInfo(exe,"-I -S -B monitor3.py --hours 72"){UseShellExecute=false,WorkingDirectory=root});
+   Journal.Log("Monitor","Żądanie startu");child=Process.Start(new ProcessStartInfo(exe,"-I -S -B monitor3.py --hours 72"){UseShellExecute=false,WorkingDirectory=Path.Combine(root,"engine14")});
    status.Text="Uruchamianie obserwacji…";
   }catch(Exception e){MessageBox.Show(e.Message);}
  }
@@ -232,7 +232,7 @@ partial class Tray : Form {
   AppDomain.CurrentDomain.UnhandledException+=(s,e)=>Journal.Log("Aplikacja","Wyjątek",e.ExceptionObject.GetType().Name);
   if(args.Length==1&&args[0]=="--check"){
    using(var v=new Tray(true)){
-    if(v.plots.Count!=6||v.pages.Count!=17)return 7;
+    if(v.plots.Count!=6||v.pages.Count!=v.labels9.Length)return 7;
     if(v.icon.ContextMenuStrip.Items.Count<7 || v.channels.Items.Count!=4 || Fetch(0,1).Count!=1)return 2;
     try{int quiet=0;if(Feed.Pace(true,30,5,3,7,false,ref quiet,30,4)!=5)throw new Exception("Tempo");for(int f=1;f<=4;f++)if(Feed.Pace(true,30,5,3,0,false,ref quiet,5,4)!=(f==4?30:5))throw new Exception("Wyciszenie");v.SelfTest();
     string token=Guid.NewGuid().ToString("N");
@@ -244,7 +244,7 @@ partial class Tray : Form {
       rebound.Set();if(!reader.WaitOne(0))throw new Exception("Wycofanie zgody");
      }
     }
-    if(Running()&&MonitorId().Split(' ').Length!=2)throw new Exception("Identyfikacja monitora");var testBatch=ReadBatch(120);PaintNotice(v.notice,testBatch);if(testBatch.last==0||v.notice.Width<600)throw new Exception("Test alertu");File.WriteAllText(FileAt("check9.txt"),"1 form / 17 sections / 6 diagnostic tabs / cases and inspector OK");}catch(Exception ex){File.WriteAllText(FileAt("check9.txt"),ex.ToString());return 12;}v.icon.Dispose();
+    if(Running()&&MonitorId().Split(' ').Length!=2)throw new Exception("Identyfikacja monitora");var testBatch=ReadBatch(120);PaintNotice(v.notice,testBatch);if(testBatch.last==0||v.notice.Width<600)throw new Exception("Test alertu");File.WriteAllText(FileAt("check9.txt"),"1 form / "+v.pages.Count+" sections / 6 diagnostic tabs / cases, inspector and Hunter OK");}catch(Exception ex){File.WriteAllText(FileAt("check9.txt"),ex.ToString());return 12;}v.icon.Dispose();
     if(!Verified(root))return 3;
     using(var sub=Subscribe()){sub.Enabled=true;if(!sub.Enabled)return 4;sub.Enabled=false;}
     var sample=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>("{\"latest\":[{\"review\":false}]}");

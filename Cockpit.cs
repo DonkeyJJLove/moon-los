@@ -105,7 +105,7 @@ partial class Tray {
   }
   section.Text=nav[i].Text.Trim();
   if(i==13||i==16){if(care.Parent!=pages[i])pages[i].Controls.Add(care);if(!testing)care.Go(i==16?4:0);}
-  if(i==14)DisplayAlerts();((FlowLayoutPanel)nav[i].Parent).ScrollControlIntoView(nav[i]);
+  if(i==14)DisplayAlerts();if(i==HunterPage){if(rangeOnLeave>=0){period.SelectedIndex=rangeOnLeave;rangeOnLeave=-1;}RenderHunter();}((FlowLayoutPanel)nav[i].Parent).ScrollControlIntoView(nav[i]);
   pages[i].BringToFront();if(i==1)RefreshEvents();if(i==5)ReadAdvice();
  }
  void FocusRow(int id){
@@ -130,7 +130,7 @@ partial class Tray {
  D Query(string cmd,int rev,int mask,int limit){
   if(!Verified(root))throw new Exception("Pliki aplikacji nie przeszły kontroli SHA-256.");
   string exe=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),@"Programs\Python\Python312\python.exe");
-  using(var p=Process.Start(new ProcessStartInfo(exe,"-I -S -B scope3.py "+cmd+" "+rev+" "+mask+" "+limit){UseShellExecute=false,WorkingDirectory=root,CreateNoWindow=true,RedirectStandardOutput=true})){
+  using(var p=Process.Start(new ProcessStartInfo(exe,"-I -S -B scope3.py "+cmd+" "+rev+" "+mask+" "+limit){UseShellExecute=false,WorkingDirectory=Path.Combine(root,"engine14"),CreateNoWindow=true,RedirectStandardOutput=true})){
    var read=p.StandardOutput.ReadToEndAsync();
    if(!p.WaitForExit(20000)||p.ExitCode!=0)throw new Exception("Nie potwierdzono operacji. Odśwież stan i sprawdź wersję zasad.");
    return new JavaScriptSerializer{MaxJsonLength=48000000}.Deserialize<D>(read.Result);
@@ -162,7 +162,7 @@ partial class Tray {
   finally{busy=false;}
  }
  void Build(){
-  Text="MOON ŁOŚ   •   Centrum obserwacji i modelowania   •   13";Icon=new Icon(FileAt("Los.ico"),32,32);Font=new Font("Segoe UI",10);Size=new Size(1420,910);MinimumSize=new Size(1150,760);StartPosition=FormStartPosition.CenterScreen;BackColor=bg;ForeColor=fg;
+  Text="MOON ŁOŚ   •   Centrum obserwacji i modelowania   •   14";Icon=new Icon(FileAt("Los.ico"),32,32);Font=new Font("Segoe UI",10);Size=new Size(1420,910);MinimumSize=new Size(1150,760);StartPosition=FormStartPosition.CenterScreen;BackColor=bg;ForeColor=fg;
   var side=BuildNavigation();
   var body=new Panel{Dock=DockStyle.Fill,Padding=new Padding(18,8,18,8)};Controls.Add(body);Controls.Add(side);var workspace=new Panel{Dock=DockStyle.Fill};body.Controls.Add(workspace);workspace.Controls.Add(main);workspace.Controls.Add(drawer);
   var bar=Tools(48);period.Items.AddRange(new string[]{"15 okien","60 okien","120 okien","360 okien","1440 okien","4320 okien"});period.SelectedIndex=2;period.SelectedIndexChanged+=(s,e)=>UpdateData("view");bar.Controls.Add(period);
@@ -202,7 +202,7 @@ partial class Tray {
   }
   var actions=Tools(96);actions.Dock=DockStyle.None;actions.Width=720;ButtonFor(actions,"Wstrzymaj wpisy w projekcie",()=>Draft(0));ButtonFor(actions,"Symuluj",()=>UpdateData("preview"));ButtonFor(actions,"Wdróż",()=>UpdateData("apply"));ButtonFor(actions,"Cofnij wdrożenie",()=>UpdateData("undo"));stack.Controls.Add(actions);stack.Controls.Add(msg);
   pages[7].Controls.Add(Grid("logs","Wersja/96|UTC/190|Operator/160|Operacja/156|Zakres/100"));pages[7].Controls.Add(Line("Suma uprawnień   •   Bielik 1 i 2   •   GPT-OSS 4 i 8   •   zgłaszanie luk 16   /   ostatnie 30 wersji",48,aqua));
-  care=new Care();pages[13].Controls.Add(care);BuildAlerts();BuildDemo();
+  care=new Care();pages[13].Controls.Add(care);BuildAlerts();BuildHunter();BuildDemo();
   studio=new Studio();
   studio.Dock=DockStyle.Fill;
   studio.OnPage=idx=>OpenPage(8+idx);

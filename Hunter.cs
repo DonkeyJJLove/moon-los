@@ -1,0 +1,248 @@
+using System;
+using System.Drawing;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows.Forms;
+
+class Observation {
+ public int number{get;set;} public string time{get;set;} public bool broken{get;set;}
+ public int?[] counts{get;set;} public int[] before{get;set;} public int prior{get;set;}
+ public int[] backlog{get;set;} public int[] denied{get;set;} public int?[] votes{get;set;}
+ public bool unbound{get;set;}
+ public bool Full {get{return counts.All(x=>x.HasValue);}}
+}
+class AuditTotals {
+ public int[] valid{get;set;} public int[] match{get;set;} public int[] lab{get;set;}
+ public int relations{get;set;} public int verified{get;set;} public int agree{get;set;} public int review{get;set;}
+ public int missing{get;set;} public int unbound{get;set;} public int allow{get;set;}
+ public int hold{get;set;} public int notes{get;set;} public int expected{get;set;}
+}
+partial class Studio {
+ public void OpenSource(int j,int no){
+  Page(0);source.SelectedIndex=j;ShowChannels();
+  foreach(ListViewItem it in history.Items)if(it.Text==no.ToString()){it.Selected=true;it.EnsureVisible();history.Focus();return;}
+  channelSummary.Text="Okno #"+no+" poza zakresem. Poszerz zakres i odśwież.";
+ }
+}
+partial class Tray {
+ const int HunterPage=17;
+ readonly string[] channelNames={"System","Application","Defender","Security"};
+ ListView queue;
+ Label hStatus,hSelection;
+ TabControl insights=new TabControl{Dock=DockStyle.Fill};
+ TextBox change=Box(),proofBox=Box(),opinion=Box(),effect=Box(),trail=Box(),auditBox=Box(),baseBox=Box();
+ ComboBox hSource=Pick(),hQuality=Pick(),hState=Pick();
+ static ComboBox Pick(){return new ComboBox{Width=158,DropDownStyle=ComboBoxStyle.DropDownList};}
+ Panel scrollTime=new Panel{Height=73,Dock=DockStyle.Top,AutoScroll=true};
+ Panel strip=new Panel{Height=53,BackColor=Notice.ink,Cursor=Cursors.Hand};
+ Label stripText;
+ string focusKey="",focusRun="";
+ int focusNumber,rangeOnLeave=-1;
+ bool paintingHunter;
+ List<Observation> reference,previousReference,preview;
+ string referenceRun;
+ bool pausedReference;
+ Dictionary<int,Observation> index=new Dictionary<int,Observation>();
+ List<Signal> cases=new List<Signal>();
+ Signal selectedSignal;
+ Observation selectedPoint;
+ void BuildHunter(){
+  var host=pages[HunterPage];
+  var split=new SplitContainer{Width=1180,Dock=DockStyle.Fill,SplitterDistance=425,SplitterWidth=7,BackColor=Notice.ink};
+  host.Controls.Add(split);
+  queue=new ListView{View=View.Details,FullRowSelect=true,HideSelection=false,MultiSelect=false,BackColor=card,ForeColor=fg,Dock=DockStyle.Fill,Cursor=Cursors.Hand,BorderStyle=BorderStyle.None};
+  queue.Columns.Add("Okno",68);queue.Columns.Add("Stan",116);queue.Columns.Add("Wskazanie",345);
+  split.Panel1.Controls.Add(queue);
+  split.Panel2.Controls.Add(insights);
+  string[] names={"Co się zmieniło","Dowody i braki","Hipotezy modeli","Skutki","Historia","Miary","Wzorzec"};
+  int k=0;
+  insights.Multiline=true;
+  foreach(var box in new[]{change,proofBox,opinion,effect,trail,auditBox,baseBox}){
+   var tab=new TabPage(names[k++]){BackColor=card,Padding=new Padding(10)};
+   tab.Controls.Add(box);insights.TabPages.Add(tab);
+  }
+  var controls=Tools(78);insights.TabPages[6].Controls.Add(controls);
+  ButtonFor(controls,"Podgląd 20",PreviewBase);
+  ButtonFor(controls,"Zatwierdź",()=>{if(preview!=null&&CanUse(preview)){previousReference=reference;reference=preview;preview=null;pausedReference=false;}DescribeBase();});
+  ButtonFor(controls,"Wstrzymaj / wznów",()=>{pausedReference=!pausedReference;DescribeBase();});
+  ButtonFor(controls,"Przywróć",()=>{reference=previousReference;previousReference=null;preview=null;pausedReference=false;DescribeBase();});
+  hSelection=Line("",34,aqua);split.Panel2.Controls.Add(hSelection);
+  var actions=Tools(46);host.Controls.Add(actions);
+  ButtonFor(actions,"Sprawa i notatka",OpenHunterCase);
+  ButtonFor(actions,"Pokaż okno",()=>{if(selectedPoint!=null){rangeOnLeave=period.SelectedIndex;ShowSample(focusNumber);}});
+  ButtonFor(actions,"Mapa relacji",()=>{if(selectedPoint!=null){rangeOnLeave=period.SelectedIndex;studio.Locate(focusNumber.ToString());}});
+  ButtonFor(actions,"Kanał",()=>{
+   if(selectedPoint==null)return;
+   int j=hSource.SelectedIndex-1;
+   if(j<0&&selectedSignal!=null&&selectedSignal.sources.Length==1)j=selectedSignal.sources[0];
+   if(j<0){hSource.Focus();Say("Wybierz kanał z listy źródeł.");return;}
+   rangeOnLeave=period.SelectedIndex;studio.OpenSource(j,focusNumber);
+  });
+  ButtonFor(actions,"Odśwież",RefreshNotices);
+  var filters=Tools(42);host.Controls.Add(filters);
+  hSource.Items.Add("Wszystkie źródła");hSource.Items.AddRange(channelNames);
+  hQuality.Items.AddRange(new[]{"Całość","Pełny odczyt","Luka","Baza poniżej 20","Bez rewizji"});
+  hState.Items.Add("Każdy stan");hState.Items.AddRange(outcome.Items.Cast<object>().ToArray());
+  foreach(var box in new[]{hSource,hQuality,hState}){
+   box.SelectedIndex=0;filters.Controls.Add(box);
+   box.SelectedIndexChanged+=(s,e)=>{focusKey="";focusNumber=0;RenderHunter();};
+  }
+  stripText=Line("Oś czasu",26,fg,9);host.Controls.Add(stripText);host.Controls.Add(scrollTime);scrollTime.Controls.Add(strip);scrollTime.SizeChanged+=(s,e)=>FitStrip();
+  hStatus=Line("Niewyjaśnione zachowania",44,aqua,11);host.Controls.Add(hStatus);
+  strip.Paint+=(s,e)=>DrawStrip(e.Graphics);
+  strip.MouseMove+=(s,e)=>{var p=At(e.X);if(p!=null)stripText.Text="#"+p.number+"   "+p.time+"   •   "+Counts(p)+"    |    Kliknij, aby zbadać okno";};
+  strip.MouseClick+=(s,e)=>{var p=At(e.X);if(p!=null)PickPoint(p);};
+  queue.SelectedIndexChanged+=(s,e)=>{if(!paintingHunter&&queue.SelectedItems.Count==1)SelectSignal((Signal)queue.SelectedItems[0].Tag);};
+  queue.MouseClick+=(s,e)=>{var it=queue.GetItemAt(e.X,e.Y);if(it!=null){SelectSignal((Signal)it.Tag);insights.SelectedIndex=0;}};
+  queue.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Enter&&queue.SelectedItems.Count==1){SelectSignal((Signal)queue.SelectedItems[0].Tag);insights.SelectedIndex=0;change.Focus();e.SuppressKeyPress=true;}};
+ }
+ static IEnumerable<Signal> AllCases(Batch b){return b.items.Concat(b.extra??new List<Signal>());}
+ string Counts(Observation p){
+  return string.Join("  ·  ",channelNames.Select((n,j)=>n+" "+(p.counts[j].HasValue?p.counts[j].ToString():"brak")));
+ }
+ HashSet<int> marks=new HashSet<int>();
+ Observation At(int x){
+  if(batch==null||batch.points==null||batch.points.Count==0)return null;
+  return batch.points[Math.Min(batch.points.Count-1,Math.Max(0,x)*batch.points.Count/Math.Max(1,strip.Width))];
+ }
+ void FitStrip(){
+  int n=batch==null||batch.points==null?0:batch.points.Count;
+  int width=Math.Max(scrollTime.ClientSize.Width,5*n);
+  if(width!=strip.Width){
+   strip.Width=width;
+   if(n>0)scrollTime.AutoScrollPosition=new Point(Math.Max(0,width-scrollTime.ClientSize.Width),0);
+   strip.Invalidate();
+  }
+ }
+ void DrawStrip(Graphics g){
+  if(batch==null||batch.points==null||batch.points.Count==0)return;
+  var pts=batch.points;int n=pts.Count;
+  for(int j=0;j<n;j++){
+   var p=pts[j];int x=(j*strip.Width+n-1)/n,w=Math.Max(1,((j+1)*strip.Width+n-1)/n-x);
+   int h=marks.Contains(p.number)?33:9;
+   g.FillRectangle(!p.Full?Brushes.Orange:marks.Contains(p.number)?Brushes.CornflowerBlue:Brushes.Turquoise,x,42-h,w,h);
+   if(p.broken)g.DrawLine(Pens.Red,x,0,x,44);
+   if(p.number==focusNumber)g.FillRectangle(Brushes.White,x,45,Math.Max(3,w),4);
+  }
+ }
+ bool Includes(Signal s){
+  var p=index[s.number];
+  if(hSource.SelectedIndex>0&&!s.sources.Contains(hSource.SelectedIndex-1))return false;
+  if(hState.SelectedIndex>0&&hState.Text!=s.state)return false;
+  switch(hQuality.SelectedIndex){case 1:return p.Full;case 2:return !p.Full;case 3:return p.prior<20;case 4:return p.unbound;}
+  return true;
+ }
+ void RenderHunter(){
+  paintingHunter=true;queue.BeginUpdate();queue.Items.Clear();queue.Groups.Clear();
+  try{
+   index.Clear();cases.Clear();marks.Clear();selectedSignal=null;selectedPoint=null;
+   foreach(var box in new[]{change,proofBox,opinion,effect,trail,auditBox,baseBox})box.Clear();
+   hSelection.Text="";stripText.Text="Pomarańczowy • luka     Czerwony • przerwa     Niebieski • wskazanie     Turkus • pełny odczyt     Kliknij przedział";
+   if(batch==null||batch.points==null||batch.points.Count==0){hStatus.Text="Niewyjaśnione zachowania    /    Brak pomiaru";return;}
+   if(focusRun!=batch.run){focusKey="";focusNumber=0;focusRun=batch.run;reference=previousReference=preview=null;referenceRun=focusRun;pausedReference=false;}
+   var points=batch.points;index=points.ToDictionary(x=>x.number);
+   cases=AllCases(batch).OrderByDescending(x=>x.number).ToList();
+   foreach(var s in cases){s.id=CaseKey(batch.run,s);s.state=LastState(s.id);marks.Add(s.number);}
+   var age=(int)(DateTime.UtcNow-DateTime.Parse(batch.time).ToUniversalTime()).TotalSeconds;
+   int full=points.Count(p=>p.Full);
+   hStatus.Text="Niewyjaśnione zachowania    /    #"+points[0].number+" – "+batch.last+"    •    pełne "+full+"/"+points.Count+"    •    "+(age<0?"błąd zegara":age+" s temu")+"    •    baza "+batch.training+"/20";
+   var visible=cases.Where(Includes).ToList();
+   ListViewItem match=null;
+   foreach(var group in visible.GroupBy(s=>s.key)){
+    var g=new ListViewGroup(group.First().title.Split('/')[0]+"   × "+group.Count());queue.Groups.Add(g);
+    foreach(var s in group){
+     var it=new ListViewItem(new[]{"#"+s.number,s.state,s.title}){Tag=s,Group=g,ForeColor=s.rank>1?gold:fg};
+     queue.Items.Add(it);if(s.id==focusKey)match=it;
+    }
+   }
+   if(match==null&&focusNumber==0&&queue.Items.Count>0)match=queue.Items[0];
+   if(match!=null){match.Selected=true;match.EnsureVisible();SelectSignal((Signal)match.Tag);}
+   else if(focusNumber!=0&&index.ContainsKey(focusNumber)&&focusKey=="")DescribePoint(index[focusNumber],null);
+   else {hSelection.Text=visible.Count==0?"Brak spraw w filtrze":"Poprzednia sprawa poza zakresem";change.Text=batch.training<20?"Brak podstawy porównania • "+batch.training+"/20. Kliknij oś czasu.":"Kliknij oś czasu lub wybierz sprawę.";}
+   var a=batch.totals;
+   if(visible.Count==0&&focusNumber==0)change.Text+="\r\n\r\n"+Counts(points.Last())+"\r\nWybierz kartę Miary lub kliknij pomiar na osi czasu.";
+
+   auditBox.Text="Zakres od "+points.First().time+" do "+batch.time+"\r\nPełne "+full+" / wykonane w widoku "+points.Count+" / nominalnie od startu "+a.expected+
+    "\r\nOkna do oceny "+a.review+" • sygnały Alertów "+batch.items.Count+" • relacje "+a.relations+" (w tym osobne "+batch.extra.Count+")"+
+    "\r\nSprawy w zakresie "+cases.Count+" • z wpisem "+cases.Count(s=>entries.ContainsKey(s.id))+" • wpisy "+cases.Where(s=>entries.ContainsKey(s.id)).Sum(s=>entries[s.id].Count)+
+    "\r\n\r\nBielik / GPT-OSS   •   ważne "+string.Join(" / ",a.valid)+"   •   zgodne z regułą "+string.Join(" / ",a.match)+"   •   próby kontrolne "+string.Join(" / ",a.lab)+
+    "\r\nPary zgodne "+a.agree+" • ważne z oboma ID "+a.verified+
+    "\r\nALLOW "+a.allow+" • HOLD "+a.hold+" • brak decyzji "+a.missing+" • zgodne wpisy "+a.notes+" • nieustalona wersja zasad "+a.unbound+
+    "\r\nDo kontroli • "+string.Join(", ",points.Where(p=>p.unbound).Select(p=>"#"+p.number))+
+    "\r\n\r\n"+string.Join("\r\n",channelNames.Select((n,j)=>n+" • pełne "+points.Count(p=>p.counts[j].HasValue)+" • odmowy "+points.Count(p=>p.denied.Contains(j))+" • zera "+points.Count(p=>p.counts[j]==0)));
+  }finally{queue.EndUpdate();paintingHunter=false;FitStrip();strip.Invalidate();}
+ }
+ void SelectSignal(Signal x){DescribePoint(index[x.number],x);}
+ void PickPoint(Observation p){
+  foreach(ListViewItem it in queue.Items)if(((Signal)it.Tag).number==p.number){it.Selected=true;it.EnsureVisible();SelectSignal((Signal)it.Tag);insights.SelectedIndex=0;return;}
+  queue.SelectedItems.Clear();DescribePoint(p,null);insights.SelectedIndex=0;
+ }
+ void DescribePoint(Observation p,Signal x){
+  focusNumber=p.number;focusKey=x==null?"":x.id;selectedPoint=p;selectedSignal=x;
+  hSelection.Text="#"+p.number+"   •   "+(x==null?"Pomiar":x.Level()+"   •   "+x.state);
+  change.Text=(x==null?"Pomiar bez wybranej sprawy":x.title+"\r\n"+x.details)+"\r\n\r\n"+Counts(p)+
+   "\r\n"+(p.prior<20?"Brak podstawy porównania dla pełnego wzorca • ":"Wzorzec R1 • ")+p.prior+"/20 wcześniejszych pełnych okien."+
+   "\r\nOkna z aktywnością: "+string.Join("  ·  ",channelNames.Select((n,j)=>n+" "+p.before[j]))+
+   "\r\n\r\n"+(p.broken?"Przerwa czasowa. ":"")+(p.backlog.Length>0?"Kolejka. Czas wystąpienia nieustalony. ":"")+(x==null?"":x.recovery+"\r\n"+x.step);
+  proofBox.Text="R1   •   interfejs 14   •   wersja historycznego obserwatora nieustalona\r\n"+p.time+"   •   "+(p.Full?"pełne kanały":"niepełne kanały")+"\r\n"+(p.unbound?"Wersja zasad nieustalona. Do kontroli.\r\n":"")+
+   (x==null?Counts(p):x.facts)+"\r\n\r\nSąsiednie okna w zakresie\r\n"+string.Join("\r\n",batch.points.Where(y=>Math.Abs(y.number-p.number)<=3).Select(y=>"#"+y.number+"  "+Counts(y)));
+  opinion.Text="−1 luka  •  0 bez wskazań  •  1 błąd  •  2 krytyczne  •  3 Defender\r\nOceny okna   •   Bielik / GPT-OSS   "+string.Join(" / ",p.votes.Select(v=>v.HasValue?v.ToString():"brak"))+
+   (p.votes.All(v=>v.HasValue)&&p.votes[0]!=p.votes[1]?"   •   rozbieżność":"")+
+   "\r\nOceny hipotezy obu modeli niedostępne. Te same liczniki mają wspólne źródło.\r\n\r\nPytanie do niezależnej oceny\r\nCo się zmieniło? Podaj ID dowodów, alternatywne wyjaśnienie, obserwację obalającą wniosek oraz najprostszy sposób sprawdzenia na dostępnych danych. Czego nie da się ustalić?";
+  effect.Text=(x==null?"Skutek nieustalony.":x.impact)+"\r\n\r\nAlternatywa: planowa zmiana aktywności, wznowienie odczytu lub zmiana rytmu. Sprawdź dziennik pracy i czasy źródłowe. Powtórzenie przy ciągłym odczycie osłabia wyjaśnienie samą przerwą.\r\n\r\nBrak podstaw do ustalenia kolejności wewnątrz okna, sprawcy lub szkody.";
+  trail.Text=x==null?"Wybierz sprawę.":entries.ContainsKey(x.id)?string.Join("\r\n",entries[x.id].Select(r=>r.utc+"   "+r.state+"\r\n"+r.text)):"Brak wpisów. Użyj przycisku Sprawa i notatka.";
+  DescribeBase();strip.Invalidate();
+ }
+ void OpenHunterCase(){
+  if(selectedSignal==null){Say("Wybierz wskazanie z listy.");return;}
+  rangeOnLeave=period.SelectedIndex;Remember();ClearFilter();chosen=selectedSignal;OpenPage(14);
+  if(chosen!=null&&chosen.id==focusKey){cardTabs.SelectedIndex=2;noteInput.Focus();}
+ }
+ bool CanUse(List<Observation> rows){
+  return batch!=null&&referenceRun==batch.run&&rows.Count==20&&rows.All(p=>p.Full&&index.ContainsKey(p.number)&&p.number<focusNumber&&!marks.Contains(p.number))&&rows.Zip(rows.Skip(1),(a,b)=>a.number+1==b.number&&!b.broken).All(x=>x);
+ }
+ void PreviewBase(){
+  if(selectedPoint==null)return;
+  preview=batch.points.Where(p=>p.number<focusNumber).Reverse().Take(20).Reverse().ToList();DescribeBase();
+ }
+ void DescribeBase(){
+  baseBox.Text="R1 • porównanie historyczne, bez uczenia. Podgląd operatora dotyczy tylko tej sesji i nie zmienia sygnałów. Wymaga 20 wcześniejszych kolejnych pełnych okien bez wskazań.\r\n";
+  if(preview!=null)baseBox.Text+=CanUse(preview)?Contrast(preview,"Projekt"):"Brak podstawy porównania dla projektu.\r\n";
+  if(reference!=null&&selectedPoint!=null)baseBox.Text+=pausedReference?"Porównanie wstrzymane.":reference.Last().number>=focusNumber?"Wzorzec późniejszy od wyboru.":Contrast(reference,"Zatwierdzony");
+ }
+ string Contrast(List<Observation> rows,string title){
+  return title+" #"+rows.First().number+"–"+rows.Last().number+" • średnia / wybór\r\n"+string.Join("\r\n",channelNames.Select((n,j)=>n+"  "+rows.Average(p=>p.counts[j].Value).ToString("F1")+" / "+(selectedPoint.counts[j].HasValue?selectedPoint.counts[j].ToString():"brak")))+"\r\n";
+ }
+}
+partial class Tray {
+ void CheckHunter(Batch measured){
+  if(!testing)throw new InvalidOperationException();
+  batch=measured;OpenPage(HunterPage);PerformLayout();
+  if(batch.points.Count==0||queue.Items.Count!=AllCases(batch).Count()||auditBox.Text.Length<50||strip.Width<200)throw new Exception("Hunter measurement");
+  if(At(strip.Width-1).number!=batch.last||At(0).number!=batch.points.First().number)throw new Exception("Timeline endpoints");
+  PickPoint(batch.points.Last());
+  if(focusNumber!=batch.last||selectedPoint==null)throw new Exception("Timeline");
+  batch=new Batch{points=new List<Observation>(),run="sample",items=new List<Signal>()};RenderHunter();
+  if(queue.Items.Count!=0||selectedPoint!=null||!hStatus.Text.Contains("Brak pomiaru"))throw new Exception("Empty view");
+  var sample=new Signal{key="gap",rank=1,number=21,title="Test",time=DateTime.UtcNow.ToString("o"),sources=new[]{3},facts="Test",details="Test",step="Test"};
+  var pts=Enumerable.Range(1,21).Select(n=>new Observation{number=n,time=DateTime.UtcNow.AddMinutes(n-21).ToString("o"),counts=new int?[]{1,0,0,n==21?(int?)null:0},prior=n-1,before=new[]{n-1,0,0,0},denied=new int[0],votes=new int?[]{null,-1},backlog=new int[0]}).ToList();
+  batch=new Batch{run="sample",points=pts,last=21,time=sample.time,items=new List<Signal>{sample},extra=new List<Signal>(),totals=new AuditTotals{valid=new int[2],lab=new int[2],match=new int[2]}};
+  RenderHunter();PerformLayout();
+  if(queue.Items.Count!=1||queue.SelectedItems.Count!=1||focusNumber!=21)throw new Exception("Select Hunter row");
+  var bounds=queue.Items[0].Bounds;
+  insights.SelectedIndex=3;
+  typeof(Control).GetMethod("OnMouseClick",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).Invoke(queue,new object[]{new MouseEventArgs(MouseButtons.Left,1,bounds.Left+6,bounds.Top+4,0)});
+  if(insights.SelectedIndex!=0)throw new Exception("Hunter click");
+  insights.SelectedIndex=1;
+  typeof(Control).GetMethod("OnKeyDown",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).Invoke(queue,new object[]{new KeyEventArgs(Keys.Enter)});
+  if(insights.SelectedIndex!=0)throw new Exception("Hunter Enter");
+  PreviewBase();if(!CanUse(preview))throw new Exception("Earlier baseline");
+  hSource.SelectedIndex=1;if(queue.Items.Count!=0)throw new Exception("Source filter");
+  hSource.SelectedIndex=4;hQuality.SelectedIndex=2;OpenHunterCase();
+  if(current!=14||chosen!=sample||cardTabs.SelectedIndex!=2)throw new Exception("Trace to case");
+  noteInput.Text="draft 14";OpenPage(HunterPage);OpenHunterCase();
+  if(noteInput.Text!="draft 14"||hQuality.SelectedIndex!=2||chosen!=sample)throw new Exception("Lost draft");
+  noteInput.Clear();Remember();hSource.SelectedIndex=0;hQuality.SelectedIndex=0;
+  OpenPage(0);
+ }
+}

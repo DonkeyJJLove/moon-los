@@ -1,10 +1,11 @@
 """Read-only, deterministic triage. No subjects or raw event messages."""
 import datetime as dt
-import sqlite3,json,sys,re,hashlib
+import math,sqlite3,json,sys,re,hashlib
 from pathlib import Path
 from statistics import median
 from contextlib import closing
 ROOT=Path(__file__).resolve().parent
+if ROOT.name=="engine14":ROOT=ROOT.parent
 NAMES=('System','Application','Defender','Security')
 def complete(c):
     return c['ok'] and not c['gap'] and not c['more']
@@ -22,9 +23,9 @@ def facts(channels,agents,decision,prop,note,agent,rev):
     labels={-1:'luka',0:'bez wskazań',1:'błąd',2:'krytyczne',3:'Defender'}
     for m in ['Bielik','GPT-OSS']:
         v=agents.get(m) or {}
-        rows.append(m+'   •   '+labels.get(v.get('host'),'brak oceny')+'   •   '+str(v.get('ms','—'))+' ms')
+        rows.append(m+'   •   '+labels.get(v.get('host'),'brak oceny') if type(v.get('host')) is int else 'brak oceny'+'   •   '+str(v.get('ms','—'))+' ms')
     rows.extend(['','Rejestr aplikacji   •   '+str(decision or 'brak decyzji'),
-                 'Autor   '+str(agent or '—')+'    Wniosek   '+str(prop or '—')+'    Wpis   '+str(note or '—')+'    Polityka   '+str(rev if rev is not None else '—'),
+                 'Autor   '+str(agent or '—')+'    Wniosek   '+str(prop or '—')+'    Wpis   '+str(note or '—')+'    Polityka   '+str(rev if rev is not None else 'nieustalona • kontrola' if decision else 'brak decyzji'),
                  'Decyzja dotyczy tylko rejestru. Modele oceniają okno według innej reguły niż wykrywanie odchyleń.',
                  'Archiwum zawiera grupy zdarzeń. Nie zawiera pełnych opisów ani tożsamości sprawcy.'])
     return '\r\n'.join(rows)
@@ -90,25 +91,103 @@ def recovery_text(states,number,indices):
         lines.append(gap+'\r\n'+check)
     return '\r\n'.join(lines)
 
+def evidence_ids(ids,available):
+    return type(ids) is list and bool(ids) and all(type(k) is str and k in available for k in ids)
+
+def relation(current,history):
+    """Fixed retrospective contrast. Never update a trained model from an alert."""
+    if len(history)<20:return []
+    return [(j,k) for j in range(4) for k in range(j+1,4)
+        if current[j] and current[k] and any(x[j] for x in history) and any(x[k] for x in history)
+        and not any(x[j] and x[k] for x in history)]
+
+def projection(db,records,samples,result,limit):
+    points=[];past=[];extra=[];last=None
+    totals=dict(valid=[0,0],match=[0,0],lab=[0,0],agree=0,verified=0,review=0,unbound=0,missing=0,allow=0,hold=0,notes=0)
+    whole=db.execute('select start,deadline from config').fetchone()
+    names=['Bielik','GPT-OSS']
+    ids=['bielik-research-q8','gpt-oss-20b-MXFP4.gguf']
+    for pos,(no,t,cc) in enumerate(samples):
+        i,utc,ch,h,answer,decision,prop,note,digest,nd,agent,rev,mask,lab=records[pos]
+        broken=last is not None and (no!=last[0]+1 or not 0<(t-last[1]).total_seconds()<=90)
+        if broken:past=[]
+        last=no,t
+        missing=[j for j,x in enumerate(cc) if not complete(x)]
+        counts=[None if j in missing else x['count'] for j,x in enumerate(cc)]
+        current=[bool(x) for x in counts]
+        prior=past[-20:]
+        pairs=relation(current,[x[1] for x in prior])
+        before=[sum(x[1][j] for x in prior) for j in range(4)]
+        if missing:past=[]
+        else:
+            past.append((no,current))
+            past=past[-20:]
+        if pos<len(samples)-limit:continue
+        model=json.loads(answer)
+        host=json.loads(h);test=json.loads(lab)
+        ref=3 if host.get('defender_1116') else 2 if host.get('critical') else 1 if host.get('errors') else -1 if missing else 0
+        votes=[];identified=True
+        for j,m in enumerate(names):
+            r=model.get(m) or {};v=r.get('host')
+            valid=type(v) is int and -1<=v<=3
+            totals['valid'][j]+=valid
+            totals['match'][j]+=valid and v==ref
+            totals['lab'][j]+=type(r.get('lab')) is int and r['lab']==test.get('row')
+            identified &= r.get('model')==ids[j]
+            votes.append(v if valid else None)
+        totals['agree']+=None not in votes and votes[0]==votes[1]
+        totals['verified']+=None not in votes and identified
+        totals['review']+=bool(ref or missing or not test.get('correct') or votes!=[ref,ref])
+        totals['unbound']+=bool(decision and (rev is None or mask is None))
+        totals['missing']+=not decision
+        totals['allow']+=decision=='ALLOW'
+        totals['hold']+=decision=='HOLD'
+        totals['notes']+=bool(decision=='ALLOW' and note and note==prop and digest==nd==hashlib.sha256(json.dumps((utc,ch,h,answer)).encode()).hexdigest())
+        if pairs:
+            channels=sorted(set(j for pair in pairs for j in pair))
+            extra.append(dict(number=no,time=utc,key='relation',rank=2,title='Nowe współwystąpienie',
+                details='W 20 wcześniejszych pełnych oknach kanały były aktywne osobno. Teraz razem: '+', '.join(NAMES[j]+' + '+NAMES[k] for j,k in pairs),
+                facts=facts(cc,model,decision,prop,note,agent,rev),sources=channels,
+                impact='Zmiana współwystępowania. Brak dowodu wspólnej przyczyny lub szkody.',
+                step='Porównaj z harmonogramem i poprzednim okresem. Sprawdź wspólne źródło danych.',
+                after=followup(records[pos+1:pos+4],channels)))
+        points.append(dict(number=no,time=utc,counts=counts,broken=broken,prior=len(prior),before=before,
+            backlog=[j for j,x in enumerate(cc) if x['more']],denied=[j for j,x in enumerate(cc) if x.get('category')=='denied'],
+            votes=votes,unbound=bool(decision and (rev is None or mask is None))))
+    if whole and samples:
+        start,end=whole
+        totals['expected']=max(0,min(int((samples[-1][1].timestamp()-start)//60)+1,math.ceil((end-start)/60)))
+    shared={x['number']:x for x in result if x['key']=='novel'}
+    totals['relations']=len(extra)
+    for x in extra:
+        if x['number'] in shared:
+            match=shared[x['number']]
+            match['details']+='  •  '+x['details']
+            match['sources']=sorted(set(match['sources']+x['sources']))
+    return dict(points=points,extra=[x for x in extra if x['number'] not in shared],totals=totals)
+
 def alerts(db,limit):
     if limit not in (15,60,120,360,1440,4320):raise ValueError()
-    records=db.execute('''select c.i,c.utc,c.channels,c.host,c.answer,a.decision,a.proposed,n.kind,a.cycle_hash,n.digest,a.agent,b.rev,p.mask from cycles c
+    records=db.execute('''select c.i,c.utc,c.channels,c.host,c.answer,a.decision,a.proposed,n.kind,a.cycle_hash,n.digest,a.agent,b.rev,p.mask,c.lab from cycles c
     left join actions a using(i) left join notes n using(i) left join bindings b using(i) left join policies p on p.rev=b.rev
     where c.answer is not null order by c.i desc limit ?''',(limit+20,)).fetchall()[::-1]
     samples=[(r[0]+1,dt.datetime.fromisoformat(r[1]),json.loads(r[2])) for r in records]
     states=recovery(samples)
     result=[];hist=[[] for _ in range(4)]
     baseline=[];previous={};priorTime=None
-    for pos,(i,utc,ch,h,answer,decision,prop,note,digest,nd,agent,rev,mask) in enumerate(records):
+    for pos,(i,utc,ch,h,answer,decision,prop,note,digest,nd,agent,rev,mask,lab) in enumerate(records):
         def add(rank,key,title,details,next_step):
             indices=[j for j,c in enumerate(channels) if not complete(c)] if key=='gap' else list(range(4))
+            if key.startswith('burst'):indices=[int(key[-1])]
+            elif key=='def':indices=[2]
+            elif key=='novel':indices=[j for j,x in enumerate(novel) if x]
             if key.startswith('burst'):details+='   •   próg ≥100 i ≥8 × max(1, mediana)'
-            result.append(dict(number=i+1,time=utc,rank=rank,key=key,title=title,details=details,step=next_step,
+            result.append(dict(number=i+1,time=utc,sources=indices,rank=rank,key=key,title=title,details=details,step=next_step,
                 facts=facts(channels,agents,decision,prop,note,agent,rev),impact=impact(key),
                 recovery=recovery_text(states,i+1,indices) if key=='gap' else '',
                 after=followup(records[pos+1:pos+4],indices)))
         _,now,channels=samples[pos];agents=json.loads(answer)
-        if priorTime is None or not 0<(now-priorTime).total_seconds()<=90:
+        if priorTime is None or samples[pos-1][0]!=i or not 0<(now-priorTime).total_seconds()<=90:
             baseline.clear();previous={};hist=[[] for _ in range(4)]
         priorTime=now
         missing=[]
@@ -155,12 +234,13 @@ def alerts(db,limit):
         votes=[agents.get(m,{}).get('host') for m in ['Bielik','GPT-OSS']]
         if all(type(x)==int for x in votes) and votes[0]!=votes[1]:
             add(1,'split','Rozbieżne oceny modeli','Bielik i GPT-OSS przypisały różne priorytety.','Porównaj odpowiedzi z danymi wejściowymi.')
-    if not records:raise ValueError()
+    if not records:return dict(training=0,last=0,time='',items=[],points=[],extra=[],totals={})
     first=records[-limit:][0][0]+1
     selected=[r for r in result if r['number']>=first]
-    return dict(training=min(20,len(baseline)),last=records[-1][0]+1,time=records[-1][1],items=sorted(selected,key=lambda x:(-x['rank'],-x['number'])))
+    return dict(**projection(db,records,samples,selected,limit),training=min(20,len(baseline)),last=records[-1][0]+1,time=records[-1][1],items=sorted(selected,key=lambda x:(-x['rank'],-x['number'])))
 if __name__=='__main__':
     folder=ROOT/'runs';name=(folder/'last.txt').read_text().strip()
     if not re.fullmatch('[0-9]{8}T[0-9]{12}Z',name):raise ValueError()
     with closing(sqlite3.connect((folder/name/'data.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
+        db.execute("BEGIN")
         print(json.dumps(dict(alerts(db,int(sys.argv[1])),run=name),ensure_ascii=True))

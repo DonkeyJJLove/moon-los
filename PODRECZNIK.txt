@@ -1,9 +1,9 @@
-MOON ŁOŚ   /   Centrum obserwacji i modelowania   /   13
+MOON ŁOŚ   /   Centrum obserwacji i modelowania   /   14
 Podręcznik operatora • 15 grudnia 2026
 
 01   Jedna aplikacja
 
-Użyj skrótu MOON ŁOŚ. Kolejne uruchomienie przywołuje główne okno. Menu po lewej grupuje 17 sekcji. Ctrl+1 otwiera pulpit, Ctrl+2 alerty, Ctrl+3 mapę modelu. F8 otwiera diagnostykę, F1 podręcznik. F5 odświeża. Przejście do innej sekcji zachowuje projekt w pamięci. Przed zakończeniem zapisz wersję modelu i zastosuj ustawienia wybranych kanałów.
+Użyj skrótu MOON ŁOŚ. Kolejne uruchomienie przywołuje główne okno. Menu po lewej grupuje 18 sekcji. Ctrl+1 otwiera pulpit, Ctrl+2 alerty, Ctrl+3 mapę modelu. F8 otwiera diagnostykę, F1 podręcznik. F5 odświeża. Przejście do innej sekcji zachowuje projekt w pamięci. Przed zakończeniem zapisz wersję modelu i zastosuj ustawienia wybranych kanałów.
 
 Zamknięcie okna krzyżykiem ukrywa je w zasobniku. Dwuklik ikony przywołuje okno. Wstrzymaj kończy odczyt po bieżącej próbie. Uruchom wszystko wznawia pomiar do oryginalnego terminu. Zakończ wszystko zatrzymuje monitor i interfejs. Zamknij tylko ikonę kończy interfejs i pomiar dodatkowy. Monitor i zatwierdzone liczniki Security pozostają aktywne. Systemowe okna uprawnień i Podgląd zdarzeń należą do Windows.
 
@@ -71,3 +71,13 @@ Analiza luki pokazuje serię niepełnych pomiarów i pierwsze trzy kolejne pełn
 
 WERSJA 13 • WIERSZE I NAWIGACJA
 Kliknij wiersz lub wybierz go strzałkami i naciśnij Enter. Panel po prawej pokazuje wartości z chwili wyboru, objaśnienie i dostępne przejścia. Esc zwija szczegóły. Kliknij ponownie, aby pobrać wartości z odświeżonej tabeli. Alerty mają własną kartę, Enter kieruje do obsługi. Przejścia do okna, mapy i alertu dotyczą wybranego numeru. Dla grupy zdarzeń używane jest ostatnie wystąpienie. Podsumowania okresów dotyczą wielu okien. Jeżeli starsze okno wypadło z zakresu, poszerz go i odśwież. Sam wybór nie zapisuje decyzji ani nie wdraża ustawień.
+
+WERSJA 14 • ZERO-DAY HUNTER
+
+Wybierz Zero-Day Hunter obok Alertów. Wskaźniki opisują zachowanie kanałów. Nie rozpoznają sprawcy ani podatności. Na osi czasu wybierz pomiar, a w kolejce kliknij wiersz lub naciśnij Enter. Pomarańcz oznacza niepełny odczyt, czerwona kreska przerwę, niebieski wskazanie. Przy gęstej osi zawęź okres. Filtry dotyczą kolejki. Oś zachowuje cały okres jako kontekst.
+
+Co się zmieniło pokazuje liczby zdarzeń i wcześniejszą aktywność. R1 sprawdza poprzednie 20 pełnych kolejnych okien. Jeżeli dwa kanały wcześniej miały zdarzenia osobno, a teraz oba mają je w jednym oknie, zobaczysz nowe współwystąpienie. Gdy w tym samym oknie istnieje już sprawa nowego układu grup, otwórz tę kartę. Brak pełnego wzorca nie wyklucza sygnału z pojedynczego kanału. Dowody i braki pokazują też sąsiednie okna. Hipotezy modeli odróżniają ocenę całego okna od opinii na temat przyczyny. Skutki wskazują, co jeszcze sprawdzić.
+
+Wybierz Sprawa i notatka. Obserwuj przygotowuje szkic w stanie W analizie. Dopisz powód i wybierz Zapisz wpis. Zapisz obserwację, uzasadnij wyjaśnienie dowodem lub otwórz sprawę ponownie. Wróć przez Hunter w Alertach. Szkic pozostaje w pamięci, więc przed zamknięciem ikony zapisz ustalenia. Po błędzie sprawdź komunikat i ponów zapis. Historia korzysta ze wspólnego rejestru. W Miary porównaj okna wskazane przez monitor, sygnały, sprawy i wpisy. Liczniki dotyczą wybranego zakresu, liczba nominalna biegnie od początku próby. Nieustalona wersja zasad wymaga weryfikacji. Nie uzupełniaj jej dzisiejszymi ustawieniami.
+
+We Wzorcu wybierz Podgląd 20. Zatwierdzenie wymaga pełnej serii bez wskazań przed wyborem. Wstrzymaj lub przywróć poprzednie porównanie. Ten punkt odniesienia działa tylko w bieżącej sesji i nie zmienia oryginalnego wskazania ani tempa. Diagnostyka pokazuje warianty 3 i 4 na ostatnich maksymalnie 500 zapisach źródła. Porównuj równocześnie zmiany tempa i liczbę wyborów szybkiego trybu. Są to obliczenia na tych samych wejściach, bez pomiaru kosztu alternatywnej pracy.

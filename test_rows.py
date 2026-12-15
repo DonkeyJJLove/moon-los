@@ -17,3 +17,18 @@ class Rows(unittest.TestCase):
             packet,labels=m.model_rows(rows)
             self.assertEqual(labels[next((i for i,l,r in packet if l!=r),0)],expected)
 if __name__=='__main__':unittest.main()
+
+class StrictVotes(unittest.TestCase):
+    def test_domain(self):
+        for x in (False,True,None,-2,4,0.0,'0'):
+            self.assertFalse(m.valid_vote(x))
+        self.assertTrue(all(m.valid_vote(x) for x in range(-1,4)))
+    def test_report_false_is_not_zero(self):
+        import sqlite3
+        db=sqlite3.connect(':memory:')
+        self.addCleanup(db.close)
+        m.init(db)
+        db.execute('insert into config values(1,1,1000)')
+        c=[dict(ok=True,more=False,gap=False,count=0,groups={}) for _ in range(4)]
+        db.execute('insert into cycles values(0,?,?,?,?,?)',(m.stamp(10),m.encode(c),m.encode(m.signals(c)),m.encode(dict(row=0,correct=True)),m.encode({'Bielik':dict(host=False,lab=False)})))
+        self.assertEqual(m.summary(db)['stats']['Bielik'],dict(answered=0,match=0,lab=0))

@@ -63,10 +63,10 @@ partial class Studio:UserControl {
   SelectNode(Math.Min(map.selected,rules.Count-1));ShowChannels();
  }
  A Read(int limit){
-  string path=Path.Combine(root,"observe5.py");
-  using(var sha=SHA256.Create())if(BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(path))).Replace("-","")!="A8D5BDD398ED370C54863F3A279D5065C694FBE8063D224A479278F65A18E810")throw new IOException("Zmieniono plik odczytu.");
+  string path=Path.Combine(root,"engine14","observe5.py");
+  using(var sha=SHA256.Create())if(BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(path))).Replace("-","")!="C4669E20E93F6171C26AC27EDEEC4968408D88CBBA197C3C1CC1F7D08E8C35FF")throw new IOException("Zmieniono plik odczytu.");
   string python=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),@"Programs\Python\Python312\python.exe");
-  using(var p=Process.Start(new ProcessStartInfo(python,"-I -S -B observe5.py "+limit){CreateNoWindow=true,UseShellExecute=false,WorkingDirectory=root,RedirectStandardOutput=true})){
+  using(var p=Process.Start(new ProcessStartInfo(python,"-I -S -B observe5.py "+limit){CreateNoWindow=true,UseShellExecute=false,WorkingDirectory=Path.Combine(root,"engine14"),RedirectStandardOutput=true})){
    var read=p.StandardOutput.ReadToEndAsync();if(!p.WaitForExit(30000)||p.ExitCode!=0)throw new IOException("Brak bieżących danych próby.");return (A)new JavaScriptSerializer{MaxJsonLength=96000000}.Deserialize<D>("{\"rows\":"+read.Result+"}")["rows"];
   }
  }

@@ -48,3 +48,16 @@ class Evolution(unittest.TestCase):
     def test_shadow_unknown(self):
         from health10 import shadow
         self.assertEqual(shadow([dict(state='brak',prior=30)],4),(0,0,0))
+
+class More(unittest.TestCase):
+    setUp,put,total,report=Evolution.setUp,Evolution.put,Evolution.total,Evolution.report
+    def test_invalid_pair(self):
+        self.put(5,answers=(False,0))
+        self.put(65,answers=(4,None))
+        self.assertEqual(self.total()['pair'],0)
+        self.assertEqual(self.total()['verified'],0)
+    def test_restart(self):
+        from health10 import shadow
+        seq=[dict(prior=p,state='OK',count=c,ids={}) for p,c in [(0,3),(5,0),(5,0),(5,0)]]
+        for k in (3,4):
+            self.assertEqual(shadow(seq*2,k),tuple(2*x for x in shadow(seq,k)))
