@@ -1,4 +1,4 @@
-MOON ŁOŚ   /   Centrum obserwacji i modelowania   /   10
+MOON ŁOŚ   /   Centrum obserwacji i modelowania   /   11
 Podręcznik operatora • 15 grudnia 2026
 
 01   Jedna aplikacja
@@ -54,3 +54,11 @@ Dolna tabela podaje dla każdego modelu liczbę odpowiedzi, zgodność z reguł�
 Postęp mierzy upływ czasu. Plan to przybliżenie dla jednego pomiaru na minutę. Kolejka może przyspieszać pomiary. Strata to suma nadwyżek ponad minutę przy odstępach dłuższych niż 90 sekund. Nie obejmuje czasu po ostatnim odczycie. Sprawdź też wiek danych. Historia podsumowań pozostaje w diagnostics/health.sqlite w tabeli evolution. Każde odświeżenie rejestruje najwyżej jeden nowy punkt na zakończone okno i wersję, do 10 000 punktów. Odświeżanie działa przy aktywnej aplikacji.
 
 F8 → Adaptacja • ostatnia kolumna porównuje wyciszenie po 3 i 4 spokojnych odczytach przy progu 3 i odstępach 5 s oraz 30 s. Pojawia się przy częstych przełączeniach. Pierwsza para liczb opisuje zmiany tempa, druga liczbę decyzji o szybkim odczycie. Symulacja używa tych samych zapisanych paczek. Pomija nieznany stan początkowy i braki. Nie szacuje kosztu innego harmonogramu w czasie rzeczywistym i nie zmienia ustawień.
+
+ALERTY • OBSŁUGA SPRAWY
+
+Wybierz wiersz w Alertach. Przesuń separator, aby zmienić szerokość listy i karty. Analiza pokazuje powód wskazania, ograniczenia, zalecenie i do trzech późniejszych pomiarów. Dane okna obejmują kanały, grupy ID i poziomów, oceny modeli oraz stan rejestru aplikacji. Bieżące mitygacje dotyczą ostatniego stanu. Historyczny krok sprawdzający znajdziesz w Analizie.
+
+Dwuklik lub Obsłuż otwiera edytor. Wpisz ustalenia, wybierz stan i naciśnij Zapisz wpis. Eskalacja jest oznaczeniem lokalnym i nie wysyła powiadomień. Wyjaśnienie i ponowne otwarcie sprawy nie zmieniają pomiarów. Szkic pozostaje w pamięci do zamknięcia interfejsu. Historia wpisów jest przechowywana w diagnostics/cases, lokalnie w postaci jawnej. Nie zapisuj sekretów. Usunięcie plików powoduje utratę historii. Poszerz zakres okien, aby wrócić do starszej sprawy.
+
+Z Okien obserwacji wybierz Obsłuż alert. Jeżeli wystąpiło wiele wskazań dla jednego okna, otwiera się pierwsze według priorytetu. Każde ma osobny status i historię. Widok nie podejmuje działań administracyjnych.

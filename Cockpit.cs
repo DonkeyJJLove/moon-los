@@ -184,6 +184,7 @@ partial class Tray {
   var trace=Grid("trace","Okno/70|UTC/98|Reguła/138|Bielik/135|GPT-OSS/135|Próba obu/138|Security/115");
   pages[2].Controls.Add(trace);inspect.Dock=DockStyle.Bottom;inspect.Height=156;pages[2].Controls.Add(inspect);
   var f=Tools(46);f.Controls.Add(search);ButtonFor(f,"Wyczyść filtr",()=>search.Clear());ButtonFor(f,"Luki",()=>search.Text="luka");ButtonFor(f,"Odmowy",()=>search.Text="denied");pages[2].Controls.Add(f);
+  ButtonFor(f,"Obsłuż alert",()=>{if(trace.SelectedItems.Count==1)CaseFor(int.Parse(trace.SelectedItems[0].Text));});
   search.TextChanged+=(s,e)=>Rows("trace");trace.SelectedIndexChanged+=(s,e)=>{if(trace.SelectedItems.Count>0)inspect.Text=(string)((D)snap["details"])[trace.SelectedItems[0].Text];else inspect.Clear();};
   var ag=Grid("acts","Okno/60|Autor/88|Kontrola/90|Wniosek/92|Decyzja/85|Wersja/66|Zapis/88|Przyczyna/370");pages[3].Controls.Add(ag);
   ag.DoubleClick+=(s,e)=>{if(ag.SelectedItems.Count>0)FocusRow(int.Parse(ag.SelectedItems[0].Text));};

@@ -2,14 +2,14 @@ import unittest
 class AlertTests(unittest.TestCase):
     def test_triage(self):
         import sqlite3,sys,json
-        import monitor3,gate3,alarm7
+        import monitor3,gate3,alarm11
         db=sqlite3.connect(':memory:');monitor3.init(db);gate3.prepare(db)
         def put(i,count=0,ok=True,extra=None):
          c=[dict(ok=True,count=0,groups={},gap=False,more=False) for x in range(4)]
          c[3].update(count=count,ok=ok,groups={'5379/0':count} if count else {})
          if extra:c[2]['groups']=extra
          db.execute("insert into cycles values(?,?,?,?,?,?)",(i,f'2026-12-15T09:{i:02}:00+00:00',json.dumps(c),'{}','{}','{}'))
-        def get():return [r['key'] for r in alarm7.alerts(db,120)['items']]
+        def get():return [r['key'] for r in alarm11.alerts(db,120)['items']]
         for i in range(5):put(i)
         assert not get()
         put(5,1339);assert get()==['burst3']
@@ -25,7 +25,7 @@ class AlertTests(unittest.TestCase):
          for j,v in fields.items():c[j].update(v)
          db.execute('update cycles set channels=? where i=?',(json.dumps(c),i))
         change(29,{0:{'protection':{'Realtime':True}}})
-        def recent():return [a['key'] for a in alarm7.alerts(db,120)['items'] if a['number']==31]
+        def recent():return [a['key'] for a in alarm11.alerts(db,120)['items'] if a['number']==31]
         put(30)
         assert recent()==[]
         change(30,{0:{'groups':{'7011/4':1},'count':1}})
@@ -39,3 +39,18 @@ class AlertTests(unittest.TestCase):
         db.execute("update cycles set utc='2026-12-15T10:00:00+00:00' where i=30")
         assert recent()==['gap']
         db.close()
+    def test_denial_vs_empty(self):
+        import alarm11 as a
+        c=[dict(ok=True,groups={},gap=False,more=False,count=0) for _ in range(4)]
+        c[3].update(ok=False,gap=True,category='denied',root='UnauthorizedAccessException')
+        text=a.facts(c,{},None,None,None,None,None)
+        self.assertIn('odmowa dostępu   •   —',text)
+        self.assertIn('System   •   pełny   •   0',text)
+        self.assertIn('UnauthorizedAccessException',text)
+    def test_recovery(self):
+        import alarm11 as a,json
+        r=json.dumps([dict(ok=True,groups={},gap=False,more=False,count=8)]*4)
+        after=a.followup([(k,None,r) for k in range(174,180)],[3])
+        self.assertIn('Okno 175   •   Security 8',after)
+        self.assertNotIn('Okno 178',after)
+        self.assertNotIn('Defender',after)

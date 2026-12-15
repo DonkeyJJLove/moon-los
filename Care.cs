@@ -30,7 +30,7 @@ static class Journal {
        if(File.Exists(src)){if(File.Exists(dest))File.Delete(dest);File.Move(src,dest);}
       }
      }
-     var data=new{utc=DateTime.UtcNow.ToString("o"),session=session,version=10,area=area,kind=kind,code=code,ms=ms};
+     var data=new{utc=DateTime.UtcNow.ToString("o"),session=session,version=11,area=area,kind=kind,code=code,ms=ms};
      File.AppendAllText(f,new JavaScriptSerializer().Serialize(data)+Environment.NewLine,new UTF8Encoding(false));
     }finally{if(own)gate.ReleaseMutex();}
    }
