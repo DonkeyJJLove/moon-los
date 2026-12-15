@@ -30,7 +30,7 @@ static class Journal {
        if(File.Exists(src)){if(File.Exists(dest))File.Delete(dest);File.Move(src,dest);}
       }
      }
-     var data=new{utc=DateTime.UtcNow.ToString("o"),session=session,version=9,area=area,kind=kind,code=code,ms=ms};
+     var data=new{utc=DateTime.UtcNow.ToString("o"),session=session,version=10,area=area,kind=kind,code=code,ms=ms};
      File.AppendAllText(f,new JavaScriptSerializer().Serialize(data)+Environment.NewLine,new UTF8Encoding(false));
     }finally{if(own)gate.ReleaseMutex();}
    }
@@ -41,9 +41,9 @@ static class Journal {
  }
  public static D Collect(){
   var watch=Stopwatch.StartNew();
-  if(!Match(Path.Combine(root,"health8.py"),"A517B98427432ACA4CDEF3E8A83F4E2E9B6FEB622B3851FC5030D29C212E03DD"))throw new InvalidDataException();
+  if(!Match(Path.Combine(root,"health10.py"),"6D7247C6E1850B5B6AAE422E38DC73105957D07490BA396D0F92CC8EAE187D00"))throw new InvalidDataException();
   string python=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),@"Programs\Python\Python312\python.exe");
-  using(var p=Process.Start(new ProcessStartInfo(python,"-I -S -B health8.py"){UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=root,RedirectStandardOutput=true})){
+  using(var p=Process.Start(new ProcessStartInfo(python,"-I -S -B health10.py"+(test?" --check":"")){UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=root,RedirectStandardOutput=true})){
    var read=p.StandardOutput.ReadToEndAsync();if(!p.WaitForExit(25000))throw new TimeoutException();if(p.ExitCode!=0)throw new IOException();
    D data=new JavaScriptSerializer{MaxJsonLength=32000000}.Deserialize<D>(read.Result);
    Log("Diagnostyka","Odczyt historii","OK",watch.ElapsedMilliseconds);return data;
@@ -68,6 +68,12 @@ class Care:UserControl{
  Label bar=new Label{Dock=DockStyle.Top,Height=50,TextAlign=ContentAlignment.MiddleLeft,ForeColor=mint,Font=new Font("Segoe UI",13,FontStyle.Bold)};
  TextBox notes=Box(),guide=Box(),search=new TextBox{Width=215};
  ComboBox level=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Width=120};
+ Label progress=new Label{Dock=DockStyle.Top,Height=46,ForeColor=mint,Font=new Font("Segoe UI",11,FontStyle.Bold),TextAlign=ContentAlignment.MiddleLeft};
+ ListView periods,timings;
+ void Evolution(D d){
+  progress.Text=(string)d["progress"];
+  Fill(periods,(A)d["periods"]);Fill(timings,(A)d["timings"]);
+ }
  ListView stats,events,feeds,app;A data=new A();
  Timer timer=new Timer{Interval=60000};bool busy;
  static TextBox Box(){return new TextBox{Dock=DockStyle.Fill,Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,Font=new Font("Segoe UI",11),BackColor=card,ForeColor=Color.White,BorderStyle=BorderStyle.None};}
@@ -87,7 +93,7 @@ class Care:UserControl{
   if(busy)return;busy=true;
   try{
    var d=await Task.Run(()=>Journal.Collect());if(IsDisposed)return;
-   data=(A)d["events"];Filter();Fill(stats,(A)d["summary"]);Fill(feeds,(A)d["feeds"]);
+   Evolution(d);data=(A)d["events"];Filter();Fill(stats,(A)d["summary"]);Fill(feeds,(A)d["feeds"]);
    notes.Text=string.Join("\r\n\r\n",((A)d["notes"]).Cast<string>().Select(t=>"•  "+t));
    bar.ForeColor=d["status"].ToString()=="BIEŻĄCE"&&!Journal.failed?mint:gold;
    bar.Text="MOON ŁOŚ    /    "+d["status"]+"    •    Okno "+d["last"]+"    •    Wiek "+d["age"]+" s    •    Odświeżono "+DateTime.Now.ToString("HH:mm:ss")+(Journal.failed?"    •    Błąd dziennika":"");
@@ -101,13 +107,19 @@ class Care:UserControl{
   menu.Items.Add("Odśwież   F5",null,(s,e)=>RefreshLog());
   menu.Items.Add("Otwórz folder logów",null,(s,e)=>{Directory.CreateDirectory(Journal.dir);Process.Start("explorer.exe","\""+Journal.dir+"\"");});
   menu.Items.Add("Podręcznik   F1",null,(s,e)=>tabs.SelectedIndex=4);
-  foreach(string n in new[]{"Stan i wnioski","Dziennik pomiarów","Adaptacja","Działanie aplikacji","Podręcznik"})tabs.TabPages.Add(new TabPage("  "+n+"  "){BackColor=bg,Padding=new Padding(11)});
+  foreach(string n in new[]{"Stan i wnioski","Dziennik pomiarów","Adaptacja","Działanie aplikacji","Podręcznik","Ewolucja"})tabs.TabPages.Add(new TabPage("  "+n+"  "){BackColor=bg,Padding=new Padding(11)});
+  periods=Table("Zakres|100","Okna|66","4 kanały|107","Obie oceny|110","Zgodne pary|116","Trafne obie¹|115","Luka²|70","Wskazania|103");
+  timings=Table("Zakres|100","Model|103","Odpowiedzi|115","Reguła|99","Laboratorium|126","Czasy|68","p50 ms|81","p95 ms|81","p99 ms|81");
+  var split=new SplitContainer{Dock=DockStyle.Fill,Orientation=Orientation.Horizontal,Height=510,SplitterDistance=194,SplitterWidth=7,BackColor=bg};
+  split.Panel1.Controls.Add(periods);split.Panel2.Controls.Add(timings);
+  var hint=new Label{Dock=DockStyle.Bottom,Height=70,ForeColor=Color.LightSteelBlue,Text="¹ Obie oceny zgodne z regułą w pełnych oknach.    ² Obie oceny potwierdziły brak danych.\r\nWskazania to okna z priorytetem > 0. Czasy obejmują ocenę hosta i próbę laboratoryjną.\r\nZakresy liczone od teraz, po zakończeniu od terminu próby. F1 otwiera opis miar."};
+  tabs.TabPages[5].Controls.Add(split);tabs.TabPages[5].Controls.Add(progress);tabs.TabPages[5].Controls.Add(hint);
   stats=Table("Obszar|185","Ostatnio|163","Ostatnie 20|158","Cała próba|148","p95 całej próby|170");stats.Height=205;stats.Dock=DockStyle.Top;
   tabs.TabPages[0].Controls.Add(notes);tabs.TabPages[0].Controls.Add(stats);
   events=Table("Czas lokalny|146","Okno|69","Źródło|126","Stan|90","Pomiar|225","Szczegóły|400");tabs.TabPages[1].Controls.Add(events);
   var filters=new FlowLayoutPanel{Height=42,Dock=DockStyle.Top};level.Items.AddRange(new[]{"Wszystko","BŁĄD","LUKA","UWAGA","OK"});level.SelectedIndex=0;
   filters.Controls.Add(level);filters.Controls.Add(search);filters.Controls.Add(new Label{Text="Szukaj po źródle, oknie lub wyniku",AutoSize=true,Margin=new Padding(8,6,0,0)});tabs.TabPages[1].Controls.Add(filters);search.TextChanged+=(s,e)=>Filter();level.SelectedIndexChanged+=(s,e)=>Filter();
-  feeds=Table("Źródło|320","Próbki|80","Zmiany tempa|130","Braki|85","Odstęp|85","Ostatni odczyt UTC|185");tabs.TabPages[2].Controls.Add(feeds);
+  feeds=Table("Źródło|320","Próbki|80","Zmiany tempa|130","Braki|85","Odstęp|85","Ostatni odczyt UTC|185","Symulacja wyciszenia 3 → 4 (5/30 s) |450");tabs.TabPages[2].Controls.Add(feeds);
   app=Table("Czas lokalny|148","Moduł|155","Operacja|235","Wynik|205","Czas ms|87","Sesja|145");tabs.TabPages[3].Controls.Add(app);
   tabs.TabPages[4].Controls.Add(guide);
   var find=new TextBox{Width=215};var tools=new FlowLayoutPanel{Height=43,Dock=DockStyle.Top};
@@ -118,8 +130,8 @@ class Care:UserControl{
   timer.Tick+=(s,e)=>RefreshLog();Disposed+=(s,e)=>timer.Dispose();
  }
  public void Verify(){
-  var d=Journal.Collect();data=(A)d["events"];Filter();Fill(stats,(A)d["summary"]);Fill(feeds,(A)d["feeds"]);Fill(app,Journal.Entries());
-  if(events.Items.Count<1||stats.Items.Count!=6||guide.Text.Length<1000||tabs.TabCount!=5)throw new Exception("Test diagnostyki");
-  for(int i=0;i<5;i++){tabs.SelectedIndex=i;PerformLayout();}tabs.SelectedIndex=0;
+  var d=Journal.Collect();Evolution(d);data=(A)d["events"];Filter();Fill(stats,(A)d["summary"]);Fill(feeds,(A)d["feeds"]);Fill(app,Journal.Entries());
+  if(events.Items.Count<1||stats.Items.Count!=6||guide.Text.Length<1000||tabs.TabCount!=6||periods.Items.Count!=6||timings.Items.Count!=12)throw new Exception("Test diagnostyki");
+  for(int i=0;i<6;i++){tabs.SelectedIndex=i;PerformLayout();}tabs.SelectedIndex=0;
  }
 }

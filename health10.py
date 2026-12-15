@@ -63,6 +63,33 @@ def metrics(source,out,run,now):
         if not all(row[j] for row in summary[-20:]):notes.append(m+' — sprawdź brakujące lub rozbieżne oceny z ostatnich 20 okien.')
         elif not all(row[j] for row in summary):notes.append(m+' — w ostatnich 20 oknach brak powtórzeń wcześniejszych problemów z oceną.')
     return dict(last=i+1,age=age,status=status,summary=issues,notes=notes,run=run)
+def shadow(records,calm):
+    """Fixed-input replay. Start from known normal pace or a new session."""
+    prior=None;quiet=changes=fast=n=0
+    for r in records:
+        if r.get('state') not in ('OK','kolejka','pierwsze 60 s') or r['prior'] not in (0,5,30):
+            prior=None
+            continue
+        if not r['prior']:prior=0
+        if prior is None:
+            if r['prior']!=30:continue
+            prior=30
+        if prior!=5:quiet=0
+        try:
+            count=int(r['count'])
+            if count<0 or not isinstance(r['ids'],dict):raise ValueError()
+            urgent=r['state']=='kolejka' or any(k.endswith(('/1','/2')) for k in r['ids'])
+        except (ValueError,TypeError,KeyError):
+            prior=None
+            continue
+        quiet=0 if urgent or count>=3 else quiet+1
+        pace=5 if not quiet or prior==5 and quiet<calm else 30
+        changes+=prior>0 and prior!=pace
+        fast+=pace==5
+        prior=pace
+        n+=1
+    return n,changes,fast
+
 def feeds(folder):
     events=collections.defaultdict(list);errors=0
     files=sorted(folder.glob('feeds-????????.jsonl'))[-2:]
@@ -80,9 +107,79 @@ def feeds(folder):
         g=g[-500:];last=g[-1];switch=sum(x['prior']>0 and x['prior']!=x['pace'] for x in g)
         failed=sum(x.get('state')=='brak' for x in g)
         data.append([name.replace('Microsoft-Windows-',''),len(g),switch,failed,str(last['pace'])+' s',last['utc'][:19].replace('T',' ')])
+        if switch>=max(8,.2*len(g)):
+            n,x,y=shadow(g,3)
+            _,z,w=shadow(g,4)
+            if n>=8:data[-1].append(f'{n} próbek • zmiany {x} → {z} • szybkie {y} → {w}')
     return sorted(data,key=lambda a:-a[2]),errors
 def openlog(out):
     out.executescript('''create table if not exists readings(run text, i int,t text,area text,lvl text,kind text,detail text,primary key(run,i,area,kind));create index if not exists logtime on readings(t);''')
+def evolution(db,now):
+    """Use actual timestamps. A missing model reply must not erase a channel sample."""
+    start,end=db.execute('select start,deadline from config').fetchone()
+    if not end>start:raise ValueError('deadline')
+    stop=min(now,end)
+    names=('Bielik','GPT-OSS')
+    keys=('System','Application','Defender','Security')
+    data=[];breaks=[];last=None
+    for i,t,c,h,l,a in db.execute('select i,utc,channels,host,lab,answer from cycles order by i'):
+        when=ts(t)
+        if last is not None and (when-last>90 or when<=last):
+            breaks.append((i+1,round(when-last)))
+        last=when
+        x=json.loads(h);channels=json.loads(c);lab=json.loads(l)
+        if len(channels)!=4:raise ValueError('channels')
+        votes=json.loads(a or '{}') or {}
+        ref=3 if x.get('defender_1116') else 2 if x.get('critical') else 1 if x.get('errors') else -1 if x.get('gap') else 0
+        complete=tuple(s.get('ok') is True and s.get('gap') is False and s.get('more') is False for s in channels)
+        values=[votes.get(m) or {} for m in names]
+        verdicts=[v.get('host') if type(v.get('host')) is int and -1<=v['host']<=3 else None for v in values]
+        data.append((when,complete,verdicts,ref,values,lab,channels,i+1))
+    elapsed=max(0,stop-start)
+    report=dict(progress=round(100*elapsed/(end-start),3),expected=math.ceil(elapsed/60),
+        actual=len(data),breaks=breaks,lost=sum(max(0,d-60) for _,d in breaks),
+        latest=data[-1][-1] if data else 0,windows={})
+    table=[];models=[]
+    def ratio(a,b):return f'{a}/{b}' if b else '—'
+    full_period=None
+    for title,minutes in [('5 min',5),('15 min',15),('1 h',60),('6 h',360),('24 h',1440),('Cała próba',None)]:
+        rows=[r for r in data if minutes is None or stop-minutes*60<r[0]<=stop]
+        n=len(rows)
+        if n==len(data) and full_period is not None:
+            report['windows'][title]=report['windows'][full_period]
+            table.append([title]+table[-1][1:])
+            models.extend([[title]+row[1:] for row in models[-2:]])
+            continue
+        if n==len(data):full_period=title
+        full=pair=both=agreement=gapmatch=positive=0
+        by={};coverage={}
+        for _,ok,v,ref,_,_,_,_ in rows:
+            full+=all(ok)
+            pair+=None not in v
+            agreement+=None not in v and v[0]==v[1]
+            both+=all(ok) and v[0]==v[1]==ref
+            gapmatch+=not all(ok) and v[0]==v[1]==ref==-1
+            positive+=ref>0
+        for j,key in enumerate(keys):
+            coverage[key]=[sum(r[1][j] for r in rows),sum(r[6][j]['count'] for r in rows if r[6][j].get('ok'))]
+        for j,m in enumerate(names):
+            p=sorted(r[4][j]['ms'] for r in rows if type(r[4][j].get('ms')) is int and r[4][j]['ms']>=0)
+            q=[p[math.ceil(k*len(p)/100)-1] if p else None for k in (50,95,99)]
+            answered=sum(r[2][j]!=None for r in rows)
+            match=sum(r[2][j]==r[3] for r in rows)
+            lab_ok=sum(type(r[4][j].get('lab')) is int and r[4][j]['lab']==r[5].get('row') for r in rows)
+            by[m]=dict(answered=answered,match=match,lab=lab_ok,timed=len(p),ms=q)
+            models.append([title,m,ratio(answered,n),ratio(match,n),ratio(lab_ok,n),str(len(p))]+[str(v) if v is not None else '—' for v in q])
+        report['windows'][title]=dict(n=n,coverage=coverage,full=full,pair=pair,agree=agreement,
+            complete_match=both,gap_match=gapmatch,positive=positive,models=by)
+        table.append([title,str(n),ratio(full,n),ratio(pair,n),ratio(agreement,pair),ratio(both,full),str(gapmatch),str(positive)])
+    return report,table,models
+
+def record(db,run,report):
+    db.execute('create table if not exists evolution(run text,window_id int,version int,utc text,metrics text,primary key(run,window_id,version))')
+    db.execute('insert or ignore into evolution values(?,?,?,?,?)',(run,report['latest'],10,utc(),json.dumps(report,ensure_ascii=False)))
+    db.execute('delete from evolution where rowid in (select rowid from evolution order by rowid desc limit -1 offset 10000)')
+
 def run(root):
     folder=root/'runs';name=(folder/'last.txt').read_text().strip()
     if not re.fullmatch('[0-9]{8}T[0-9]{12}Z',name):raise ValueError('run')
@@ -91,7 +188,12 @@ def run(root):
         openlog(out)
         with out,closing(sqlite3.connect((folder/name/'data.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
             db.execute('BEGIN')
-            result=metrics(db,out,name,dt.datetime.now(UTC).timestamp())
+            now=dt.datetime.now(UTC).timestamp()
+            result=metrics(db,out,name,now)
+            if db.execute("select 1 from sqlite_master where name='config'").fetchone():
+                report,result['periods'],result['timings']=evolution(db,now)
+                result['progress']=f"Czas próby {report['progress']:.2f}%   •   okna {report['actual']} / ~{report['expected']} przy 60 s   •   przerwy {len(report['breaks'])}   •   szacowana strata {report['lost']} s"
+                if '--check' not in sys.argv and report['latest']==result['last']:record(out,name,report)
             out.execute("delete from readings where rowid in (select rowid from readings order by t desc,rowid desc limit -1 offset 50000)")
         result['events']=out.execute("select t,i,area,lvl,kind,detail from readings where run=? order by t desc,rowid desc limit 3000",(name,)).fetchall()
     result['feeds'],errors=feeds(root/'model-local')

@@ -1,5 +1,5 @@
 # MOON ŁOŚ
-Łowca Odchyleń Systemowych • Windows • wydanie 9
+Łowca Odchyleń Systemowych • Windows • wydanie 10
 
 Jedna aplikacja z ikoną w zasobniku obsługuje obserwację Windows, porównanie dwóch lokalnych modeli, analizę zdarzeń, edycję reguł i diagnostykę. Wszystkie sekcje mają wspólną nawigację. Drugie uruchomienie przywołuje istniejące okno.
 
@@ -29,7 +29,7 @@ Reguły trójwartościowe rozróżniają spełnienie warunku, naruszenie i brak 
 
 - Los.cs i Navigation.cs odpowiadają za jedyne okno, cykl życia i menu. Pozostałe moduły interfejsu korzystają z paneli i kontrolek osadzonych w tym oknie.
 - monitor3.py i events.ps1 prowadzą pomiar. gate3.py i scope3.py obsługują wpisy, wersje reguł i symulacje. advice3.py przygotowuje zalecenia.
-- Logic.cs, Map.cs i observe5.py obsługują modelowanie. alarm7.py i health8.py analizują zapisaną historię.
+- Logic.cs, Map.cs i observe5.py obsługują modelowanie. alarm7.py i health10.py analizują zapisaną historię.
 - Testy Pythona korzystają z lokalnych danych syntetycznych. Na Windows po zapisaniu co najmniej jednego okna można użyć `Start-Process .\dist\MOON-LOS.exe -ArgumentList '--check' -Wait -PassThru`. Kod wyjścia 0 potwierdza test techniczny. Test sprawdza między innymi liczbę okien podczas przejść, 17 sekcji, pięć zakładek diagnostyki i przypięte sumy kontrolne.
 - Pliki źródłowe są przechowywane z zakończeniami LF. Przy modyfikacji obserwatorów sprawdź i uaktualnij odpowiednie sumy w Pins3.cs, Alert.cs, Studio.cs i Care.cs przed wydaniem.
 
@@ -40,3 +40,7 @@ Repozytorium zawiera kod, ikonę, testy i dokumentację. Dane operacyjne, lokaln
 Wybierz „Security (UAC) • włącz / wyłącz” i potwierdź SecurityCounts.exe w Windows na tym samym koncie. Zgoda na liczniki obowiązuje do wyłączenia przyciskiem, zakończenia procesu monitora albo upływu 72 h. Po ponownym otwarciu aplikacja próbuje połączyć się z działającym czytnikiem. Po restarcie monitora włącz liczniki ponownie. Nie zmieniamy uprawnień konta.
 
 Gotowość czytnika potwierdza połączenie. W „Kanały 72 h” wybierz Security i sprawdź trzy kolejne pełne okna. Zero zdarzeń przy pełnym odczycie jest prawidłowe. Brak danych oznacza lukę obserwacji. Gdy Windows ogranicza dostęp do treści zdarzeń, aplikacja pokazuje zapisane liczniki i grupy z ostatniego pomiaru, o ile są dostępne. Do treści służy Podgląd Windows (UAC).
+
+## Wydanie 10
+
+F8 → Ewolucja porównuje sześć okresów i dwa modele. [Metoda i ograniczenia](EVOLUTION.md). Narzędzie działa wewnątrz jednego okna. Stan eksperymentu pozostaje lokalny.

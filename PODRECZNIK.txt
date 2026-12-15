@@ -1,4 +1,4 @@
-MOON ŁOŚ   /   Centrum obserwacji i modelowania   /   9
+MOON ŁOŚ   /   Centrum obserwacji i modelowania   /   10
 Podręcznik operatora • 15 grudnia 2026
 
 01   Jedna aplikacja
@@ -42,3 +42,15 @@ Odczyt Security
 Wybierz „Security (UAC) • włącz / wyłącz” i potwierdź SecurityCounts.exe w Windows na tym samym koncie. Zgoda na liczniki obowiązuje do wyłączenia przyciskiem, zakończenia procesu monitora albo upływu 72 h. Po ponownym otwarciu aplikacja próbuje połączyć się z działającym czytnikiem. Po restarcie monitora włącz liczniki ponownie. Nie zmieniamy uprawnień konta.
 
 Gotowość czytnika potwierdza połączenie. W „Kanały 72 h” wybierz Security i sprawdź trzy kolejne pełne okna. Zero zdarzeń przy pełnym odczycie jest prawidłowe. Brak danych oznacza lukę obserwacji. Gdy Windows ogranicza dostęp do treści zdarzeń, aplikacja pokazuje zapisane liczniki i grupy z ostatniego pomiaru, o ile są dostępne. Do treści służy Podgląd Windows (UAC).
+
+EWOLUCJA • F8 → Ewolucja
+
+Wybierz wiersz dla ostatnich 5 minut, 15 minut, godziny, 6 godzin, 24 godzin lub całej próby. Krótsze okresy obejmują obserwacje po lewej granicy i do końca przedziału włącznie. Po zakończeniu punktem odniesienia jest pierwotny termin. Puste okresy mają kreskę zamiast ilorazu. Przeciągnij separator, aby zmienić wysokość tabel.
+
+4 kanały to liczba okien z kompletnym odczytem wszystkich źródeł podstawowych względem liczby zebranych okien. Obie oceny liczą pary ważnych odpowiedzi. Zgodne pary odnoszą się do par ważnych. Trafne obie odnoszą się wyłącznie do kompletnych okien i oznaczają zgodność z lokalną regułą. Luka liczy wspólne rozpoznania braku danych. Wskazania liczą okna z błędem, zdarzeniem krytycznym lub sygnałem Defendera. Tych liczb nie interpretuj jako liczby potwierdzonych incydentów.
+
+Dolna tabela podaje dla każdego modelu liczbę odpowiedzi, zgodność z regułą (także dla luk) i dopasowania w odrębnej próbie laboratoryjnej względem wszystkich okien. Czasy obejmują oba pytania do modelu. Brak czasu nie obniża percentyli do zera. W trakcie inferencji najnowszy pomiar może jeszcze nie mieć odpowiedzi. Widok Stan i wnioski obejmuje zakończone oceny.
+
+Postęp mierzy upływ czasu. Plan to przybliżenie dla jednego pomiaru na minutę. Kolejka może przyspieszać pomiary. Strata to suma nadwyżek ponad minutę przy odstępach dłuższych niż 90 sekund. Nie obejmuje czasu po ostatnim odczycie. Sprawdź też wiek danych. Historia podsumowań pozostaje w diagnostics/health.sqlite w tabeli evolution. Każde odświeżenie rejestruje najwyżej jeden nowy punkt na zakończone okno i wersję, do 10 000 punktów. Odświeżanie działa przy aktywnej aplikacji.
+
+F8 → Adaptacja • ostatnia kolumna porównuje wyciszenie po 3 i 4 spokojnych odczytach przy progu 3 i odstępach 5 s oraz 30 s. Pojawia się przy częstych przełączeniach. Pierwsza para liczb opisuje zmiany tempa, druga liczbę decyzji o szybkim odczycie. Symulacja używa tych samych zapisanych paczek. Pomija nieznany stan początkowy i braki. Nie szacuje kosztu innego harmonogramu w czasie rzeczywistym i nie zmienia ustawień.

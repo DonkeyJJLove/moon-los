@@ -1,0 +1,50 @@
+import sqlite3,json,unittest,datetime as dt
+from health10 import evolution,record
+
+class Evolution(unittest.TestCase):
+    def setUp(self):
+        self.db=sqlite3.connect(':memory:')
+        self.addCleanup(self.db.close)
+        self.db.executescript('create table config(start,deadline);insert into config values(0,259200);create table cycles(i integer primary key,utc,channels,host,lab,answer);')
+    def put(self,t,gap=False,answers=(0,0),ms=7):
+        c=[dict(ok=True,gap=False,more=False,count=0) for _ in range(4)]
+        c[3]['gap']=gap
+        a={m:dict(host=v,ms=ms,lab=1) for m,v in zip(('Bielik','GPT-OSS'),answers)}
+        self.db.execute('insert into cycles values((select count(*) from cycles),?,?,?,?,?)',(dt.datetime.fromtimestamp(t,dt.timezone.utc).isoformat(),json.dumps(c),json.dumps(dict(gap=gap)),json.dumps(dict(row=1)),json.dumps(a) if a else None))
+    def report(self):return evolution(self.db,600)[0]
+    def total(self):return self.report()['windows']['Cała próba']
+    def test_gap(self):
+        self.put(10,True,(-1,-1));self.put(70)
+        x=self.total()
+        self.assertEqual((x['full'],x['agree'],x['gap_match'],x['complete_match']),(1,2,1,1))
+    def test_missing(self):
+        self.put(10,answers=());self.put(70,answers=(False,0))
+        x=self.total()
+        self.assertEqual((x['full'],x['pair'],x['agree'],x['models']['Bielik']['match']),(2,0,0,0))
+    def test_clock(self):
+        self.put(300);self.put(301);self.put(580);self.put(579)
+        x=self.report()
+        self.assertEqual((x['windows']['5 min']['n'],x['lost'],x['expected']),(3,219,10))
+        self.assertEqual(x['breaks'],[(3,279),(4,-1)])
+    def test_latency(self):
+        for i in range(1,101):self.put(i,ms=i)
+        self.assertEqual(self.total()['models']['GPT-OSS']['ms'],[50,95,99])
+    def test_empty(self):
+        self.assertEqual(self.total()['models']['GPT-OSS']['ms'],[None]*3)
+    def test_idempotent(self):
+        self.put(30)
+        for _ in range(2):record(self.db,'run',self.report())
+        self.assertEqual(self.db.execute('select count(*) from evolution').fetchone()[0],1)
+    def test_wrong_consensus(self):
+        self.put(30,answers=(1,1));x=self.total()
+        self.assertEqual((x['agree'],x['complete_match']),(1,0))
+    def test_shadow(self):
+        from health10 import shadow
+        rows=[dict(state='OK',prior=30,count=n,ids={}) for n in [5,0,0,0,5,0,0,0]]
+        self.assertEqual(shadow(rows,3),(8,4,6))
+        self.assertEqual(shadow(rows,4),(8,1,8))
+        rows[-1]['ids']={'42/1':1}
+        self.assertEqual(shadow(rows,3),(8,3,7))
+    def test_shadow_unknown(self):
+        from health10 import shadow
+        self.assertEqual(shadow([dict(state='brak',prior=30)],4),(0,0,0))
