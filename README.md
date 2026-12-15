@@ -1,9 +1,41 @@
-# MOON ŁOŚ
-Łowca Odchyleń Systemowych • Windows • wydanie 12
+![MOON ŁOŚ – łoś w słuchawkach nad księżycowym lasem](docs/moon-los.png)
 
-Jedna aplikacja z ikoną w zasobniku obsługuje obserwację Windows, porównanie dwóch lokalnych modeli, analizę zdarzeń, edycję reguł i diagnostykę. Wszystkie sekcje mają wspólną nawigację. Drugie uruchomienie przywołuje istniejące okno.
+# MOON ŁOŚ · Łowca Odchyleń Systemowych
 
-[Podręcznik operatora](PODRECZNIK.txt) opisuje 17 sekcji, progi, znaczenie wyników i działanie sesji Security. Skróty klawiaturowe to Ctrl+1 dla pulpitu, Ctrl+2 dla alertów, Ctrl+3 dla mapy, F8 dla diagnostyki i F1 dla pomocy.
+**Windows x64 · Wydanie 12 · Lokalna obserwacja przez 72 godziny**
+
+Czy w dzienniku Windows rzeczywiście panowała cisza, czy przez kilka minut zabrakło odczytu? ŁOŚ pozwala sprawdzić, co system zarejestrował, kiedy obserwacja się urwała i od którego okna można znów śledzić zdarzenia. W jednym oknie porównasz wskazania reguł i dwóch lokalnych modeli, przejrzysz historię alertu i zapiszesz ustalenia.
+
+[Od pierwszego odczytu do zamknięcia sprawy](docs/operator.md) · [Architektura i reguły](docs/architektura.md) · [Podręcznik 17 sekcji](PODRECZNIK.txt) · [Metoda porównania modeli](EVOLUTION.md)
+
+## Co widać w jednym oknie pomiarowym
+
+ŁOŚ grupuje zdarzenia według identyfikatora i poziomu. Cztery podstawowe kanały to **System, Application, Defender i Security**. Źródła dodatkowe pracują we własnym tempie i mają osobne liczniki.
+
+```mermaid
+flowchart TD
+    W["Dzienniki Windows"] --> O["Okno pomiarowe"]
+    O --> K["Kompletność kanałów"]
+    O --> P["Priorytet według reguły"]
+    O --> M["Oceny Bielika i GPT-OSS"]
+    P --> Z["Zgodność ocen"]
+    M --> Z
+    K --> A["Analiza okna i historii"]
+    Z --> A
+    A --> S["Karta alertu i wpis operatora"]
+```
+
+**Przykład.** Security zwraca zero zdarzeń w pełnym odczycie. Minutę później czytnik nie dostarcza danych. Pierwsze okno można uwzględnić w analizie jako zero. W drugim liczba zdarzeń pozostaje nieznana. Trzy kolejne pełne odczyty pozwalają potwierdzić powrót kanału. Luka pozostaje w historii.
+
+## Od czego zacząć
+
+| Chcę… | Gdzie zajrzeć | Co sprawdzić |
+| --- | --- | --- |
+| Ocenić jakość danych | Pulpit · Ctrl+1 | Wiek pomiaru i stan każdego kanału |
+| Wyjaśnić wskazanie | Alerty · Ctrl+2 | Powód, dane okna, późniejsze odczyty i historię wpisów |
+| Prześledzić regułę | Mapa · Ctrl+3 | Który węzeł wskazał naruszenie albo brak danych |
+| Porównać modele | F8 → Ewolucja | Zgodność z regułą, kompletność i czas odpowiedzi |
+| Otworzyć pomoc | F1 | Opis sekcji oraz skróty |
 
 ## Budowanie
 
@@ -19,11 +51,24 @@ Skrypt tworzy katalog dist. Uruchamiaj go w katalogu z prawem zapisu. Zachowaj r
 
 Opcjonalny czytnik SecurityCounts.exe jest składnikiem technicznym do odczytu liczników Security z UAC. Nie ma własnego interfejsu, skrótu ani usługi. Administrator może zainstalować zbudowany plik w `C:\Program Files\MOON-LOS\`. Program sprawdza jego SHA-256 przed użyciem. Przy aktualizacji z wcześniej zweryfikowanym czytnikiem parametr -InstalledReaderHash pozwala zachować przypisany skrót. W takim przypadku użyj istniejącego czytnika zgodnego z podanym skrótem. Decyzję o włączeniu odczytu podejmuje operator w interfejsie.
 
-## Odczyty i oceny
+## Modele lokalne i zakres decyzji
 
-Cztery podstawowe kanały dostarczają grupy identyfikatorów i poziomów zdarzeń. Dodatkowe źródła mają niezależne tempo. Lokalne API zgodne z formatem OpenAI wymaga działających modeli Bielik na porcie 18772 i GPT-OSS na porcie 8772. Oczekiwane identyfikatory definiuje scope3.py. Modele otrzymują porównania liczbowe i metadane. Brak odpowiedzi pozostaje widoczny.
+Do porównania modeli przygotuj lokalne API zgodne z formatem OpenAI. [monitor3.py](monitor3.py) określa porty, a [scope3.py](scope3.py) sprawdza identyfikatory.
 
-Reguły trójwartościowe rozróżniają spełnienie warunku, naruszenie i brak danych. Analiza historyczna nie przepisuje decyzji. ALLOW i HOLD regulują wyłącznie wpisy w rejestrze aplikacji. Zbieżność anomalii nie rozstrzyga o tożsamości sprawcy, wykorzystaniu AI ani nieznanej podatności.
+| Model | Port | Identyfikator |
+| --- | --- | --- |
+| Bielik | 18772 | `bielik-research-q8` |
+| GPT-OSS | 8772 | `gpt-oss-20b-MXFP4.gguf` |
+
+Modele otrzymują porównania liczbowe i metadane. Brak odpowiedzi pozostaje widoczny. Zgodność z regułą mówi, jak często model odtwarza ustalony priorytet. Do oceny skuteczności wykrywania incydentów potrzebne byłyby niezależnie zweryfikowane przypadki.
+
+**ALLOW i HOLD dotyczą wyłącznie wpisów w rejestrze aplikacji.** Zalecenia wymagają oceny operatora. Samo współwystąpienie anomalii nie rozstrzyga o sprawcy, użyciu AI ani wykorzystaniu nieznanej podatności.
+
+## Odczyt Security
+
+Wybierz „Security (UAC) • włącz / wyłącz” i potwierdź SecurityCounts.exe w Windows na tym samym koncie. Zgoda na liczniki obowiązuje do wyłączenia przyciskiem, zakończenia procesu monitora albo upływu 72 h. Po ponownym otwarciu aplikacja próbuje połączyć się z działającym czytnikiem. Po restarcie monitora włącz liczniki ponownie. Nie zmieniamy uprawnień konta.
+
+Gotowość czytnika potwierdza połączenie. W „Kanały 72 h” wybierz Security i sprawdź trzy kolejne pełne okna. Zero zdarzeń przy pełnym odczycie jest prawidłowe. Brak danych oznacza lukę obserwacji. Gdy Windows ogranicza dostęp do treści zdarzeń, aplikacja pokazuje zapisane liczniki i grupy z ostatniego pomiaru, o ile są dostępne. Do treści służy Podgląd Windows (UAC).
 
 ## Struktura i regresja
 
@@ -35,20 +80,16 @@ Reguły trójwartościowe rozróżniają spełnienie warunku, naruszenie i brak 
 
 Repozytorium zawiera kod, ikonę, testy i dokumentację. Dane operacyjne, lokalne modele, wyniki z hosta, kopie baz i ustawienia pozostają poza repozytorium.
 
-## Odczyt Security
+## Historia zmian
 
-Wybierz „Security (UAC) • włącz / wyłącz” i potwierdź SecurityCounts.exe w Windows na tym samym koncie. Zgoda na liczniki obowiązuje do wyłączenia przyciskiem, zakończenia procesu monitora albo upływu 72 h. Po ponownym otwarciu aplikacja próbuje połączyć się z działającym czytnikiem. Po restarcie monitora włącz liczniki ponownie. Nie zmieniamy uprawnień konta.
-
-Gotowość czytnika potwierdza połączenie. W „Kanały 72 h” wybierz Security i sprawdź trzy kolejne pełne okna. Zero zdarzeń przy pełnym odczycie jest prawidłowe. Brak danych oznacza lukę obserwacji. Gdy Windows ogranicza dostęp do treści zdarzeń, aplikacja pokazuje zapisane liczniki i grupy z ostatniego pomiaru, o ile są dostępne. Do treści służy Podgląd Windows (UAC).
-
-## Wydanie 10
+### Wydanie 10
 
 F8 → Ewolucja porównuje sześć okresów i dwa modele. [Metoda i ograniczenia](EVOLUTION.md). Narzędzie działa wewnątrz jednego okna. Stan eksperymentu pozostaje lokalny.
 
-## Wydanie 11
+### Wydanie 11
 
 Alerty mają wbudowaną kartę analizy, danych i historii operatora. Klucz sprawy uwzględnia próbę, numer okna, czas UTC i rodzaj sygnału. Każdy zapis tworzy oddzielny plik lokalny. Test Windows --check sprawdza również szkic, dwa wpisy i rozdzielenie dwóch wskazań dla jednego okna w tymczasowym katalogu. Zobacz PODRECZNIK.txt.
 
-## Wydanie 12
+### Wydanie 12
 
 Alerty obsługują filtrowanie po stanie sprawy, grupie, numerze okna (#) oraz fragmencie danych. Dla luk karta pokazuje późniejsze potwierdzenie ciągłości. [Metoda sprawdzania ciągłości](EVOLUTION.md). Lokalny dziennik spraw pozostaje zgodny z wydaniem 11.

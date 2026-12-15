@@ -1,0 +1,85 @@
+[MOON ŁOŚ](../README.md) / Architektura · wydanie 12
+
+# Jak ŁOŚ oblicza wynik
+
+W analizie jednego okna warto rozdzielić trzy pytania. Czy odczyt był pełny? Który sygnał ma pierwszeństwo? Jak modele poradziły sobie z tym samym porównaniem? Jeden numer priorytetu nie odpowie na wszystkie trzy.
+
+## Od źródła do historii
+
+```mermaid
+flowchart TD
+    E["events.ps1 · grupy zdarzeń"] --> M["monitor3.py · cykl pomiaru"]
+    M --> R["Reguła priorytetu"]
+    M --> L["Porównania liczbowe"]
+    L --> B["Bielik"]
+    L --> G["GPT-OSS"]
+    B --> V["Ocena odpowiedzi"]
+    G --> V
+    R --> V
+    V --> D["Historia próby"]
+    M --> D
+    D --> A["alarm12.py · wskazania"]
+    D --> H["health10.py · diagnostyka"]
+    A --> U["Alert.cs · obsługa spraw"]
+    U --> C["diagnostics/cases"]
+```
+
+Schemat pokazuje zależności danych. [Los.cs](../Los.cs) i [Navigation.cs](../Navigation.cs) zarządzają wspólnym oknem. [events.ps1](../events.ps1) i [monitor3.py](../monitor3.py) odpowiadają za pomiar. [alarm12.py](../alarm12.py) analizuje zapisaną historię w trybie odczytu. Operator dodaje ustalenia oddzielnie od pomiarów.
+
+## Kompletność i priorytet
+
+Funkcja `complete(c)` wymaga jednocześnie `ok`, braku flagi `gap` i braku zaległości `more`. Liczba zdarzeń może wynosić zero. Funkcja `signals(batch)` sygnalizuje lukę całego okna, jeżeli choć jeden z czterech kanałów jest niepełny.
+
+W [monitor3.py](../monitor3.py) funkcja `priority(x)` zwraca kod pierwszego spełnionego warunku w kolejności z tabeli. Są to kody porównania z modelami. Kolejność alertów w interfejsie określa osobna analiza.
+
+| Kolejność | Warunek | Kod |
+| --- | --- | ---: |
+| 1 | W kanale Defender występuje ID 1116 | 3 |
+| 2 | Występuje zdarzenie poziomu 1 | 2 |
+| 3 | Występuje zdarzenie poziomu 2 | 1 |
+| 4 | Co najmniej jeden kanał ma niepełny odczyt | −1 |
+| 5 | Żaden z powyższych warunków nie zachodzi | 0 |
+
+**Przykład mieszany.** System zgłasza jeden błąd poziomu 2, Security ma lukę, pozostałe kanały są pełne i nie ma silniejszego sygnału. Wynik to `priority = 1` przy `gap = True`. Raport oparty wyłącznie na liczbie wyników −1 pominąłby tę lukę.
+
+## Kiedy powstaje wskazanie historyczne
+
+**Wzrost liczby zdarzeń.** ŁOŚ bierze od 5 do 20 poprzednich pełnych odczytów badanego kanału. Bieżące okno musi osiągnąć oba progi, czyli co najmniej 100 zdarzeń i co najmniej osiem razy większą z wartości 1 oraz mediana historii. Dla wcześniejszych liczebności 12, 14, 15, 16, 20 mediana wynosi 15. Próg wynosi 120. Przy 119 zdarzeniach reguła jeszcze nie zadziała, przy 120 już tak. Niepełny odczyt czyści historię tego kanału.
+
+**Nowe pary ID i poziomu.** Analiza porównuje pary z poprzednimi 20 pełnymi oknami. Szuka nowości w przynajmniej dwóch kanałach w tym samym oknie. Luka zeruje wspólną bazę. W trakcie jej odbudowy brak wskazania ma ograniczoną wartość poznawczą.
+
+**Powrót kanału.** Funkcja `recovery(samples)` szuka trzech pełnych odczytów o kolejnych numerach i rosnących czasach, oddalonych od siebie najwyżej o 90 sekund. Późniejsze próbki uzupełniają opis luki. Nie zmieniają pierwotnego priorytetu. [Przykład z granicą 91 sekund](operator.md#ćwiczenie-z-luką-w-security) pokazuje reset serii.
+
+## Jak czytać porównanie modeli
+
+W **F8 → Ewolucja** wybierz ten sam okres dla obu modeli. Najpierw porównaj liczbę zakończonych ocen i udział pełnych okien. Następnie sprawdź zgodność z regułą oddzielnie dla okien pełnych i niepełnych. Na koniec porównaj P95 czasu odpowiedzi. Ta miara obejmuje próby z zapisanym czasem. Sprawdź również braki odpowiedzi, bo sam percentyl ich nie opisuje.
+
+Modele mogą zgodnie wskazać błędny priorytet. Mogą też wiernie odtworzyć regułę, choć przyczyna wzrostu aktywności jest rutynowa. Szczegóły metody zawiera [Ewolucja](../EVOLUTION.md).
+
+## Co zmienia symulacja
+
+```mermaid
+flowchart TD
+    O["Zapisane okna"] --> S["Symulacja zakresu do 120 okien"]
+    P["Projekt ustawień"] --> S
+    S --> K{"Decyzja operatora"}
+    K -->|Pozostaw| A["Obecny zakres"]
+    K -->|Wdróż| N["Nowa wersja zakresu"]
+    N --> R["Możliwość przywrócenia poprzedniej wersji"]
+```
+
+[scope3.py](../scope3.py) przechowuje wersje polityk i powiązania z oknami. [gate3.py](../gate3.py) obsługuje decyzje dotyczące wpisów aplikacji. Osobno w **Mapie** możesz prześledzić wynik reguły logicznej. Turkus oznacza spełnienie warunku, czerwony naruszenie, a bursztyn brak danych. Po zmianie projektu porównaj ostatni węzeł z wersją bazową.
+
+## Gdzie szukać danych lokalnych
+
+| Ścieżka w instalacji | Zawartość |
+| --- | --- |
+| `runs/` | Dane próby obserwacyjnej |
+| `model-local/` | Dodatkowe pomiary i wersje modeli |
+| `diagnostics/health.sqlite` | Diagnostyka oraz historia podsumowań w tabeli `evolution` |
+| `diagnostics/app.jsonl` | Operacje aplikacji |
+| `diagnostics/cases/` | Jawne wpisy operatora rozdzielone według spraw |
+
+Do odtworzenia przykładu w publicznym zgłoszeniu użyj syntetycznych liczników i względnych odstępów czasu. Zachowaj lokalnie oryginalne bazy, dzienniki i notatki.
+
+[Przewodnik operatora](operator.md) · [Budowanie i testy](../README.md#budowanie)
