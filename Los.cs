@@ -185,6 +185,7 @@ partial class Tray : Form {
    foreach(var fields in rows)eventsList.Items.Add(new ListViewItem(fields));
    logInfo.Text=labels[i]+"    •    Ostatnie rekordy: "+rows.Count+"    •    Wybierz zdarzenie, aby zobaczyć jego treść lokalnie.";
   }catch(Exception e){
+   if(i==3){SecuritySummary();return;}
    logInfo.Text=labels[i]+"    •    Brak odczytu    •    "+e.GetBaseException().GetType().Name;
    details.Text="Dla liczników Security wybierz „Security (UAC)” u góry i sprawdź Okna obserwacji. Pełny opis otworzysz przez „Podgląd Windows (UAC)”.";
   }finally{loading=false;channels.Enabled=true;}
@@ -218,11 +219,11 @@ partial class Tray : Form {
   menu.Items.Add("Zakończ wszystko",null,(s,e)=>Shutdown(true));menu.Items.Add("Zamknij tylko ikonę",null,(s,e)=>{quitting=true;Close();});
   icon.ContextMenuStrip=menu;icon.Icon=Icon;icon.Text="MOON ŁOŚ";icon.DoubleClick+=(s,e)=>ToggleView();icon.BalloonTipClicked+=(s,e)=>Advice();
   FormClosing+=(s,e)=>{if(!quitting&&e.CloseReason==CloseReason.UserClosing){e.Cancel=true;Hide();}};
-  FormClosed+=(s,e)=>{timer.Stop();studio.Finish();Revoke();if(watch!=null)watch.Dispose();icon.Visible=false;icon.Dispose();};
+  FormClosed+=(s,e)=>{timer.Stop();studio.Finish();Detach();if(watch!=null)watch.Dispose();icon.Visible=false;icon.Dispose();};
   Resize+=(s,e)=>{if(WindowState==FormWindowState.Minimized)Hide();};
   if(check)return;Journal.Log("Centrum","Otwarcie");
   icon.Visible=true;icon.Text="MOON ŁOŚ • Centrum";timer.Interval=10000;timer.Tick+=(s,e)=>{AccessStatus();RefreshNotices();Poll();if(Visible)UpdateData("view");};timer.Start();
-  Shown+=(s,e)=>{care.Begin();studio.BeginLive();RefreshNotices();Watch();if(!Running() && !File.Exists(Path.Combine(ReadRun()??root,"DONE")))StartMonitor();Poll();UpdateData("view");};
+  Shown+=(s,e)=>{care.Begin();studio.BeginLive();RestoreReader();RefreshNotices();Watch();if(!Running() && !File.Exists(Path.Combine(ReadRun()??root,"DONE")))StartMonitor();Poll();UpdateData("view");};
  }
  [STAThread] static int Main(string[] args){
   Application.EnableVisualStyles();
@@ -233,7 +234,17 @@ partial class Tray : Form {
    using(var v=new Tray(true)){
     if(v.plots.Count!=6||v.pages.Count!=17)return 7;
     if(v.icon.ContextMenuStrip.Items.Count<7 || v.channels.Items.Count!=4 || Fetch(0,1).Count!=1)return 2;
-    try{int quiet=0;if(Feed.Pace(true,30,5,3,7,false,ref quiet,30,4)!=5)throw new Exception("Tempo");for(int f=1;f<=4;f++)if(Feed.Pace(true,30,5,3,0,false,ref quiet,5,4)!=(f==4?30:5))throw new Exception("Wyciszenie");v.SelfTest();v.care.Verify();var testBatch=ReadBatch(120);PaintNotice(v.notice,testBatch);if(testBatch.last==0||v.notice.Width<600)throw new Exception("Test alertu");File.WriteAllText(FileAt("check9.txt"),"1 form / 17 sections / 5 diagnostic tabs OK");}catch(Exception ex){File.WriteAllText(FileAt("check9.txt"),ex.ToString());return 12;}v.icon.Dispose();
+    try{int quiet=0;if(Feed.Pace(true,30,5,3,7,false,ref quiet,30,4)!=5)throw new Exception("Tempo");for(int f=1;f<=4;f++)if(Feed.Pace(true,30,5,3,0,false,ref quiet,5,4)!=(f==4?30:5))throw new Exception("Wyciszenie");v.SelfTest();v.care.Verify();
+    string token=Guid.NewGuid().ToString("N");
+    using(var first=new EventWaitHandle(false,EventResetMode.ManualReset,stopPrefix+token))
+    using(var reader=Attach("1 "+token)){
+     first.Dispose();
+     using(var rebound=Attach("1 "+token)){
+      if(rebound==null||reader.WaitOne(0))throw new Exception("Powrót do sesji");
+      rebound.Set();if(!reader.WaitOne(0))throw new Exception("Wycofanie zgody");
+     }
+    }
+    if(Running()&&MonitorId().Split(' ').Length!=2)throw new Exception("Identyfikacja monitora");var testBatch=ReadBatch(120);PaintNotice(v.notice,testBatch);if(testBatch.last==0||v.notice.Width<600)throw new Exception("Test alertu");File.WriteAllText(FileAt("check9.txt"),"1 form / 17 sections / 5 diagnostic tabs OK");}catch(Exception ex){File.WriteAllText(FileAt("check9.txt"),ex.ToString());return 12;}v.icon.Dispose();
     if(!Verified(root))return 3;
     using(var sub=Subscribe()){sub.Enabled=true;if(!sub.Enabled)return 4;sub.Enabled=false;}
     var sample=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>("{\"latest\":[{\"review\":false}]}");
@@ -244,6 +255,7 @@ partial class Tray : Form {
   bool owner;using(var mutex=new Mutex(true,@"Local\MoonLosMain9",out owner)){
    bool adviceOnly=args.Length>0&&args[0]=="--advice";
    bool modeling=args.Length>0&&args[0]=="--studio";
+   using(var security=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\MoonLosRequest9"))
    using(var graph=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\MoonLosMap9"))
    using(var signal=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\MoonLosShow9"))
    using(var notes=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\MoonLosAdvice9"))
@@ -254,14 +266,16 @@ partial class Tray : Form {
      if(owner)return 8;
      ok.Reset();probe.Set();return ok.WaitOne(4500)?0:9;
     }
-    if(!owner){if(adviceOnly)notes.Set();else if(modeling)graph.Set();else signal.Set();return 0;}
+    if(!owner){if(args.Contains("--security"))security.Set();else if(adviceOnly)notes.Set();else if(modeling)graph.Set();else signal.Set();return 0;}
     var app=new Tray(false);
     activator.Tick+=(s,e)=>{
+     if(security.WaitOne(0)){app.ToggleView();app.Permission();}
      if(graph.WaitOne(0))app.OpenStudio();
      if(signal.WaitOne(0))app.ToggleView();
      if(notes.WaitOne(0))app.Advice();
      if(probe.WaitOne(0)&&Application.OpenForms.Count==1&&app.Visible&&app.studio.IsReady&&app.icon.Visible&&app.Icon!=null&&app.plots.All(x=>x.data.Count>0)&&app.tables["trace"].Items.Count>0&&app.advice.Text.Contains("Aktualizacja")&&Running())ok.Set();
     };activator.Start();
+    if(args.Contains("--security"))app.Shown+=(s,e)=>app.Permission();
     if(modeling)app.Shown+=(s,e)=>app.OpenStudio();
     if(adviceOnly)app.Shown+=(s,e)=>app.Advice();
     Application.Run(app);return 0;

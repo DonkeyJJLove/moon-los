@@ -15,6 +15,7 @@ partial class Studio {
   UpdateRows();MessageBox.Show("Trwa odświeżanie. Sprawdź wybrany zakres okien.");
  }
  public void Reload(){UpdateRows();}
+ public void SecurityPage(){source.SelectedIndex=3;UpdateRows();}
  public bool IsReady{get{return rows.Count>0&&map.model!=null&&proof.Items.Count>0&&history.Items.Count>0&&liveList.Items.Count>0;}}
  bool paused=false;
  public void PauseFeeds(){paused=true;sampler.Stop();footer.Text="Odczyty dodatkowe wstrzymane.";}

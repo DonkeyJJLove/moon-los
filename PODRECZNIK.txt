@@ -5,7 +5,7 @@ Podręcznik operatora • 15 grudnia 2026
 
 Użyj skrótu MOON ŁOŚ. Kolejne uruchomienie przywołuje główne okno. Menu po lewej grupuje 17 sekcji. Ctrl+1 otwiera pulpit, Ctrl+2 alerty, Ctrl+3 mapę modelu. F8 otwiera diagnostykę, F1 podręcznik. F5 odświeża. Przejście do innej sekcji zachowuje projekt w pamięci. Przed zakończeniem zapisz wersję modelu i zastosuj ustawienia wybranych kanałów.
 
-Zamknięcie okna krzyżykiem ukrywa je w zasobniku. Dwuklik ikony przywołuje okno. Wstrzymaj kończy odczyt po bieżącej próbie. Uruchom wszystko wznawia pomiar do oryginalnego terminu. Zakończ wszystko zatrzymuje monitor i interfejs. Zamknij tylko ikonę kończy interfejs, pomiar dodatkowy i sesję Security, pozostawiając silnik próby. Systemowe okna uprawnień i Podgląd zdarzeń należą do Windows.
+Zamknięcie okna krzyżykiem ukrywa je w zasobniku. Dwuklik ikony przywołuje okno. Wstrzymaj kończy odczyt po bieżącej próbie. Uruchom wszystko wznawia pomiar do oryginalnego terminu. Zakończ wszystko zatrzymuje monitor i interfejs. Zamknij tylko ikonę kończy interfejs i pomiar dodatkowy. Monitor i zatwierdzone liczniki Security pozostają aktywne. Systemowe okna uprawnień i Podgląd zdarzeń należą do Windows.
 
 02   Jak ocenić stan
 
@@ -36,3 +36,9 @@ Historia alertów pokazuje okno, dowody i zalecenie. Wzrost liczby zdarzeń wyma
 Dane próby pozostają w runs. Dodatkowe pomiary i wersje modeli pozostają w model-local. Katalog diagnostics zawiera oddzielny plik health.sqlite z ostatnimi 50 000 wpisów diagnostycznych oraz app.jsonl z operacjami aplikacji. Plik operacji obraca się po osiągnięciu 2 MiB przy kolejnym wpisie. Zachowywane są trzy poprzednie części. Starsze części można przeglądać przez Otwórz folder logów. Widoki obejmują do 3000 pomiarów i 1500 operacji bieżącego pliku. Godziny widoków są lokalne poza kolumną oznaczoną UTC.
 
 Dziennik pomiarów jest odtwarzany z danych próby przy otwarciu diagnostyki i co minutę, podczas działania aplikacji. Dziennik operacji wersji 9 obejmuje uruchomienia, nawigację, czasy, kody błędów i wybrane zmiany ustawień. Nie zapisuje treści zdarzeń, odpowiedzi modeli, argumentów poleceń ani nazw użytkowników. Pliki są lokalne i nie są odporne na modyfikację przez operatora. Przejście do innej sekcji nie zatrzymuje próby. Przy problemach sprawdź czas ostatniej aktualizacji, dziennik operacji i dostępne miejsce na dysku.
+
+Odczyt Security
+
+Wybierz „Security (UAC) • włącz / wyłącz” i potwierdź SecurityCounts.exe w Windows na tym samym koncie. Zgoda na liczniki obowiązuje do wyłączenia przyciskiem, zakończenia procesu monitora albo upływu 72 h. Po ponownym otwarciu aplikacja próbuje połączyć się z działającym czytnikiem. Po restarcie monitora włącz liczniki ponownie. Nie zmieniamy uprawnień konta.
+
+Gotowość czytnika potwierdza połączenie. W „Kanały 72 h” wybierz Security i sprawdź trzy kolejne pełne okna. Zero zdarzeń przy pełnym odczycie jest prawidłowe. Brak danych oznacza lukę obserwacji. Gdy Windows ogranicza dostęp do treści zdarzeń, aplikacja pokazuje zapisane liczniki i grupy z ostatniego pomiaru, o ile są dostępne. Do treści służy Podgląd Windows (UAC).

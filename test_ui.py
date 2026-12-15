@@ -17,3 +17,12 @@ class Structure(unittest.TestCase):
             self.assertEqual(hashlib.sha256((ROOT/name).read_bytes()).hexdigest(),value)
         for source,target in [('observe5.py','Studio.cs'),('health8.py','Care.cs'),('alarm7.py','Alert.cs')]:
             self.assertIn(hashlib.sha256((ROOT/source).read_bytes()).hexdigest().upper(),(ROOT/target).read_text())
+    def test_security_session(self):
+        ui=(ROOT/'Los.cs').read_text()
+        auth=(ROOT/'Bound.cs').read_text()
+        self.assertIn('"session "+owner',auth)
+        self.assertIn('owner!=await Task.Run(()=>MonitorId())',auth)
+        self.assertIn('if(i==3){SecuritySummary();return;}',ui)
+        self.assertIn('studio.Finish();Detach()',ui)
+        self.assertIn('studio.PauseFeeds();Revoke()',ui)
+        self.assertIn('RestoreReader()',ui)

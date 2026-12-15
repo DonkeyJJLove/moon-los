@@ -18,7 +18,7 @@ try {
  $pin=Join-Path $bin 'ReaderPin.cs'
  [IO.File]::WriteAllText($pin,('static class ReaderPin { public const string Sha256="'+$digest+'"; }'))
  $output=Join-Path $bin 'MOON-LOS.exe'
- & $csc /nologo /target:winexe /codepage:65001 /win32icon:Los.ico "/out:$output" /reference:System.Web.Extensions.dll Los.cs Navigation.cs Cockpit.cs Bound.cs Pins3.cs Join.cs Live.cs Logic.cs Map.cs Studio.cs Alert.cs Care.cs $pin
+ & $csc /nologo /target:winexe /codepage:65001 /win32icon:Los.ico "/out:$output" /reference:System.Web.Extensions.dll /reference:System.Management.dll Los.cs Navigation.cs Cockpit.cs Bound.cs Pins3.cs Join.cs Live.cs Logic.cs Map.cs Studio.cs Alert.cs Care.cs $pin
  if($LASTEXITCODE){throw 'MOON LOS compile error'}
  Copy-Item -Path Los.ico,events.ps1,monitor3.py,scope3.py,advice3.py,gate3.py,alarm7.py,health8.py,observe5.py,PODRECZNIK.txt -Destination $bin -Force
  Write-Output $output
