@@ -1,0 +1,16 @@
+dist/
+__pycache__/
+*.pyc
+*.exe
+*.dll
+*.lnk
+*.sqlite*
+*.log
+*.json*
+.env*
+runs/
+diagnostics/
+model-local/
+validation/
+STOP
+check*.txt

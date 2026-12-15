@@ -1,0 +1,38 @@
+MOON ŁOŚ   /   Centrum obserwacji i modelowania   /   9
+Podręcznik operatora • 15 grudnia 2026
+
+01   Jedna aplikacja
+
+Użyj skrótu MOON ŁOŚ. Kolejne uruchomienie przywołuje główne okno. Menu po lewej grupuje 17 sekcji. Ctrl+1 otwiera pulpit, Ctrl+2 alerty, Ctrl+3 mapę modelu. F8 otwiera diagnostykę, F1 podręcznik. F5 odświeża. Przejście do innej sekcji zachowuje projekt w pamięci. Przed zakończeniem zapisz wersję modelu i zastosuj ustawienia wybranych kanałów.
+
+Zamknięcie okna krzyżykiem ukrywa je w zasobniku. Dwuklik ikony przywołuje okno. Wstrzymaj kończy odczyt po bieżącej próbie. Uruchom wszystko wznawia pomiar do oryginalnego terminu. Zakończ wszystko zatrzymuje monitor i interfejs. Zamknij tylko ikonę kończy interfejs, pomiar dodatkowy i sesję Security, pozostawiając silnik próby. Systemowe okna uprawnień i Podgląd zdarzeń należą do Windows.
+
+02   Jak ocenić stan
+
+Najpierw sprawdź czas ostatniego okna. Po 125 sekundach bez świeżych danych panel oznacza dane jako nieaktualne. Pełny odczyt z zerem zdarzeń różni się od luki. Pierwsze cztery wiersze pokazują kompletność kanałów. Wiersze modeli pokazują zgodność oceny z regułą priorytetu, także gdy model rozpoznał lukę. Nie jest to miara wykrywania ataków. P95 to czas, którego nie przekroczyło przynajmniej 95% prób z zapisanym czasem modelu.
+
+Porównaj ostatnie okno, ostatnie 20 okien i pełną próbę. W Dzienniku pomiarów wybierz BŁĄD, LUKA lub UWAGA i wpisz nazwę źródła albo numer okna. Odstęp ponad 90 s sygnalizuje przerwę. Brak decyzji we wcześniejszej wersji pozostaje jawny. Odczyt wpisu sprawdza powiązanie decyzji z rodzajem wpisu. Kontrola skrótu jest dostępna na mapie i w alertach.
+
+03   Kanały, agenci i uprawnienia
+
+Dzienniki Windows pokazują lokalnie do 100 ostatnich rekordów wybranego źródła. Kanały 72 h pokazują zliczenia próby. Przycisk Security (UAC) uruchamia czytnik liczników na czas sesji po zgodzie administratora. Pełne opisy zdarzeń są dostępne w Podglądzie Windows zgodnie z uprawnieniami konta. Po włączeniu sprawdź trzy kolejne okna. Odmowa odczytu oznacza lukę.
+
+W Agenci AI dwuklik prowadzi do odpowiedzi. ALLOW i HOLD dotyczą tylko wpisu w rejestrze aplikacji. Zakres działań pozwala zasymulować ustawienia na maksymalnie 120 oknach, wdrożyć i przywrócić poprzednią wersję. Mitygacje są zaleceniami. Kontrola stanu i alerty nie zmieniają zabezpieczeń Windows.
+
+04   Adaptacja
+
+Dodatkowe źródła mają własne odstępy. Poziom 1 lub 2, przekroczenie bądź osiągnięcie progu zdarzeń lub zaległości uruchamiają szybki odczyt. Wybierz kanał, ustaw zwykły i szybki odstęp, próg i liczbę spokojnych próbek. Kliknij Zastosuj. Wartość domyślna to 3. Wyższa wartość może ograniczyć liczbę przełączeń kosztem większej liczby szybkich odczytów. 
+
+W diagnostyce licznik przełączeń pomija ustawienie początkowe. Obejmuje do 500 ostatnich próbek kanału z końcowych 4 MB dwóch ostatnich plików dobowych. Ostrzeżenie pojawia się przy co najmniej ośmiu zmianach i udziale zmian od 20%. To próg roboczy. Monitor może sam generować zdarzenia PowerShell. Pomiary dodatkowe nie są doliczane do liczników czterech kanałów próby.
+
+05   Modelowanie i alerty
+
+Kliknij punkt wykresu, wybierz Mapa okna, potem węzeł. Turkus oznacza spełniony warunek, bursztyn brak danych, czerwony naruszenie. W Edytorze wybierz wcześniejsze wejścia, operator i próg. Przelicz, zapisz wersję i porównaj z bazą. Ostatni węzeł stanowi wynik symulacji. Reguła ciągłości zaczyna serię od nowa po przerwie ponad 90 s. Edycja nie przepisuje wyników historycznych.
+
+Historia alertów pokazuje okno, dowody i zalecenie. Wzrost liczby zdarzeń wymaga przynajmniej 100 wpisów i ośmiokrotności większej z wartości 1 i mediany 5–20 pełnych okien. Współwystąpienie nowych par ID/poziom w co najmniej dwóch kanałach wymaga 20 poprzednich pełnych okien. Luka zeruje tę bazę. Ani skok aktywności, ani nowa kombinacja nie potwierdzają udziału AI lub wykorzystania zero-day. System nie odtwarza z liczników relacji procesu z użytkownikiem. Symuluj alert AI pokazuje fikcyjny przypadek bez zapisu.
+
+06   Diagnostyka i prywatność
+
+Dane próby pozostają w runs. Dodatkowe pomiary i wersje modeli pozostają w model-local. Katalog diagnostics zawiera oddzielny plik health.sqlite z ostatnimi 50 000 wpisów diagnostycznych oraz app.jsonl z operacjami aplikacji. Plik operacji obraca się po osiągnięciu 2 MiB przy kolejnym wpisie. Zachowywane są trzy poprzednie części. Starsze części można przeglądać przez Otwórz folder logów. Widoki obejmują do 3000 pomiarów i 1500 operacji bieżącego pliku. Godziny widoków są lokalne poza kolumną oznaczoną UTC.
+
+Dziennik pomiarów jest odtwarzany z danych próby przy otwarciu diagnostyki i co minutę, podczas działania aplikacji. Dziennik operacji wersji 9 obejmuje uruchomienia, nawigację, czasy, kody błędów i wybrane zmiany ustawień. Nie zapisuje treści zdarzeń, odpowiedzi modeli, argumentów poleceń ani nazw użytkowników. Pliki są lokalne i nie są odporne na modyfikację przez operatora. Przejście do innej sekcji nie zatrzymuje próby. Przy problemach sprawdź czas ostatniej aktualizacji, dziennik operacji i dostępne miejsce na dysku.
