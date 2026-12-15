@@ -102,7 +102,10 @@ Pakiet przechowuje skrypty w engine15, a historię w katalogach danych obok tego
 `build.ps1` zapisuje w dist/build-manifest.json numer wydania, SHA źródła, dirty,
 czas UTC, skrót EXE, podręcznika, czytnika i każdego pliku engine15.
 Kompilacja z dirty=true nie identyfikuje dokładnej treści przez sam commit. Plik
-jest lokalny; nie publikuj go jako dowodu aktywacji. Monitor nie jest identyfikowany
+jest lokalny; nie publikuj go jako dowodu aktywacji. `reader_sha256` to przypięty
+skrót, a `reader_binary_sha256` dotyczy skompilowanego pliku w dist. W trybie
+`retain-installed` zachowaj istniejący czytnik; nie zastępuj go nowym plikiem
+z dist. Monitor nie jest identyfikowany
 na podstawie daty pliku, sumy EXE ani numeru projekcji.
 
 Hunter pobiera zapis `evolution` z lokalnej health.sqlite dla konkretnej próby i

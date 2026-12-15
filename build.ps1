@@ -15,7 +15,8 @@ try {
  $reader=Join-Path $bin 'SecurityCounts.exe'
  & $csc /nologo /target:exe /codepage:65001 /win32icon:Los.ico "/out:$reader" /reference:System.Web.Extensions.dll Reader.cs
  if($LASTEXITCODE){throw 'Security reader compile error'}
- $digest=(Get-FileHash $reader -Algorithm SHA256).Hash
+ $readerBuiltHash=(Get-FileHash $reader -Algorithm SHA256).Hash
+ $digest=$readerBuiltHash
  if($InstalledReaderHash){
   $old='C:\Program Files\MOON-LOS\SecurityCounts.exe'
   if((Get-FileHash -LiteralPath $old -Algorithm SHA256).Hash -ne $InstalledReaderHash){throw 'Reader mismatch'}
@@ -32,7 +33,7 @@ try {
  Copy-Item -Path Los.ico,events.ps1,PODRECZNIK.txt -Destination $bin -Force
  $engineHashes=[ordered]@{}
  Get-ChildItem -LiteralPath $engine -File | Sort-Object Name | ForEach-Object {$engineHashes[$_.Name]=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash}
- $manifest=[ordered]@{schema=1;release=15;source_commit=$commit;dirty=$dirty;build_utc=[DateTime]::UtcNow.ToString('o');exe_sha256=(Get-FileHash -LiteralPath $output -Algorithm SHA256).Hash;engine=$engineHashes;reader_sha256=$digest;manual_sha256=(Get-FileHash -LiteralPath (Join-Path $bin 'PODRECZNIK.txt')).Hash}
+ $manifest=[ordered]@{schema=1;release=15;source_commit=$commit;dirty=$dirty;build_utc=[DateTime]::UtcNow.ToString('o');exe_sha256=(Get-FileHash -LiteralPath $output -Algorithm SHA256).Hash;engine=$engineHashes;reader_sha256=$digest;reader_binary_sha256=$readerBuiltHash;reader_mode=$(if($InstalledReaderHash){'retain-installed'}else{'new-reader'});manual_sha256=(Get-FileHash -LiteralPath (Join-Path $bin 'PODRECZNIK.txt')).Hash}
  $manifest | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $bin 'build-manifest.json') -Encoding UTF8
  Write-Output $output
 } finally {Pop-Location}
