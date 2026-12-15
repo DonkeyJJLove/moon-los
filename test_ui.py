@@ -51,3 +51,12 @@ class Structure(unittest.TestCase):
             self.assertIn(marker,src)
         self.assertIn('Hunter.cs',(ROOT/'build.ps1').read_text(encoding="utf-8"))
         self.assertNotIn('Process.Start',src)
+
+    def test_release_title_linked_to_assembly(self):
+        title=(ROOT/'Cockpit.cs').read_text(encoding='utf-8')
+        release=(ROOT/'Version15.cs').read_text(encoding='utf-8')
+        check=(ROOT/'Los.cs').read_text(encoding='utf-8')
+        self.assertIn('Text=ReleaseInfo.WindowTitle',title)
+        self.assertIn('GetName().Version.Major',release)
+        self.assertIn('v.Text!=ReleaseInfo.WindowTitle',check)
+        self.assertIn('FileMajorPart!=ReleaseInfo.Major',check)

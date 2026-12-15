@@ -162,7 +162,7 @@ partial class Tray {
   finally{busy=false;}
  }
  void Build(){
-  Text="MOON ŁOŚ   •   Centrum obserwacji i modelowania   •   14";Icon=new Icon(FileAt("Los.ico"),32,32);Font=new Font("Segoe UI",10);Size=new Size(1420,910);MinimumSize=new Size(1150,760);StartPosition=FormStartPosition.CenterScreen;BackColor=bg;ForeColor=fg;
+  Text=ReleaseInfo.WindowTitle;Icon=new Icon(FileAt("Los.ico"),32,32);Font=new Font("Segoe UI",10);Size=new Size(1420,910);MinimumSize=new Size(1150,760);StartPosition=FormStartPosition.CenterScreen;BackColor=bg;ForeColor=fg;
   var side=BuildNavigation();
   var body=new Panel{Dock=DockStyle.Fill,Padding=new Padding(18,8,18,8)};Controls.Add(body);Controls.Add(side);var workspace=new Panel{Dock=DockStyle.Fill};body.Controls.Add(workspace);workspace.Controls.Add(main);workspace.Controls.Add(drawer);
   var bar=Tools(48);period.Items.AddRange(new string[]{"15 okien","60 okien","120 okien","360 okien","1440 okien","4320 okien"});period.SelectedIndex=2;period.SelectedIndexChanged+=(s,e)=>UpdateData("view");bar.Controls.Add(period);

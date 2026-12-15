@@ -17,3 +17,5 @@ kanału. Epizod nie jest nową sprawą. Nie wstawiaj wersji do historii bez
 konkretnego dowodu. Build manifest i aktywacja to różne dokumenty.
 
 Testuj dokładność skróconego zasiewania historii par wobec pełnego odtworzenia. Nie skracaj zamrożonej podstawy bez dowodu synchronizacji. Grupowanie relacji nie zmienia kluczy spraw. Nie zamykaj aplikacji z niezapisanymi szkicami spraw.
+
+Weryfikuj widoczny tytuł formularza i numer wersji pliku w teście Windows --check. Numer interfejsu i wersja diagnostyki mają pochodzić z ReleaseInfo, a nie z kopiowanego literału.
