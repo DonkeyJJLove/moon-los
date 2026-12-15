@@ -4,6 +4,7 @@ import math,sqlite3,json,sys,re,hashlib
 from pathlib import Path
 from statistics import median
 from contextlib import closing
+from collections import deque
 ROOT=Path(__file__).resolve().parent
 if ROOT.name in ("engine14","engine15"):ROOT=ROOT.parent
 NAMES=('System','Application','Defender','Security')
@@ -103,27 +104,35 @@ def relation(current,history):
 
 PAIR_KEYS=tuple((j,k) for j in range(4) for k in range(j+1,4))
 
+class PairHistory:
+    __slots__=('rows','a','b','both')
+    def __init__(self):
+        self.rows=deque();self.a=self.b=self.both=0
+    def add(self,no,a,b):
+        if len(self.rows)==20:
+            _,x,y=self.rows.popleft()
+            self.a-=x;self.b-=y;self.both-=x and y
+        self.rows.append((no,a,b))
+        self.a+=a;self.b+=b;self.both+=a and b
+
 def pair_context(past,number,counts,broken):
-    """Compare only complete observations of the relevant pair. No self-training."""
+    """Compact per-pair coverage; exact evidence windows for indications only."""
     if broken:past.clear()
-    bases=[];pairs=[]
+    coverage=[];changes=[]
     for j,k in PAIR_KEYS:
-        history=past.setdefault((j,k),[])
-        available=counts[j] is not None and counts[k] is not None
-        if not available:history.clear()
-        prior=history[-20:]
-        a=sum(x[1] for x in prior);b=sum(x[2] for x in prior)
-        changed=bool(available and len(prior)==20 and counts[j] and counts[k] and a and b
-                     and not any(x[1] and x[2] for x in prior))
-        bases.append(dict(sources=[j,k],n=len(prior),before=[a,b],
-                          first=prior[0][0] if prior else None,last=prior[-1][0] if prior else None,
-                          windows=[x[0] for x in prior],available=available,changed=changed))
-        if changed:pairs.append((j,k))
-        # R1 indications remain outside their pair's reference until independently resolved.
-        elif available:
-            history.append((number,bool(counts[j]),bool(counts[k])))
-            del history[:-20]
-    return bases,pairs
+        key=(j,k);a,b=counts[j],counts[k]
+        if a is None or b is None:
+            past.pop(key,None);coverage.append(-1);continue
+        history=past.get(key)
+        if history is None:history=past[key]=PairHistory()
+        n=len(history.rows);coverage.append(n)
+        if n==20 and a and b and history.a and history.b and not history.both:
+            changes.append(dict(sources=[j,k],n=n,before=[history.a,history.b],
+                                first=history.rows[0][0],last=history.rows[-1][0],
+                                windows=[x[0] for x in history.rows],available=True,changed=True))
+        else:
+            history.add(number,bool(a),bool(b))
+    return coverage,changes
 
 def observer_versions(root,run):
     """Diagnostic projection records, not proof of the active monitor binary."""
@@ -156,8 +165,20 @@ def episode_groups(items,points):
             groups.append(group);latest[key]=group
     return groups
 
+def seed_pairs(db,first_index):
+    """Use complete earlier history, even if a retained R1 reference predates the view."""
+    history={};last=None
+    for i,utc,raw in db.execute('select i,utc,channels from cycles where answer is not null and i<? order by i',(first_index,)):
+        t=dt.datetime.fromisoformat(utc);number=i+1
+        broken=last is not None and (number!=last[0]+1 or not 0<(t-last[1]).total_seconds()<=90)
+        counts=[c['count'] if complete(c) else None for c in json.loads(raw)]
+        pair_context(history,number,counts,broken)
+        last=number,t
+    return history,last
+
 def projection(db,records,samples,result,limit,versions=None):
-    points=[];past=[];pair_history={};extra=[];last=None
+    points=[];past=[];extra=[];last=None
+    pair_history,pair_last=seed_pairs(db,records[0][0])
     versions=versions or {}
     totals=dict(valid=[0,0],match=[0,0],lab=[0,0],agree=0,verified=0,review=0,unbound=0,missing=0,allow=0,hold=0,notes=0)
     whole=db.execute('select start,deadline from config').fetchone()
@@ -172,7 +193,10 @@ def projection(db,records,samples,result,limit,versions=None):
         counts=[None if j in missing else x['count'] for j,x in enumerate(cc)]
         current=[bool(x) for x in counts]
         prior=past[-20:]
-        pair_bases,pairs=pair_context(pair_history,no,counts,broken)
+        pair_broken=pair_last is not None and (no!=pair_last[0]+1 or not 0<(t-pair_last[1]).total_seconds()<=90)
+        pair_n,changes=pair_context(pair_history,no,counts,pair_broken)
+        pair_last=no,t
+        pairs=[b["sources"] for b in changes]
         before=[sum(x[1][j] for x in prior) for j in range(4)]
         if missing:past=[]
         else:
@@ -203,14 +227,14 @@ def projection(db,records,samples,result,limit,versions=None):
             channels=sorted(set(j for pair in pairs for j in pair))
             extra.append(dict(number=no,time=utc,key='relation',rank=2,title='Nowe współwystąpienie',
                 details='W 20 wcześniejszych pełnych odczytach danej pary kanały były aktywne osobno. Teraz razem: '+', '.join(NAMES[j]+' + '+NAMES[k] for j,k in pairs),
-                relations=[b for b in pair_bases if b['changed']],
+                relations=changes,
                 facts=facts(cc,model,decision,prop,note,agent,rev),sources=channels,
                 impact='Zmiana współwystępowania. Brak dowodu wspólnej przyczyny lub szkody.',
                 step='Porównaj z harmonogramem i poprzednim okresem. Sprawdź wspólne źródło danych.',
                 after=followup(records[pos+1:pos+4],channels)))
         points.append(dict(number=no,time=utc,counts=counts,broken=broken,prior=len(prior),before=before,
             backlog=[j for j,x in enumerate(cc) if x['more']],denied=[j for j,x in enumerate(cc) if x.get('category')=='denied'],
-            votes=votes,unbound=bool(decision and (rev is None or mask is None)),pairs=pair_bases,
+            votes=votes,unbound=bool(decision and (rev is None or mask is None)),pair_n=pair_n,pairs=changes,
             observer=versions.get(no,{}).get("version"),observer_source=versions.get(no,{}).get("source","nieustalona"),
             model_ids=[(model.get(m) or {}).get("model") for m in names]))
     if whole and samples:

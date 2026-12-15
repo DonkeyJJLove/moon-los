@@ -179,3 +179,12 @@ class HunterReplay(unittest.TestCase):
             self.assertEqual(v[1]['version'],10)
             self.assertNotIn(2,v)
             self.assertIsNone(v[4]['version'])
+    def test_retained_reference_across_range(self):
+        for i in range(20):self.add(i,[2,0,0,0] if i%2 else [0,2,0,0])
+        for i in range(20,59):self.add(i,[1,1,0,0],3)
+        import alarm12
+        full=alarm12.alerts(self.db,60)
+        short=alarm12.alerts(self.db,15)
+        # Exact same retained evidence at the same final point despite shorter view.
+        self.assertEqual(full['points'][-1]['pairs'],short['points'][-1]['pairs'])
+        self.assertEqual(short['points'][-1]['pairs'][0]['windows'],list(range(1,21)))

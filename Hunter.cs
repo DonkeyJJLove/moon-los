@@ -22,7 +22,7 @@ class Observation {
  public int?[] counts{get;set;} public int[] before{get;set;} public int prior{get;set;}
  public int[] backlog{get;set;} public int[] denied{get;set;} public int?[] votes{get;set;}
  public bool unbound{get;set;}
- public List<PairBasis> pairs{get;set;} public int? observer{get;set;} public string observer_source{get;set;} public string[] model_ids{get;set;}
+ public List<PairBasis> pairs{get;set;} public int[] pair_n{get;set;} public int? observer{get;set;} public string observer_source{get;set;} public string[] model_ids{get;set;}
  public bool Full {get{return counts.All(x=>x.HasValue);}}
 }
 class AuditTotals {
@@ -40,6 +40,7 @@ partial class Studio {
 }
 partial class Tray {
  const int HunterPage=17;
+ static readonly int[][] pairKeys={new[]{0,1},new[]{0,2},new[]{0,3},new[]{1,2},new[]{1,3},new[]{2,3}};
  readonly string[] channelNames={"System","Application","Defender","Security"};
  ListView queue;
  Label hStatus,hSelection;
@@ -146,7 +147,7 @@ partial class Tray {
   var p=index[s.number];
   if(hSource.SelectedIndex>0&&!s.sources.Contains(hSource.SelectedIndex-1))return false;
   if(hState.SelectedIndex>0&&hState.Text!=s.state)return false;
-  switch(hQuality.SelectedIndex){case 1:return p.Full;case 2:return !p.Full;case 3:return p.pairs==null?p.prior<20:p.pairs.Any(b=>b.n<20&&b.available);case 4:return p.unbound;}
+  switch(hQuality.SelectedIndex){case 1:return p.Full;case 2:return !p.Full;case 3:return p.pair_n==null?p.prior<20:p.pair_n.Any(n=>n>=0&&n<20);case 4:return p.unbound;}
   return true;
  }
  void RenderHunter(){
@@ -242,7 +243,7 @@ partial class Tray {
   hSelection.Text="#"+p.number+"   •   "+(x==null?"Pomiar":x.Level()+"   •   "+x.state);
   change.Text=(x==null?"Pomiar bez wybranej sprawy":x.title+"\r\n"+x.details)+"\r\n\r\n"+Counts(p)+
    "\r\n"+(p.prior<20?"Brak podstawy porównania dla pełnego wzorca • ":"Wzorzec R1 • ")+p.prior+"/20 wcześniejszych pełnych okien."+
-   "\r\n"+(p.pairs==null?"":string.Join("\r\n",p.pairs.Select(b=>channelNames[b.sources[0]]+" + "+channelNames[b.sources[1]]+" • "+(b.available?b.n+"/20":"brak odczytu")+(b.changed?" • nowe współwystąpienie":""))))+
+   "\r\n"+(p.pair_n==null?"":string.Join("\r\n",pairKeys.Select((key,j)=>channelNames[key[0]]+" + "+channelNames[key[1]]+" • "+(p.pair_n[j]<0?"brak odczytu":p.pair_n[j]+"/20")+(p.pairs.Any(b=>b.sources.SequenceEqual(key))?" • nowe współwystąpienie":""))))+
    "\r\n\r\n"+(p.broken?"Przerwa czasowa. ":"")+(p.backlog.Length>0?"Kolejka. Czas wystąpienia nieustalony. ":"")+(x==null?"":x.recovery+"\r\n"+x.step);
   proofBox.Text="R1   •   interfejs 15   •   projekcja historyczna "+Observer(p)+"\r\nŹródło: "+(p.observer_source??"nieustalona")+"\r\nWersja monitora: nieustalona.\r\n"+p.time+"   •   "+(p.Full?"pełne kanały":"niepełne kanały")+"\r\n"+(p.unbound?"Wersja zasad nieustalona. Do kontroli.\r\n":"")+
    (x==null?Counts(p):x.facts)+"\r\n\r\nDowody R1 (w obrębie próby; ten sam kanał i okno = wspólne źródło)\r\n"+
@@ -276,6 +277,15 @@ partial class Tray {
  }
 }
 partial class Tray {
+ void BenchmarkHunter(){
+  if(!testing||Environment.GetEnvironmentVariable("MOON_CHECK_BENCH")!="1")return;
+  var measured=ReadBatch(4320);
+  if(measured.points.Count!=4320)throw new Exception("Benchmark wymaga 4320 okien");
+  batch=measured;OpenPage(HunterPage);var durations=new List<long>();
+  for(int j=0;j<20;j++){var clock=Stopwatch.StartNew();RenderHunter();PerformLayout();durations.Add(clock.ElapsedMilliseconds);}
+  durations.Sort();
+  Journal.Log("Hunter","Benchmark 4320","n=20; p50="+durations[9]+"; p95="+durations[18]+"; p99="+durations[19]);
+ }
  void CheckHunter(Batch measured){
   if(!testing)throw new InvalidOperationException();
   batch=measured;OpenPage(HunterPage);PerformLayout();
@@ -304,6 +314,15 @@ partial class Tray {
   noteInput.Text="draft 14";OpenPage(HunterPage);OpenHunterCase();
   if(noteInput.Text!="draft 14"||hQuality.SelectedIndex!=2||chosen!=sample)throw new Exception("Lost draft");
   noteInput.Clear();Remember();hSource.SelectedIndex=0;hQuality.SelectedIndex=0;
+  var other=new Signal{key="gap",rank=1,number=20,title="Test epizodu",time=pts[19].time,sources=new[]{3},facts="Test",details="Test",step="Test"};
+  batch.items.Add(other);pts[19].counts[3]=null;
+  batch.episodes=new List<Episode>{new Episode{key="gap",sources=new[]{3},first=20,last=21,windows=new[]{20,21}}};
+  focusKey="";focusEpisode="";focusNumber=0;expandedEpisodes.Clear();RenderHunter();
+  if(queue.Items.Count!=1||!(queue.Items[0].Tag is EpisodeRow))throw new Exception("Episode collapse");
+  ToggleEpisode();if(queue.Items.Count!=3)throw new Exception("Episode expand");
+  PickPoint(pts[19]);if(selectedSignal!=other||focusNumber!=20)throw new Exception("Episode timeline");
+  ToggleEpisode();if(queue.Items.Count!=1)throw new Exception("Episode recollapse");
+
   OpenPage(0);
  }
 }

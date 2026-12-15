@@ -55,7 +55,7 @@ Przykład syntetyczny. W oknie 41 kanał jest niedostępny. W oknach 42–44 odc
 
 ## Hunter
 
-[Hunter.cs](../Hunter.cs) obsługuje sekcję 18 o indeksie 17. Wydanie 15 zachowuje numery pozostałych stron. [alarm12.py](../alarm12.py) liczy projekcję na jednym obrazie bazy tylko do odczytu. Do widoku dołącza maksymalnie 20 wcześniejszych okien kontekstu (w zależności od zakresu i dostępności; brak podstawy jest jawny). Zastosuj testy test7.py, test_ui.py i formularz CheckHunter.
+[Hunter.cs](../Hunter.cs) obsługuje sekcję 18 o indeksie 17. Wydanie 15 zachowuje numery pozostałych stron. [alarm12.py](../alarm12.py) liczy projekcję na jednym obrazie bazy tylko do odczytu. Reguły Alertów wykorzystują maksymalnie 20 wcześniejszych okien kontekstu. Dla R1 odtwarzany jest także wcześniejszy kontekst par, aby wynik nie zależał od długości widoku. Zastosuj testy test7.py, test_ui.py i formularz CheckHunter.
 
 ```mermaid
 flowchart TD
