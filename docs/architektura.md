@@ -1,4 +1,4 @@
-[MOON ŁOŚ](../README.md) / Architektura · wydanie 14
+[MOON ŁOŚ](../README.md) / Architektura · wydanie 15
 
 # Jak ŁOŚ oblicza wynik
 
@@ -89,10 +89,37 @@ Do odtworzenia przykładu w publicznym zgłoszeniu użyj syntetycznych licznikó
 [Architektura dla agentów](../agents/README.md) opisuje zależności między oknem, decyzją i kartą sprawy. Inspector.cs wiąże tabele Tray, Studio i Care z jednym panelem szczegółów. Alert.cs prowadzi osobny obieg spraw w tym samym formularzu.
 
 
-## Hunter w wydaniu 14
+## Hunter w wydaniu 15
 
 [Hunter.cs](../Hunter.cs) korzysta ze wspólnej projekcji [alarm12.py](../alarm12.py). [Diagram R1](../agents/README.md#hunter) pokazuje połączenie sygnałów bez dublowania kart. Zwykła ocena okna opisuje poziom błędów i dostępność źródeł. R1 ocenia współwystępowanie. Te pytania mogą mieć różne odpowiedzi.
 
 Rozliczaj oddzielnie odpowiedź całkowitą z dozwolonego zakresu, zgodność z regułą, obecność obu oczekiwanych identyfikatorów oraz syntetyczną próbę. Wartość logiczna nie jest liczbą oceny. Nieustalona wersja zasad wymaga weryfikacji. Zapis decyzji nie odtwarza uprawnień z przeszłości.
 
-Pakiet przechowuje skrypty w engine14, a historię w katalogach danych obok tego podkatalogu. Proces rozpoczęty przed aktualizacją zachowuje załadowany silnik do swojego zakończenia. Test formularza nie potwierdza wykrywania zagrożeń.
+Pakiet przechowuje skrypty w engine15, a historię w katalogach danych obok tego podkatalogu. Proces rozpoczęty przed aktualizacją zachowuje załadowany silnik do swojego zakończenia. Test formularza nie potwierdza wykrywania zagrożeń.
+
+### Atrybucja wersji i manifest wydania 15
+
+`build.ps1` zapisuje w dist/build-manifest.json numer wydania, SHA źródła, dirty,
+czas UTC, skrót EXE, podręcznika, czytnika i każdego pliku engine15.
+Kompilacja z dirty=true nie identyfikuje dokładnej treści przez sam commit. Plik
+jest lokalny; nie publikuj go jako dowodu aktywacji. Monitor nie jest identyfikowany
+na podstawie daty pliku, sumy EXE ani numeru projekcji.
+
+Hunter pobiera zapis `evolution` z lokalnej health.sqlite dla konkretnej próby i
+numeru okna (tylko odczyt). Brak lub konflikt rekordów pozostaje nieustalony.
+Wynik opisuje wersję **projekcji diagnostycznej**, nie wersję procesu pomiarowego.
+Nie przenoś wartości na sąsiednie okna.
+
+Po osobno autoryzowanym przełączeniu zachowaj oddzielny, lokalny, dopisywany
+manifest aktywacji (JSONL, jeden rekord na potwierdzony zakres) o polach:
+`schema`, `release`, `source_commit`, `dirty`, `exe_sha256`, `engine`,
+`build_utc`, `activation_utc`, `run`, `first_window`, `last_window`,
+`source` (dowód procesu i pierwszego/ostatniego poprawnego pomiaru).
+Źródło odczytuj z potwierdzonego manifestu kompilacji, a aktywację z faktycznego
+procesu; nie zapisuj aktywacji przy samym kopiowaniu EXE. Nie ustalaj przyszłych
+numerów okna z zegara. Kolejne potwierdzenie dopisz jako nowy rekord; zachowaj
+pierwotny zapis. Brak manifestu nie jest podstawą do przypisania wersji.
+
+Wycofanie: przywróć poprzedni komplet EXE, manifestu kompilacji, podręcznika i
+przypiętego silnika. Nie modyfikuj historii aktywacji, runs, diagnostics, cases,
+model-local ani szkiców. Wydanie 15 nie migruje bazy próby.

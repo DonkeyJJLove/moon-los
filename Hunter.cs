@@ -2,13 +2,27 @@ using System;
 using System.Drawing;
 using System.Collections.Generic;
 using System.Linq;
+using System.Diagnostics;
 using System.Windows.Forms;
 
+class PairBasis {
+ public int[] sources{get;set;} public int n{get;set;} public int[] before{get;set;}
+ public int? first{get;set;} public int? last{get;set;} public int[] windows{get;set;}
+ public bool available{get;set;} public bool changed{get;set;}
+}
+class Episode {
+ public string key{get;set;} public int[] sources{get;set;} public int first{get;set;} public int last{get;set;}
+ public int[] windows{get;set;}
+}
+class EpisodeRow {
+ public string id;public Episode episode;public List<Signal> all,visible;
+}
 class Observation {
  public int number{get;set;} public string time{get;set;} public bool broken{get;set;}
  public int?[] counts{get;set;} public int[] before{get;set;} public int prior{get;set;}
  public int[] backlog{get;set;} public int[] denied{get;set;} public int?[] votes{get;set;}
  public bool unbound{get;set;}
+ public List<PairBasis> pairs{get;set;} public int? observer{get;set;} public string observer_source{get;set;} public string[] model_ids{get;set;}
  public bool Full {get{return counts.All(x=>x.HasValue);}}
 }
 class AuditTotals {
@@ -36,7 +50,9 @@ partial class Tray {
  Panel scrollTime=new Panel{Height=73,Dock=DockStyle.Top,AutoScroll=true};
  Panel strip=new Panel{Height=53,BackColor=Notice.ink,Cursor=Cursors.Hand};
  Label stripText;
- string focusKey="",focusRun="";
+ string focusKey="",focusRun="",focusEpisode="";
+ HashSet<string> expandedEpisodes=new HashSet<string>();
+ List<EpisodeRow> episodeRows=new List<EpisodeRow>();
  int focusNumber,rangeOnLeave=-1;
  bool paintingHunter;
  List<Observation> reference,previousReference,preview;
@@ -51,7 +67,7 @@ partial class Tray {
   var split=new SplitContainer{Width=1180,Dock=DockStyle.Fill,SplitterDistance=425,SplitterWidth=7,BackColor=Notice.ink};
   host.Controls.Add(split);
   queue=new ListView{View=View.Details,FullRowSelect=true,HideSelection=false,MultiSelect=false,BackColor=card,ForeColor=fg,Dock=DockStyle.Fill,Cursor=Cursors.Hand,BorderStyle=BorderStyle.None};
-  queue.Columns.Add("Okno",68);queue.Columns.Add("Stan",116);queue.Columns.Add("Wskazanie",345);
+  queue.Columns.Add("Okno / epizod",115);queue.Columns.Add("Stan",116);queue.Columns.Add("Wskazanie",345);
   split.Panel1.Controls.Add(queue);
   split.Panel2.Controls.Add(insights);
   string[] names={"Co się zmieniło","Dowody i braki","Hipotezy modeli","Skutki","Historia","Miary","Wzorzec"};
@@ -78,6 +94,7 @@ partial class Tray {
    if(j<0){hSource.Focus();Say("Wybierz kanał z listy źródeł.");return;}
    rangeOnLeave=period.SelectedIndex;studio.OpenSource(j,focusNumber);
   });
+  ButtonFor(actions,"Epizod ±",ToggleEpisode);
   ButtonFor(actions,"Odśwież",RefreshNotices);
   var filters=Tools(42);host.Controls.Add(filters);
   hSource.Items.Add("Wszystkie źródła");hSource.Items.AddRange(channelNames);
@@ -85,16 +102,16 @@ partial class Tray {
   hState.Items.Add("Każdy stan");hState.Items.AddRange(outcome.Items.Cast<object>().ToArray());
   foreach(var box in new[]{hSource,hQuality,hState}){
    box.SelectedIndex=0;filters.Controls.Add(box);
-   box.SelectedIndexChanged+=(s,e)=>{focusKey="";focusNumber=0;RenderHunter();};
+   box.SelectedIndexChanged+=(s,e)=>{RenderHunter();};
   }
   stripText=Line("Oś czasu",26,fg,9);host.Controls.Add(stripText);host.Controls.Add(scrollTime);scrollTime.Controls.Add(strip);scrollTime.SizeChanged+=(s,e)=>FitStrip();
   hStatus=Line("Niewyjaśnione zachowania",44,aqua,11);host.Controls.Add(hStatus);
   strip.Paint+=(s,e)=>DrawStrip(e.Graphics);
   strip.MouseMove+=(s,e)=>{var p=At(e.X);if(p!=null)stripText.Text="#"+p.number+"   "+p.time+"   •   "+Counts(p)+"    |    Kliknij, aby zbadać okno";};
   strip.MouseClick+=(s,e)=>{var p=At(e.X);if(p!=null)PickPoint(p);};
-  queue.SelectedIndexChanged+=(s,e)=>{if(!paintingHunter&&queue.SelectedItems.Count==1)SelectSignal((Signal)queue.SelectedItems[0].Tag);};
-  queue.MouseClick+=(s,e)=>{var it=queue.GetItemAt(e.X,e.Y);if(it!=null){SelectSignal((Signal)it.Tag);insights.SelectedIndex=0;}};
-  queue.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Enter&&queue.SelectedItems.Count==1){SelectSignal((Signal)queue.SelectedItems[0].Tag);insights.SelectedIndex=0;change.Focus();e.SuppressKeyPress=true;}};
+  queue.SelectedIndexChanged+=(s,e)=>{if(!paintingHunter&&queue.SelectedItems.Count==1)SelectHunterRow(queue.SelectedItems[0].Tag,false);};
+  queue.MouseClick+=(s,e)=>{var it=queue.GetItemAt(e.X,e.Y);if(it!=null){SelectHunterRow(it.Tag,true);insights.SelectedIndex=0;}};
+  queue.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Enter&&queue.SelectedItems.Count==1){SelectHunterRow(queue.SelectedItems[0].Tag,true);insights.SelectedIndex=0;change.Focus();e.SuppressKeyPress=true;}};
  }
  static IEnumerable<Signal> AllCases(Batch b){return b.items.Concat(b.extra??new List<Signal>());}
  string Counts(Observation p){
@@ -129,73 +146,117 @@ partial class Tray {
   var p=index[s.number];
   if(hSource.SelectedIndex>0&&!s.sources.Contains(hSource.SelectedIndex-1))return false;
   if(hState.SelectedIndex>0&&hState.Text!=s.state)return false;
-  switch(hQuality.SelectedIndex){case 1:return p.Full;case 2:return !p.Full;case 3:return p.prior<20;case 4:return p.unbound;}
+  switch(hQuality.SelectedIndex){case 1:return p.Full;case 2:return !p.Full;case 3:return p.pairs==null?p.prior<20:p.pairs.Any(b=>b.n<20&&b.available);case 4:return p.unbound;}
   return true;
  }
  void RenderHunter(){
+  var watch=Stopwatch.StartNew();
   paintingHunter=true;queue.BeginUpdate();queue.Items.Clear();queue.Groups.Clear();
   try{
-   index.Clear();cases.Clear();marks.Clear();selectedSignal=null;selectedPoint=null;
+   index.Clear();cases.Clear();episodeRows.Clear();marks.Clear();selectedSignal=null;selectedPoint=null;
    foreach(var box in new[]{change,proofBox,opinion,effect,trail,auditBox,baseBox})box.Clear();
    hSelection.Text="";stripText.Text="Pomarańczowy • luka     Czerwony • przerwa     Niebieski • wskazanie     Turkus • pełny odczyt     Kliknij przedział";
    if(batch==null||batch.points==null||batch.points.Count==0){hStatus.Text="Niewyjaśnione zachowania    /    Brak pomiaru";return;}
-   if(focusRun!=batch.run){focusKey="";focusNumber=0;focusRun=batch.run;reference=previousReference=preview=null;referenceRun=focusRun;pausedReference=false;}
+   if(focusRun!=batch.run){focusKey="";focusNumber=0;focusEpisode="";expandedEpisodes.Clear();focusRun=batch.run;reference=previousReference=preview=null;referenceRun=focusRun;pausedReference=false;}
    var points=batch.points;index=points.ToDictionary(x=>x.number);
    cases=AllCases(batch).OrderByDescending(x=>x.number).ToList();
    foreach(var s in cases){s.id=CaseKey(batch.run,s);s.state=LastState(s.id);marks.Add(s.number);}
    var age=(int)(DateTime.UtcNow-DateTime.Parse(batch.time).ToUniversalTime()).TotalSeconds;
    int full=points.Count(p=>p.Full);
-   hStatus.Text="Niewyjaśnione zachowania    /    #"+points[0].number+" – "+batch.last+"    •    pełne "+full+"/"+points.Count+"    •    "+(age<0?"błąd zegara":age+" s temu")+"    •    baza "+batch.training+"/20";
+   hStatus.Text="Niewyjaśnione zachowania    /    #"+points[0].number+" – "+batch.last+"    •    pełne "+full+"/"+points.Count+"    •    "+(age<0?"błąd zegara":age+" s temu")+"    •    proj. "+Observer(points.Last())+"    •    baza pełna "+batch.training+"/20";
    var visible=cases.Where(Includes).ToList();
    ListViewItem match=null;
-   foreach(var group in visible.GroupBy(s=>s.key)){
-    var g=new ListViewGroup(group.First().title.Split('/')[0]+"   × "+group.Count());queue.Groups.Add(g);
-    foreach(var s in group){
-     var it=new ListViewItem(new[]{"#"+s.number,s.state,s.title}){Tag=s,Group=g,ForeColor=s.rank>1?gold:fg};
-     queue.Items.Add(it);if(s.id==focusKey)match=it;
+   episodeRows.Clear();
+   var episodes=batch.episodes??cases.Select(s=>new Episode{key=s.key,first=s.number,last=s.number,sources=s.sources,windows=new[]{s.number}}).ToList();
+   var byWindow=cases.ToLookup(s=>s.number);
+   var visibleIds=new HashSet<string>(visible.Select(s=>s.id));
+   foreach(var ep in episodes.OrderByDescending(g=>g.last)){
+    var all=ep.windows.SelectMany(n=>byWindow[n]).Where(s=>s.key==ep.key).OrderByDescending(s=>s.number).ToList();
+    var shown=all.Where(s=>visibleIds.Contains(s.id)).ToList();if(shown.Count==0)continue;
+    var row=new EpisodeRow{id=all.Last().id,episode=ep,all=all,visible=shown};episodeRows.Add(row);
+    bool multi=all.Count>1;
+    if(multi){
+     if(shown.Any(s=>s.id==focusKey))expandedEpisodes.Add(row.id);
+     var lastEntry=all.Where(s=>entries.ContainsKey(s.id)).SelectMany(s=>entries[s.id]).OrderByDescending(e=>e.utc).FirstOrDefault();
+     var head=new ListViewItem(new[]{(expandedEpisodes.Contains(row.id)?"− ":"+ ")+"#"+ep.first+"–"+ep.last,shown.Count+"/"+all.Count+" okien",all[0].title+" | "+string.Join(", ",ep.sources.Select(j=>channelNames[j]))+(lastEntry==null?"":" | "+lastEntry.state)}){Tag=row,ForeColor=aqua};
+     queue.Items.Add(head);if(focusEpisode==row.id&&focusKey=="")match=head;
+    }
+    if(!multi||expandedEpisodes.Contains(row.id))foreach(var signal in shown){
+     var it=new ListViewItem(new[]{"#"+signal.number,signal.state,signal.title}){Tag=signal,ForeColor=signal.rank>1?gold:fg};
+     queue.Items.Add(it);if(signal.id==focusKey)match=it;
     }
    }
    if(match==null&&focusNumber==0&&queue.Items.Count>0)match=queue.Items[0];
-   if(match!=null){match.Selected=true;match.EnsureVisible();SelectSignal((Signal)match.Tag);}
+   if(match!=null){match.Selected=true;match.EnsureVisible();SelectHunterRow(match.Tag,false);}
    else if(focusNumber!=0&&index.ContainsKey(focusNumber)&&focusKey=="")DescribePoint(index[focusNumber],null);
    else {hSelection.Text=visible.Count==0?"Brak spraw w filtrze":"Poprzednia sprawa poza zakresem";change.Text=batch.training<20?"Brak podstawy porównania • "+batch.training+"/20. Kliknij oś czasu.":"Kliknij oś czasu lub wybierz sprawę.";}
    var a=batch.totals;
+   var response=cases.Where(s=>entries.ContainsKey(s.id)).Select(s=>(DateTime.Parse(entries[s.id].First().utc).ToUniversalTime()-DateTime.Parse(s.time).ToUniversalTime()).TotalSeconds).Where(v=>v>=0).OrderBy(v=>v).ToList();
+   string service=response.Count==0?"brak wpisu":response[(response.Count-1)/2].ToString("F0")+" s (mediana, n="+response.Count+")";
+
    if(visible.Count==0&&focusNumber==0)change.Text+="\r\n\r\n"+Counts(points.Last())+"\r\nWybierz kartę Miary lub kliknij pomiar na osi czasu.";
 
    auditBox.Text="Zakres od "+points.First().time+" do "+batch.time+"\r\nPełne "+full+" / wykonane w widoku "+points.Count+" / nominalnie od startu "+a.expected+
     "\r\nOkna do oceny "+a.review+" • sygnały Alertów "+batch.items.Count+" • relacje "+a.relations+" (w tym osobne "+batch.extra.Count+")"+
-    "\r\nSprawy w zakresie "+cases.Count+" • z wpisem "+cases.Count(s=>entries.ContainsKey(s.id))+" • wpisy "+cases.Where(s=>entries.ContainsKey(s.id)).Sum(s=>entries[s.id].Count)+
+    "\r\nEpizody w filtrze "+episodeRows.Count+" • sprawy w zakresie "+cases.Count+" • z wpisem "+cases.Count(s=>entries.ContainsKey(s.id))+" • wpisy "+cases.Where(s=>entries.ContainsKey(s.id)).Sum(s=>entries[s.id].Count)+" • czas do pierwszego wpisu "+service+
     "\r\n\r\nBielik / GPT-OSS   •   ważne "+string.Join(" / ",a.valid)+"   •   zgodne z regułą "+string.Join(" / ",a.match)+"   •   próby kontrolne "+string.Join(" / ",a.lab)+
     "\r\nPary zgodne "+a.agree+" • ważne z oboma ID "+a.verified+
     "\r\nALLOW "+a.allow+" • HOLD "+a.hold+" • brak decyzji "+a.missing+" • zgodne wpisy "+a.notes+" • nieustalona wersja zasad "+a.unbound+
-    "\r\nDo kontroli • "+string.Join(", ",points.Where(p=>p.unbound).Select(p=>"#"+p.number))+
+     "\r\nFPR / FNR / czułość: brak niezależnych etykiet.\r\nDo kontroli • "+string.Join(", ",points.Where(p=>p.unbound).Select(p=>"#"+p.number))+
     "\r\n\r\n"+string.Join("\r\n",channelNames.Select((n,j)=>n+" • pełne "+points.Count(p=>p.counts[j].HasValue)+" • odmowy "+points.Count(p=>p.denied.Contains(j))+" • zera "+points.Count(p=>p.counts[j]==0)));
-  }finally{queue.EndUpdate();paintingHunter=false;FitStrip();strip.Invalidate();}
+  }finally{queue.EndUpdate();paintingHunter=false;FitStrip();strip.Invalidate();Journal.Log("Hunter","Render", "wiersze="+queue.Items.Count+"; epizody="+episodeRows.Count+"; surowe="+cases.Count,watch.ElapsedMilliseconds);}
  }
- void SelectSignal(Signal x){DescribePoint(index[x.number],x);}
+ static string Observer(Observation p){return p.observer.HasValue?"v"+p.observer.Value:"nieustalona";}
+ void SelectHunterRow(object tag,bool activate){
+  var episode=tag as EpisodeRow;
+  if(episode!=null){
+   focusEpisode=episode.id;focusKey="";focusNumber=0;selectedSignal=null;selectedPoint=null;
+   hSelection.Text="Epizod #"+episode.episode.first+"–"+episode.episode.last;
+   change.Text="Wskazania "+episode.visible.Count+"/"+episode.all.Count+" • "+string.Join(", ",episode.episode.sources.Select(j=>channelNames[j]))+"\r\n"+string.Join("\r\n",episode.all.Select(x=>"#"+x.number+" • "+x.state+" • "+Counts(index[x.number])))+"\r\nRozwiń epizod i wybierz konkretne okno.";
+   proofBox.Text="Epizod nie stanowi odrębnej sprawy ani nowego dowodu.";
+   trail.Text=string.Join("\r\n",episode.all.Where(x=>entries.ContainsKey(x.id)).Select(x=>"#"+x.number+" • "+entries[x.id].Last().utc+" • "+LastState(x.id)));
+   opinion.Clear();effect.Clear();baseBox.Clear();
+   if(activate)ToggleEpisode();
+  }else SelectSignal((Signal)tag);
+ }
+ void ToggleEpisode(){
+  if(queue.SelectedItems.Count!=1)return;
+  var row=queue.SelectedItems[0].Tag as EpisodeRow;
+  if(row==null){row=episodeRows.FirstOrDefault(e=>e.all.Any(s=>s.id==focusKey));}
+  if(row==null||row.all.Count<2)return;
+  focusEpisode=row.id;focusKey="";focusNumber=0;
+  if(!expandedEpisodes.Add(row.id))expandedEpisodes.Remove(row.id);
+  RenderHunter();
+ }
+ void SelectSignal(Signal x){focusEpisode="";DescribePoint(index[x.number],x);}
  void PickPoint(Observation p){
-  foreach(ListViewItem it in queue.Items)if(((Signal)it.Tag).number==p.number){it.Selected=true;it.EnsureVisible();SelectSignal((Signal)it.Tag);insights.SelectedIndex=0;return;}
+  focusEpisode="";var signal=cases.FirstOrDefault(s=>s.number==p.number&&Includes(s));
+  if(signal!=null){
+   focusNumber=p.number;focusKey=signal.id;RenderHunter();insights.SelectedIndex=0;return;
+  }
   queue.SelectedItems.Clear();DescribePoint(p,null);insights.SelectedIndex=0;
  }
  void DescribePoint(Observation p,Signal x){
+  var timer=Stopwatch.StartNew();
   focusNumber=p.number;focusKey=x==null?"":x.id;selectedPoint=p;selectedSignal=x;
   hSelection.Text="#"+p.number+"   •   "+(x==null?"Pomiar":x.Level()+"   •   "+x.state);
   change.Text=(x==null?"Pomiar bez wybranej sprawy":x.title+"\r\n"+x.details)+"\r\n\r\n"+Counts(p)+
    "\r\n"+(p.prior<20?"Brak podstawy porównania dla pełnego wzorca • ":"Wzorzec R1 • ")+p.prior+"/20 wcześniejszych pełnych okien."+
-   "\r\nOkna z aktywnością: "+string.Join("  ·  ",channelNames.Select((n,j)=>n+" "+p.before[j]))+
+   "\r\n"+(p.pairs==null?"":string.Join("\r\n",p.pairs.Select(b=>channelNames[b.sources[0]]+" + "+channelNames[b.sources[1]]+" • "+(b.available?b.n+"/20":"brak odczytu")+(b.changed?" • nowe współwystąpienie":""))))+
    "\r\n\r\n"+(p.broken?"Przerwa czasowa. ":"")+(p.backlog.Length>0?"Kolejka. Czas wystąpienia nieustalony. ":"")+(x==null?"":x.recovery+"\r\n"+x.step);
-  proofBox.Text="R1   •   interfejs 14   •   wersja historycznego obserwatora nieustalona\r\n"+p.time+"   •   "+(p.Full?"pełne kanały":"niepełne kanały")+"\r\n"+(p.unbound?"Wersja zasad nieustalona. Do kontroli.\r\n":"")+
-   (x==null?Counts(p):x.facts)+"\r\n\r\nSąsiednie okna w zakresie\r\n"+string.Join("\r\n",batch.points.Where(y=>Math.Abs(y.number-p.number)<=3).Select(y=>"#"+y.number+"  "+Counts(y)));
+  proofBox.Text="R1   •   interfejs 15   •   projekcja historyczna "+Observer(p)+"\r\nŹródło: "+(p.observer_source??"nieustalona")+"\r\nWersja monitora: nieustalona.\r\n"+p.time+"   •   "+(p.Full?"pełne kanały":"niepełne kanały")+"\r\n"+(p.unbound?"Wersja zasad nieustalona. Do kontroli.\r\n":"")+
+   (x==null?Counts(p):x.facts)+"\r\n\r\nDowody R1 (w obrębie próby; ten sam kanał i okno = wspólne źródło)\r\n"+
+   (p.pairs==null?"":string.Join("\r\n",p.pairs.Where(b=>b.changed).Select(b=>channelNames[b.sources[0]]+" + "+channelNames[b.sources[1]]+" • okna "+string.Join(", ",b.windows)+" • ID "+string.Join(", ",b.sources.SelectMany(j=>b.windows.Concat(new[]{p.number}).Select(n=>"w"+n+":"+channelNames[j]))))))+"\r\n\r\nSąsiednie okna w zakresie\r\n"+string.Join("\r\n",batch.points.Where(y=>Math.Abs(y.number-p.number)<=3).Select(y=>"#"+y.number+"  "+Counts(y)));
   opinion.Text="−1 luka  •  0 bez wskazań  •  1 błąd  •  2 krytyczne  •  3 Defender\r\nOceny okna   •   Bielik / GPT-OSS   "+string.Join(" / ",p.votes.Select(v=>v.HasValue?v.ToString():"brak"))+
    (p.votes.All(v=>v.HasValue)&&p.votes[0]!=p.votes[1]?"   •   rozbieżność":"")+
-   "\r\nOceny hipotezy obu modeli niedostępne. Te same liczniki mają wspólne źródło.\r\n\r\nPytanie do niezależnej oceny\r\nCo się zmieniło? Podaj ID dowodów, alternatywne wyjaśnienie, obserwację obalającą wniosek oraz najprostszy sposób sprawdzenia na dostępnych danych. Czego nie da się ustalić?";
+   "\r\nID: "+(p.model_ids==null?"brak":string.Join(" / ",p.model_ids.Select(m=>m??"brak")))+"\r\nOceny hipotezy obu modeli niedostępne. Te same liczniki mają wspólne źródło.\r\n\r\nPytanie do niezależnej oceny\r\nCo się zmieniło? Podaj ID dowodów, alternatywne wyjaśnienie, obserwację obalającą wniosek oraz najprostszy sposób sprawdzenia na dostępnych danych. Czego nie da się ustalić?";
   effect.Text=(x==null?"Skutek nieustalony.":x.impact)+"\r\n\r\nAlternatywa: planowa zmiana aktywności, wznowienie odczytu lub zmiana rytmu. Sprawdź dziennik pracy i czasy źródłowe. Powtórzenie przy ciągłym odczycie osłabia wyjaśnienie samą przerwą.\r\n\r\nBrak podstaw do ustalenia kolejności wewnątrz okna, sprawcy lub szkody.";
   trail.Text=x==null?"Wybierz sprawę.":entries.ContainsKey(x.id)?string.Join("\r\n",entries[x.id].Select(r=>r.utc+"   "+r.state+"\r\n"+r.text)):"Brak wpisów. Użyj przycisku Sprawa i notatka.";
-  DescribeBase();strip.Invalidate();
+  DescribeBase();strip.Invalidate();Journal.Log("Hunter","Szczegóły","OK",timer.ElapsedMilliseconds);
  }
  void OpenHunterCase(){
   if(selectedSignal==null){Say("Wybierz wskazanie z listy.");return;}
-  rangeOnLeave=period.SelectedIndex;Remember();ClearFilter();chosen=selectedSignal;OpenPage(14);
+  Journal.Log("Hunter","Przejście do sprawy");rangeOnLeave=period.SelectedIndex;Remember();ClearFilter();chosen=selectedSignal;OpenPage(14);
   if(chosen!=null&&chosen.id==focusKey){cardTabs.SelectedIndex=2;noteInput.Focus();}
  }
  bool CanUse(List<Observation> rows){
@@ -218,7 +279,7 @@ partial class Tray {
  void CheckHunter(Batch measured){
   if(!testing)throw new InvalidOperationException();
   batch=measured;OpenPage(HunterPage);PerformLayout();
-  if(batch.points.Count==0||queue.Items.Count!=AllCases(batch).Count()||auditBox.Text.Length<50||strip.Width<200)throw new Exception("Hunter measurement");
+  if(batch.points.Count==0||cases.Count!=AllCases(batch).Count()||auditBox.Text.Length<50||strip.Width<200)throw new Exception("Hunter measurement");
   if(At(strip.Width-1).number!=batch.last||At(0).number!=batch.points.First().number)throw new Exception("Timeline endpoints");
   PickPoint(batch.points.Last());
   if(focusNumber!=batch.last||selectedPoint==null)throw new Exception("Timeline");

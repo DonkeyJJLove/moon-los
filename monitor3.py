@@ -7,7 +7,7 @@ from contextlib import closing
 if sys.flags.isolated:sys.path.insert(0,str(Path(__file__).resolve().parent))
 import gate3 as gate
 ROOT=Path(__file__).resolve().parent
-if ROOT.name=="engine14":ROOT=ROOT.parent
+if ROOT.name in ("engine14","engine15"):ROOT=ROOT.parent
 
 NAMES=['System','Application','Defender','Security']
 MODELS={'Bielik':18772,'GPT-OSS':8772}
@@ -58,32 +58,44 @@ def decode(content,labels):
 
 def classify(port,payload):
     begin=time.monotonic()
+    phase='models endpoint'
     def call(method,path,body=None):
+        nonlocal phase
+        phase='transport'
         with closing(http.client.HTTPConnection('127.0.0.1',port,timeout=14)) as c:
             c.request(method,path,body=encode(body).encode() if body else None,headers={'Content-Type':'application/json'})
             res=c.getresponse()
+            phase='status'
             if res.status!=200:raise ValueError('model status')
+            phase='schema'
             return json.loads(res.read(262144))
     try:
-        model=call('GET','/v1/models')['data'][0]['id']
+        models=call('GET','/v1/models')
+        phase='models endpoint'
+        model=models['data'][0]['id']
         prompt=('Audit rows of evidence. A row is [ID, value, value]. The first number is its ID, not a value. Compare the last two values ONLY inside each row. Return the ID of the FIRST row with unequal known numbers. If all rows agree, return 0. Output only {"row":integer}. Example: [[1,9,9],[2,4,5]] -> {"row":2}. Example: [[1,12,12],[2,0,0]] -> {"row":0}.')
         schema=dict(type='object',additionalProperties=False,required=['row'],properties={'row':dict(type='integer')})
         def review(table):
+            nonlocal phase
             packet,labels=model_rows(table)
             out=call('POST','/v1/chat/completions',dict(model=model,temperature=0,seed=20261215,max_tokens=512,reasoning_effort='low',
                 messages=[dict(role='system',content=prompt),dict(role='user',content=encode(packet))],
                 response_format=dict(type='json_schema',json_schema=dict(name='review',strict=True,schema=dict(schema,properties={'row':{'type':'integer','enum':list(range(len(labels)))}})))))
+            phase='schema'
             c=out['choices'][0]
+            phase='binding'
             if out.get('model')!=model or c['finish_reason']!='stop':raise ValueError('bad binding')
+            phase='schema'
             return decode(c['message']['content'],labels)
         o={'protocol':'ordered-v2','model':Path(model).name}
         for key in ('host','lab'):
             try:o[key+'_row'],o[key]=review(payload[key])
             except Exception as exc:
                 o[key]=None
+                o[key+'_phase']='timeout' if isinstance(exc,TimeoutError) else 'row range' if str(exc)=='row_range' else phase
                 o[key+'_error']=str(exc) if type(exc)==ValueError and str(exc) in ('schema','row_range','model status','bad binding') else type(exc).__name__
         return dict(**o,ms=round(1000*(time.monotonic()-begin)))
-    except Exception as e:return dict(host=None,lab=None,error=type(e).__name__)
+    except Exception as e:return dict(host=None,lab=None,error=type(e).__name__,phase='timeout' if isinstance(e,TimeoutError) else phase)
 def init(db):
     db.executescript('''PRAGMA journal_mode=WAL;
     CREATE TABLE IF NOT EXISTS cycles(i INTEGER PRIMARY KEY,utc TEXT,channels TEXT,host TEXT,lab TEXT,answer TEXT);

@@ -61,3 +61,13 @@ class More(unittest.TestCase):
         seq=[dict(prior=p,state='OK',count=c,ids={}) for p,c in [(0,3),(5,0),(5,0),(5,0)]]
         for k in (3,4):
             self.assertEqual(shadow(seq*2,k),tuple(2*x for x in shadow(seq,k)))
+
+class Segments(unittest.TestCase):
+    setUp,put,total,report=Evolution.setUp,Evolution.put,Evolution.total,Evolution.report
+    def test_exact_version_identity_and_coverage(self):
+        for i in range(5):self.put(60+i*60,gap=i==3,answers=(None,0) if i==0 else (0,0))
+        data,_,_=evolution(self.db,600,{2:{'version':10},3:{'version':14}})
+        self.assertEqual(sum(r['n'] for r in data['segments']),5)
+        self.assertEqual([r['version'] for r in data['segments']],[None,10,14,None,None])
+        self.assertEqual(data['windows']['Ostatnie 20 ocen']['n'],5)
+        self.assertEqual(data['windows']['Ostatnia pełna godz. UTC']['n'],0)

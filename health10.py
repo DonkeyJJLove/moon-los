@@ -3,7 +3,7 @@ from pathlib import Path
 import sys,json,re,sqlite3,datetime as dt,statistics,collections,math
 from contextlib import closing
 ROOT=Path(__file__).resolve().parent
-if ROOT.name=="engine14":ROOT=ROOT.parent
+if ROOT.name in ("engine14","engine15"):ROOT=ROOT.parent
 UTC=dt.timezone.utc
 def ts(t):return dt.datetime.fromisoformat(t.replace('Z','+00:00')).timestamp()
 def utc():return dt.datetime.now(UTC).isoformat(timespec='seconds')
@@ -116,7 +116,7 @@ def feeds(folder):
     return sorted(data,key=lambda a:-a[2]),errors
 def openlog(out):
     out.executescript('''create table if not exists readings(run text, i int,t text,area text,lvl text,kind text,detail text,primary key(run,i,area,kind));create index if not exists logtime on readings(t);''')
-def evolution(db,now):
+def evolution(db,now,versions=None):
     """Use actual timestamps. A missing model reply must not erase a channel sample."""
     start,end=db.execute('select start,deadline from config').fetchone()
     if not end>start:raise ValueError('deadline')
@@ -142,17 +142,35 @@ def evolution(db,now):
         actual=len(data),breaks=breaks,lost=sum(max(0,d-60) for _,d in breaks),
         latest=data[-1][-1] if data else 0,windows={})
     table=[];models=[]
+    versions=versions or {}
+    # Absolute UTC clock hours, not a sliding sample count.
+    boundary=math.floor(stop/3600)*3600
+    periods=[(title,[r for r in data if minutes is None or stop-minutes*60<r[0]<=stop])
+             for title,minutes in [('5 min',5),('15 min',15),('1 h',60),('6 h',360),('24 h',1440),('Cała próba',None)]]
+    periods += [('Ostatnie 20 ocen',[r for r in data if any(v is not None for v in r[2])][-20:]),
+                ('Ostatnia pełna godz. UTC',[r for r in data if boundary-3600<=r[0]<boundary]),
+                ('Poprzednia pełna godz. UTC',[r for r in data if boundary-7200<=r[0]<boundary-3600])]
+    segments=[];prior=None
+    for r in data:
+        delta=r[0]-prior[0] if prior else None
+        cadence='start' if delta is None else 'przerwa/zegar' if delta<=0 or delta>90 or r[-1]!=prior[-1]+1 else 'szybki' if delta<50 else 'regularny'
+        # ID absent is its own stratum, not identified by other windows.
+        model=tuple((v.get('model') if isinstance(v.get('model'),str) else 'brak ID') for v in r[4])
+        sec=r[6][3]
+        access='pełny' if r[1][3] else 'odmowa' if sec.get('category')=='denied' else 'kolejka' if sec.get('more') else 'luka'
+        # Keep valid/missing assessment segments separate as well as model identity.
+        key=(versions.get(r[-1],{}).get('version'),model,access,cadence,tuple(v is not None for v in r[2]))
+        if not segments or key!=segments[-1][0]:segments.append((key,[]))
+        segments[-1][1].append(r);prior=r
+    report['segments']=[]
+    for key,rows in segments:
+        version,ids,access,cadence,valid=key
+        title=f"#{rows[0][-1]}–{rows[-1][-1]} | proj. {version if version is not None else 'nieustalona'} | {access} | {cadence}"
+        report['segments'].append(dict(title=title,first=rows[0][-1],last=rows[-1][-1],start=rows[0][0],end=rows[-1][0],version=version,model_ids=ids,access=access,cadence=cadence,valid=valid,n=len(rows)))
+        periods.append((title,rows))
     def ratio(a,b):return f'{a}/{b}' if b else '—'
-    full_period=None
-    for title,minutes in [('5 min',5),('15 min',15),('1 h',60),('6 h',360),('24 h',1440),('Cała próba',None)]:
-        rows=[r for r in data if minutes is None or stop-minutes*60<r[0]<=stop]
+    for title,rows in periods:
         n=len(rows)
-        if n==len(data) and full_period is not None:
-            report['windows'][title]=report['windows'][full_period]
-            table.append([title]+table[-1][1:])
-            models.extend([[title]+row[1:] for row in models[-2:]])
-            continue
-        if n==len(data):full_period=title
         full=pair=both=agreement=gapmatch=positive=0
         by={};coverage={}
         for _,ok,v,ref,_,_,_,_ in rows:
@@ -171,7 +189,7 @@ def evolution(db,now):
             match=sum(r[2][j]==r[3] for r in rows)
             lab_ok=sum(type(r[4][j].get('lab')) is int and r[4][j]['lab']==r[5].get('row') for r in rows)
             by[m]=dict(answered=answered,match=match,lab=lab_ok,timed=len(p),ms=q)
-            models.append([title,m,ratio(answered,n),ratio(match,n),ratio(lab_ok,n),str(len(p))]+[str(v) if v is not None else '—' for v in q])
+            models.append([title,m+(' | '+str(rows[0][4][j].get('model') or 'brak ID') if title.startswith('#') and rows else ''),ratio(answered,n),ratio(match,n),ratio(lab_ok,n),str(len(p))]+[str(v) if v is not None else '—' for v in q])
         report['windows'][title]=dict(n=n,coverage=coverage,full=full,pair=pair,agree=agreement,
             verified=sum(None not in r[2] and all(x.get('model')==name for x,name in zip(r[4],('bielik-research-q8','gpt-oss-20b-MXFP4.gguf'))) for r in rows),
             complete_match=both,gap_match=gapmatch,positive=positive,models=by)
@@ -180,7 +198,7 @@ def evolution(db,now):
 
 def record(db,run,report):
     db.execute('create table if not exists evolution(run text,window_id int,version int,utc text,metrics text,primary key(run,window_id,version))')
-    db.execute('insert or ignore into evolution values(?,?,?,?,?)',(run,report['latest'],14,utc(),json.dumps(report,ensure_ascii=False)))
+    db.execute('insert or ignore into evolution values(?,?,?,?,?)',(run,report['latest'],15,utc(),json.dumps(report,ensure_ascii=False)))
     db.execute('delete from evolution where rowid in (select rowid from evolution order by rowid desc limit -1 offset 10000)')
 
 def run(root):
@@ -194,7 +212,9 @@ def run(root):
             now=dt.datetime.now(UTC).timestamp()
             result=metrics(db,out,name,now)
             if db.execute("select 1 from sqlite_master where name='config'").fetchone():
-                report,result['periods'],result['timings']=evolution(db,now)
+                if sys.flags.isolated:sys.path.insert(0,str(Path(__file__).resolve().parent))
+                from alarm12 import observer_versions
+                report,result['periods'],result['timings']=evolution(db,now,observer_versions(root,name))
                 result['progress']=f"Czas próby {report['progress']:.2f}%   •   okna {report['actual']} / ~{report['expected']} przy 60 s   •   przerwy {len(report['breaks'])}   •   szacowana strata {report['lost']} s"
                 if '--check' not in sys.argv and report['latest']==result['last']:record(out,name,report)
             out.execute("delete from readings where rowid in (select rowid from readings order by t desc,rowid desc limit -1 offset 50000)")

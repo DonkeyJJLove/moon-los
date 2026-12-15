@@ -1,4 +1,4 @@
-[MOON ŁOŚ](../README.md) / Operator · wydanie 14
+[MOON ŁOŚ](../README.md) / Operator · wydanie 15
 
 # Od pierwszego odczytu do zamknięcia sprawy
 
@@ -71,12 +71,28 @@ Przed wyjściem zapisz szkice i wersję modelu. Wpisy w `diagnostics/cases` są 
 Kliknij wiersz lub wybierz go strzałkami. Enter pokazuje szczegóły, a w Alertach przenosi do obsługi sprawy. Esc zwija panel szczegółów. Po odświeżeniu kliknij ponownie, by zaktualizować podgląd. Z grupy zdarzeń przejdź do ostatniego wystąpienia, następnie do mapy lub powiązanego alertu. Gdy numer jest poza zakresem, poszerz okres.
 
 
-## Hunter w wydaniu 14
+## Hunter w wydaniu 15
 
 Wybierz Zero-Day Hunter obok Alertów. Wskaźniki opisują zachowanie kanałów. Nie rozpoznają sprawcy ani podatności. Na osi czasu wybierz pomiar, a w kolejce kliknij wiersz lub naciśnij Enter. Pomarańcz oznacza niepełny odczyt, czerwona kreska przerwę, niebieski wskazanie. Przy gęstej osi zawęź okres. Filtry dotyczą kolejki. Oś zachowuje cały okres jako kontekst.
 
-Co się zmieniło pokazuje liczby zdarzeń i wcześniejszą aktywność. R1 sprawdza poprzednie 20 pełnych kolejnych okien. Jeżeli dwa kanały wcześniej miały zdarzenia osobno, a teraz oba mają je w jednym oknie, zobaczysz nowe współwystąpienie. Gdy w tym samym oknie istnieje już sprawa nowego układu grup, otwórz tę kartę. Brak pełnego wzorca nie wyklucza sygnału z pojedynczego kanału. Dowody i braki pokazują też sąsiednie okna. Hipotezy modeli odróżniają ocenę całego okna od opinii na temat przyczyny. Skutki wskazują, co jeszcze sprawdzić.
+Co się zmieniło pokazuje liczby zdarzeń i wcześniejszą aktywność. R1 sprawdza 20 wcześniejszych przyjętych pełnych odczytów osobno dla każdej pary. Luka w niezależnym kanale nie zeruje tej podstawy; luka w badanej parze, przerwa ponad 90 s, nieciągły indeks lub cofnięcie czasu zerują właściwy kontekst. Bieżące wskazanie R1 nie wchodzi automatycznie do wzorca tej pary. Jeżeli dwa kanały wcześniej miały zdarzenia osobno, a teraz oba mają je w jednym oknie, zobaczysz nowe współwystąpienie. Gdy w tym samym oknie istnieje już sprawa nowego układu grup, otwórz tę kartę. Brak pełnego wzorca nie wyklucza sygnału z pojedynczego kanału. Dowody i braki pokazują też sąsiednie okna. Hipotezy modeli odróżniają ocenę całego okna od opinii na temat przyczyny. Skutki wskazują, co jeszcze sprawdzić.
 
 Wybierz Sprawa i notatka. Obserwuj przygotowuje szkic w stanie W analizie. Dopisz powód i wybierz Zapisz wpis. Zapisz obserwację, uzasadnij wyjaśnienie dowodem lub otwórz sprawę ponownie. Wróć przez Hunter w Alertach. Szkic pozostaje w pamięci, więc przed zamknięciem ikony zapisz ustalenia. Po błędzie sprawdź komunikat i ponów zapis. Historia korzysta ze wspólnego rejestru. W Miary porównaj okna wskazane przez monitor, sygnały, sprawy i wpisy. Liczniki dotyczą wybranego zakresu, liczba nominalna biegnie od początku próby. Nieustalona wersja zasad wymaga weryfikacji. Nie uzupełniaj jej dzisiejszymi ustawieniami.
 
 We Wzorcu wybierz Podgląd 20. Zatwierdzenie wymaga pełnej serii bez wskazań przed wyborem. Wstrzymaj lub przywróć poprzednie porównanie. Ten punkt odniesienia działa tylko w bieżącej sesji i nie zmienia oryginalnego wskazania ani tempa. Diagnostyka pokazuje warianty 3 i 4 na ostatnich maksymalnie 500 zapisach źródła. Porównuj równocześnie zmiany tempa i liczbę wyborów szybkiego trybu. Są to obliczenia na tych samych wejściach, bez pomiaru kosztu alternatywnej pracy.
+
+### Epizody i miary w wydaniu 15
+
+Hunter grupuje kolejne okna luki o identycznych brakujących źródłach w epizod.
+Przerwa czasowa, zmiana źródła lub zakończenie luki rozdziela epizody. Kliknij
+nagłówek lub naciśnij Enter / Epizod ±, aby rozwinąć listę. Wybierz konkretne
+okno, aby zapisać ustalenie. Nagłówek nie jest nową sprawą, nie ma własnego
+klucza zapisu; oryginalne identyfikatory spraw i notatki pozostają bez zmian.
+Punkt osi czasu otwiera właściwe okno, a jeżeli filtr je wyklucza, pokazuje sam
+pomiar. Stan filtra i szkic są zachowywane w obrębie sesji.
+
+Miary obejmują surowe okna, epizody, wpisy, czas do pierwszego wpisu, ostatnie
+20 ocen i pełne godziny UTC. Segmenty odróżniają dostęp Security, rytm,
+identyfikatory i wersję projekcji diagnostycznej. Brak niezależnych etykiet
+uniemożliwia obliczenie FPR, FNR i czułości. Czas projekcji z odczytem,
+renderowania i szczegółów jest zapisywany w rotowanych logach lokalnych.

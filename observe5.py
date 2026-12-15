@@ -3,7 +3,7 @@ import json,sys,sqlite3,re
 from pathlib import Path
 from contextlib import closing
 ROOT=Path(__file__).resolve().parent
-if ROOT.name=="engine14":ROOT=ROOT.parent
+if ROOT.name in ("engine14","engine15"):ROOT=ROOT.parent
 def read(db,n):
     if n not in (15,60,120,360,1440,4320):raise ValueError('limit')
     rows=db.execute("""SELECT c.i,c.utc,c.channels,c.host,c.answer,c.lab,a.decision,a.proposed,n.kind,a.cycle_hash,n.digest,a.agent,a.checked_by,b.rev

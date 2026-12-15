@@ -129,8 +129,8 @@ partial class Tray {
  }
  D Query(string cmd,int rev,int mask,int limit){
   if(!Verified(root))throw new Exception("Pliki aplikacji nie przeszły kontroli SHA-256.");
-  string exe=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),@"Programs\Python\Python312\python.exe");
-  using(var p=Process.Start(new ProcessStartInfo(exe,"-I -S -B scope3.py "+cmd+" "+rev+" "+mask+" "+limit){UseShellExecute=false,WorkingDirectory=Path.Combine(root,"engine14"),CreateNoWindow=true,RedirectStandardOutput=true})){
+  string exe=Journal.Python();
+  using(var p=Process.Start(new ProcessStartInfo(exe,"-I -S -B scope3.py "+cmd+" "+rev+" "+mask+" "+limit){UseShellExecute=false,WorkingDirectory=Path.Combine(root,"engine15"),CreateNoWindow=true,RedirectStandardOutput=true})){
    var read=p.StandardOutput.ReadToEndAsync();
    if(!p.WaitForExit(20000)||p.ExitCode!=0)throw new Exception("Nie potwierdzono operacji. Odśwież stan i sprawdź wersję zasad.");
    return new JavaScriptSerializer{MaxJsonLength=48000000}.Deserialize<D>(read.Result);

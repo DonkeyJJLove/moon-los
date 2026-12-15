@@ -2,7 +2,7 @@
 
 # MOON ŁOŚ · Łowca Odchyleń Systemowych
 
-**Windows x64 · Wydanie 14 · Lokalna obserwacja przez 72 godziny**
+**Windows x64 · Wydanie 15 · Lokalna obserwacja przez 72 godziny**
 
 Czy w dzienniku Windows rzeczywiście panowała cisza, czy przez kilka minut zabrakło odczytu? ŁOŚ pozwala sprawdzić, co system zarejestrował, kiedy obserwacja się urwała i od którego okna można znów śledzić zdarzenia. W jednym oknie porównasz wskazania reguł i dwóch lokalnych modeli, przejrzysz historię alertu i zapiszesz ustalenia.
 
@@ -48,7 +48,7 @@ python -B -m unittest discover
 .\dist\MOON-LOS.exe
 ```
 
-Skrypt tworzy katalog dist. Zachowaj podkatalog engine14 ze skryptami i uruchamiaj aplikację z katalogu dist. Uruchamiaj go w katalogu z prawem zapisu. Zachowaj razem pliki aplikacji i jej zasoby. Do uruchamiania całego interfejsu używaj tylko MOON-LOS.exe. Pierwsze otwarcie rozpoczyna lokalną próbę na 72 godziny. Po wznowieniu obowiązuje pierwotny termin. Do pracy z istniejącą próbą zachowaj katalogi runs, diagnostics oraz model-local w katalogu instalacji.
+Skrypt tworzy katalog dist. Zachowaj podkatalog engine15 ze skryptami i uruchamiaj aplikację z katalogu dist. Uruchamiaj go w katalogu z prawem zapisu. Zachowaj razem pliki aplikacji i jej zasoby. Do uruchamiania całego interfejsu używaj tylko MOON-LOS.exe. Pierwsze otwarcie rozpoczyna lokalną próbę na 72 godziny. Po wznowieniu obowiązuje pierwotny termin. Do pracy z istniejącą próbą zachowaj katalogi runs, diagnostics oraz model-local w katalogu instalacji.
 
 Opcjonalny czytnik SecurityCounts.exe jest składnikiem technicznym do odczytu liczników Security z UAC. Nie ma własnego interfejsu, skrótu ani usługi. Administrator może zainstalować zbudowany plik w `C:\Program Files\MOON-LOS\`. Program sprawdza jego SHA-256 przed użyciem. Przy aktualizacji z wcześniej zweryfikowanym czytnikiem parametr -InstalledReaderHash pozwala zachować przypisany skrót. W takim przypadku użyj istniejącego czytnika zgodnego z podanym skrótem. Decyzję o włączeniu odczytu podejmuje operator w interfejsie.
 
@@ -81,11 +81,11 @@ Gotowość czytnika potwierdza połączenie. W „Kanały 72 h” wybierz Securi
 
 Repozytorium zawiera kod, ikonę, testy i dokumentację. Dane operacyjne, lokalne modele, wyniki z hosta, kopie baz i ustawienia pozostają poza repozytorium.
 
-## Hunter w wydaniu 14
+## Hunter w wydaniu 15
 
 **Zero-Day Hunter** zestawia wcześniejsze okna z bieżącym pomiarem. Przykład syntetyczny: dwa kanały wcześniej rejestrowały zdarzenia na przemian, a teraz oba są aktywne w tym samym oknie. Łączna liczba zdarzeń może pozostać taka sama. Wybierz pas na osi czasu, porównaj dane i przejdź do istniejącej sprawy. Kanał bez odczytu pozostaje oznaczony jako luka. Współwystępowanie nie dowodzi wspólnej przyczyny.
 
-[Obsługa widoku](docs/operator.md#hunter-w-wydaniu-14) · [Przepływ danych](agents/README.md#hunter) · [Kod widoku](Hunter.cs)
+[Obsługa widoku](docs/operator.md#hunter-w-wydaniu-15) · [Przepływ danych](agents/README.md#hunter) · [Kod widoku](Hunter.cs)
 
 ## Historia zmian
 
@@ -108,3 +108,9 @@ Alerty obsługują filtrowanie po stanie sprawy, grupie, numerze okna (#) oraz f
 ### Wydanie 13
 
 Kliknij wiersz, aby zobaczyć jego dane i dostępne przejścia. W 17 tabelach otwiera się panel szczegółów. Alerty mają własną kartę sprawy. Wszystko pozostaje w jednym oknie.
+
+Wydanie 15 rozdziela bazę R1 dla każdej pary źródeł, grupuje kolejne luki
+bez utraty pojedynczych okien, pokazuje pochodzenie wersji diagnostycznej
+i zapisuje lokalny manifest kompilacji. Dane aktywnej próby nie są migrowane.
+Zobacz [atrybucję wersji](docs/architektura.md#atrybucja-wersji-i-manifest-wydania-15)
+oraz [epizody](docs/operator.md#epizody-i-miary-w-wydaniu-15).

@@ -1,8 +1,14 @@
 [CmdletBinding()]
 param([ValidatePattern('^[0-9A-Fa-f]{64}$')][string]$InstalledReaderHash)
 $ErrorActionPreference='Stop'
+# Source identity is captured before producing ignored artifacts.
 Push-Location $PSScriptRoot
 try {
+ $commit=(& git rev-parse HEAD).Trim()
+ if($LASTEXITCODE -or $commit -notmatch '^[0-9a-f]{40}$'){throw 'Source commit unavailable'}
+ $sourceChanges=@(& git status --porcelain=v1 --untracked-files=all)
+ if($LASTEXITCODE){throw 'Source status unavailable'}
+ $dirty=$sourceChanges.Count -ne 0
  $csc=Join-Path $env:SystemRoot 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
  $bin=Join-Path $PSScriptRoot 'dist'
  New-Item $bin -ItemType Directory -Force | Out-Null
@@ -18,11 +24,15 @@ try {
  $pin=Join-Path $bin 'ReaderPin.cs'
  [IO.File]::WriteAllText($pin,('static class ReaderPin { public const string Sha256="'+$digest+'"; }'))
  $output=Join-Path $bin 'MOON-LOS.exe'
- & $csc /nologo /target:winexe /codepage:65001 /win32icon:Los.ico "/out:$output" /reference:System.Web.Extensions.dll /reference:System.Management.dll Los.cs Inspector.cs Hunter.cs Navigation.cs Cockpit.cs Bound.cs Pins3.cs Join.cs Live.cs Logic.cs Map.cs Studio.cs Alert.cs Care.cs $pin
+ & $csc /nologo /target:winexe /codepage:65001 /win32icon:Los.ico "/out:$output" /reference:System.Web.Extensions.dll /reference:System.Management.dll Los.cs Inspector.cs Hunter.cs Navigation.cs Cockpit.cs Bound.cs Pins3.cs Join.cs Live.cs Logic.cs Map.cs Studio.cs Alert.cs Care.cs Version15.cs $pin
  if($LASTEXITCODE){throw 'MOON LOS compile error'}
- $engine=Join-Path $bin 'engine14'
+ $engine=Join-Path $bin 'engine15'
  New-Item $engine -ItemType Directory -Force | Out-Null
  Copy-Item -Path monitor3.py,scope3.py,advice3.py,gate3.py,alarm12.py,health10.py,observe5.py -Destination $engine -Force
  Copy-Item -Path Los.ico,events.ps1,PODRECZNIK.txt -Destination $bin -Force
+ $engineHashes=[ordered]@{}
+ Get-ChildItem -LiteralPath $engine -File | Sort-Object Name | ForEach-Object {$engineHashes[$_.Name]=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash}
+ $manifest=[ordered]@{schema=1;release=15;source_commit=$commit;dirty=$dirty;build_utc=[DateTime]::UtcNow.ToString('o');exe_sha256=(Get-FileHash -LiteralPath $output -Algorithm SHA256).Hash;engine=$engineHashes;reader_sha256=$digest;manual_sha256=(Get-FileHash -LiteralPath (Join-Path $bin 'PODRECZNIK.txt')).Hash}
+ $manifest | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $bin 'build-manifest.json') -Encoding UTF8
  Write-Output $output
 } finally {Pop-Location}

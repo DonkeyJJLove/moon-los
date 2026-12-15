@@ -15,3 +15,17 @@ Do porównania wersji zachowaj numer okna, czas wdrożenia i wersję. Sprawdź z
 Pytanie operatora dotyczy rozróżnienia jednorazowej odpowiedzi od powrotu regularnych pomiarów. Sam ostatni odczyt może być identyczny w obu sytuacjach. Dla każdego kanału oddzielnie zachowujemy pozycję niepełnych okien i liczymy serię późniejszych odczytów. Wymagamy trzech kolejnych numerów z rosnącym czasem, bez odstępu ponad 90 s, błędu, luki ani kolejki. Liczba zdarzeń może wynosić zero. Przy błędnym zegarze seria zaczyna się od nowa.
 
 Wynik stanowi dodatkowy opis historii. Nie zmienia wcześniejszej decyzji, priorytetu, stanu sprawy ani miar trafności modeli. Nie uzupełnia brakujących zdarzeń. Weryfikuj z test7.py oraz testem aplikacji --check. Sprawdź filtr, powrót do szkicu, zapis, ponowne otwarcie i nieudany zapis do niedostępnego katalogu. Zmiany dotyczą diagnostyki, interfejsu i instalacji. Monitor, uprawnienia, modele i zasady wykonania pozostają bez zmian, aby zachować porównywalność bieżącej próby.
+
+## Wydanie 15 — niezależność dowodów i koszt pracy
+
+Kontekst R1 jest osobny dla sześciu par. Niepełny odczyt anuluje tylko pary,
+których dotyczy. Przerwa ponad 90 s, nieciągły indeks i brak wzrostu czasu
+resetują konteksty. Test zmienia wyłącznie kompletność niezależnego kanału;
+wskazanie nie aktualizuje wzorca swojej pary. Epizody są projekcją nad
+niezmienionymi kluczami spraw; porównuj surowe wskazania i epizody osobno.
+
+Waliduj te same zakończone okna w wersji 14 i 15, późniejszy okres pozostaw
+na walidację, a liczniki i percentyle raportuj z mianownikiem. Nie obniżaj
+progów po replayu. Sprawdź UI, koszt projekcji i renderowania oraz możliwość
+wycofania zachowując historię i szkice. Manifest kompilacji nie stanowi
+dowodu aktywacji; przypisanie wersji projekcji nie ustala wersji monitora.

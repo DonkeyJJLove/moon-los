@@ -136,3 +136,46 @@ class HunterReplay(unittest.TestCase):
         z=self.view()
         self.assertEqual([x['key'] for x in z['items']],['gap'])
         self.assertEqual(z['points'][-1]['backlog'],[3])
+    def test_r1_independent_channel_gap(self):
+        for i in range(20):self.add(i,[2,0,0,0] if i%2 else [0,2,0,0])
+        self.add(20,[2,0,0,0])
+        self.add(21,[1,1,0,0])
+        def result():
+            z=self.view()
+            return [(s['number'],s['sources']) for s in z['extra']]
+        expected=result()
+        self.assertIn((22,[0,1]),expected)
+        import json
+        for missing in (3,1):
+            c=json.loads(self.db.execute('select channels from cycles where i=20').fetchone()[0])
+            c[3].update(ok=True,gap=False)
+            c[missing].update(ok=False,gap=True)
+            self.db.execute('update cycles set channels=? where i=20',(json.dumps(c),))
+            self.assertEqual(result(),expected if missing==3 else [])
+    def test_pair_current_unknown_and_time_break(self):
+        for i in range(20):self.add(i,[2,0,0,0] if i%2 else [0,2,0,0])
+        self.add(20,[1,1,0,0],3)
+        z=self.view()
+        self.assertEqual(z['extra'][0]['sources'],[0,1])
+        self.assertEqual(z['extra'][0]['relations'][0]['windows'],list(range(1,21)))
+        self.add(21,[1,1,0,0],3)
+        self.assertEqual(self.view()['extra'][-1]['relations'][0]['windows'],list(range(1,21)))
+        self.db.execute("update cycles set utc='2026-01-01T10:25:00+00:00' where i=21")
+        self.assertEqual(len(self.view()['extra']),1)
+    def test_episode_preserves_raw_windows(self):
+        for i in range(7):self.add(i,[0,0,0,0],3 if i in (0,1,3,4,5) else None)
+        z=self.view()
+        self.assertEqual([g['windows'] for g in z['episodes']],[[1,2],[4,5,6]])
+        self.assertEqual(len(z['items']),5)
+    def test_observer_exact_and_conflict(self):
+        import pathlib,tempfile,sqlite3,alarm12
+        with tempfile.TemporaryDirectory() as d:
+            root=pathlib.Path(d);(root/'diagnostics').mkdir()
+            db=sqlite3.connect(root/'diagnostics'/'health.sqlite')
+            db.execute('create table evolution(run,window_id,version)')
+            db.executemany('insert into evolution values(?,?,?)',[('a',1,10),('a',3,10),('a',4,14),('a',4,10),('b',2,14)])
+            db.commit();db.close()
+            v=alarm12.observer_versions(root,'a')
+            self.assertEqual(v[1]['version'],10)
+            self.assertNotIn(2,v)
+            self.assertIsNone(v[4]['version'])

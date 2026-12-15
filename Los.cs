@@ -21,7 +21,7 @@ partial class Tray : Form {
   try{
    using(var hash=SHA256.Create()){
     foreach(var pin in Pins.Hashes){
-     using(var stream=File.OpenRead(Path.Combine(pin.Key.EndsWith(".py")?Path.Combine(dir,"engine14"):dir,pin.Key))){
+     using(var stream=File.OpenRead(Path.Combine(pin.Key.EndsWith(".py")?Path.Combine(dir,"engine15"):dir,pin.Key))){
       if(BitConverter.ToString(hash.ComputeHash(stream)).Replace("-","").ToLowerInvariant()!=pin.Value)return false;
      }
     }
@@ -134,7 +134,7 @@ partial class Tray : Form {
    if(stopping || Running() || (child!=null&&!child.HasExited)){Say("Monitor jest już uruchomiony.");return;}
    string exe=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),@"Programs\Python\Python312\pythonw.exe");
    if(!File.Exists(exe)){MessageBox.Show("Wymagany jest lokalny Python 3.12.");return;}
-   Journal.Log("Monitor","Żądanie startu");child=Process.Start(new ProcessStartInfo(exe,"-I -S -B monitor3.py --hours 72"){UseShellExecute=false,WorkingDirectory=Path.Combine(root,"engine14")});
+   Journal.Log("Monitor","Żądanie startu");child=Process.Start(new ProcessStartInfo(exe,"-I -S -B monitor3.py --hours 72"){UseShellExecute=false,WorkingDirectory=Path.Combine(root,"engine15")});
    status.Text="Uruchamianie obserwacji…";
   }catch(Exception e){MessageBox.Show(e.Message);}
  }

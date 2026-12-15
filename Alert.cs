@@ -9,13 +9,13 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Security.Cryptography;
 class Signal {
- public int[] sources{get;set;}
+ public int[] sources{get;set;} public List<PairBasis> relations{get;set;}
  public string recovery{get;set;} public string facts{get;set;} public string impact{get;set;} public string after{get;set;} public string id,state;
  public int number{get;set;} public int rank{get;set;} public string key{get;set;} public string time{get;set;} public string title{get;set;} public string details{get;set;} public string step{get;set;}
  public string Clock(){return DateTime.Parse(time).ToLocalTime().ToString("dd.MM HH:mm:ss");}
  public string Level(){return rank==3?"PILNE":rank==2?"DO SPRAWDZENIA":"OBSERWACJA";}
 }
-class Batch {public List<Observation> points{get;set;} public AuditTotals totals{get;set;} public List<Signal> extra{get;set;} public string run{get;set;} public int training{get;set;} public int last{get;set;} public string time{get;set;} public List<Signal> items{get;set;}}
+class Batch {public List<Observation> points{get;set;} public List<Episode> episodes{get;set;} public AuditTotals totals{get;set;} public List<Signal> extra{get;set;} public string run{get;set;} public int training{get;set;} public int last{get;set;} public string time{get;set;} public List<Signal> items{get;set;}}
 class Notice:Panel {
  public Label tag,title,info;public Button detail,demo;
  public static Color ink=Color.FromArgb(12,26,40),red=Color.FromArgb(255,111,113),mint=Color.FromArgb(93,231,207),amber=Color.FromArgb(255,196,107);
@@ -38,11 +38,13 @@ partial class Tray {
  Notice notice;Batch batch;bool checking;int newest=-1;
  static string AlertPath(string name){return Path.Combine(AppDomain.CurrentDomain.BaseDirectory,name);}
  static Batch ReadBatch(int limit){
-  using(var sha=SHA256.Create())if(BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(AlertPath("engine14/alarm12.py")))).Replace("-","")!="6FCE3A0B67B4F064C40F776B507E736698573B87B81D2757D72577312B5EF892")throw new IOException();
-  string python=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),@"Programs\Python\Python312\python.exe");
-  using(var p=Process.Start(new ProcessStartInfo(python,"-I -S -B alarm12.py "+limit){CreateNoWindow=true,UseShellExecute=false,WorkingDirectory=AlertPath("engine14"),RedirectStandardOutput=true})){
+  var clock=Stopwatch.StartNew();
+  using(var sha=SHA256.Create())if(BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(AlertPath("engine15/alarm12.py")))).Replace("-","")!="21C321D79AD25F6527FC465C5B0C4D5FE59903A17020FFA15480995CBAEFC273")throw new IOException();
+  string python=Journal.Python();
+  using(var p=Process.Start(new ProcessStartInfo(python,"-I -S -B alarm12.py "+limit){CreateNoWindow=true,UseShellExecute=false,WorkingDirectory=AlertPath("engine15"),RedirectStandardOutput=true})){
    var read=p.StandardOutput.ReadToEndAsync();if(!p.WaitForExit(20000)||p.ExitCode!=0)throw new IOException();
-   return new JavaScriptSerializer{MaxJsonLength=32000000}.Deserialize<Batch>(read.Result);
+   var result=new JavaScriptSerializer{MaxJsonLength=32000000}.Deserialize<Batch>(read.Result);
+   Journal.Log("Hunter","Projekcja i odczyt","OK",clock.ElapsedMilliseconds);return result;
   }
  }
  static bool Stale(Batch b){if(b.last==0)return true;double s=(DateTime.UtcNow-DateTime.Parse(b.time).ToUniversalTime()).TotalSeconds;return s>125||s< -5||!Running();}

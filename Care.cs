@@ -30,20 +30,25 @@ static class Journal {
        if(File.Exists(src)){if(File.Exists(dest))File.Delete(dest);File.Move(src,dest);}
       }
      }
-     var data=new{utc=DateTime.UtcNow.ToString("o"),session=session,version=14,area=area,kind=kind,code=code,ms=ms};
+     var data=new{utc=DateTime.UtcNow.ToString("o"),session=session,version=15,area=area,kind=kind,code=code,ms=ms};
      File.AppendAllText(f,new JavaScriptSerializer().Serialize(data)+Environment.NewLine,new UTF8Encoding(false));
     }finally{if(own)gate.ReleaseMutex();}
    }
   }catch{failed=true;}
+ }
+ public static string Python(){
+  var overridePath=test?Environment.GetEnvironmentVariable("MOON_CHECK_PYTHON"):null;
+  if(!String.IsNullOrEmpty(overridePath)&&Path.IsPathRooted(overridePath)&&File.Exists(overridePath))return overridePath;
+  return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),@"Programs\Python\Python312\python.exe");
  }
  public static bool Match(string path,string digest){
   using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(path))).Replace("-","")==digest;
  }
  public static D Collect(){
   var watch=Stopwatch.StartNew();
-  if(!Match(Path.Combine(root,"engine14","health10.py"),"08A57261027A24BF33802F784B2840D5E5247A1B2018BCDE360CD8042A3816A2"))throw new InvalidDataException();
-  string python=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),@"Programs\Python\Python312\python.exe");
-  using(var p=Process.Start(new ProcessStartInfo(python,"-I -S -B health10.py"+(test?" --check":"")){UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=Path.Combine(root,"engine14"),RedirectStandardOutput=true})){
+  if(!Match(Path.Combine(root,"engine15","health10.py"),"3018036467EA6D59736D4C8513AAFB699EECFDDF1AD78F6088A0BF4EC511879F"))throw new InvalidDataException();
+  string python=Journal.Python();
+  using(var p=Process.Start(new ProcessStartInfo(python,"-I -S -B health10.py"+(test?" --check":"")){UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=Path.Combine(root,"engine15"),RedirectStandardOutput=true})){
    var read=p.StandardOutput.ReadToEndAsync();if(!p.WaitForExit(25000))throw new TimeoutException();if(p.ExitCode!=0)throw new IOException();
    D data=new JavaScriptSerializer{MaxJsonLength=32000000}.Deserialize<D>(read.Result);
    Log("Diagnostyka","Odczyt historii","OK",watch.ElapsedMilliseconds);return data;
@@ -108,11 +113,11 @@ partial class Care:UserControl{
   menu.Items.Add("Otwórz folder logów",null,(s,e)=>{Directory.CreateDirectory(Journal.dir);Process.Start("explorer.exe","\""+Journal.dir+"\"");});
   menu.Items.Add("Podręcznik   F1",null,(s,e)=>tabs.SelectedIndex=4);
   foreach(string n in new[]{"Stan i wnioski","Dziennik pomiarów","Adaptacja","Działanie aplikacji","Podręcznik","Ewolucja"})tabs.TabPages.Add(new TabPage("  "+n+"  "){BackColor=bg,Padding=new Padding(11)});
-  periods=Table("Zakres|100","Okna|66","4 kanały|107","Obie oceny|110","Zgodne pary|116","Trafne obie¹|115","Luka²|70","Wskazania|103");
-  timings=Table("Zakres|100","Model|103","Odpowiedzi|115","Reguła|99","Laboratorium|126","Czasy|68","p50 ms|81","p95 ms|81","p99 ms|81");
+  periods=Table("Zakres / segment |360","Okna|66","4 kanały|107","Obie oceny|110","Zgodne pary|116","Trafne obie¹|115","Luka²|70","Wskazania|103");
+  timings=Table("Zakres / segment |360","Model / ID|220","Odpowiedzi|115","Reguła|99","Laboratorium|126","Czasy|68","p50 ms|81","p95 ms|81","p99 ms|81");
   var split=new SplitContainer{Dock=DockStyle.Fill,Orientation=Orientation.Horizontal,Height=510,SplitterDistance=194,SplitterWidth=7,BackColor=bg};
   split.Panel1.Controls.Add(periods);split.Panel2.Controls.Add(timings);
-  var hint=new Label{Dock=DockStyle.Bottom,Height=70,ForeColor=Color.LightSteelBlue,Text="¹ Obie oceny zgodne z regułą w pełnych oknach.    ² Obie oceny potwierdziły brak danych.\r\nWskazania to okna z priorytetem > 0. Czasy obejmują ocenę hosta i próbę laboratoryjną.\r\nZakresy liczone od teraz, po zakończeniu od terminu próby. F1 otwiera opis miar."};
+  var hint=new Label{Dock=DockStyle.Bottom,Height=70,ForeColor=Color.LightSteelBlue,Text="¹ Obie oceny zgodne z regułą w pełnych oknach.    ² Obie oceny potwierdziły brak danych.\r\nWskazania to okna z priorytetem > 0. Czasy obejmują ocenę hosta i próbę laboratoryjną.\r\nZakresy kroczące od teraz lub terminu próby; pełne godziny UTC oraz segmenty projekcji, ID, dostępu i kadencji. F1: opis miar."};
   tabs.TabPages[5].Controls.Add(split);tabs.TabPages[5].Controls.Add(progress);tabs.TabPages[5].Controls.Add(hint);
   stats=Table("Obszar|185","Ostatnio|163","Ostatnie 20|158","Cała próba|148","p95 całej próby|170");stats.Height=205;stats.Dock=DockStyle.Top;
   tabs.TabPages[0].Controls.Add(notes);tabs.TabPages[0].Controls.Add(stats);
@@ -131,7 +136,7 @@ partial class Care:UserControl{
  }
  public void Verify(){
   var d=Journal.Collect();Evolution(d);data=(A)d["events"];Filter();Fill(stats,(A)d["summary"]);Fill(feeds,(A)d["feeds"]);Fill(app,Journal.Entries());
-  if(events.Items.Count<1||stats.Items.Count!=6||guide.Text.Length<1000||tabs.TabCount!=6||periods.Items.Count!=6||timings.Items.Count!=12)throw new Exception("Test diagnostyki");
+  if(events.Items.Count<1||stats.Items.Count!=6||guide.Text.Length<1000||tabs.TabCount!=6||periods.Items.Count<9||timings.Items.Count!=2*periods.Items.Count)throw new Exception("Test diagnostyki");
   for(int i=0;i<6;i++){tabs.SelectedIndex=i;PerformLayout();}tabs.SelectedIndex=0;
  }
 }

@@ -74,7 +74,7 @@ def view(db,limit=120):
 if __name__=='__main__':
     root=Path(__file__).resolve().parent
     sys.path.insert(0,str(root))
-    if root.name=="engine14":root=root.parent
+    if root.name in ("engine14","engine15"):root=root.parent
     name=(root/'runs/last.txt').read_text().strip()
     if not re.fullmatch(r'[0-9]{8}T[0-9]{12}Z',name):raise ValueError()
     cmd,rev,mask,limit=sys.argv[1:];rev=int(rev);mask=int(mask)

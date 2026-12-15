@@ -55,12 +55,12 @@ Przykład syntetyczny. W oknie 41 kanał jest niedostępny. W oknach 42–44 odc
 
 ## Hunter
 
-[Hunter.cs](../Hunter.cs) obsługuje sekcję 18 o indeksie 17. Wydanie 14 zachowuje numery pozostałych stron. [alarm12.py](../alarm12.py) liczy projekcję na jednym obrazie bazy tylko do odczytu. Do widoku dołącza maksymalnie 20 wcześniejszych okien kontekstu. Zastosuj testy test7.py, test_ui.py i formularz CheckHunter.
+[Hunter.cs](../Hunter.cs) obsługuje sekcję 18 o indeksie 17. Wydanie 15 zachowuje numery pozostałych stron. [alarm12.py](../alarm12.py) liczy projekcję na jednym obrazie bazy tylko do odczytu. Do widoku dołącza maksymalnie 20 wcześniejszych okien kontekstu (w zależności od zakresu i dostępności; brak podstawy jest jawny). Zastosuj testy test7.py, test_ui.py i formularz CheckHunter.
 
 ```mermaid
 flowchart TD
   A["Zakończone okna"] --> B["Reguły Alertów"]
-  A --> C["R1 · poprzednie 20 okien"]
+  A --> C["R1 · 20 wcześniejszych odczytów pary"]
   C --> D["Nowe współwystąpienie"]
   D --> E{"Jest karta nowego układu w tym oknie?"}
   E -->|Tak| F["Dopisz podstawę do projekcji"]
@@ -72,7 +72,7 @@ flowchart TD
   I --> J["Historia operatora"]
 ```
 
-Porównanie dotyczy obecności zdarzeń w kanałach. Każdy z dwóch kanałów musiał być aktywny w oknie odniesienia, ale nigdy oba w tym samym. Testowany pomiar nie należy do wzorca. Luka wyklucza niepełny kanał z bieżącego porównania i zeruje serię dla następnego okna. Przerwa ponad 90 sekund, nieciągły indeks i brak wzrostu czasu zerują kontekst. To kontrast z historią, bez trenowania modelu. Ręczny wzorzec odrzuca okna ze wskazaniami. Zatwierdzenie, pauza i cofnięcie dotyczą wyłącznie statystyk porównawczych w pamięci.
+Porównanie dotyczy obecności zdarzeń w kanałach. Każdy z dwóch kanałów musiał być aktywny w oknie odniesienia, ale nigdy oba w tym samym. Testowany pomiar nie należy do wzorca. Luka zeruje wyłącznie konteksty par zawierających niepełny kanał; niezależne pary pozostają dostępne. Wskazanie R1 nie wchodzi do referencji swojej pary. Dowody dla wspólnego kanału i okna mają ten sam identyfikator w obrębie próby. Przerwa ponad 90 sekund, nieciągły indeks i brak wzrostu czasu zerują kontekst. To kontrast z historią, bez trenowania modelu. Ręczny wzorzec odrzuca okna ze wskazaniami. Zatwierdzenie, pauza i cofnięcie dotyczą wyłącznie statystyk porównawczych w pamięci.
 
 Nie wysyłaj zapytań do modeli z widoku. Dla przyszłego porównania obu hipotez przypisz dowodom stabilne identyfikatory wraz z wersją projekcji, przekaż obu modelom identyczny zakres i niezależnie sprawdź każdą listę przez evidence_ids. Dwa identyczne odwołania spoza zbioru są nadal nieważne. Hipoteza wymaga alternatywy, testu obalającego i wskazania braków. Zgodność niczego nie zamyka.
 
@@ -80,4 +80,12 @@ Nie wysyłaj zapytań do modeli z widoku. Dla przyszłego porównania obu hipote
 
 - Monitor, scope i diagnostyka wymagają ścisłego typu ocen. Gate już sprawdza liczby całkowite i regułę, więc zachowano jego działanie. Observe oznacza brak rewizji jako brak potwierdzenia. Diagnostyka rozdziela wersje projekcji. Historia próby nie jest migrowana.
 - Live zachowuje sterowanie źródłami, Care porównuje koszty na identycznych danych. Mapa, edytor, uprawnienia, czytnik, mitygacje i model danych operatora zachowują dotychczasowe kontrakty. Testy obejmują nawigację, odtworzenie i odmowę zapisu.
-- build.ps1 pakuje skrypty w engine14. Starszy proces może dalej czytać swój komplet plików. Przywracaj wyłącznie poprzednią parę EXE i podręcznika z zachowanym silnikiem. Pozostaw runs, diagnostics, model-local i stan pomiaru. Nie cofaj wpisów spraw wraz z kodem.
+- build.ps1 pakuje skrypty w engine15. Starszy proces może dalej czytać swój komplet plików. Przywracaj wyłącznie poprzednią parę EXE i podręcznika z zachowanym silnikiem. Pozostaw runs, diagnostics, model-local i stan pomiaru. Nie cofaj wpisów spraw wraz z kodem.
+
+W wydaniu 15 `pair_context` w alarm12 utrzymuje odrębne referencje par,
+a `episode_groups` grupuje tylko widok. Wszystkie okna i klucze spraw nadal
+są w Batch; kontroluj przejście z nagłówka epizodu do surowego okna.
+`observer_versions` odczytuje dokładne wpisy evolution tylko do odczytu.
+`health10.evolution` segmentuje warunki i dodaje pełne godziny UTC.
+Zapis diagnostyczny wersji projekcji nie ustala wersji procesu. Manifest
+kompilacji i projekt manifestu aktywacji opisano w docs/architektura.md.
