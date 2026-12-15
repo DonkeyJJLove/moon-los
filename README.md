@@ -2,11 +2,11 @@
 
 # MOON ŁOŚ · Łowca Odchyleń Systemowych
 
-**Windows x64 · Wydanie 13 · Lokalna obserwacja przez 72 godziny**
+**Windows x64 · Wydanie 14 · Lokalna obserwacja przez 72 godziny**
 
 Czy w dzienniku Windows rzeczywiście panowała cisza, czy przez kilka minut zabrakło odczytu? ŁOŚ pozwala sprawdzić, co system zarejestrował, kiedy obserwacja się urwała i od którego okna można znów śledzić zdarzenia. W jednym oknie porównasz wskazania reguł i dwóch lokalnych modeli, przejrzysz historię alertu i zapiszesz ustalenia.
 
-[Dla agentów · architektura](agents/README.md) · [Od pierwszego odczytu do zamknięcia sprawy](docs/operator.md) · [Architektura i reguły](docs/architektura.md) · [Podręcznik 17 sekcji](PODRECZNIK.txt) · [Metoda porównania modeli](EVOLUTION.md)
+[Dla agentów · architektura](agents/README.md) · [Od pierwszego odczytu do zamknięcia sprawy](docs/operator.md) · [Architektura i reguły](docs/architektura.md) · [Podręcznik 18 sekcji](PODRECZNIK.txt) · [Metoda porównania modeli](EVOLUTION.md)
 
 ## Co widać w jednym oknie pomiarowym
 
@@ -35,6 +35,7 @@ flowchart TD
 | Wyjaśnić wskazanie | Alerty · Ctrl+2 | Powód, dane okna, późniejsze odczyty i historię wpisów |
 | Prześledzić regułę | Mapa · Ctrl+3 | Który węzeł wskazał naruszenie albo brak danych |
 | Porównać modele | F8 → Ewolucja | Zgodność z regułą, kompletność i czas odpowiedzi |
+| Zbadać zmianę zachowania | Zero-Day Hunter | Oś czasu, dowody, wspólna karta sprawy |
 | Otworzyć pomoc | F1 | Opis sekcji oraz skróty |
 
 ## Budowanie
@@ -47,7 +48,7 @@ python -B -m unittest discover
 .\dist\MOON-LOS.exe
 ```
 
-Skrypt tworzy katalog dist. Uruchamiaj go w katalogu z prawem zapisu. Zachowaj razem pliki aplikacji i jej zasoby. Do uruchamiania całego interfejsu używaj tylko MOON-LOS.exe. Pierwsze otwarcie rozpoczyna lokalną próbę na 72 godziny. Po wznowieniu obowiązuje pierwotny termin. Do pracy z istniejącą próbą zachowaj katalogi runs, diagnostics oraz model-local w katalogu instalacji.
+Skrypt tworzy katalog dist. Zachowaj podkatalog engine14 ze skryptami i uruchamiaj aplikację z katalogu dist. Uruchamiaj go w katalogu z prawem zapisu. Zachowaj razem pliki aplikacji i jej zasoby. Do uruchamiania całego interfejsu używaj tylko MOON-LOS.exe. Pierwsze otwarcie rozpoczyna lokalną próbę na 72 godziny. Po wznowieniu obowiązuje pierwotny termin. Do pracy z istniejącą próbą zachowaj katalogi runs, diagnostics oraz model-local w katalogu instalacji.
 
 Opcjonalny czytnik SecurityCounts.exe jest składnikiem technicznym do odczytu liczników Security z UAC. Nie ma własnego interfejsu, skrótu ani usługi. Administrator może zainstalować zbudowany plik w `C:\Program Files\MOON-LOS\`. Program sprawdza jego SHA-256 przed użyciem. Przy aktualizacji z wcześniej zweryfikowanym czytnikiem parametr -InstalledReaderHash pozwala zachować przypisany skrót. W takim przypadku użyj istniejącego czytnika zgodnego z podanym skrótem. Decyzję o włączeniu odczytu podejmuje operator w interfejsie.
 
@@ -75,10 +76,16 @@ Gotowość czytnika potwierdza połączenie. W „Kanały 72 h” wybierz Securi
 - Los.cs i Navigation.cs odpowiadają za jedyne okno, cykl życia i menu. Pozostałe moduły interfejsu korzystają z paneli i kontrolek osadzonych w tym oknie.
 - monitor3.py i events.ps1 prowadzą pomiar. gate3.py i scope3.py obsługują wpisy, wersje reguł i symulacje. advice3.py przygotowuje zalecenia.
 - Logic.cs, Map.cs i observe5.py obsługują modelowanie. alarm12.py i health10.py analizują zapisaną historię.
-- Testy Pythona korzystają z lokalnych danych syntetycznych. Na Windows po zapisaniu co najmniej jednego okna można użyć `Start-Process .\dist\MOON-LOS.exe -ArgumentList '--check' -Wait -PassThru`. Kod wyjścia 0 potwierdza test techniczny. Test sprawdza między innymi liczbę okien podczas przejść, 17 sekcji, pięć zakładek diagnostyki i przypięte sumy kontrolne.
+- Testy Pythona korzystają z lokalnych danych syntetycznych. Na Windows po zapisaniu co najmniej jednego okna można użyć `Start-Process .\dist\MOON-LOS.exe -ArgumentList '--check' -Wait -PassThru`. Kod wyjścia 0 potwierdza test techniczny. Test sprawdza między innymi liczbę okien podczas przejść, 18 sekcji, sześć zakładek diagnostyki i przypięte sumy kontrolne.
 - Pliki źródłowe są przechowywane z zakończeniami LF. Przy modyfikacji obserwatorów sprawdź i uaktualnij odpowiednie sumy w Pins3.cs, Alert.cs, Studio.cs i Care.cs przed wydaniem.
 
 Repozytorium zawiera kod, ikonę, testy i dokumentację. Dane operacyjne, lokalne modele, wyniki z hosta, kopie baz i ustawienia pozostają poza repozytorium.
+
+## Hunter w wydaniu 14
+
+**Zero-Day Hunter** zestawia wcześniejsze okna z bieżącym pomiarem. Przykład syntetyczny: dwa kanały wcześniej rejestrowały zdarzenia na przemian, a teraz oba są aktywne w tym samym oknie. Łączna liczba zdarzeń może pozostać taka sama. Wybierz pas na osi czasu, porównaj dane i przejdź do istniejącej sprawy. Kanał bez odczytu pozostaje oznaczony jako luka. Współwystępowanie nie dowodzi wspólnej przyczyny.
+
+[Obsługa widoku](docs/operator.md#hunter-w-wydaniu-14) · [Przepływ danych](agents/README.md#hunter) · [Kod widoku](Hunter.cs)
 
 ## Historia zmian
 

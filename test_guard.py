@@ -46,3 +46,17 @@ class Guard(unittest.TestCase):
         for obj in [dict(action='run',option=1,verify='access'),dict(action='access',option=9,verify='access'),dict(action='access',option=1,verify='queue')]:
             self.assertNotIn('action',advisor.validate(obj,'access'))
 if __name__=='__main__':unittest.main()
+
+class AuditHistory(unittest.TestCase):
+    setUp,tearDown,apply=Guard.setUp,Guard.tearDown,Guard.apply
+    def test_missing_revision(self):
+        import scope3
+        self.apply(snapshot(),0,0)
+        self.db.execute('delete from bindings')
+        self.db.execute("update cycles set lab='{\"row\":0,\"name\":\"test\"}'")
+        self.assertIn('nieustalona',scope3.view(self.db)['acts'][0][5])
+        self.assertEqual(self.db.execute('select count(*) from bindings').fetchone()[0],0)
+    def test_bool_and_missing_id(self):
+        self.assertFalse(self.apply(snapshot(),False,0))
+        import scope3
+        self.assertTrue(scope3.restrict(31,'Bielik','summary',False,{}))

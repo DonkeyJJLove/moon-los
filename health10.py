@@ -3,6 +3,7 @@ from pathlib import Path
 import sys,json,re,sqlite3,datetime as dt,statistics,collections,math
 from contextlib import closing
 ROOT=Path(__file__).resolve().parent
+if ROOT.name=="engine14":ROOT=ROOT.parent
 UTC=dt.timezone.utc
 def ts(t):return dt.datetime.fromisoformat(t.replace('Z','+00:00')).timestamp()
 def utc():return dt.datetime.now(UTC).isoformat(timespec='seconds')
@@ -39,6 +40,7 @@ def metrics(source,out,run,now):
             event(m,'OK' if valid else 'BŁĄD' if type(v)!=int else 'UWAGA','Ocena okna',('zgodna' if valid else code if type(v)!=int else 'rozbieżna')+'   •   '+(str(ms)+' ms' if type(ms)==int else 'brak czasu'))
         if not decision:missing+=1;event('Rejestr','LUKA','Brak decyzji','brak w danych historycznych')
         else:
+            if rev is None:event('Rejestr','UWAGA','Wersja zasad nieustalona','Sprawdź pochodzenie decyzji • bez dopisywania wersji')
             checked=(decision=='ALLOW' and note==prop and note in ('review','summary')) or (decision=='HOLD' and note is None)
             bad+=int(not checked)
             event('Rejestr','OK' if checked else 'BŁĄD','Odczyt wpisu',decision+'   •   '+str(note or 'bez wpisu')+'   •   wersja '+str(rev or '—'))
@@ -107,10 +109,10 @@ def feeds(folder):
         g=g[-500:];last=g[-1];switch=sum(x['prior']>0 and x['prior']!=x['pace'] for x in g)
         failed=sum(x.get('state')=='brak' for x in g)
         data.append([name.replace('Microsoft-Windows-',''),len(g),switch,failed,str(last['pace'])+' s',last['utc'][:19].replace('T',' ')])
-        if switch>=max(8,.2*len(g)):
+        if len(g)>=8:
             n,x,y=shadow(g,3)
             _,z,w=shadow(g,4)
-            if n>=8:data[-1].append(f'{n} próbek • zmiany {x} → {z} • szybkie {y} → {w}')
+            data[-1].append(f'{n} próbek • zmiany {x} → {z} • szybkie {y} → {w}' if n>=8 else 'Za mało danych')
     return sorted(data,key=lambda a:-a[2]),errors
 def openlog(out):
     out.executescript('''create table if not exists readings(run text, i int,t text,area text,lvl text,kind text,detail text,primary key(run,i,area,kind));create index if not exists logtime on readings(t);''')
@@ -171,13 +173,14 @@ def evolution(db,now):
             by[m]=dict(answered=answered,match=match,lab=lab_ok,timed=len(p),ms=q)
             models.append([title,m,ratio(answered,n),ratio(match,n),ratio(lab_ok,n),str(len(p))]+[str(v) if v is not None else '—' for v in q])
         report['windows'][title]=dict(n=n,coverage=coverage,full=full,pair=pair,agree=agreement,
+            verified=sum(None not in r[2] and all(x.get('model')==name for x,name in zip(r[4],('bielik-research-q8','gpt-oss-20b-MXFP4.gguf'))) for r in rows),
             complete_match=both,gap_match=gapmatch,positive=positive,models=by)
         table.append([title,str(n),ratio(full,n),ratio(pair,n),ratio(agreement,pair),ratio(both,full),str(gapmatch),str(positive)])
     return report,table,models
 
 def record(db,run,report):
     db.execute('create table if not exists evolution(run text,window_id int,version int,utc text,metrics text,primary key(run,window_id,version))')
-    db.execute('insert or ignore into evolution values(?,?,?,?,?)',(run,report['latest'],10,utc(),json.dumps(report,ensure_ascii=False)))
+    db.execute('insert or ignore into evolution values(?,?,?,?,?)',(run,report['latest'],14,utc(),json.dumps(report,ensure_ascii=False)))
     db.execute('delete from evolution where rowid in (select rowid from evolution order by rowid desc limit -1 offset 10000)')
 
 def run(root):

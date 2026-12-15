@@ -52,3 +52,32 @@ Przykład syntetyczny. W oknie 41 kanał jest niedostępny. W oknach 42–44 odc
 2. Dla Grid w Cockpit użyj unikalnej nazwy. W Studio i Care zachowaj zgodną kolejność Inspectors oraz keys w BindInspector. Dodaj przypadek w Inspect, objaśnienie i przejście. Przy braku jednoznacznego celu pokaż przyczynę.
 3. Rozszerz CheckInspector i [test_ui.py](../test_ui.py). Test formularza wywołuje zdarzenia programowo i pomija puste listy. Osobno sprawdź fizyczny klik, strzałki, Enter, Esc, zawężenie okresu i ponowny wybór po odświeżeniu.
 4. Sprawdź dwie grupy tego samego kanału, brak powiązanej sprawy i powrót do szkicu operatora. Zaktualizuj [podręcznik](../PODRECZNIK.txt).
+
+## Hunter
+
+[Hunter.cs](../Hunter.cs) obsługuje sekcję 18 o indeksie 17. Wydanie 14 zachowuje numery pozostałych stron. [alarm12.py](../alarm12.py) liczy projekcję na jednym obrazie bazy tylko do odczytu. Do widoku dołącza maksymalnie 20 wcześniejszych okien kontekstu. Zastosuj testy test7.py, test_ui.py i formularz CheckHunter.
+
+```mermaid
+flowchart TD
+  A["Zakończone okna"] --> B["Reguły Alertów"]
+  A --> C["R1 · poprzednie 20 okien"]
+  C --> D["Nowe współwystąpienie"]
+  D --> E{"Jest karta nowego układu w tym oknie?"}
+  E -->|Tak| F["Dopisz podstawę do projekcji"]
+  E -->|Nie| G["Oddzielna karta relacji"]
+  B --> H["Wspólna lista spraw"]
+  F --> H
+  G --> H
+  H --> I["Klucz próby, okna, czasu i typu"]
+  I --> J["Historia operatora"]
+```
+
+Porównanie dotyczy obecności zdarzeń w kanałach. Każdy z dwóch kanałów musiał być aktywny w oknie odniesienia, ale nigdy oba w tym samym. Testowany pomiar nie należy do wzorca. Luka wyklucza niepełny kanał z bieżącego porównania i zeruje serię dla następnego okna. Przerwa ponad 90 sekund, nieciągły indeks i brak wzrostu czasu zerują kontekst. To kontrast z historią, bez trenowania modelu. Ręczny wzorzec odrzuca okna ze wskazaniami. Zatwierdzenie, pauza i cofnięcie dotyczą wyłącznie statystyk porównawczych w pamięci.
+
+Nie wysyłaj zapytań do modeli z widoku. Dla przyszłego porównania obu hipotez przypisz dowodom stabilne identyfikatory wraz z wersją projekcji, przekaż obu modelom identyczny zakres i niezależnie sprawdź każdą listę przez evidence_ids. Dwa identyczne odwołania spoza zbioru są nadal nieważne. Hipoteza wymaga alternatywy, testu obalającego i wskazania braków. Zgodność niczego nie zamyka.
+
+## Zakres zmian i cofanie
+
+- Monitor, scope i diagnostyka wymagają ścisłego typu ocen. Gate już sprawdza liczby całkowite i regułę, więc zachowano jego działanie. Observe oznacza brak rewizji jako brak potwierdzenia. Diagnostyka rozdziela wersje projekcji. Historia próby nie jest migrowana.
+- Live zachowuje sterowanie źródłami, Care porównuje koszty na identycznych danych. Mapa, edytor, uprawnienia, czytnik, mitygacje i model danych operatora zachowują dotychczasowe kontrakty. Testy obejmują nawigację, odtworzenie i odmowę zapisu.
+- build.ps1 pakuje skrypty w engine14. Starszy proces może dalej czytać swój komplet plików. Przywracaj wyłącznie poprzednią parę EXE i podręcznika z zachowanym silnikiem. Pozostaw runs, diagnostics, model-local i stan pomiaru. Nie cofaj wpisów spraw wraz z kodem.

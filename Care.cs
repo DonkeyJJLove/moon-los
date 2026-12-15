@@ -30,7 +30,7 @@ static class Journal {
        if(File.Exists(src)){if(File.Exists(dest))File.Delete(dest);File.Move(src,dest);}
       }
      }
-     var data=new{utc=DateTime.UtcNow.ToString("o"),session=session,version=13,area=area,kind=kind,code=code,ms=ms};
+     var data=new{utc=DateTime.UtcNow.ToString("o"),session=session,version=14,area=area,kind=kind,code=code,ms=ms};
      File.AppendAllText(f,new JavaScriptSerializer().Serialize(data)+Environment.NewLine,new UTF8Encoding(false));
     }finally{if(own)gate.ReleaseMutex();}
    }
@@ -41,9 +41,9 @@ static class Journal {
  }
  public static D Collect(){
   var watch=Stopwatch.StartNew();
-  if(!Match(Path.Combine(root,"health10.py"),"6D7247C6E1850B5B6AAE422E38DC73105957D07490BA396D0F92CC8EAE187D00"))throw new InvalidDataException();
+  if(!Match(Path.Combine(root,"engine14","health10.py"),"08A57261027A24BF33802F784B2840D5E5247A1B2018BCDE360CD8042A3816A2"))throw new InvalidDataException();
   string python=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),@"Programs\Python\Python312\python.exe");
-  using(var p=Process.Start(new ProcessStartInfo(python,"-I -S -B health10.py"+(test?" --check":"")){UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=root,RedirectStandardOutput=true})){
+  using(var p=Process.Start(new ProcessStartInfo(python,"-I -S -B health10.py"+(test?" --check":"")){UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=Path.Combine(root,"engine14"),RedirectStandardOutput=true})){
    var read=p.StandardOutput.ReadToEndAsync();if(!p.WaitForExit(25000))throw new TimeoutException();if(p.ExitCode!=0)throw new IOException();
    D data=new JavaScriptSerializer{MaxJsonLength=32000000}.Deserialize<D>(read.Result);
    Log("Diagnostyka","Odczyt historii","OK",watch.ElapsedMilliseconds);return data;
@@ -119,7 +119,7 @@ partial class Care:UserControl{
   events=Table("Czas lokalny|146","Okno|69","Źródło|126","Stan|90","Pomiar|225","Szczegóły|400");tabs.TabPages[1].Controls.Add(events);
   var filters=new FlowLayoutPanel{Height=42,Dock=DockStyle.Top};level.Items.AddRange(new[]{"Wszystko","BŁĄD","LUKA","UWAGA","OK"});level.SelectedIndex=0;
   filters.Controls.Add(level);filters.Controls.Add(search);filters.Controls.Add(new Label{Text="Szukaj po źródle, oknie lub wyniku",AutoSize=true,Margin=new Padding(8,6,0,0)});tabs.TabPages[1].Controls.Add(filters);search.TextChanged+=(s,e)=>Filter();level.SelectedIndexChanged+=(s,e)=>Filter();
-  feeds=Table("Źródło|320","Próbki|80","Zmiany tempa|130","Braki|85","Odstęp|85","Ostatni odczyt UTC|185","Symulacja wyciszenia 3 → 4 (5/30 s) |450");tabs.TabPages[2].Controls.Add(feeds);
+  feeds=Table("Źródło|320","Ostatnie ≤500|125","Zmiany tempa|130","Braki|85","Odstęp|85","Ostatni odczyt UTC|185","Symulacja na tych samych danych 3 → 4 (5/30 s) |450");tabs.TabPages[2].Controls.Add(feeds);
   app=Table("Czas lokalny|148","Moduł|155","Operacja|235","Wynik|205","Czas ms|87","Sesja|145");tabs.TabPages[3].Controls.Add(app);
   tabs.TabPages[4].Controls.Add(guide);
   var find=new TextBox{Width=215};var tools=new FlowLayoutPanel{Height=43,Dock=DockStyle.Top};

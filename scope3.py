@@ -45,13 +45,13 @@ def view(db,limit=120):
     import monitor3
     for i,utc,c,h,l,a in rows:
         channels=json.loads(c);x=monitor3.signals(channels);ans=json.loads(a);ref=monitor3.priority(x)
-        votes=[ans.get(m,{}).get('host') for m in MODELS]
-        checks=[not x['gap'],all(ans.get(m,{}).get('model')==v for m,v in MODELS.items()),all(type(v)==int and v==ref for v in votes),all(ans.get(m,{}).get('lab')==json.loads(l)['row'] for m in MODELS),all(v is True for v in [channels[0].get('profiles',{}).get(k) for k in ('Domain','Private','Public')]),all(channels[0].get('protection',{}).get(k) is True for k in ('Service','Antivirus','Realtime','Signatures','EventLog'))]
+        votes=[v if monitor3.valid_vote(v) else None for v in (ans.get(m,{}).get('host') for m in MODELS)]
+        checks=[not x['gap'],all(ans.get(m,{}).get('model')==v for m,v in MODELS.items()),all(type(v)==int and v==ref for v in votes),all(type(ans.get(m,{}).get('lab')) is int and ans.get(m,{}).get('lab')==json.loads(l)['row'] for m in MODELS),all(v is True for v in [channels[0].get('profiles',{}).get(k) for k in ('Domain','Private','Public')]),all(channels[0].get('protection',{}).get(k) is True for k in ('Service','Antivirus','Realtime','Signatures','EventLog'))]
         scores=[v+int(b) for v,b in zip(scores,checks)]
         series.append([i+1,utc,sum(t['count'] for t in channels),sum(t['ok'] and not t['gap'] and not t['more'] for t in channels),sum(type(v)==int and v==ref for v in votes),max(ans.get(m,{}).get('ms',0) for m in MODELS),x['errors']+x['critical'],x['defender_1116']])
         for m in MODELS:
             r=ans.get(m,{})
-            for j,b in enumerate([r.get('host') is not None,r.get('host')==ref,r.get('lab')==json.loads(l)['row'],r.get('model')==MODELS[m],r.get('ms',0)]):scopes[m][j]+=int(b)
+            for j,b in enumerate([monitor3.valid_vote(r.get('host')),monitor3.valid_vote(r.get('host')) and r['host']==ref,type(r.get('lab')) is int and r.get('lab')==json.loads(l)['row'],r.get('model')==MODELS[m],r.get('ms',0)]):scopes[m][j]+=int(b)
         desc=[utc+'   /   '+json.loads(l)['name']]
         for name,t in zip(monitor3.NAMES,channels):
             desc.append(name+'   '+str(t.get('root') or ('luka' if t['gap'] or t['more'] else t['count']))+'   '+', '.join(k+' × '+str(v) for k,v in list(t['groups'].items())[:12]))
@@ -65,7 +65,7 @@ def view(db,limit=120):
         details[str(i+1)]='\r\n'.join(desc)
         if True:
             trace.append([i+1,utc[11:19],label[ref]]+[label.get(v,'?') for v in votes]+['tak' if checks[3] else 'brak zgodności',channels[3].get('category','luka' if channels[3]['gap'] or channels[3]['more'] else 'OK')])
-    acts=db.execute("""select a.i+1,a.agent,a.checked_by,a.proposed,a.decision,coalesce(b.rev,'—'),coalesce(n.kind,'—'),a.why from actions a left join bindings b using(i) left join notes n using(i) order by a.i desc limit ?""",(limit,)).fetchall()
+    acts=db.execute("""select a.i+1,a.agent,a.checked_by,a.proposed,a.decision,coalesce(b.rev,'nieustalona • kontrola'),coalesce(n.kind,'—'),a.why from actions a left join bindings b using(i) left join notes n using(i) order by a.i desc limit ?""",(limit,)).fetchall()
     logs=db.execute("select rev,utc,who,kind,mask from policies order by rev desc limit 30").fetchall()
     inv=[[n,v,len(rows)-v,'stałe w próbie' if rows and v==len(rows) else 'do oceny'] for n,v in zip(['Ciągły odczyt 4 kanałów','Oba identyfikatory potwierdzone','Dwie oceny zgodne z regułą','Dwie poprawne próby kontrolne','Trzy profile zapory aktywne','Pięć wskaźników ochrony'],scores)]
     for m,vals in scopes.items(): models.append([m,len(rows)]+vals[:4]+[round(vals[4]/max(1,len(rows)))])
@@ -74,6 +74,7 @@ def view(db,limit=120):
 if __name__=='__main__':
     root=Path(__file__).resolve().parent
     sys.path.insert(0,str(root))
+    if root.name=="engine14":root=root.parent
     name=(root/'runs/last.txt').read_text().strip()
     if not re.fullmatch(r'[0-9]{8}T[0-9]{12}Z',name):raise ValueError()
     cmd,rev,mask,limit=sys.argv[1:];rev=int(rev);mask=int(mask)

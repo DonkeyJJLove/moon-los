@@ -81,3 +81,58 @@ class RecoveryTests(unittest.TestCase):
             self.assertEqual(self.series('x...',times)[1,3][3],2)
     def test_series_break(self):
         self.assertEqual(self.series('xx',[0,200])[1,3][:2],[1,1])
+    def test_two_then_pause(self):
+        self.assertEqual(self.series('x.....',[0,60,120,240,300,360])[1,3][2],6)
+
+class Relations(unittest.TestCase):
+    def test_reference(self):
+        from alarm12 import evidence_ids
+        for bad in ([],['fake'],['w1','fake'],'w1'):
+            self.assertFalse(evidence_ids(bad,{'w1'}))
+        self.assertTrue(evidence_ids(['w1'],{'w1'}))
+
+class HunterReplay(unittest.TestCase):
+    def setUp(self):
+        import monitor3,gate3,sqlite3
+        self.db=sqlite3.connect(':memory:')
+        self.addCleanup(self.db.close)
+        monitor3.init(self.db);gate3.prepare(self.db)
+    def add(self,i,counts,missing=None,new=False):
+        import json
+        cc=[dict(ok=j!=missing,count=v,groups={str(j+10*new)+'/4':v} if v else {},gap=j==missing,more=False) for j,v in enumerate(counts)]
+        self.db.execute('insert into cycles values(?,?,?,?,?,?)',(i,'2026-01-01T10:%02d:00+00:00'%i,json.dumps(cc),'{}','{"correct":true}','{}'))
+    def view(self):
+        import alarm12
+        return alarm12.alerts(self.db,60)
+    def test_equal_totals(self):
+        for i in range(20):self.add(i,[2,0,0,0] if i%2 else [0,2,0,0])
+        self.assertFalse(self.view()['extra'])
+        self.add(20,[1,1,0,0])
+        z=self.view()
+        self.assertEqual(z['extra'][0]['sources'],[0,1])
+        self.assertEqual(z['points'][-1]['before'],[10,10,0,0])
+        self.assertEqual(z,self.view())
+    def test_shared_case(self):
+        for i in range(20):self.add(i,[2,0,0,0] if i%2 else [0,2,0,0])
+        self.add(20,[1,1,0,0],new=True)
+        z=self.view()
+        self.assertEqual((len(z['items']),len(z['extra']),z['totals']['relations']),(1,0,1))
+        self.assertIn('razem',z['items'][0]['details'])
+    def test_gap_independent(self):
+        for i in range(6):self.add(i,[1,0,0,0])
+        self.add(6,[120,0,0,0],3)
+        z=self.view()
+        self.assertEqual({x['key'] for x in z['items']},{'burst0','gap'})
+        self.assertEqual(z['points'][-1]['counts'],[120,0,0,None])
+    def test_empty(self):
+        self.assertEqual(self.view()['points'],[])
+    def test_high_backlog(self):
+        import json
+        for i in range(6):self.add(i,[0,0,0,0])
+        self.add(6,[0,0,0,700])
+        c=json.loads(self.db.execute('select channels from cycles where i=6').fetchone()[0])
+        c[3]['more']=True
+        self.db.execute('update cycles set channels=? where i=6',(json.dumps(c),))
+        z=self.view()
+        self.assertEqual([x['key'] for x in z['items']],['gap'])
+        self.assertEqual(z['points'][-1]['backlog'],[3])

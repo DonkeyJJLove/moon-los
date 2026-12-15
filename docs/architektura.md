@@ -1,4 +1,4 @@
-[MOON ŁOŚ](../README.md) / Architektura · wydanie 13
+[MOON ŁOŚ](../README.md) / Architektura · wydanie 14
 
 # Jak ŁOŚ oblicza wynik
 
@@ -87,3 +87,12 @@ Do odtworzenia przykładu w publicznym zgłoszeniu użyj syntetycznych licznikó
 ## Nawigacja po danych w wydaniu 13
 
 [Architektura dla agentów](../agents/README.md) opisuje zależności między oknem, decyzją i kartą sprawy. Inspector.cs wiąże tabele Tray, Studio i Care z jednym panelem szczegółów. Alert.cs prowadzi osobny obieg spraw w tym samym formularzu.
+
+
+## Hunter w wydaniu 14
+
+[Hunter.cs](../Hunter.cs) korzysta ze wspólnej projekcji [alarm12.py](../alarm12.py). [Diagram R1](../agents/README.md#hunter) pokazuje połączenie sygnałów bez dublowania kart. Zwykła ocena okna opisuje poziom błędów i dostępność źródeł. R1 ocenia współwystępowanie. Te pytania mogą mieć różne odpowiedzi.
+
+Rozliczaj oddzielnie odpowiedź całkowitą z dozwolonego zakresu, zgodność z regułą, obecność obu oczekiwanych identyfikatorów oraz syntetyczną próbę. Wartość logiczna nie jest liczbą oceny. Nieustalona wersja zasad wymaga weryfikacji. Zapis decyzji nie odtwarza uprawnień z przeszłości.
+
+Pakiet przechowuje skrypty w engine14, a historię w katalogach danych obok tego podkatalogu. Proces rozpoczęty przed aktualizacją zachowuje załadowany silnik do swojego zakończenia. Test formularza nie potwierdza wykrywania zagrożeń.

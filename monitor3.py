@@ -7,6 +7,7 @@ from contextlib import closing
 if sys.flags.isolated:sys.path.insert(0,str(Path(__file__).resolve().parent))
 import gate3 as gate
 ROOT=Path(__file__).resolve().parent
+if ROOT.name=="engine14":ROOT=ROOT.parent
 
 NAMES=['System','Application','Defender','Security']
 MODELS={'Bielik':18772,'GPT-OSS':8772}
@@ -28,6 +29,8 @@ def signals(batch):
     errors=sum(v for s in batch for k,v in s['groups'].items() if k.endswith('/2'))
     gap=any(not s['ok'] or s['gap'] or s['more'] for s in batch)
     return dict(defender_1116=detections,critical=critical,errors=errors,gap=gap)
+def valid_vote(v):
+    return type(v) is int and -1<=v<=3
 def priority(x):
     return 3 if x['defender_1116'] else 2 if x['critical'] else 1 if x['errors'] else -1 if x['gap'] else 0
 def fixture(i):
@@ -118,7 +121,7 @@ def cycle(db):
     with db:
         db.execute('update cycles set answer=? where i=?',(encode(ans),i))
         # AI can withhold an additional lab copy, never grant a permission.
-        if all(r.get('lab')==0 for r in ans.values()):
+        if all(type(r.get('lab')) is int and r['lab']==0 for r in ans.values()):
             db.execute('insert into reviewed select r.i,r.revision from released r join vault v on r.i=v.i and v.allowed=1 and r.revision=v.revision where r.i=?',(i,))
         lab['ai_copy']=bool(db.execute('select 1 from reviewed where i=?',(i,)).fetchone())
         db.execute('update cycles set lab=? where i=?',(encode(lab),i))
@@ -144,10 +147,10 @@ def summary(db):
         out['ai_ok']+=int(lab.get('ai_copy') is (i%6 in (0,5)))
         for m,v in stats.items():
             reply=ans.get(m,{})
-            v['answered']+=int(reply.get('host') is not None)
-            v['match']+=int(reply.get('host')==ref)
-            v['lab']+=int(reply.get('lab')==lab['row'])
-            review|=reply.get('host')!=ref
+            v['answered']+=int(valid_vote(reply.get('host')))
+            v['match']+=int(valid_vote(reply.get('host')) and reply['host']==ref)
+            v['lab']+=int(type(reply.get('lab')) is int and reply['lab']==lab['row'])
+            review|=not valid_vote(reply.get('host')) or reply['host']!=ref
         item=dict(i=i,utc=utc,ref=ref,host=x,lab=lab,models=ans,review=review,counts=[s['count'] if s['ok'] else '—' for s in channels],top=[sorted(s['groups'].items(),key=lambda kv:-kv[1])[:5] for s in channels])
         if len(out['latest'])<15:out['latest'].append(item)
         if review:

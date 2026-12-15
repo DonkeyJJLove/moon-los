@@ -56,7 +56,7 @@ partial class Tray {
   int column=-1,id;
   switch(key){
    case "acts":caption="Decyzja agenta";column=0;
-    help="ALLOW dotyczy tylko wpisu aplikacji. Porównaj propozycję z odczytem i wersją zasad.";ToPage("Historia zasad",7);break;
+    help=cells.Length>5&&cells[5].StartsWith("nieustalona")?"Do kontroli • brak historycznej wersji zasad.": "ALLOW dotyczy tylko wpisu aplikacji. Porównaj propozycję z odczytem i wersją zasad.";ToPage("Historia zasad",7);break;
    case "models":caption="Wyniki modelu";help="Trafność oznacza zgodność z regułą. Sprawdź osobno luki oraz czasy odpowiedzi.";
     Route("Ewolucja",()=>{OpenPage(13);care.Go(5);});ToPage("Oceny okien",2);break;
    case "patterns":caption="Grupa zdarzeń";column=4;
@@ -86,7 +86,7 @@ partial class Tray {
    caption+="  #"+id;
    if(key!="trace")Route("Pokaż okno",()=>ShowSample(id));
    Route("Mapa okna",()=>studio.Locate(id.ToString()));
-   if(batch!=null&&batch.items.Any(x=>x.number==id))Route("Alerty okna",()=>CaseFor(id));
+   if(batch!=null&&AllCases(batch).Any(x=>x.number==id))Route("Alerty okna",()=>CaseFor(id));
    else info.AppendLine("Brak powiązanego alertu w odczytanym zakresie.");
    if(snap.ContainsKey("details")&&((D)snap["details"]).ContainsKey(id.ToString()))
     info.AppendLine().AppendLine("DANE OKNA").AppendLine((string)((D)snap["details"])[id.ToString()]);
