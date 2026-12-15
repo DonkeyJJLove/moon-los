@@ -26,3 +26,22 @@ class Structure(unittest.TestCase):
         self.assertIn('studio.Finish();Detach()',ui)
         self.assertIn('studio.PauseFeeds();Revoke()',ui)
         self.assertIn('RestoreReader()',ui)
+
+    def test_row_routes(self):
+        def read(name):
+            return (ROOT/name).read_text(encoding="utf-8")
+        inspector=read("Inspector.cs")
+        basic=set(re.findall(r'Grid\("([a-z]+)"',read("Cockpit.cs")+read("Alert.cs")))
+        basic.remove("alarms")
+        self.assertIn("alerts.SelectedIndexChanged",read("Alert.cs"))
+        self.assertIn('if(pair.Key!="alarms")BindList',inspector)
+        extra=re.findall(r'\b(\w+)\s*=\s*(?:Table|Grid)\(',read("Studio.cs")+read("Live.cs")+read("Care.cs"))
+        bound=re.findall(r'Inspectors\(\)\{return new\[\]\{([^}]+)',inspector)
+        self.assertCountEqual(extra,','.join(bound).split(','))
+        keys=re.search(r'var keys=new\[\]\{([^}]+)',inspector)[1].replace('"','').split(',')
+        self.assertEqual(len(keys),len(extra))
+        self.assertCountEqual(list(basic)+keys,re.findall(r'case "(\w+)":',inspector))
+        self.assertIn("list.MouseClick",inspector)
+        self.assertIn("Keys.Enter",inspector)
+        self.assertIn("agents/README.md",read("AGENTS.md"))
+        self.assertIn("flowchart TD",read("agents/README.md"))

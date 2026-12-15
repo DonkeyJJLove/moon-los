@@ -37,7 +37,7 @@ partial class Tray {
   Opacity=0;ShowInTaskbar=false;Show();PerformLayout();
   var data=Query("view",0,0,120);if(((A)data["trace"]).Count==0)throw new Exception("Historia");
   for(int j=0;j<17;j++){OpenPage(j);PerformLayout();if(!pages[j].Visible||pages[j].ClientSize.Width<500||pages[j].ClientSize.Height<185)throw new Exception("Widok "+j);}
-  studio.TestIntegrated();CheckCases();OpenPage(0);
+  studio.TestIntegrated();care.Verify();CheckInspector(data);CheckCases();OpenPage(0);
   if(Application.OpenForms.Count!=1 || nav.Count!=17 || pages.Count(x=>x.Visible)!=1)throw new Exception("Powielony interfejs");
   foreach(var n in new[]{13,14,15,16,10,0}){OpenPage(n);PerformLayout();if(Application.OpenForms.Count!=1||current!=n||!pages[n].Visible)throw new Exception("Nawigacja");}
   if(plots.Any(x=>x.Width<100||x.Height<90))throw new Exception("Wykresy");

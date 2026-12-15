@@ -30,7 +30,7 @@ static class Journal {
        if(File.Exists(src)){if(File.Exists(dest))File.Delete(dest);File.Move(src,dest);}
       }
      }
-     var data=new{utc=DateTime.UtcNow.ToString("o"),session=session,version=12,area=area,kind=kind,code=code,ms=ms};
+     var data=new{utc=DateTime.UtcNow.ToString("o"),session=session,version=13,area=area,kind=kind,code=code,ms=ms};
      File.AppendAllText(f,new JavaScriptSerializer().Serialize(data)+Environment.NewLine,new UTF8Encoding(false));
     }finally{if(own)gate.ReleaseMutex();}
    }
@@ -60,7 +60,7 @@ static class Journal {
   a.Reverse();return new A(a.Cast<object>().Take(1500).ToArray());
  }
 }
-class Care:UserControl{
+partial class Care:UserControl{
  static Color bg=Color.FromArgb(11,23,35),card=Color.FromArgb(22,39,57),mint=Color.Turquoise,gold=Color.FromArgb(255,195,102);
  public void Go(int index){tabs.SelectedIndex=index;RefreshLog();}
  public void Begin(){RefreshLog();timer.Start();}
