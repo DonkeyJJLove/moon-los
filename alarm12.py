@@ -95,6 +95,30 @@ def recovery_text(states,number,indices):
 def evidence_ids(ids,available):
     return type(ids) is list and bool(ids) and all(type(k) is str and k in available for k in ids)
 
+HYPOTHESIS_QUESTION=("Co się zmieniło? Wskaż identyfikatory dowodów, alternatywne wyjaśnienie, "
+                     "obserwację obalającą wniosek i najprostszy sposób sprawdzenia go na dostępnych danych. "
+                     "Czego nie da się ustalić?")
+
+def hypothesis_packet(number,pairs,observations):
+    """Pure local design contract; no model calls, identifiers scoped to this run."""
+    wanted={(number,j) for j in range(4)}
+    for pair in pairs:
+        wanted.update((n,j) for n in pair['windows'] for j in pair['sources'])
+    evidence=[]
+    for n,j in sorted(wanted):
+        if n not in observations:continue
+        row=observations[n];channel=row[j]
+        evidence.append(dict(evidence_id=f'w{n}:{NAMES[j]}',window=n,channel=NAMES[j],
+            complete=complete(channel),count=channel['count'] if complete(channel) else None))
+    return dict(projection='R1-15',window=number,question=HYPOTHESIS_QUESTION,evidence=evidence)
+
+def validate_hypothesis(reply,packet):
+    if type(reply) is not dict:return False
+    fields=('change','alternative','falsifier','check','unknown')
+    available={e['evidence_id'] for e in packet['evidence']}
+    return (set(reply)==set(fields)|{'evidence_ids'} and evidence_ids(reply.get('evidence_ids'),available)
+            and all(type(reply.get(k)) is str and 0<len(reply[k].strip())<=2000 for k in fields))
+
 def relation(current,history):
     """Fixed retrospective contrast. Never update a trained model from an alert."""
     if len(history)<20:return []

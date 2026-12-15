@@ -61,7 +61,7 @@ def view(db,limit=120):
                 freq[key][0]+=v;freq[key][1]+=1
         for m in MODELS:
             r=ans.get(m,{})
-            desc.append(m+'   '+str(r.get('model','bez ID'))+'   '+str(r.get('ms','—'))+' ms   '+str(r.get('host_error',r.get('error',''))))
+            desc.append(m+'   '+str(r.get('model','bez ID'))+'   '+str(r.get('ms','—'))+' ms   '+str(r.get('host_error',r.get('error','')))+'   '+str(r.get('host_phase',r.get('phase',''))))
         details[str(i+1)]='\r\n'.join(desc)
         if True:
             trace.append([i+1,utc[11:19],label[ref]]+[label.get(v,'?') for v in votes]+['tak' if checks[3] else 'brak zgodności',channels[3].get('category','luka' if channels[3]['gap'] or channels[3]['more'] else 'OK')])

@@ -37,6 +37,8 @@ def metrics(source,out,run,now):
             if type(ms)==int and ms>=0:latency[m].append(ms)
             code=item.get('host_error',item.get('error','brak'))
             if code not in ('ValueError','TimeoutError','ConnectionRefusedError','model status','bad binding','schema','row_range'):code='brak poprawnej oceny'
+            phase=item.get('host_phase',item.get('phase'))
+            if phase in ('models endpoint','transport','status','binding','schema','row range','timeout'):code+=' • '+phase
             event(m,'OK' if valid else 'BŁĄD' if type(v)!=int else 'UWAGA','Ocena okna',('zgodna' if valid else code if type(v)!=int else 'rozbieżna')+'   •   '+(str(ms)+' ms' if type(ms)==int else 'brak czasu'))
         if not decision:missing+=1;event('Rejestr','LUKA','Brak decyzji','brak w danych historycznych')
         else:
@@ -165,7 +167,7 @@ def evolution(db,now,versions=None):
     report['segments']=[]
     for key,rows in segments:
         version,ids,access,cadence,valid=key
-        title=f"#{rows[0][-1]}–{rows[-1][-1]} | proj. {version if version is not None else 'nieustalona'} | {access} | {cadence}"
+        title=f"#{rows[0][-1]}–{rows[-1][-1]} | proj. {version if version is not None else 'nieustalona'} | {access} | {cadence} | oceny {int(valid[0])}/{int(valid[1])}"
         report['segments'].append(dict(title=title,first=rows[0][-1],last=rows[-1][-1],start=rows[0][0],end=rows[-1][0],version=version,model_ids=ids,access=access,cadence=cadence,valid=valid,n=len(rows)))
         periods.append((title,rows))
     def ratio(a,b):return f'{a}/{b}' if b else '—'
@@ -197,8 +199,9 @@ def evolution(db,now,versions=None):
     return report,table,models
 
 def record(db,run,report):
+    # Persist compact summaries; per-segment detail is replayable, not copied per refresh.
     db.execute('create table if not exists evolution(run text,window_id int,version int,utc text,metrics text,primary key(run,window_id,version))')
-    db.execute('insert or ignore into evolution values(?,?,?,?,?)',(run,report['latest'],15,utc(),json.dumps(report,ensure_ascii=False)))
+    db.execute('insert or ignore into evolution values(?,?,?,?,?)',(run,report['latest'],15,utc(),json.dumps(dict(report,windows={k:v for k,v in report['windows'].items() if not k.startswith('#')},segments=len(report.get('segments',[]))),ensure_ascii=False)))
     db.execute('delete from evolution where rowid in (select rowid from evolution order by rowid desc limit -1 offset 10000)')
 
 def run(root):

@@ -95,7 +95,7 @@ def classify(port,payload):
                 o[key+'_phase']='timeout' if isinstance(exc,TimeoutError) else 'row range' if str(exc)=='row_range' else phase
                 o[key+'_error']=str(exc) if type(exc)==ValueError and str(exc) in ('schema','row_range','model status','bad binding') else type(exc).__name__
         return dict(**o,ms=round(1000*(time.monotonic()-begin)))
-    except Exception as e:return dict(host=None,lab=None,error=type(e).__name__,phase='timeout' if isinstance(e,TimeoutError) else phase)
+    except Exception as e:return dict(host=None,lab=None,error=type(e).__name__,phase='timeout' if isinstance(e,TimeoutError) else phase,ms=round(1000*(time.monotonic()-begin)))
 def init(db):
     db.executescript('''PRAGMA journal_mode=WAL;
     CREATE TABLE IF NOT EXISTS cycles(i INTEGER PRIMARY KEY,utc TEXT,channels TEXT,host TEXT,lab TEXT,answer TEXT);

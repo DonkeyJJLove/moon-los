@@ -188,3 +188,14 @@ class HunterReplay(unittest.TestCase):
         # Exact same retained evidence at the same final point despite shorter view.
         self.assertEqual(full['points'][-1]['pairs'],short['points'][-1]['pairs'])
         self.assertEqual(short['points'][-1]['pairs'][0]['windows'],list(range(1,21)))
+    def test_both_model_hypotheses_invalid(self):
+        import alarm12
+        c=[dict(ok=True,gap=False,more=False,count=0) for _ in range(4)]
+        c[3]['gap']=True
+        p=alarm12.hypothesis_packet(1,[],{1:c})
+        self.assertIsNone(p['evidence'][-1]['count'])
+        base=dict(change='zmiana',alternative='plan',falsifier='brak',check='porównaj',unknown='przyczyna')
+        a=dict(base,evidence_ids=['w1:fake']);b=dict(a)
+        self.assertFalse(alarm12.validate_hypothesis(a,p))
+        self.assertFalse(alarm12.validate_hypothesis(b,p))
+        self.assertTrue(alarm12.validate_hypothesis(dict(base,evidence_ids=['w1:System']),p))

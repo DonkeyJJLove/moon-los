@@ -89,3 +89,9 @@ są w Batch; kontroluj przejście z nagłówka epizodu do surowego okna.
 `health10.evolution` segmentuje warunki i dodaje pełne godziny UTC.
 Zapis diagnostyczny wersji projekcji nie ustala wersji procesu. Manifest
 kompilacji i projekt manifestu aktywacji opisano w docs/architektura.md.
+
+`hypothesis_packet` i `validate_hypothesis` definiują przyszły identyczny
+pakiet dla obu modeli (projekcja, numer okna, agregaty i identyfikatory
+dowodów w obrębie próby). Każda odpowiedź musi podać zmianę, alternatywę,
+falsyfikator, sprawdzenie oraz niewiadome. Niedostępny odczyt ma count=null.
+Nie uruchamiają zapytań. Dwa identyczne błędne ID odrzuć oddzielnie.

@@ -82,6 +82,13 @@ partial class Tray {
    case "trace":caption="Ocena okna";column=0;break;
    case "windows":caption="Zdarzenie Windows";info.AppendLine(details.Text);ToPage("Kanały",8);break;
   }
+  if((key=="periods"||key=="timings")&&cells.Length>0){
+   var segment=System.Text.RegularExpressions.Regex.Match(cells[0],@"^#(\d+)–(\d+)");
+   if(segment.Success){
+    int first=int.Parse(segment.Groups[1].Value),last=int.Parse(segment.Groups[2].Value);
+    Route("Pierwsze okno",()=>ShowSample(first));if(last!=first)Route("Ostatnie okno",()=>ShowSample(last));
+   }
+  }
   if(column>=0&&column<cells.Length&&int.TryParse(cells[column],out id)){
    caption+="  #"+id;
    if(key!="trace")Route("Pokaż okno",()=>ShowSample(id));

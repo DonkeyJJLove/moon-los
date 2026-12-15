@@ -32,3 +32,26 @@ class StrictVotes(unittest.TestCase):
         c=[dict(ok=True,more=False,gap=False,count=0,groups={}) for _ in range(4)]
         db.execute('insert into cycles values(0,?,?,?,?,?)',(m.stamp(10),m.encode(c),m.encode(m.signals(c)),m.encode(dict(row=0,correct=True)),m.encode({'Bielik':dict(host=False,lab=False)})))
         self.assertEqual(m.summary(db)['stats']['Bielik'],dict(answered=0,match=0,lab=0))
+
+class ModelPhases(unittest.TestCase):
+    def test_transport_timeout_phase(self):
+        from unittest.mock import patch
+        with patch.object(m.http.client,'HTTPConnection',side_effect=TimeoutError):
+            z=m.classify(1,{})
+        self.assertEqual(z['phase'],'timeout')
+        self.assertIsNone(z['host'])
+        self.assertGreaterEqual(z['ms'],0)
+    def test_bad_reply_phases(self):
+        from unittest.mock import patch,MagicMock
+        result=MagicMock()
+        result.status=200
+        import json
+        reply=lambda model,row:json.dumps(dict(model=model,choices=[dict(finish_reason="stop",message=dict(content=json.dumps(dict(row=row))))])).encode()
+        result.read.side_effect=[b'{"data":[{"id":"test"}]}',reply("wrong",0),reply("test",9)]
+        conn=MagicMock();conn.getresponse.return_value=result
+        with patch.object(m.http.client,'HTTPConnection',return_value=conn):
+            z=m.classify(1,dict(host=[[1,1,1]],lab=[[1,1,1]]))
+        self.assertEqual(z['host_phase'],'binding')
+        self.assertEqual(z['lab_phase'],'row range')
+        self.assertIsNone(z['host'])
+        self.assertIsNone(z['lab'])

@@ -39,7 +39,7 @@ partial class Tray {
  static string AlertPath(string name){return Path.Combine(AppDomain.CurrentDomain.BaseDirectory,name);}
  static Batch ReadBatch(int limit){
   var clock=Stopwatch.StartNew();
-  using(var sha=SHA256.Create())if(BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(AlertPath("engine15/alarm12.py")))).Replace("-","")!="1C68930822F68C6B1567850A3F8D60D0635DDF13BEFBDD8497C9AE78E47B71A4")throw new IOException();
+  using(var sha=SHA256.Create())if(BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(AlertPath("engine15/alarm12.py")))).Replace("-","")!="87D5A8E98252A225F012D346A6E2531401F8412B2EF133701DB1C8B29DBE7EED")throw new IOException();
   string python=Journal.Python();
   using(var p=Process.Start(new ProcessStartInfo(python,"-I -S -B alarm12.py "+limit){CreateNoWindow=true,UseShellExecute=false,WorkingDirectory=AlertPath("engine15"),RedirectStandardOutput=true})){
    var read=p.StandardOutput.ReadToEndAsync();if(!p.WaitForExit(20000)||p.ExitCode!=0)throw new IOException();
