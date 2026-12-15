@@ -85,20 +85,20 @@ partial class Tray {
  }
  void Rows(string name){
   if(!snap.ContainsKey(name))return;
-  var g=tables[name];string old=g.SelectedItems.Count>0?g.SelectedItems[0].Text:"";
+  var g=tables[name];var old=g.SelectedItems.Count>0?g.SelectedItems[0]:null;
   g.BeginUpdate();g.Items.Clear();
   foreach(A a in (A)snap[name]){
    string[] r=a.Cast<object>().Select(x=>Convert.ToString(x)).ToArray();
    if(name=="trace"&&string.Join(" ",r).IndexOf(search.Text,StringComparison.OrdinalIgnoreCase)<0)continue;
    var item=new ListViewItem(r);
    if(r.Any(x=>x=="HOLD"||x=="denied"||x=="do oceny"||x=="luka"))item.ForeColor=gold;
-   g.Items.Add(item);if(old==item.Text)item.Selected=true;
+   g.Items.Add(item);if(old!=null&&old.Text==item.Text&&(name!="patterns"||old.SubItems[1].Text==r[1]))item.Selected=true;
   }
   g.EndUpdate();
  }
  void OpenPage(int i){
   if(i<0||i>=pages.Count)return;
-  current=i;Journal.Log("Widok",nav[i].Text.Trim());for(int j=0;j<pages.Count;j++){pages[j].Visible=j==i;nav[j].BackColor=j==i?Color.FromArgb(25,70,83):card;nav[j].ForeColor=j==i?aqua:fg;}
+  drawer.Visible=false;current=i;Journal.Log("Widok",nav[i].Text.Trim());for(int j=0;j<pages.Count;j++){pages[j].Visible=j==i;nav[j].BackColor=j==i?Color.FromArgb(25,70,83):card;nav[j].ForeColor=j==i?aqua:fg;}
   if(i>=8 && i<=12 && studio!=null){
    if(studio.Parent!=pages[i])pages[i].Controls.Add(studio);
    studio.Show();studio.Navigate(i-8);
@@ -162,9 +162,9 @@ partial class Tray {
   finally{busy=false;}
  }
  void Build(){
-  Text="MOON ŁOŚ   •   Centrum obserwacji i modelowania";Icon=new Icon(FileAt("Los.ico"),32,32);Font=new Font("Segoe UI",10);Size=new Size(1420,910);MinimumSize=new Size(1150,760);StartPosition=FormStartPosition.CenterScreen;BackColor=bg;ForeColor=fg;
+  Text="MOON ŁOŚ   •   Centrum obserwacji i modelowania   •   13";Icon=new Icon(FileAt("Los.ico"),32,32);Font=new Font("Segoe UI",10);Size=new Size(1420,910);MinimumSize=new Size(1150,760);StartPosition=FormStartPosition.CenterScreen;BackColor=bg;ForeColor=fg;
   var side=BuildNavigation();
-  var body=new Panel{Dock=DockStyle.Fill,Padding=new Padding(18,8,18,8)};Controls.Add(body);Controls.Add(side);body.Controls.Add(main);
+  var body=new Panel{Dock=DockStyle.Fill,Padding=new Padding(18,8,18,8)};Controls.Add(body);Controls.Add(side);var workspace=new Panel{Dock=DockStyle.Fill};body.Controls.Add(workspace);workspace.Controls.Add(main);workspace.Controls.Add(drawer);
   var bar=Tools(48);period.Items.AddRange(new string[]{"15 okien","60 okien","120 okien","360 okien","1440 okien","4320 okien"});period.SelectedIndex=2;period.SelectedIndexChanged+=(s,e)=>UpdateData("view");bar.Controls.Add(period);
   ButtonFor(bar,"Odśwież",()=>{Poll();RefreshNotices();UpdateData("view");studio.Reload();});ButtonFor(bar,"Uruchom wszystko",StartMonitor);ButtonFor(bar,"Wstrzymaj",StopMonitor);ButtonFor(bar,"Do zasobnika",Hide);ButtonFor(bar,"Zakończ wszystko",()=>Shutdown(true));
   access=Line("Security   /   Włącz odczyt na czas sesji przyciskiem Security (UAC).",29,gold);
@@ -212,6 +212,6 @@ partial class Tray {
   ButtonFor(f,"Mapa okna",()=>{if(trace.SelectedItems.Count>0)studio.Locate(trace.SelectedItems[0].Text);else OpenPage(10);});
   ButtonFor(f,"Kanały",()=>OpenPage(8));
   ButtonFor(f,"Mitygacje",Advice);
-  OpenPage(0);
+  BindInspector();OpenPage(0);
  }
 }

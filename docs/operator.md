@@ -1,4 +1,4 @@
-[MOON ŁOŚ](../README.md) / Operator · wydanie 12
+[MOON ŁOŚ](../README.md) / Operator · wydanie 13
 
 # Od pierwszego odczytu do zamknięcia sprawy
 
@@ -65,3 +65,7 @@ Krzyżyk ukrywa okno w zasobniku. **Zamknij tylko ikonę** kończy interfejs i p
 Przed wyjściem zapisz szkice i wersję modelu. Wpisy w `diagnostics/cases` są jawne. Pomijaj sekrety i dane identyfikujące użytkowników. Zachowaj lokalnie katalogi próby przy aktualizacji.
 
 [Jak ŁOŚ oblicza wynik](architektura.md) · [Pełny podręcznik](../PODRECZNIK.txt)
+
+## Nawigacja po danych w wydaniu 13
+
+Kliknij wiersz lub wybierz go strzałkami. Enter pokazuje szczegóły, a w Alertach przenosi do obsługi sprawy. Esc zwija panel szczegółów. Po odświeżeniu kliknij ponownie, by zaktualizować podgląd. Z grupy zdarzeń przejdź do ostatniego wystąpienia, następnie do mapy lub powiązanego alertu. Gdy numer jest poza zakresem, poszerz okres.

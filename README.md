@@ -2,11 +2,11 @@
 
 # MOON ŁOŚ · Łowca Odchyleń Systemowych
 
-**Windows x64 · Wydanie 12 · Lokalna obserwacja przez 72 godziny**
+**Windows x64 · Wydanie 13 · Lokalna obserwacja przez 72 godziny**
 
 Czy w dzienniku Windows rzeczywiście panowała cisza, czy przez kilka minut zabrakło odczytu? ŁOŚ pozwala sprawdzić, co system zarejestrował, kiedy obserwacja się urwała i od którego okna można znów śledzić zdarzenia. W jednym oknie porównasz wskazania reguł i dwóch lokalnych modeli, przejrzysz historię alertu i zapiszesz ustalenia.
 
-[Od pierwszego odczytu do zamknięcia sprawy](docs/operator.md) · [Architektura i reguły](docs/architektura.md) · [Podręcznik 17 sekcji](PODRECZNIK.txt) · [Metoda porównania modeli](EVOLUTION.md)
+[Dla agentów · architektura](agents/README.md) · [Od pierwszego odczytu do zamknięcia sprawy](docs/operator.md) · [Architektura i reguły](docs/architektura.md) · [Podręcznik 17 sekcji](PODRECZNIK.txt) · [Metoda porównania modeli](EVOLUTION.md)
 
 ## Co widać w jednym oknie pomiarowym
 
@@ -93,3 +93,11 @@ Alerty mają wbudowaną kartę analizy, danych i historii operatora. Klucz spraw
 ### Wydanie 12
 
 Alerty obsługują filtrowanie po stanie sprawy, grupie, numerze okna (#) oraz fragmencie danych. Dla luk karta pokazuje późniejsze potwierdzenie ciągłości. [Metoda sprawdzania ciągłości](EVOLUTION.md). Lokalny dziennik spraw pozostaje zgodny z wydaniem 11.
+
+## Dla agentów
+
+[Mapa architektury i kodu](agents/README.md) prowadzi od pomiaru przez decyzję modeli do obsługi sprawy. [Zasady zmian](AGENTS.md) opisują testy i granice działania.
+
+### Wydanie 13
+
+Kliknij wiersz, aby zobaczyć jego dane i dostępne przejścia. W 17 tabelach otwiera się panel szczegółów. Alerty mają własną kartę sprawy. Wszystko pozostaje w jednym oknie.

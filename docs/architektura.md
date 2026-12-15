@@ -1,4 +1,4 @@
-[MOON ŁOŚ](../README.md) / Architektura · wydanie 12
+[MOON ŁOŚ](../README.md) / Architektura · wydanie 13
 
 # Jak ŁOŚ oblicza wynik
 
@@ -83,3 +83,7 @@ flowchart TD
 Do odtworzenia przykładu w publicznym zgłoszeniu użyj syntetycznych liczników i względnych odstępów czasu. Zachowaj lokalnie oryginalne bazy, dzienniki i notatki.
 
 [Przewodnik operatora](operator.md) · [Budowanie i testy](../README.md#budowanie)
+
+## Nawigacja po danych w wydaniu 13
+
+[Architektura dla agentów](../agents/README.md) opisuje zależności między oknem, decyzją i kartą sprawy. Inspector.cs wiąże tabele Tray, Studio i Care z jednym panelem szczegółów. Alert.cs prowadzi osobny obieg spraw w tym samym formularzu.

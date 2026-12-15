@@ -1,4 +1,4 @@
-MOON ŁOŚ   /   Centrum obserwacji i modelowania   /   12
+MOON ŁOŚ   /   Centrum obserwacji i modelowania   /   13
 Podręcznik operatora • 15 grudnia 2026
 
 01   Jedna aplikacja
@@ -68,3 +68,6 @@ ALERTY • FILTRY I POWRÓT ODCZYTU
 Wybierz Otwarte, Luki, Bez luk lub konkretny stan. Wyszukaj #174, aby wskazać dokładnie okno 174. Bez znaku # wyszukiwany jest fragment danych, np. ID, nazwa kanału lub powód. Filtry działają w obrębie wybranego okresu. Starsze sprawy odszukaj przez „4320 okien”. Przy zmianie stanu sprawa może zniknąć z filtra przy następnym odświeżeniu. Wyczyść filtr, aby ją odnaleźć.
 
 Analiza luki pokazuje serię niepełnych pomiarów i pierwsze trzy kolejne pełne odczyty każdego dotkniętego kanału. Numery muszą być kolejne, a czas musi rosnąć z odstępem do 90 sekund. Pusty poprawny odczyt jest pełny. Przerwa, zaległości lub brak danych przerywają serię. Granice serii dotyczą danych wczytanych do analizy wraz z kontekstem do 20 wcześniejszych okien. Potwierdzenie powrotu dotyczy wskazanej chwili i nie zamyka sprawy. Przyczynę zdarzenia i skutki weryfikuj oddzielnie.
+
+WERSJA 13 • WIERSZE I NAWIGACJA
+Kliknij wiersz lub wybierz go strzałkami i naciśnij Enter. Panel po prawej pokazuje wartości z chwili wyboru, objaśnienie i dostępne przejścia. Esc zwija szczegóły. Kliknij ponownie, aby pobrać wartości z odświeżonej tabeli. Alerty mają własną kartę, Enter kieruje do obsługi. Przejścia do okna, mapy i alertu dotyczą wybranego numeru. Dla grupy zdarzeń używane jest ostatnie wystąpienie. Podsumowania okresów dotyczą wielu okien. Jeżeli starsze okno wypadło z zakresu, poszerz go i odśwież. Sam wybór nie zapisuje decyzji ani nie wdraża ustawień.
