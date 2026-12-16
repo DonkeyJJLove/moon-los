@@ -8,7 +8,7 @@ import sqlite3
 from contextlib import closing
 import subprocess
 
-ENGINE={'semantics.py','monitor3.py','evidence.py','scope3.py','advice3.py','gate3.py','alarm12.py','health10.py','observe5.py'}
+ENGINE={'semantics.py','monitor3.py','evidence.py','scope3.py','advice3.py','gate3.py','alarm12.py','health10.py','observe5.py','window_analysis.py','layer_evidence.py','hypotheses_v2.py','window_analysis.schema.json'}
 ASSETS={'Los.ico','PODRECZNIK.txt','events.ps1'}
 EXPERIMENT={'arena_'+name+'.py' for name in ('pair','host','web','view','watch','observer','trial')}
 
@@ -105,20 +105,23 @@ def verify_reader(dest,meta,installed_reader):
     require(fingerprint(dest/'ReaderPin.cs')==sha256(expected.encode('ascii')).hexdigest().upper())
 
 
-def verify(root,source_head,*,installed_reader=None):
-    dest=root/'dist'
+def verify(root,source_head,*,installed_reader=None,location=None):
+    dest=root/'dist' if location is None else location
+    require(dest.absolute()==dest.resolve(strict=True))
     path=dest/'build-manifest.json'
     manifest_sha=fingerprint(path)
     meta=json.loads(path.read_text(encoding='utf-8-sig'))
     require(meta['schema']==2 and meta['dirty'] is False
             and meta['source_commit']==source_head and re.fullmatch('[a-f0-9]{40}',source_head))
-    require(meta['ui_version']=='16.0.2.0' and meta['release']==16)
+    require(meta['ui_version']=='16.0.3.0' and meta['release']==16)
     require(fingerprint(dest/'MOON-LOS.exe')==meta['exe_sha256'])
     verify_reader(dest,meta,installed_reader)
     require(fingerprint(dest/'PODRECZNIK.txt')==meta['manual_sha256'])
     pins=dict(re.findall(r'\{"([^"]+)","([a-f0-9]{64})"\}',(root/'Pins3.cs').read_text(encoding='utf8')))
     require(set(pins)==ENGINE|{'events.ps1','Los.ico'})
-    for field,directory,names in [('engine','engine16',ENGINE),('assets','',ASSETS),('arena','arena152',EXPERIMENT)]:
+    versioned='engine'+meta['ui_version'].rsplit('.',1)[0]
+    selected=versioned if (dest/versioned).is_dir() else 'engine16'
+    for field,directory,names in [('engine',selected,ENGINE),('assets','',ASSETS),('arena','arena152',EXPERIMENT)]:
         require(set(meta[field])==names)
         if directory:require({p.name for p in (dest/directory).iterdir()}==names)
         for name in names:
@@ -126,7 +129,7 @@ def verify(root,source_head,*,installed_reader=None):
             require(value==meta[field][name]==fingerprint(root/name))
             if name in pins:require(pins[name].upper()==value)
     require(manifest_sha==fingerprint(path))
-    return dict(validation='package-only',source=source_head,ui=meta['ui_version'],
+    return dict(engine_folder=selected,validation='package-only',source=source_head,ui=meta['ui_version'],
                 sha256=meta['exe_sha256'],manifest=manifest_sha,reader=meta['reader_binary_sha256'],
                 mode=meta['reader_mode'],pinned_reader=meta['reader_sha256'],engine=len(ENGINE),assets=len(ASSETS),separate=len(EXPERIMENT),pins=len(pins))
 
@@ -140,9 +143,10 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--retained',action='store_true',help='validate the Windows installed-reader pin')
     parser.add_argument('--check-return-to-15',metavar='ISOLATED_HISTORY',type=Path)
+    parser.add_argument('--installed',type=Path,help='verify an existing installation without touching history')
     args=parser.parse_args()
     retained=Path(r'C:\Program Files\MOON-LOS\SecurityCounts.exe') if args.retained else None
-    result=verify(root,head,installed_reader=retained)
+    result=verify(root,head,installed_reader=retained,location=args.installed)
     if args.check_return_to_15:
         barriers=rollback_barriers(args.check_return_to_15,15)
         result['known_barriers']=barriers

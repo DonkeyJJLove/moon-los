@@ -3,11 +3,11 @@ import json,sys,sqlite3,re
 from pathlib import Path
 from contextlib import closing
 ROOT=Path(__file__).resolve().parent
-if ROOT.name in ("engine14","engine15","engine16"):ROOT=ROOT.parent
+if ROOT.name in ("engine14","engine15","engine16","engine16.0.3"):ROOT=ROOT.parent
 if sys.flags.isolated:sys.path.insert(0,str(Path(__file__).resolve().parent))
 from evidence import interval,committed_rows,consecutive,uint
 
-def read(db,n,prefix=0,run=None,shadow=False):
+def read(db,n,prefix=0,run=None,shadow=False,folder=None):
     if type(prefix)!=int or not 0<=prefix<=4641:raise ValueError('prefix')
     if n not in (15,60,120,360,1440,4320):raise ValueError('limit')
     rows=db.execute("""SELECT c.i,c.utc,c.channels,c.host,c.answer,c.lab,a.decision,a.proposed,n.kind,a.cycle_hash,n.digest,a.agent,a.checked_by,b.rev
@@ -39,7 +39,7 @@ def read(db,n,prefix=0,run=None,shadow=False):
     if shadow:
         from alarm12 import shadow_replay
         replay=shadow_replay(db)
-    enrich(result,ROOT/'model-local',run,replay)
+    enrich(result,folder or ROOT/'model-local',run,replay)
     return result
 
 def enrich(result,folder,run=None,replay=None):

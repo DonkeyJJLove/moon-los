@@ -1,5 +1,12 @@
 # Ewolucja · MOON ŁOŚ
 
+## 16.0.3 DEV · od alertu do podstawy
+
+- Podgląd i rozwinięta analiza działają w Oknach obserwacji. Jedno okno może mieć kilka spraw. Jedna sprawa może wynikać z kilku reguł. Powrót zachowuje szkic przy jego kluczu.
+- WindowAnalysis/1 rozdziela dane próbki, odtworzenie detektora, nowe obliczenia oraz późniejsze potwierdzenie powrotu źródła. Widok relacji pokazuje wejścia, skutki dla obliczeń i braki pomiarów L1–L7. Symulacja działa w pamięci.
+- Porównanie hipotez jest dobrowolne i wymaga zatrzymanego archiwum. Bez aktualnego pomiaru korzyści nie przypisujemy go modelom.
+- Warstwa diagnostyczna filtruje dodatkowe odczyty według próby. Bez zmian schematu historii, ról modeli i progów monitora. Aktualizacja w miejscu zachowuje kod potrzebny poprzedniej sesji.
+
 ## 16.0.2 DEV · odświeżanie tabel i nawigacja
 
 - Komórka rysuje tło i tekst razem. Najechanie myszą nie kasuje wartości sąsiedniej kolumny. Po usunięciu wierszy tabela dopasowuje nagłówek po zakończeniu przewijania.

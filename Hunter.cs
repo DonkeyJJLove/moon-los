@@ -97,7 +97,7 @@ partial class Tray {
   hSelection=Line("",34,aqua);split.Panel2.Controls.Add(hSelection);
   var actions=Tools(46);host.Controls.Add(actions);
   ButtonFor(actions,"Sprawa i notatka",OpenHunterCase);
-  ButtonFor(actions,"Pokaż okno",()=>{if(selectedPoint!=null){rangeOnLeave=period.SelectedIndex;ShowSample(focusNumber);}});
+  ButtonFor(actions,"Analizuj okno",()=>{if(selectedPoint!=null){rangeOnLeave=period.SelectedIndex;FromSignal(selectedSignal,selectedPoint);}});
   ButtonFor(actions,"Mapa relacji",()=>{if(selectedPoint!=null){rangeOnLeave=period.SelectedIndex;studio.Locate(focusNumber.ToString());}});
   ButtonFor(actions,"Kanał",()=>{
    if(selectedPoint==null)return;
@@ -277,7 +277,7 @@ partial class Tray {
   focusNumber=p.number;focusKey=x==null?"":x.id;selectedPoint=p;selectedSignal=x;
   hSelection.Text="#"+p.number+"   •   "+(x==null?"Pomiar":x.Level()+"   •   "+x.state);
   change.Text=(x==null?"Pomiar bez wybranej sprawy":x.title+"\r\n"+x.details)+"\r\n\r\n"+Counts(p)+
-   "\r\n"+(p.prior<20?"Brak podstawy porównania dla pełnego wzorca • ":"Wzorzec R1 • ")+p.prior+"/20 wcześniejszych pełnych okien."+
+   "\r\n"+(p.prior<20?"Brak podstawy porównania dla pełnego wzorca • ": "Historia globalna • ")+p.prior+"/20 wcześniejszych pełnych okien."+
    "\r\n"+(p.pair_n==null?"":string.Join("\r\n",pairKeys.Select((key,j)=>channelNames[key[0]]+" + "+channelNames[key[1]]+" • "+(p.pair_n[j]<0?"brak odczytu":p.pair_n[j]+"/20")+(p.pairs.Any(b=>b.sources.SequenceEqual(key))?" • nowe współwystąpienie":""))))+
    "\r\n\r\n"+(p.broken?"Przerwa czasowa. ":"")+(p.backlog.Length>0?"Kolejka. Czas wystąpienia nieustalony. ":"")+(x==null?"":x.recovery+"\r\n"+x.step);
   proofBox.Text="R1   •   interfejs "+typeof(ReleaseInfo).Assembly.GetName().Version.ToString(3)+"   •   projekcja historyczna "+Observer(p)+"\r\nŹródło: "+(p.observer_source??"nieustalona")+"\r\nWersja monitora: "+(p.monitor??"nieustalona")+".\r\n"+p.time+"   •   "+(p.Full?"pełne kanały":"niepełne kanały")+"\r\n"+(p.unbound?"Wersja zasad nieustalona. Do kontroli.\r\n":"")+
@@ -288,6 +288,11 @@ partial class Tray {
    "\r\nID: "+(p.model_ids==null?"brak":string.Join(" / ",p.model_ids.Select(m=>m??"brak")))+"\r\nOceny hipotezy obu modeli niedostępne. Te same liczniki mają wspólne źródło.\r\n\r\nPytanie do niezależnej oceny\r\nCo się zmieniło? Wskaż identyfikatory dowodów, alternatywne wyjaśnienie, obserwację obalającą wniosek i najprostszy sposób sprawdzenia go na dostępnych danych. Czego nie da się ustalić?";
   effect.Text=(p.operation??"Ślad wpisu Łosia  ·  wybierz Zbadaj zależności na zatrzymanej próbie.")+"\r\n\r\nZdarzenia Windows\r\n"+(x==null?"Skutek nieustalony.":x.impact)+"\r\n\r\nAlternatywa: planowa zmiana aktywności, wznowienie odczytu lub zmiana rytmu. Sprawdź dziennik pracy i czasy źródłowe. Powtórzenie przy ciągłym odczycie osłabia wyjaśnienie samą przerwą.\r\n\r\nBrak podstaw do ustalenia kolejności wewnątrz okna, sprawcy lub szkody.";
   trail.Text=x==null?"Wybierz sprawę.":entries.ContainsKey(x.id)?string.Join("\r\n",entries[x.id].Select(r=>r.utc+"   "+r.state+"\r\n"+r.text)):"Brak wpisów. Użyj przycisku Sprawa i notatka.";
+  if(p.pairs!=null)foreach(var pair in p.pairs.Where(b=>b.windows!=null&&b.windows.Length>0)){
+   var skipped=Enumerable.Range(pair.windows[0],p.number-pair.windows[0]).Except(pair.windows);
+   proofBox.AppendText("\r\nR1 • "+String.Join(" + ",pair.sources.Select(j=>channelNames[j]))+
+     " • przyjęte "+String.Join(", ",pair.windows)+" • pominięte trafienia "+String.Join(", ",skipped));
+  }
   DescribeBase();strip.Invalidate();Journal.Log("Hunter","Szczegóły","OK",timer.ElapsedMilliseconds);
  }
  void OpenHunterCase(){

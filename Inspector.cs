@@ -48,6 +48,10 @@ partial class Tray {
  }
  void Inspect(ListView list,ListViewItem item,string key){
   if(item==null)return;
+  if(key=="trace"){TraceSelection(int.Parse(item.Text),false);return;}
+  InspectSummary(list,item,key);
+ }
+ void InspectSummary(ListView list,ListViewItem item,string key){
   ownerList=list;
   while(links.Controls.Count>0)links.Controls[0].Dispose();
   linkCount=0;
@@ -116,6 +120,7 @@ partial class Tray {
   list.VisibleChanged+=(s,e)=>{if(ownerList==list&&!list.Visible)drawer.Visible=false;};
  }
  void BindInspector(){
+  BuildAnalysis();
   drawer.Controls.Add(summaryBox);
   links=Tools(110);links.Dock=DockStyle.Bottom;drawer.Controls.Add(links);
   drawerTitle=Line("",38,aqua,12);drawer.Controls.Add(drawerTitle);
@@ -139,12 +144,18 @@ partial class Tray {
    var item=list.Items[0];item.Selected=true;item.EnsureVisible();PerformLayout();
    var mouse=typeof(Control).GetMethod("OnMouseClick",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance);
    mouse.Invoke(list,new object[]{new MouseEventArgs(MouseButtons.Left,1,6,item.Bounds.Top+4,0)});
-   if(!drawer.Visible||summaryBox.Text.Length<5||linkCount==0||ownerList!=list)throw new Exception("Mouse "+key);
-   Dismiss();
+   if(key=="trace")CheckSelectedWindow(item);
+   else{
+    if(!drawer.Visible||summaryBox.Text.Length<5||linkCount==0||ownerList!=list)throw new Exception("Mouse "+key);
+    Dismiss();
+   }
    var keyboard=typeof(Control).GetMethod("OnKeyUp",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance);
    keyboard.Invoke(list,new object[]{new KeyEventArgs(Keys.Enter)});
-   if(!drawer.Visible||ownerList!=list)throw new Exception("Keyboard "+key);
-   Dismiss();
+   if(key=="trace")CheckSelectedWindow(item);
+   else{
+    if(!drawer.Visible||ownerList!=list)throw new Exception("Keyboard "+key);
+    Dismiss();
+   }
   }
   int j=0;
   foreach(var list in studio.Inspectors().Concat(care.Inspectors())){

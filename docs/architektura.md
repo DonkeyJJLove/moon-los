@@ -1,4 +1,4 @@
-[MOON ŁOŚ](../README.md) / Architektura · 16.0.2 DEV
+[MOON ŁOŚ](../README.md) / Architektura · 16.0.3 DEV
 
 # Jak ŁOŚ oblicza wynik
 
@@ -151,7 +151,7 @@ W jednym formularzu działa 18 sekcji. Arena utrzymuje odrębne źródło WWW
 dla Alertów, Huntera i Mapy. Nie dodawaj jego wyników do mianownika próby Windows.
 Zachowaj przy aktualizacji katalog arena-local i sprawdź sumy arena152 w manifeście.
 
-## Granice odtworzenia w 16.0.2 DEV
+## Granice odtworzenia w 16.0.3 DEV
 
 ```mermaid
 flowchart TD
@@ -189,7 +189,7 @@ Znacznik sesji ogranicza łączenie nowszych danych. Brak historycznego znacznik
 
 ## Walidacja w izolacji
 
-W interfejsie 16.0.2 wszystkie tabele szczegółowe korzystają z DetailTable. Ostatnia kolumna wypełnia wolne miejsce w nagłówku i zachowuje minimalną szerokość. Po usunięciu wierszy tabela czeka na aktualizację położenia listy, zanim zmieni szerokość kolumn. Karty korzystają z klasy SheetTabs i natywnego pomiaru podpisów. Kontrola formularza obejmuje 18 sekcji, 5 szerokości oraz 3 motywy.
+W interfejsie 16.0.3 wszystkie tabele szczegółowe korzystają z DetailTable. Ostatnia kolumna wypełnia wolne miejsce w nagłówku i zachowuje minimalną szerokość. Po usunięciu wierszy tabela czeka na aktualizację położenia listy, zanim zmieni szerokość kolumn. Karty korzystają z klasy SheetTabs i natywnego pomiaru podpisów. Kontrola formularza obejmuje 18 sekcji, 5 szerokości oraz 3 motywy.
 
 Użyj oddzielnego drzewa Git z własnym katalogiem dist. Nigdy nie zastępuj historii operacyjnej danymi demonstracyjnymi. Skrypt demonstracyjny odmawia zapisu przy istniejących runs lub STOP. Po zbudowaniu zgodnie z README uruchom w katalogu źródłowym poniższy test wyłącznie w pustej kopii testowej.
 
@@ -205,7 +205,7 @@ Get-Content .\dist\validation\layout.txt
 
 Test zapisuje lokalne pliki diagnostyczne, czyta pojedynczy rekord systemowy i sprawdza subskrypcję. Testowanie osobnych usług jest domyślnie wyłączone. Zrzuty przedstawiają formularz z syntetycznym wejściem. Licznik układów mierzy osiągalność stron i wymiary, a nie fizyczne użycie ani poprawność wszystkich napisów. Testy przy większym DPI, z Narratorem i użytkownikiem wymagają odrębnego stanowiska. Nie przenoś katalogów validation, runs, diagnostics, model-local ani kompilacji do Git.
 
-## Kontrakt 16.0.2 DEV
+## Kontrakt 16.0.3 DEV
 
 Pole [14] wiersza zawiera dla źródła ostatni licznik, wiek, odstęp, uzasadnienie i potwierdzenie dostępności dla bieżącej próby. Pole [15] zawiera informację o granicach i jakości odcinka. Brak piątej wartości w próbce oznacza niepotwierdzone pochodzenie. Okno krótsze od pełnego interwału może zawierać poprawną ostatnią próbkę. Wnioski o sumie wymagają osobnego sprawdzenia granic.
 
@@ -225,3 +225,28 @@ Opis protokołu, przypadków granicznych i wymagań dla odtworzenia znajduje si�
 | Hunter i ReferenceJournal | Zatwierdzenie ręcznego porównania 20 okien, pauza, wznowienie i powrót tworzą rewizje w diagnostics/references. Wczytuj z właściwej próby i sprawdzaj ciągłość. | Niezgodność historii blokuje zapis. Porównanie wymaga zgodnych danych w zakresie. Nie służy do ponownego trenowania wzorca. |
 
 Testy formularza uruchamia Join.cs. test_release16.py obejmuje bramkę, publikację, ocenę i historię. study_loss.py i study_release16.py służą wyłącznie do odtworzeń w izolacji.
+
+## Analiza okna w 16.0.3 DEV
+
+```mermaid
+flowchart TD
+  A["Alerty i Hunter"] --> K["Próba, indeks, UTC, sprawa i podstawa"]
+  W["Okna obserwacji"] --> K
+  K --> D["Krótka migawka SQLite tylko do odczytu"]
+  D --> H["Historia do wybranej próbki"]
+  D --> P["Późniejsze potwierdzenia"]
+  H --> R["Reguły alarm12 i rejestr"]
+  R --> C["Rdzeń WindowAnalysis/1 i SHA-256"]
+  H --> E["Bieżąca definicja Engine"]
+  E --> V["Rozszerzenia przypisane do rdzenia"]
+  P --> V
+  C --> V
+  V --> I["Szczegóły okna w Tray"]
+  I --> S["Jawne dołączenie do szkicu sprawy"]
+  I --> B["Porównanie wariantu w pamięci"]
+  I --> Q["Na żądanie w archiwum"]
+  Q --> M["Dwie hipotezy i kontrola twierdzeń"]
+  M --> I
+```
+
+WindowRoute przechowuje cel i generację nawigacji. WindowInspector odrzuca spóźnione odpowiedzi. WindowAnalysis.Read uruchamia pojedynczy proces pomocniczy po weryfikacji sum, przesyła żądanie lokalnym potokiem i wiąże odpowiedź Engine z odciskiem wejść. Historia operacyjna jest otwarta tylko w krótkiej transakcji. Kopia wybranych kolumn pozostaje w pamięci procesu. Limit pamięci podręcznej to osiem rekordów i 32 MiB według szacunku rozmiaru, bez gwarancji limitu całego procesu. Wybór nie aktualizuje zasad, historii porównań ani pomiarów Windows. Szczegóły korzystają z istniejącej sekcji 2. Alerty i Hunter mają indeksy 14 i 17. Nadal istnieje 18 sekcji.

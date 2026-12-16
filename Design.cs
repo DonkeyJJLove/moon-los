@@ -134,6 +134,7 @@ partial class Tray {
   if(back!=null)back.Enabled=true;
  }
  void Back(){
+  if(route!=null){ReturnAnalysis();return;}
   if(drawer.Visible){Dismiss();return;}
   if(studio!=null&&current==10&&studio.CloseLayer())return;
   if(backstack.Count==0)return;

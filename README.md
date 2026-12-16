@@ -2,7 +2,7 @@
 
 # MOON ŁOŚ · Łowca Odchyleń Systemowych
 
-**Windows x64 · Wariant rozwojowy 16.0.2 DEV · Lokalna obserwacja przez 72 godziny**
+**Windows x64 · Wariant rozwojowy 16.0.3 DEV · Lokalna obserwacja przez 72 godziny**
 
 **Stan prac.** Wydanie interfejsu do obserwacji lokalnej. Ocena metod badawczych nadal trwa. Sprawdzaj historię spraw i wersje ręcznych porównań według [instrukcji operatora](docs/operator.md). [Warunki kwalifikacji](docs/walidacja.md) obejmują realną próbę trwałości i niezależną ocenę. Deklaracji o wykrywaniu udziału AI nie wolno wyprowadzać z samego ruchu w kanałach.
 
@@ -11,6 +11,8 @@ Czy w dzienniku Windows rzeczywiście panowała cisza, czy przez kilka minut zab
 [Dla agentów · architektura](agents/README.md) · [Od pierwszego odczytu do zamknięcia sprawy](docs/operator.md) · [Architektura i reguły](docs/architektura.md) · [Podręcznik 18 sekcji](PODRECZNIK.txt) · [Metoda porównania modeli](EVOLUTION.md)
 
 ## Zmiany w wariancie rozwojowym
+
+**Jak sprawdzić, skąd wziął się alert?** W Alertach lub w Zero-Day Hunter wybierz wskazanie i kliknij **Analizuj okno**. W sekcji Okna obserwacji możesz też wybrać wiersz i rozwinąć szczegóły. Wskaż konkretną podstawę, przejdź do dowodów i sprawdź regułę na poprzednich oknach. Zachowany wynik głosowania dotyczy priorytetu pojedynczej próbki. Osobno zobaczysz, co zmieniło się względem historii. [Instrukcja analizy](docs/operator.md#analiza-okna) · [Aktualizacja i powrót](docs/pilot.md#aktualizacja-w-miejscu).
 
 W 16.0.2 zmieniliśmy sposób rysowania tabel. Tekst pozostaje na miejscu przy ruchu myszy i zmianie zaznaczenia. Ostatnia kolumna wypełnia wolne miejsce w nagłówku. Karty ARENY mieszczą pełne podpisy, także w kilku rzędach. Z pulpitu, Alertów i menu zniknęła demonstracja fikcyjnego alarmu AI. Historia alertów pozostaje dostępna przez **Ctrl+2**.
 
@@ -97,7 +99,7 @@ Repozytorium zawiera kod, ikonę, testy i dokumentację. Dane operacyjne, lokaln
 
 
 
-## Co sprawdzamy w 16.0.2 DEV
+## Co sprawdzamy w 16.0.3 DEV
 
 - Gdy w historii widzisz odmowę, odróżnij ją od poprawnego zera. W Pokryciu sprawdź, które dodatkowe próbki da się przypisać do próby i które zostały utrwalone przed wybranym oknem.
 - W Alertach zamknięcie sprawy wymaga powiązania jej danych i opisania weryfikacji. Jeśli zapis nie został potwierdzony, pozostaw szkic i ponów tę samą operację. Powtórzenie nie tworzy drugiego wpisu po utracie potwierdzenia.

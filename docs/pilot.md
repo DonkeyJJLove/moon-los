@@ -2,7 +2,7 @@
 
 ## Uruchomienie
 
-Otwórz wersję 16.0.2 DEV w sesji operatora. Sprawdź tytuł. Jeżeli odzywa się inne wydanie, zapisz jego szkice i zamknij tylko ikonę poprzedniego interfejsu. Aplikacje korzystają z jednego punktu aktywacji na sesję. Starsza instalacja zachowuje własną historię.
+Otwórz wersję 16.0.3 DEV w sesji operatora. Sprawdź tytuł. Jeżeli odzywa się inne wydanie, zapisz jego szkice i zamknij tylko ikonę poprzedniego interfejsu. Aplikacje korzystają z jednego punktu aktywacji na sesję. Starsza instalacja zachowuje własną historię.
 
 Przed pierwszym uruchomieniem w pustym katalogu leży plik STOP. Program pokazuje, że nie ma jeszcze pomiarów. Dopiero „Więcej → Uruchom wszystko” rozpoczyna nową próbę. Pierwszy odczyt obejmuje też wcześniejsze 30 minut. Oznacz go jako rozgrzewkę i zachowaj w raporcie. Zaczekaj na pierwszy pełny odczyt Application i zakończenie oceny. Nie wznawiaj starej próby. W razie braku dostępu do innego źródła zachowaj ślad luki.
 
@@ -25,4 +25,10 @@ Test powłoki wykonuj w izolacji, z plikiem STOP i z ustawieniem MOON_CHECK_SHEL
 
 Pakiet przeznaczony do próby ma dwa katalogi równorzędne. W dist znajduje się sprawdzona kompilacja, bez historii i danych syntetycznych. W zadanie umieść kopię pilot_document.py ze stałą PIN ustawioną na SHA-256 dokładnych bajtów build-manifest.json wielkimi literami. Uruchamiaj go w Pythonie 3.12 z -I -B -S, bez argumentu albo z --wynik. Bez powiązania z manifestem wywołanie interaktywne odmawia pracy. Nie umieszczaj generatora w engine16. Nie przekazuj klucza arkusza ani etykiety wykonawcy do silnika, prognoz czy modeli.
 
-Przy powrocie do wcześniejszego programu najpierw zachowaj szkice i zakończ pracę interfejsu. Nie zmieniaj monitorowania w trakcie pomiaru. Przełączaj kompletne katalogi programu z odpowiadającą im historią. Nie podłączaj starszego programu do nowszej bazy i nie kasuj nowych zapisów. Wynik kontroli wycofania w przypadku niezgodności musi być odmowny.
+## Aktualizacja w miejscu
+
+Dla przejścia 16.0.2 ↔ 16.0.3 użyj sprawdzonego pakietu retain-installed i narzędzia upgrade16.py z czystego drzewa. Najpierw wykonaj check_package.py --retained. Wskaż --target jako rzeczywisty katalog skrótu, --incoming jako osobny katalog pakietu, --backup jako nowy katalog poza obydwoma. Podaj niezależnie zweryfikowane odciski SHA-256 manifestów przez --current-pin i --incoming-pin. Bez --apply polecenie tylko sprawdza. Sprawdź plan przed autoryzowanym przełączeniem. Jeżeli wystąpiła blokada pliku, sprawdź sumy po wycofaniu i zachowaj kopię.
+
+Program tworzy i weryfikuje pełną kopię kodu i zasobów. Stary silnik pozostaje w engine16. Nowy interfejs korzysta z engine16.0.3, a przy świeżej instalacji z engine16. Weryfikuj przez check_package.py --retained --installed z katalogiem instalacji. Aktywny monitor zachowuje swój numer i zgodę. Po zabezpieczeniu szkiców użyj przy ikonie polecenia **Zamknij tylko ikonę** i tego samego skrótu. Potwierdź wersję procesu i nowy pomiar. Samo X chowa okno.
+
+Powrót do 16.0.2 wymaga zgodności schematów. Użyj zweryfikowanej kopii jako --incoming, zamień odciski i wskaż nowy katalog kopii. Zachowaj wszystkie późniejsze sprawy i porównania. Narzędzie nie podmienia runs, diagnostics, model-local, arena-local, STOP ani systemowego czytnika. Nie używaj tej ścieżki do obniżenia wersji do 15. Dla arkusza testowego 16.0.3 wymagaj odrębnie przypisanego zgodnego obserwatora. Starsza sesja z innym skrótem monitora nie spełnia tego warunku.

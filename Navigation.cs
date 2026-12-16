@@ -35,7 +35,7 @@ partial class Tray {
  void BindKeys(){
   KeyPreview=true;
   KeyDown+=(s,e)=>{
-   if(e.Alt&&e.KeyCode==Keys.Left)Back();else if(e.KeyCode==Keys.Escape&&drawer.Visible)Dismiss();else if(e.KeyCode==Keys.Escape&&current==10)studio.CloseLayer();else if(e.KeyCode==Keys.F1)HelpHere();
+   if(e.Alt&&e.KeyCode==Keys.Left)Back();else if(e.KeyCode==Keys.Escape&&route!=null)WorkEscape();else if(e.KeyCode==Keys.Escape&&drawer.Visible)Dismiss();else if(e.KeyCode==Keys.Escape&&current==10)studio.CloseLayer();else if(e.KeyCode==Keys.F1)HelpHere();
    else if(e.KeyCode==Keys.F8)OpenPage(13);
    else if(e.KeyCode==Keys.F5)RefreshActive();
    else if(e.Control&&e.KeyCode==Keys.D1)OpenPage(0);

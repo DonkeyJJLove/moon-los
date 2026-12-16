@@ -4,7 +4,7 @@ import sys,json,re,sqlite3,datetime as dt,statistics,collections,math
 from contextlib import closing
 if sys.flags.isolated:sys.path.insert(0,str(Path(__file__).resolve().parent))
 ROOT=Path(__file__).resolve().parent
-if ROOT.name in ("engine14","engine15","engine16"):ROOT=ROOT.parent
+if ROOT.name in ("engine14","engine15","engine16","engine16.0.3"):ROOT=ROOT.parent
 UTC=dt.timezone.utc
 def ts(t):return dt.datetime.fromisoformat(t.replace('Z','+00:00')).timestamp()
 def utc():return dt.datetime.now(UTC).isoformat(timespec='seconds')
@@ -98,7 +98,14 @@ def shadow(records,calm):
         n+=1
     return n,changes,fast
 
-def feeds(folder):
+def due_counts(slots):
+    if slots is None:return None
+    if any(x not in ('full','denied','partial','missed','paused','disabled') for x in slots):
+        raise ValueError('schedule')
+    active=[x for x in slots if x not in ('disabled','paused')]
+    return active.count('full'),len(active),len(active)-active.count('missed')
+
+def feeds(folder,run=None):
     from evidence import committed_rows
     events=collections.defaultdict(list);errors=0;bad=[0];seen={}
     files=sorted(folder.glob('feeds-????????.jsonl'))[-2:]
@@ -107,6 +114,7 @@ def feeds(folder):
             if path.stat().st_size>4000000:f.seek(-4000000,2);f.readline()
             for d in committed_rows(f,bad,seen):
                 try:
+                    if run is not None and d.get('run')!=run:continue
                     key=d['name']
                     if type(key)!=str or type(d['pace'])!=int or type(d['prior'])!=int:raise ValueError()
                     ts(d['utc']);events[key].append(d)
@@ -244,7 +252,8 @@ def run(root):
         result['status']='BRAK RAPORTU'
     if result['status']!='BIEŻĄCE':
         for item in result['summary']:item[1]=result['status']
-    result['feeds'],errors=feeds(root/'model-local')
+    result['feeds'],errors=feeds(root/'model-local',name)
+    result['notes'].append('Źródła dodatkowe tej próby • ostatnie 500 zapisów na źródło, w tym rozgrzewka. Brak historii harmonogramu.')
     if errors:result['notes'].append('Nieczytelne rekordy źródeł dodatkowych — '+str(errors))
     for f in result['feeds']:
         if f[2]>=8 and f[2]>=.2*f[1]:result['notes'].append(f[0]+' — częste zmiany tempa. Sprawdź próg w Adaptacji i udział własnych pomiarów.')

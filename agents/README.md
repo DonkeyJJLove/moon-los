@@ -74,7 +74,7 @@ flowchart TD
 
 Porównanie dotyczy obecności zdarzeń w kanałach. Każdy z dwóch kanałów musiał być aktywny w oknie odniesienia, ale nigdy oba w tym samym. Testowany pomiar nie należy do wzorca. Luka zeruje wyłącznie konteksty par zawierających niepełny kanał; niezależne pary pozostają dostępne. Wskazanie R1 nie wchodzi do referencji swojej pary. Dowody dla wspólnego kanału i okna mają ten sam identyfikator w obrębie próby. Przerwa ponad 90 sekund, nieciągły indeks i brak wzrostu czasu zerują kontekst. To kontrast z historią, bez trenowania modelu. Ręczny wzorzec odrzuca okna ze wskazaniami. Zatwierdzenie, pauza i cofnięcie dotyczą wyłącznie statystyk porównawczych w pamięci.
 
-Nie wysyłaj zapytań do modeli z widoku. Dla przyszłego porównania obu hipotez przypisz dowodom stabilne identyfikatory wraz z wersją projekcji, przekaż obu modelom identyczny zakres i niezależnie sprawdź każdą listę przez evidence_ids. Dwa identyczne odwołania spoza zbioru są nadal nieważne. Hipoteza wymaga alternatywy, testu obalającego i wskazania braków. Zgodność niczego nie zamyka.
+Nie wysyłaj zapytań do modeli podczas przeglądania. Dla jawnego porównania obu hipotez w zatrzymanym archiwum przypisz dowodom stabilne identyfikatory wraz z wersją projekcji, przekaż obu modelom identyczny zakres i niezależnie sprawdź każdą listę przez evidence_ids. Dwa identyczne odwołania spoza zbioru są nadal nieważne. Hipoteza wymaga alternatywy, testu obalającego i wskazania braków. Zgodność niczego nie zamyka.
 
 ## Zakres zmian i cofanie
 
@@ -171,3 +171,9 @@ Testy formularza uruchamia Join.cs. test_release16.py obejmuje bramkę, publikac
 ### Pilotaż z niezależnym źródłem
 
 [Procedura arkusza](../docs/pilot.md) dotyczy osobnego wywołania w sesji użytkownika. pilot_document.py, study_pilot.py i study_office.py pozostają poza silnikiem. Rejestrator nie zna odpowiedzi wykonawcy ani kodu operacji. Kontrole test_document.py i test_pilot16.py obejmują ciągłość, kolizje, powtórzenie, fałszywy typ oraz odczyt po zatwierdzeniu. Weryfikator powiązań U1 dostaje jednorazową kopię dokładnych pól transakcji i wykonuje niezależny SELECT po zatwierdzeniu. Dla historycznych danych zachowaj pełne odkodowanie i odtworzenie warunków.
+
+## Analiza 16.0.3 DEV
+
+WindowRoute.cs wiąże próbę, numer, UTC, klucz sprawy i podstawę. WindowInspector.cs obsługuje przebieg z Alert.cs, Hunter.cs i Inspector.cs oraz powrót przez Design.cs. WindowAnalysis.cs przekazuje ograniczony odczyt przez potok i stosuje istniejący Engine. window_analysis.py używa alarm12.alerts z granicą through oraz śladem referencji. Zmieniaj schemat window_analysis.schema.json razem z validate i load_record. layer_evidence.py obsługuje dopuszczone metadane. WindowHypotheses.cs i hypotheses_v2.py przyjmują wyłącznie ręcznie uruchomione porównanie na zatrzymanej historii. Modele nie są właścicielami decyzji ani zapisów spraw.
+
+Weryfikuj dwa kierunki instalacji przez upgrade16.py oraz check_package.py. Wersja pliku określa katalog pomocników. Nie przenoś tej wersji wstecz na pomiary. Sprawdź [przepływ dowodu](../docs/architektura.md#analiza-okna-w-1603-dev).

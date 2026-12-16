@@ -17,11 +17,15 @@ partial class Tray : Form {
  EventLogWatcher watch;
  DateTime lastPush=DateTime.MinValue;
  Label live=new Label();
+ internal static string EngineFolder(string dir){
+  string path=Path.Combine(dir,"engine"+typeof(ReleaseInfo).Assembly.GetName().Version.ToString(3));
+  return Directory.Exists(path)?path:Path.Combine(dir,"engine16");
+ }
  internal static bool Verified(string dir){
   try{
    using(var hash=SHA256.Create()){
     foreach(var pin in Pins.Hashes){
-     using(var stream=File.OpenRead(Path.Combine(pin.Key.EndsWith(".py")?Path.Combine(dir,"engine16"):dir,pin.Key))){
+     using(var stream=File.OpenRead(Path.Combine(pin.Key.EndsWith(".py")||pin.Key.EndsWith(".schema.json")?EngineFolder(dir):dir,pin.Key))){
       if(BitConverter.ToString(hash.ComputeHash(stream)).Replace("-","").ToLowerInvariant()!=pin.Value)return false;
      }
     }
@@ -191,7 +195,7 @@ partial class Tray : Form {
    shadow=false;
    string exe=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),@"Programs\Python\Python312\pythonw.exe");
    if(!File.Exists(exe)){MessageBox.Show("Wymagany jest lokalny Python 3.12.");return;}
-   Journal.Log("Monitor","Żądanie startu");child=Process.Start(new ProcessStartInfo(exe,"-I -S -B monitor3.py --hours 72"+(resume?" --resume":"")){UseShellExecute=false,WorkingDirectory=Path.Combine(root,"engine16")});
+   Journal.Log("Monitor","Żądanie startu");child=Process.Start(new ProcessStartInfo(exe,"-I -S -B monitor3.py --hours 72"+(resume?" --resume":"")){UseShellExecute=false,WorkingDirectory=Tray.EngineFolder(root)});
    status.Text="Uruchamianie obserwacji…";
   }catch(Exception e){MessageBox.Show(e.Message);}
  }

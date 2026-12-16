@@ -42,9 +42,9 @@ partial class Tray {
  static Batch ReadBatch(int limit,bool explore=false){
   var clock=Stopwatch.StartNew();
   if(!Verified(root))throw new IOException("Nie potwierdzono sum pakietu.");
-  using(var sha=SHA256.Create())if(BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(AlertPath("engine16/alarm12.py")))).Replace("-","")!="CC8F02F21FB38C436434B22A9B930615E5806D013D8C449F0630F3C3941A4875")throw new IOException();
+  using(var sha=SHA256.Create())if(BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(Path.Combine(EngineFolder(root),"alarm12.py")))).Replace("-","")!="2ED90865CFEFCC72A94D00C6B36323C55293750F161013F8E8A2FD6AB39C8D3A")throw new IOException();
   string python=Journal.Python();
-  using(var p=Process.Start(new ProcessStartInfo(python,"-I -S -B alarm12.py "+limit+(explore?" --shadow":"")){CreateNoWindow=true,UseShellExecute=false,WorkingDirectory=AlertPath("engine16"),RedirectStandardOutput=true})){
+  using(var p=Process.Start(new ProcessStartInfo(python,"-I -S -B alarm12.py "+limit+(explore?" --shadow":"")){CreateNoWindow=true,UseShellExecute=false,WorkingDirectory=EngineFolder(root),RedirectStandardOutput=true})){
    var read=p.StandardOutput.ReadToEndAsync();if(!p.WaitForExit(20000)||p.ExitCode!=0)throw new IOException();
    var result=new JavaScriptSerializer{MaxJsonLength=32000000}.Deserialize<Batch>(read.Result);
    Journal.Log("Hunter","Projekcja i odczyt","OK",clock.ElapsedMilliseconds);return result;
@@ -251,7 +251,7 @@ partial class Tray {
   alertInfo=Line("Trwa odczyt…",33,aqua);page.Controls.Add(alertInfo);
   var tools=Tools(48);page.Controls.Add(tools);
   ButtonFor(tools,"Obsłuż sprawę",()=>{if(chosen!=null){cardTabs.SelectedIndex=2;noteInput.Focus();}});
-  tools.Controls[0].Name="primary";ButtonFor(tools,"Pokaż okno",()=>{if(chosen!=null)FocusRow(chosen.number);});
+  tools.Controls[0].Name="primary";ButtonFor(tools,"Analizuj okno",()=>FromSignal(chosen,null));
   ButtonFor(tools,"Mapa okna",()=>{if(chosen!=null)studio.Locate(chosen.number.ToString());});
   ButtonFor(tools,"Zalecenie",()=>{cardTabs.SelectedIndex=0;evidence.Focus();});
   ButtonFor(tools,"Bieżące mitygacje",Advice);

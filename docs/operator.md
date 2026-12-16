@@ -1,4 +1,4 @@
-[MOON ŁOŚ](../README.md) / Operator · 16.0.2 DEV
+[MOON ŁOŚ](../README.md) / Operator · 16.0.3 DEV
 
 # Od pierwszego odczytu do zamknięcia sprawy
 
@@ -126,7 +126,7 @@ W jednym formularzu działa 18 sekcji. Arena utrzymuje odrębne źródło WWW
 dla Alertów, Huntera i Mapy. Nie dodawaj jego wyników do mianownika próby Windows.
 Zachowaj przy aktualizacji katalog arena-local i sprawdź sumy arena152 w manifeście.
 
-## Codzienna praca w 16.0.2 DEV
+## Codzienna praca w 16.0.3 DEV
 
 | Pytanie | Ścieżka | Potwierdzenie wyniku |
 |---|---|---|
@@ -147,3 +147,15 @@ Zachowaj przy aktualizacji katalog arena-local i sprawdź sumy arena152 w manife
 Zmiana stanu, zaznaczenie dowodu lub wpisanie tekstu tworzy szkic sprawy. Przejdź do jej historii i sprawdź ostatni zapis. Jeśli zapis się nie potwierdził, wróć do tej samej próby, okna i rodzaju sygnału. Sprawdź, czy wpis już istnieje. Zachowaj własną treść przed uzgodnieniem konfliktu. Przycisk „Odrzuć szkic” wymaga potwierdzenia i dotyczy jednej sprawy. Zamknięcie aplikacji z pozostałymi szkicami jest blokowane.
 
 Gdy widać odczyt bez odpowiedzi, sprawdź aktualność monitora i raportu. Oddziel ocenę w toku od starszego okna z trwałym brakiem odpowiedzi. Samo odświeżanie widoku nie wznowi pomiaru.
+
+## Analiza okna
+
+Wybierz wiersz w Alertach i kliknij **Analizuj okno**. Na liście pod nagłówkiem sprawdź wskazanie. Dwie pozycje mogą dotyczyć jednej sprawy. Użyj szczegółów także z Huntera albo otwórz **Okna obserwacji** i naciśnij Enter na próbce bez alertu. Przy małej szerokości przycisk **Wróć do listy** odsłoni tabelę. Przy większej przeciągnij separator. **Proporcje** przywraca domyślny podział.
+
+1. **Wniosek** oddziela wyzwalacz alertu od przyczyny obserwowanych zdarzeń. Sprawdź zakres wiedzy. Wybór **Co wiemy dziś** ujawnia późniejsze okna i ewentualne potwierdzenie powrotu. Użyj **Odśwież wynik**, jeśli dopisano dane.
+2. **Zdarzenia i czas** rozróżniają poprawne zera, odmowy i kolejki. Filtruj tekstem, nazwą kanału lub parą ID/poziom. Liczebność grupy w oknie nie identyfikuje procesu.
+3. **Relacje i warstwy** pozwalają rozwinąć listę sąsiedztwa. Porównaj **Ślad alertu** i **Pełny graf**. Kliknij węzeł, aby poznać wejścia i skutki. Graf pokazuje sąsiadów zaznaczenia, a drzewo zawiera pełną listę. Po przejściu do logu odszukaj zaznaczony identyfikator. Wybierz **Warstwy** dla listy dostępnych danych i braków.
+4. **Reguły i porównanie** pokazują wzorzec, wynik i wartości. Na przykład dla historii o medianie 15 zmień w symulacji grupę z 120 na 119. Sprawdź, czy przestaje działać próg skoku i czy nadal występuje para. Puste pole ID zasłania kanał. Stare głosy i pokwitowania nie potwierdzają hipotetycznego przebiegu.
+5. **Hipotezy AI** rozróżniają historyczny priorytet i dodatkowe pytanie do dwóch lokalnych modeli. Używaj porównania tylko w zatwierdzonej, zatrzymanej kopii. Próba ślepa pomija m.in. decyzję i progi. Odrzucony argument, brak odpowiedzi i opinia modelu nie dają podstaw do zamknięcia sprawy.
+6. **Dowody i log** zawierają prywatny rekord. Podgląd skrócony pomija szczegóły potrzebne do odtworzenia. Po podglądzie możesz skopiować rekord lub zapisać osobny plik w diagnostics/window-exports. Pilnuj lokalnego dostępu i retencji tych plików.
+7. **Sprawa i historia** prowadzi do tej samej karty. **Dołącz do szkicu** wpisuje odwołanie. Przeczytaj je i dopiero potem zdecyduj o zapisie. Gdy sprawa wypadła z zakresu, poszerz go i ponów wybór. Wróć lub Alt+Lewo odtwarza widok źródłowy. Esc wycofuje kolejno szczegół, rozwinięcie i podgląd.

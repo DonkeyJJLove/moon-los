@@ -7,7 +7,7 @@ from contextlib import closing
 from collections import deque
 if sys.flags.isolated:sys.path.insert(0,str(Path(__file__).resolve().parent))
 ROOT=Path(__file__).resolve().parent
-if ROOT.name in ("engine14","engine15","engine16"):ROOT=ROOT.parent
+if ROOT.name in ("engine14","engine15","engine16","engine16.0.3"):ROOT=ROOT.parent
 NAMES=('System','Application','Defender','Security')
 def complete(c):
     return c['ok'] and not c['gap'] and not c['more']
@@ -188,12 +188,19 @@ class PairHistory:
         self.rows.append((no,a,b))
         self.a+=a;self.b+=b;self.both+=a and b
 
-def pair_context(past,number,counts,broken,emit=True):
+def pair_context(past,number,counts,broken,emit=True,trace=None):
     """Compact per-pair coverage; exact evidence windows for indications only."""
     if broken:past.clear()
     coverage=[];changes=[]
     for j,k in PAIR_KEYS:
         key=(j,k);a,b=counts[j],counts[k]
+        if trace is not None:
+            rows=list(past[key].rows) if key in past else []
+            accepted=[r[0] for r in rows]
+            trace['pair'+str(j)+str(k)]=dict(n=len(rows),accepted=accepted,
+                excluded=[v for v in range(accepted[0],number) if v not in accepted] if accepted else [],
+                reason='R1',current=[a,b],active=[[x,y] for _,x,y in rows],
+                both=sum(x and y for _,x,y in rows))
         if a is None or b is None:
             past.pop(key,None);coverage.append(-1);continue
         history=past.get(key)
@@ -295,7 +302,7 @@ def seed_pairs(db,first_index):
         last=number,t
     return history,last
 
-def projection(db,records,samples,result,limit,versions=None):
+def projection(db,records,samples,result,limit,versions=None,trace=None):
     points=[];past=[];extra=[];last=None
     pair_history,pair_last=seed_pairs(db,records[0][0])
     versions={} if versions is None else versions
@@ -313,7 +320,7 @@ def projection(db,records,samples,result,limit,versions=None):
         current=[bool(x) for x in counts]
         prior=past[-20:]
         pair_broken=pair_last is not None and (no!=pair_last[0]+1 or not 0<(t-pair_last[1]).total_seconds()<=90)
-        pair_n,changes=pair_context(pair_history,no,counts,pair_broken)
+        pair_n,changes=pair_context(pair_history,no,counts,pair_broken,trace=trace if pos==len(samples)-1 else None)
         pair_last=no,t
         pairs=[b["sources"] for b in changes]
         before=[sum(x[1][j] for x in prior) for j in range(4)]
@@ -371,7 +378,7 @@ def projection(db,records,samples,result,limit,versions=None):
             match['sources']=sorted(set(match['sources']+x['sources']))
     return dict(points=points,extra=[x for x in extra if x['number'] not in shared],totals=totals)
 
-def alerts(db,limit,versions=None,through=None):
+def alerts(db,limit,versions=None,through=None,trace=None):
     if limit not in (15,60,120,360,1440,4320):raise ValueError()
     records=db.execute('''select c.i,c.utc,c.channels,c.host,c.answer,a.decision,a.proposed,n.kind,a.cycle_hash,n.digest,a.agent,b.rev,p.mask,c.lab from cycles c
     left join actions a using(i) left join notes n using(i) left join bindings b using(i) left join policies p on p.rev=b.rev
@@ -395,8 +402,17 @@ def alerts(db,limit,versions=None,through=None):
         if priorTime is None or samples[pos-1][0]!=i or not 0<(now-priorTime).total_seconds()<=90:
             baseline.clear();previous={};hist=[[] for _ in range(4)]
         priorTime=now
+        explain=trace is not None and pos==len(records)-1
+        if explain:
+            trace['novel']=dict(n=len(baseline),accepted=list(range(i+1-len(baseline),i+1)),groups=None)
+            trace['change']=dict(before=previous)
         missing=[]
         for j,(name,f) in enumerate(zip(['System','Application','Defender','Security'],channels)):
+            if explain:
+                values=hist[j][-20:]
+                trace['burst'+str(j)]=dict(n=len(values),accepted=list(range(i+1-len(values),i+1)),
+                    counts=values,median=str(median(values)) if values else None,
+                    threshold=max(100,int(8*max(1,median(values)))) if len(values)>=5 else None)
             if not f['ok'] or f['gap'] or f['more']:
                 missing.append(name);hist[j].clear();continue
             groups=f['groups'];count=f['count'];base=hist[j][-20:]
@@ -409,6 +425,7 @@ def alerts(db,limit,versions=None,through=None):
             if len(hist[j])>20:hist[j].pop(0)
         controls={**channels[0].get('profiles',{}),**channels[0].get('protection',{})}
         changed=[k for k in ('Service','Antivirus','Realtime','Signatures','EventLog','Domain','Private','Public') if previous.get(k) is True and controls.get(k) is False]
+        if explain:trace['change'].update(after=controls,changed=changed)
         if changed:add(3,'change','Zmiana stanu ochrony','Włączone → wyłączone lub nieaktualne   •   '+', '.join(changed),'Sprawdź bieżący stan Windows oraz czy zmiana była planowana. Przyczyna nieustalona.')
         previous=controls
         if missing:baseline.clear()
@@ -416,6 +433,7 @@ def alerts(db,limit,versions=None,through=None):
             features=[set(f['groups']) for f in channels]
             if len(baseline)>=20:
                 novel=[cur-set.union(*(r[j] for r in baseline[-20:])) for j,cur in enumerate(features)]
+                if explain:trace['novel']['groups']=[sorted(g) for g in novel]
                 names=['System','Application','Defender','Security']
                 evidence=[names[j]+'  '+', '.join(sorted(a)[:4]) for j,a in enumerate(novel) if a]
                 if len(evidence)>=2:
@@ -444,7 +462,7 @@ def alerts(db,limit,versions=None,through=None):
     if not records:return dict(training=0,last=0,time='',items=[],points=[],extra=[],totals={})
     first=records[-limit:][0][0]+1
     selected=[r for r in result if r['number']>=first]
-    projected=projection(db,records,samples,selected,limit,versions)
+    projected=projection(db,records,samples,selected,limit,versions,trace)
     projected['episodes']=episode_groups(selected+projected['extra'],projected['points'])
     return dict(**projected,training=min(20,len(baseline)),last=records[-1][0]+1,time=records[-1][1],items=sorted(selected,key=lambda x:(-x['rank'],-x['number'])))
 def shadow_replay(db,versions=None,through=None):

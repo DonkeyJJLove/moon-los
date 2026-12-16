@@ -83,7 +83,7 @@ partial class Tray {
    var h=ReadBatch(15,true);if(h.points.Count!=15||!h.points.All(p=>p.hypothesis!=null&&p.hypothesis.Contains("Bez prognozy")))throw new Exception("Shadow missing");
    studio.TrySettings();studio.CheckRangeUpdates();Trend.CheckDenseChart();
   }
-  CheckInspector(data);CheckTablePainting();Proofs(data);BenchmarkHunter();CheckHunter(ReadBatch(120));CheckCases();OpenPage(0);
+  CheckInspector(data);CheckWindowAnalysis(data);CheckTablePainting();Proofs(data);BenchmarkHunter();BenchmarkAnalysis();CheckHunter(ReadBatch(120));CheckCases();OpenPage(0);
   if(Application.OpenForms.Count!=1 || nav.Count!=labels9.Length || pages.Count(x=>x.Visible)!=1)throw new Exception("Powielony interfejs");
   foreach(var n in new[]{13,14,ArenaPage,16,HunterPage,10,0}){OpenPage(n);PerformLayout();if(Application.OpenForms.Count!=1||current!=n||!pages[n].Visible)throw new Exception("Nawigacja");}
   if(plots.Any(x=>x.Width<100||x.Height<90))throw new Exception("Wykresy");
@@ -176,6 +176,9 @@ partial class Tray {
   count.Text="120 okien     ·     5 luk odczytu     ·     dane demonstracyjne";
   status.Text="Wstrzymano    ·    145 okien    ·    Ostatni pomiar 02:24 UTC    ·    Próba demonstracyjna";
   access.Text="Security   ·   zgoda na odczyt tylko w sesji";live.Text="Dane syntetyczne    /    Odtwarzanie zapisanej historii";
+  var testSignal=AllCases(batch).First();
+  var target=WindowRoute.From(batch.run,testSignal.number,testSignal.time,CaseKey(batch.run,testSignal),14,period.SelectedIndex);
+  var proof=WindowAnalysis.Read(root,target,studio.AnalysisRules(),new D(),System.Threading.CancellationToken.None);
   int cases=0;var timer=Stopwatch.StartNew();
   foreach(var option in new[]{"Jasny","Ciemny","Kontrastowy"}){
    Theme(option);
@@ -186,7 +189,16 @@ partial class Tray {
      cases++;if(!pages[j].Visible||pages[j].Width<360||pages[j].Height<180)throw new Exception("Layout "+w+"/"+j);
      if(j==ArenaPage)CheckHeader(arenaLists[0],540);
      if(j==8)studio.CheckChannelHeader();
-     if((w!=1366&&w!=1920)||!new[]{0,14,10,HunterPage,8,ArenaPage}.Contains(j))continue;
+     if(j==2){
+      route=target;enlarged=true;fullWork=false;viewMode.SelectedIndex=0;
+      PresentWindow(target,proof);work.PerformLayout();Refresh();
+      var tools=work.Panel1.Controls.OfType<FlowLayoutPanel>().Single();
+      foreach(Control b in tools.Controls)if(b.Visible&&!tools.ClientRectangle.Contains(b.Bounds))throw new Exception("Pasek okna "+w);
+      if(w==1920)viewMode.SelectedIndex=2;
+      if(!returnWork.Visible||!analysisText.Visible||analysisText.Width<180||analysisText.Height<48)
+       throw new Exception("Układ okna "+w+" / "+analysisText.Size);
+     }
+     if((w!=1366&&w!=1920)||!new[]{0,2,14,10,HunterPage,8,ArenaPage}.Contains(j))continue;
      using(var frame=new Bitmap(surface.Width,surface.Height)){
       surface.DrawToBitmap(frame,surface.ClientRectangle);
       frame.Save(Path.Combine(dir,option+"-"+w+"-"+j+".png"),System.Drawing.Imaging.ImageFormat.Png);

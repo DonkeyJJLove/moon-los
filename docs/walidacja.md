@@ -1,4 +1,4 @@
-# Walidacja 16.0.2 DEV
+# Walidacja 16.0.3 DEV
 
 Kandydat służy do sprawdzania sposobu obserwacji. Nie ma potwierdzenia, że same liczniki pozwalają zidentyfikować człowieka, agenta albo przyczynę incydentu.
 
@@ -39,7 +39,7 @@ Uruchom testy z [architektury](architektura.md#walidacja-w-izolacji) i sprawdź 
 
 ## Kontrola pakietu
 
-W izolowanym formularzu 16.0.2 sprawdź dwanaście podpisów ARENY, przejście do Alertów i brak przycisku demonstracji. CheckTablePainting odtwarza ruch nad wybranym i niewybranym wierszem, samodzielny komunikat rysowania, zmianę szerokości i oba tryby skrócenia przewiniętej listy. Włącz MOON_CHECK_VIEWS w teście z krótką historią syntetyczną. Obejrzyj zrzuty widoków 8 i 15, zwłaszcza końcówkę paska nagłówka i drugi rząd kart. Powtórz gesty na rzeczywistym pulpicie. Numer wydania interfejsu nie rozstrzyga o zakończeniu testu długotrwałego.
+W izolowanym formularzu 16.0.3 sprawdź dwanaście podpisów ARENY, przejście do Alertów i brak przycisku demonstracji. CheckTablePainting odtwarza ruch nad wybranym i niewybranym wierszem, samodzielny komunikat rysowania, zmianę szerokości i oba tryby skrócenia przewiniętej listy. Włącz MOON_CHECK_VIEWS w teście z krótką historią syntetyczną. Obejrzyj zrzuty widoków 8 i 15, zwłaszcza końcówkę paska nagłówka i drugi rząd kart. Powtórz gesty na rzeczywistym pulpicie. Numer wydania interfejsu nie rozstrzyga o zakończeniu testu długotrwałego.
 
 Uruchom python -B check_package.py w czystej kopii po kompilacji ze świeżym czytnikiem. Kontrola odczytuje HEAD, stan drzewa, manifest, sumy źródeł, silnika, zasobów, osobnego eksperymentu, EXE i czytnika. Nie poświadcza działania procesu ani zainstalowanego czytnika. Funkcja rollback_allowed opisuje wyłącznie warunek zgodności wersji dziennika. Test odmowy dla wersji 15 po utworzeniu spraw w schemacie 1 nie zastępuje odwracalnej próby pełnej instalacji. Nie buduj programu w używanym katalogu.
 
@@ -58,3 +58,9 @@ Zbuduj drugą czystą kopię. Wyłącznie w tej kopii uruchom python -B demo_fix
 ### Kontrola pilota
 
 Przejdź [instrukcję testu z dokumentem](pilot.md) po aktualizacji w osobnym środowisku. Próbę 72 h i ocenę człowieka wykonaj po uruchomieniu wersji pilotażowej. Wyniki automatu, pomiar z konta operatora i ocenę niezależną raportuj osobno. study_recurrence.py bada tylko prefiksy. Nie dobiera rytmu ani źródeł w działającej aplikacji.
+
+## Próby szczegółów i aktualizacji
+
+Wykonaj test_window_analysis, test_layers, test_hypotheses_v2 i test_upgrade16 wraz z regresją. W odizolowanym --check formularz wykonuje CheckSelectedWindow i CheckWindowAnalysis. Wariant MOON_CHECK_VIEWS=1 obejmuje również stronę 2. Wariant MOON_CHECK_BENCH=1 wymaga osobnego syntetycznego zbioru 4320. Plik validation/analysis.txt zawiera pomiary w ms dla 100 pierwszych i 100 ponownych otwarć na rozmiar grafu. W0 mierzy dawny panel przy załadowanej tabeli. W1 obejmuje odtworzenie, oczekiwanie i rysowanie. Nowy proces pomocniczy nie oznacza opróżnienia pamięci dyskowej systemu. Porównuj p95 do 1500 ms i 400 ms, pełny graf do 4000 ms, pracę synchroniczną do 100 ms i zwolnienie po anulowaniu do 1000 ms.
+
+Oddziel test Windows, próbę operatora, odtworzenie archiwum, próbę modeli na dopuszczonym stanowisku i badanie 72 h. Żaden wynik automatyczny nie mierzy czasu rozumowania człowieka. Utrata notatki, błędny klucz, akceptacja zmyślonego dowodu lub wykorzystanie przyszłości blokuje odbiór. Sprawdź instalację w obu kierunkach z wpisem sprzed zmiany i po niej, skrótem zamkniętej bazy, porównaniem R1 i wersją czytnika.

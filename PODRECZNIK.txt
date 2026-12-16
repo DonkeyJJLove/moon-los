@@ -1,4 +1,4 @@
-MOON ŁOŚ    /    Podręcznik operatora    /    16.0.2 DEV
+MOON ŁOŚ    /    Podręcznik operatora    /    16.0.3 DEV
 
 ## Pulpit · czy pomiar jest bieżący?
 
@@ -53,6 +53,12 @@ Security może udostępnić wyłącznie liczniki. Więcej → Security (UAC) poz
 ## Okna obserwacji · czy brakuje fragmentu czasu?
 
 Znajdź okno przed zmianą i po niej. Sprawdź UTC oraz numer. Odstęp ponad 90 s, identyczny lub cofnięty czas i pominięty indeks przerywają ciągłość. Sprawdź także okresy z krótszym rytmem przy zaległości. Brakującego przedziału nie zastępuj zerem.
+
+Kliknij wiersz albo użyj Enter. Rozwiń analizę pokazuje siedem widoków w tym samym formularzu. Z Alertów i Huntera użyj przycisku Analizuj okno. Sprawdź najpierw wskazanie i podstawę na liście pod nagłówkiem. Wybierz Wniosek, potem Pokaż dowody. Ślad alertu prowadzi do jego przesłanek. Pełny graf pokazuje pozostałe zależności. Rozwijaj węzły strzałkami. W menu Widok znajdziesz też zdarzenia, reguły, hipotezy, log i historię.
+
+W Regułach ustaw numer próbki, kanał, ID/poziom oraz licznik. Puste ID zasłania odczyt tylko w symulacji. Wybierz Co wiemy dziś, aby zobaczyć późniejsze odczyty we Wniosku. Przyczyna zdarzenia może pozostać nieznana. AI jest dostępna na zatrzymanym archiwum po ręcznym wyborze. Nie wstrzymuj trwającej próby dla tej funkcji.
+
+W Dowodach wybierz podgląd przed skopiowaniem lub zapisem. Pełny log jest prywatny. W Sprawie i historii możesz dołączyć odniesienie do szkicu. Zapis wpisu wymaga oddzielnej decyzji w Alertach. Esc zamyka kolejny poziom, Alt+Lewo przywraca trasę. Wróć przenosi do widoku źródłowego.
 
 ## Kanały 72 h · znajdź ostatni brak
 

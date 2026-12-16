@@ -41,7 +41,7 @@ W jednym formularzu działa 18 sekcji. Arena utrzymuje odrębne źródło WWW
 dla Alertów, Huntera i Mapy. Nie dodawaj jego wyników do mianownika próby Windows.
 Zachowaj przy aktualizacji katalog arena-local i sprawdź sumy arena152 w manifeście.
 
-## Kontrakt rozwojowy 16.0.2 DEV
+## Kontrakt rozwojowy 16.0.3 DEV
 
 - Do tabel używaj DetailTable, do kart SheetTabs. Odtwórz ruch nad drugą kolumną, zaznaczenie, przewinięcie i skrócenie listy w CheckTablePainting. Sprawdź nagłówki po zmianie rozmiaru. Zachowaj Tag i wybór operatora.
 - Pracuj w jednym formularzu. Zachowaj 18 identyfikatorów Navigation.labels9 i 6 kart Care. Zmieniaj jednocześnie pomoc F1, obsługę klawiatury, testy i [mapę modułów](agents/README.md).
@@ -50,7 +50,7 @@ Zachowaj przy aktualizacji katalog arena-local i sprawdź sumy arena152 w manife
 - Użyj test_workbench.py, procedury z [architektury](docs/architektura.md#walidacja-w-izolacji) i syntetycznego dist. Pełne wykrywanie testów obejmuje osobny eksperyment, który wymaga izolacji. Testy usług pozostają wyłączone w standardowym --check.
 - Nie mieszaj wyników symulatora z pomiarem Windows. Wskazanie w H2 wymaga interpretacji. Nie łącz prognozy stanu kanałów z identyfikacją aktora. Zachowaj oznaczenie DEV do ukończenia niezależnej walidacji.
 
-## Warunki kontroli 16.0.2 DEV
+## Warunki kontroli 16.0.3 DEV
 
 Przed zmianą przypnij źródło i uruchom test_qualification.py. Zmieniaj regułę potwierdzenia danych jednocześnie w Live, evidence, observe5, health10, Logic i Coverage. Po zmianie spraw sprawdź starszy wpis, konflikt, pomyłkę próby, utratę potwierdzenia po przeniesieniu i powrót do szkicu w CheckCases. Stosuj [protokół](docs/walidacja.md). Zachowaj osobne wersje eksperymentu, czytnika oraz projekcji historycznej.
 
@@ -58,3 +58,5 @@ Przed zmianą przypnij źródło i uruchom test_qualification.py. Zmieniaj regu�
 ## Odbiór zmian
 
 Włącz test_release16.py do regresji. Przetestuj awarię po zapisie, szkic bez tekstu, wczytanie wzorca w innej próbie, konflikt identyfikatora partii i brak całej grupy dowodów. Testy mają działać w prywatnym katalogu. Zmiana trybu czytnika wymaga zgodności przypięcia i osobnego sprawdzenia pakietu. Eksperymenty i zasady odrzucenia wyniku opisują [semantyka](docs/semantyka.md) i [walidacja](docs/walidacja.md).
+
+Przy zmianach analizy utrzymaj WindowAnalysis/1 i rozdzielenie pierwotnego wyniku, późniejszej obserwacji i wariantu w pamięci. Sprawdź przejścia z Alertów i Huntera, także przy dwóch podstawach i odrębnych sprawach dla jednego okna. Kontroluj przypięcia modułów, schematu i obu ścieżek silnika. Uruchom test_window_analysis, test_hypotheses_v2, test_layers i test_upgrade16. Procedura aktualizacji w miejscu znajduje się w docs/pilot.md.

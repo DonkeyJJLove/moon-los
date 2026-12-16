@@ -81,7 +81,7 @@ class Worksheet(unittest.TestCase):
         exe=base/'MOON-LOS.exe'
         exe.write_bytes(b'fixture')
         spec=base/'build-manifest.json'
-        spec.write_text(json.dumps(dict(source_commit='a'*40,exe_sha256=kit.file_hash(exe),ui_version='16.0.2.0',dirty=False)))
+        spec.write_text(json.dumps(dict(source_commit='a'*40,exe_sha256=kit.file_hash(exe),ui_version='16.0.3.0',dirty=False)))
         pin=kit.file_hash(spec)
         live=p/'report.json'
         live.write_text(json.dumps(dict(status='running',updated=m.stamp())))

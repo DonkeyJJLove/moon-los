@@ -1,0 +1,130 @@
+"""Install or roll back the 16.0.2/3 UI without opening, moving or restoring user data.
+
+Inputs are separately authenticated SHA256 fingerprints of complete manifests.
+No process control, online downloads, setup of readers, or changes to permissions.
+"""
+import argparse
+import json
+from hashlib import sha256
+from pathlib import Path
+import shutil
+import uuid
+from check_package import ENGINE, ASSETS, EXPERIMENT, require, fingerprint
+
+NEW = '16.0.3.0'
+OLD = '16.0.2.0'
+ADDED = {'window_analysis.py', 'layer_evidence.py', 'hypotheses_v2.py', 'window_analysis.schema.json'}
+MANIFEST = 'build-manifest.json'
+EXE = 'MOON-LOS.exe'
+
+
+def package(folder, pin, reader):
+    require(folder.is_dir() and folder.resolve(strict=True) == folder.absolute())
+    file = folder / MANIFEST
+    require(fingerprint(file) == pin.upper())
+    meta = json.loads(file.read_text('utf-8-sig'))
+    ver = meta['ui_version']
+    require(meta['schema'] == 2 and meta['dirty'] is False and ver in (OLD, NEW))
+    require(meta['release'] == 16 and meta['reader_mode'] == 'retain-installed')
+    require(fingerprint(reader) == meta['reader_sha256'])
+    require(meta['manual_sha256'] == meta['assets']['PODRECZNIK.txt'])
+    pin_code = 'static class ReaderPin { public const string Sha256="'+meta['reader_sha256']+'"; }'
+    files = {EXE:meta['exe_sha256'], MANIFEST:pin.upper(), 'SecurityCounts.exe':meta['reader_binary_sha256'],
+             'ReaderPin.cs':sha256(pin_code.encode('ascii')).hexdigest().upper()}
+    engine = 'engine16.0.3' if ver == NEW and (folder/'engine16.0.3').is_dir() else 'engine16'
+    for key, sub, expected in [('assets', '', ASSETS), ('arena', 'arena152', EXPERIMENT),
+                               ('engine', engine, ENGINE if ver == NEW else ENGINE-ADDED)]:
+        require(set(meta[key]) == expected)
+        if sub:
+            require({p.name for p in (folder/sub).iterdir()} == expected)
+        for name, value in meta[key].items():
+            files[(sub+'/' if sub else '')+name] = value
+    for name, value in files.items():
+        require(fingerprint(folder/name) == value)
+    return ver, files, engine
+
+
+def copy_set(src, dst, files):
+    dst.mkdir(parents=True, exist_ok=False)
+    for name, value in files.items():
+        target = dst/name
+        target.parent.mkdir(exist_ok=True)
+        with (src/name).open('rb') as f, target.open('xb') as g:
+            shutil.copyfileobj(f, g)
+        require(fingerprint(target) == value)
+
+
+def switch(target, incoming, backup, current_pin, incoming_pin, reader, apply=False):
+    for p in (target, incoming, backup):
+        require(p.is_absolute() and p.resolve() == p)
+    for p in (target, incoming):
+        require(not backup.is_relative_to(p) and not p.is_relative_to(backup))
+    require(not incoming.is_relative_to(target) and not target.is_relative_to(incoming))
+    require(not backup.exists() and not reader.resolve().is_relative_to(target))
+    version, old, engine = package(target, current_pin, reader)
+    wanted, new, source = package(incoming, incoming_pin, reader)
+    require(wanted != version)
+    # The old observer keeps its own verified code. The replacement uses its own directory.
+    dest = 'engine16.0.3' if wanted == NEW else 'engine16'
+    if (target/dest).exists():
+        require({p.name for p in (target/dest).iterdir()} == ENGINE-(ADDED if wanted == OLD else set()))
+        for n in ENGINE-(ADDED if wanted == OLD else set()):
+            require(fingerprint(target/dest/n) == new[source+'/'+n])
+    else:
+        require(wanted == NEW)
+    shared = [k for k in new if k.startswith('arena152/') or k in ('events.ps1','Los.ico','ReaderPin.cs')]
+    require(all(new[n] == old[n] for n in shared))
+    plan = dict(previous=version, installed=wanted, engine=dest, backup=str(backup), applied=False)
+    if not apply:
+        return plan
+    stage = target/('.package-'+uuid.uuid4().hex)
+    replaced = []
+    installed_engine = False
+    copy_set(target, backup, old)
+    package(backup, current_pin, reader)
+    copy_set(incoming, stage, new)
+    package(stage, incoming_pin, reader)
+    require(package(target, current_pin, reader)[1] == old)
+    try:
+        if not (target/dest).exists():
+            (stage/source).rename(target/dest)
+            installed_engine = True
+        for n in ('SecurityCounts.exe','PODRECZNIK.txt',MANIFEST,EXE):
+            if new[n] == old[n]:
+                continue
+            require(fingerprint(target/n) == old[n])
+            require(fingerprint(stage/n) == new[n])
+            previous = stage/('old-'+n)
+            # Windows permits renaming a mapped image more often than overwriting it.
+            (target/n).rename(previous)
+            replaced.append((n, previous))
+            (stage/n).rename(target/n)
+        package(target, incoming_pin, reader)
+    except BaseException:
+        for n, previous in reversed(replaced):
+            if (target/n).exists():
+                require(fingerprint(target/n) == new[n])
+                (target/n).rename(stage/n)
+            previous.rename(target/n)
+        if installed_engine:
+            (target/dest).rename(stage/source)
+        package(target, current_pin, reader)
+        raise
+    plan['applied'] = True
+    # Keep any mapped old image until Windows releases it. Never traverse the data tree.
+    try:
+        shutil.rmtree(stage)
+    except OSError:
+        plan['locked_staging'] = str(stage)
+    return plan
+
+
+if __name__ == '__main__':
+    args = argparse.ArgumentParser(description=__doc__)
+    for name in ('target','incoming','backup'):
+        args.add_argument('--'+name, type=Path, required=True)
+    for name in ('current-pin','incoming-pin'):
+        args.add_argument('--'+name, required=True)
+    args.add_argument('--apply', action='store_true', help='default is verification only')
+    options = vars(args.parse_args())
+    print(json.dumps(switch(reader=Path(r'C:\Program Files\MOON-LOS\SecurityCounts.exe'), **options)))

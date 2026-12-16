@@ -155,9 +155,9 @@ static class Journal {
  }
  public static D Collect(){
   var watch=Stopwatch.StartNew();
-  if(!Tray.Verified(root)||!Match(Path.Combine(root,"engine16","health10.py"),"AE7AF908A5A34EA1FDD5BCE375F2A152E71CEBFD8635534CAEAFC20D65E42D54"))throw new InvalidDataException();
+  if(!Tray.Verified(root)||!Match(Path.Combine(Tray.EngineFolder(root),"health10.py"),"7B9F132FFDAD275CC032F561E4D8C432038A5D46563E71D60CB5E6E2CF9D727A"))throw new InvalidDataException();
   string python=Journal.Python();
-  using(var p=Process.Start(new ProcessStartInfo(python,"-I -S -B health10.py"+(test?" --check":Tray.Running()?" --active":"")){UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=Path.Combine(root,"engine16"),RedirectStandardOutput=true})){
+  using(var p=Process.Start(new ProcessStartInfo(python,"-I -S -B health10.py"+(test?" --check":Tray.Running()?" --active":"")){UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=Tray.EngineFolder(root),RedirectStandardOutput=true})){
    var read=p.StandardOutput.ReadToEndAsync();if(!p.WaitForExit(25000))throw new TimeoutException();if(p.ExitCode!=0)throw new IOException();
    D data=new JavaScriptSerializer{MaxJsonLength=32000000}.Deserialize<D>(read.Result);
    Log("Diagnostyka","Odczyt historii","OK",watch.ElapsedMilliseconds);return data;
@@ -247,7 +247,7 @@ partial class Care:UserControl{
   events=Table("Czas lokalny|146","Okno|69","Źródło|126","Stan|90","Pomiar|225","Szczegóły|400");tabs.TabPages[1].Controls.Add(events);
   var filters=new FlowLayoutPanel{Height=42,Dock=DockStyle.Top};level.Items.AddRange(new[]{"Wszystko","BŁĄD","LUKA","UWAGA","OK"});level.SelectedIndex=0;
   filters.Controls.Add(level);filters.Controls.Add(search);filters.Controls.Add(new Label{Text="Szukaj po źródle, oknie lub wyniku",AutoSize=true,Margin=new Padding(8,6,0,0)});tabs.TabPages[1].Controls.Add(filters);search.TextChanged+=(s,e)=>Filter();level.SelectedIndexChanged+=(s,e)=>Filter();
-  feeds=Table("Źródło|320","Ostatnie ≤500|125","Zmiany tempa|130","Braki|85","Odstęp|85","Ostatni odczyt UTC|185","Symulacja na tych samych danych 3 → 4 (5/30 s) |450");tabs.TabPages[2].Controls.Add(feeds);
+  feeds=Table("Źródło|320","W próbie ≤500|145","Zmiany tempa|130","Braki|85","Odstęp|85","Ostatni odczyt UTC|185","Symulacja na tych samych danych 3 → 4 (5/30 s) |450");tabs.TabPages[2].Controls.Add(feeds);
   app=Table("Czas lokalny|148","Moduł|155","Operacja|235","Wynik|205","Czas ms|87","Sesja|145");tabs.TabPages[3].Controls.Add(app);
   var paper=new Panel{Dock=DockStyle.Fill,Padding=new Padding(16,12,16,12),BackColor=card};
   paper.Controls.Add(guide);tabs.TabPages[4].Controls.Add(paper);
