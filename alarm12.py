@@ -5,8 +5,9 @@ from pathlib import Path
 from statistics import median
 from contextlib import closing
 from collections import deque
+if sys.flags.isolated:sys.path.insert(0,str(Path(__file__).resolve().parent))
 ROOT=Path(__file__).resolve().parent
-if ROOT.name in ("engine14","engine15"):ROOT=ROOT.parent
+if ROOT.name in ("engine14","engine15","engine16"):ROOT=ROOT.parent
 NAMES=('System','Application','Defender','Security')
 def complete(c):
     return c['ok'] and not c['gap'] and not c['more']
@@ -107,12 +108,15 @@ def hypothesis_packet(run,number,pairs,observations,revision):
     """Pure local design contract. No calls; bind the immutable data to run and revision."""
     if type(run) is not str or not run or type(revision) is not str or not revision:
         raise ValueError('run/revision')
+    if type(number) is not int or number<1:raise ValueError('window')
     scope=hashlib.sha256(json.dumps([run,revision],separators=(',',':')).encode()).hexdigest()
     wanted={(number,j) for j in range(4)}
     for pair in pairs:
         wanted.update((n,j) for n in pair['windows'] for j in pair['sources'])
     evidence=[]
     for n,j in sorted(wanted):
+        if type(n) is not int or not 1<=n<=number or type(j) is not int or not 0<=j<4:
+            raise ValueError('future or invalid evidence')
         if n not in observations:continue
         row=observations[n];channel=row[j]
         ok=complete(channel)
@@ -137,6 +141,32 @@ def validate_hypothesis(reply,packet,expected_model):
                 and all(type(reply.get(k)) is str and 0<len(reply[k].strip())<=2000 for k in fields))
     except (TypeError,KeyError,ValueError):
         return False
+
+def adjudicate_claims(reply,packet,expected_model):
+    """Check atomic, structured claims. Never treat free prose as verified."""
+    result=dict(status='invalid',facts=0,prose_verified=False,may_close=False)
+    if type(reply) is not dict:return result
+    legacy={name:value for name,value in reply.items() if name!='claims'}
+    if not validate_hypothesis(legacy,packet,expected_model):return result
+    claims=reply.get('claims')
+    if claims is None:return dict(result,status='references_only')
+    if type(claims) is not list or not claims:return result
+    facts={e['evidence_id']:e for e in packet['evidence']}
+    ids=set(legacy['evidence_ids'])
+    if len(claims)!=len(ids) or len(facts)!=len(packet['evidence']):return result
+    for claim in claims:
+        if type(claim) is not dict or set(claim)!={'evidence_id','complete','count'}:return result
+        eid=claim['evidence_id']
+        if type(eid) is not str or eid not in ids:return result
+        ids.remove(eid)
+        fact=facts[eid]
+        if (type(claim['complete']) is not bool or fact['complete'] is not claim['complete']
+            or fact['window']>packet['window']):return result
+        if claim['complete']:
+            if type(claim['count']) is not int or claim['count']<0 or type(fact['count']) is not int:return result
+        elif claim['count'] is not None:return result
+        if claim['count']!=fact['count']:return result
+    return dict(result,status='facts_matched',facts=len(claims))
 
 def relation(current,history):
     """Fixed retrospective contrast. Never update a trained model from an alert."""
@@ -322,6 +352,8 @@ def projection(db,records,samples,result,limit,versions=None):
                 step='Porównaj z harmonogramem i poprzednim okresem. Sprawdź wspólne źródło danych.',
                 after=followup(records[pos+1:pos+4],channels)))
         points.append(dict(number=no,time=utc,counts=counts,broken=broken,prior=len(prior),before=before,
+            decision=decision,proposed=prop,monitor=cc[0].get('observer',{}).get('build'),
+            session=cc[0].get('observer',{}).get('session'),
             backlog=[j for j,x in enumerate(cc) if x['more']],denied=[j for j,x in enumerate(cc) if x.get('category')=='denied'],
             votes=votes,unbound=bool(decision and (rev is None or mask is None)),pair_n=pair_n,pairs=changes,
             observer=versions.get(no,{}).get("version"),observer_source=versions.source_for(no) if isinstance(versions,VersionEvidence) else versions.get(no,{}).get("source","nieustalona"),
@@ -415,9 +447,36 @@ def alerts(db,limit,versions=None,through=None):
     projected=projection(db,records,samples,selected,limit,versions)
     projected['episodes']=episode_groups(selected+projected['extra'],projected['points'])
     return dict(**projected,training=min(20,len(baseline)),last=records[-1][0]+1,time=records[-1][1],items=sorted(selected,key=lambda x:(-x['rank'],-x['number'])))
+def shadow_replay(db,versions=None,through=None):
+    """Single full prefix for all views. Never train on a page of history."""
+    from evidence import explore,forecast_audit
+    n=db.execute("select count(*) from cycles where answer is not null and (? is null or i<=?)",
+                 (through,through)).fetchone()[0]
+    if n>4320:raise ValueError("full replay unavailable")
+    full=alerts(db,4320,versions,through)
+    if len(full['points'])!=n:raise ValueError("incomplete projection")
+    blocked={p['number'] for p in full['items']+full['extra']}
+    from semantics import replay
+    base=dict(forecast_audit(explore(full['points'],blocked)))
+    return replay(db,full['points'],base,through)
+
 if __name__=='__main__':
-    folder=ROOT/'runs';name=(folder/'last.txt').read_text().strip()
-    if not re.fullmatch('[0-9]{8}T[0-9]{12}Z',name):raise ValueError()
-    with closing(sqlite3.connect((folder/name/'data.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
+    from scope3 import scope_target
+    folder=ROOT/'runs'
+    path=scope_target(folder,None,False)
+    name=path.parent.name
+    with closing(sqlite3.connect(path.as_uri()+'?mode=ro',uri=True)) as db:
         db.execute("BEGIN")
-        print(json.dumps(dict(alerts(db,int(sys.argv[1]),observer_versions(ROOT,name)),run=name),ensure_ascii=True))
+        limit=int(sys.argv[1]);versions=observer_versions(ROOT,name)
+        output=alerts(db,limit,versions)
+        if '--shadow' in sys.argv and output['points']:
+            from evidence import describe
+            replay=shadow_replay(db,versions)
+            db.rollback()
+            selected={p['number']:p for p in output['points']}
+            for i,data in replay.items():
+                if i in selected:
+                    from semantics import show,display_trace
+                    selected[i]['hypothesis']=show(data['semantic'])+'\r\n\r\n'+describe(data)
+                    selected[i]['operation']=display_trace(data['trace'])
+        print(json.dumps(dict(output,run=name),ensure_ascii=True))

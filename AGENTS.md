@@ -8,9 +8,9 @@ Zacznij od [architektury i mapy kodu](agents/README.md). Dla każdej zmiany opis
 * Uruchom `python -B -m unittest discover`. Na Windows sprawdź `build.ps1`, zgodność przypiętych plików i wynik `MOON-LOS.exe --check` w katalogu aplikacji. Odnotuj pominięte scenariusze i stan działającego procesu.
 * Nie przerywaj pomiaru ani pracy nad otwartym szkicem przy aktualizacji. Nie zmieniaj uprawnień systemowych w ramach naprawy widoku.
 
-## Wydanie 15
+## Wydanie 16 DEV
 
-Buduj pakiet w czystym katalogu. Zachowaj podkatalog engine15, jego sumy oraz wspólny katalog danych aplikacji. Zmiana numeru sekcji wymaga sprawdzenia powrotu do karty, filtrów i szkicu. Rozróżniaj okno, sygnał, klucz sprawy i zapis operatora. Testuj brak ID, brak wersji zasad, wartości logiczne i niepełny wzorzec. Metodę R1 i jej ograniczenia opisuje [mapa agentów](agents/README.md#hunter).
+Buduj pakiet w czystym katalogu. Zachowaj podkatalog engine16, jego sumy oraz wspólny katalog danych aplikacji. Zmiana numeru sekcji wymaga sprawdzenia powrotu do karty, filtrów i szkicu. Rozróżniaj okno, sygnał, klucz sprawy i zapis operatora. Testuj brak ID, brak wersji zasad, wartości logiczne i niepełny wzorzec. Metodę R1 i jej ograniczenia opisuje [mapa agentów](agents/README.md#hunter).
 
 Dla R1 testuj kontrprzykład z luką niezależnego kanału i zmianą badanego
 kanału. Epizod nie jest nową sprawą. Nie wstawiaj wersji do historii bez
@@ -22,15 +22,14 @@ Weryfikuj widoczny tytuł formularza i numer wersji pliku w teście Windows --ch
 
 ## Interfejs 15.1
 
-WebObservation.cs uruchamia lokalny nasłuch w Studio.BeginLive i kończy
+WebObservation.cs udostępnia osobny ręczny start i kończy pracę
 w Dispose. Jeden klient na raz, limit nagłówka 4096 bajtów, licznik połączeń
 przed odczytem. Journal.Log zapisuje wyniki do rotowanego dziennika.
 Nie łącz próbek WWW z czterema kanałami próby. Sprawdź WebObservation.Check
 dla 200 i 404 oraz oznaczenie w historii. Nie otwieraj interfejsu sieciowego
 poza loopback. Nie zapisuj danych klienta.
 
-Coverage.cs wyznacza przodków ostatniego węzła i proponuje cele zachłannie
-według przyrostu pokrycia na odczyt. To częściowy katalog i koszt nominalny.
+Coverage.cs wyznacza przodków wyniku. JointPlan sprawdza wszystkie dopuszczalne kombinacje do 16 kandydatów. Dla większej puli wybiera zachłannie pojedyncze źródła lub pary. Wspólny cel ma wartość dopiero po uzyskaniu obu dowodów. Plan uwzględnia limit odczytów i dostępne miejsca. Koszt wymaga pomiaru.
 Testuj CoveragePlan.Check, TraceResult i powtórzony czas w TestIntegrated.
 Zachowaj limit 24 źródeł, zapisane wyłączenia i rozdzielenie próbki od reguły.
 Wersję UI identyfikuje ui_version w manifeście i ui w diagnostyce.
@@ -38,6 +37,24 @@ Wersję UI identyfikuje ui_version w manifeście i ui w diagnostyce.
 ## ARENA WWW 15.2
 
 [Podręcznik eksperymentatora i pomiary](docs/arena.md).
-W jednym formularzu działa 19 sekcji. Arena utrzymuje odrębne źródło WWW
+W jednym formularzu działa 18 sekcji. Arena utrzymuje odrębne źródło WWW
 dla Alertów, Huntera i Mapy. Nie dodawaj jego wyników do mianownika próby Windows.
 Zachowaj przy aktualizacji katalog arena-local i sprawdź sumy arena152 w manifeście.
+
+## Kontrakt rozwojowy 16.0.2 DEV
+
+- Do tabel używaj DetailTable, do kart SheetTabs. Odtwórz ruch nad drugą kolumną, zaznaczenie, przewinięcie i skrócenie listy w CheckTablePainting. Sprawdź nagłówki po zmianie rozmiaru. Zachowaj Tag i wybór operatora.
+- Pracuj w jednym formularzu. Zachowaj 18 identyfikatorów Navigation.labels9 i 6 kart Care. Zmieniaj jednocześnie pomoc F1, obsługę klawiatury, testy i [mapę modułów](agents/README.md).
+- Uszanuj STOP i oddziel pauzę od braku procesu. Weryfikuj świeżość próbki i raportu oraz tożsamość próby przy każdym zapisie. Własność szkicu wynika z klucza. Numer wiersza nie wystarcza.
+- Po zmianie skryptów przelicz Pins3.cs, przypięcia w Alert, Studio i Care oraz manifest kompilacji. Zapisuj SHA kodu wyłącznie dla potwierdzonego pochodzenia. Pozostaw historyczne braki jawne.
+- Użyj test_workbench.py, procedury z [architektury](docs/architektura.md#walidacja-w-izolacji) i syntetycznego dist. Pełne wykrywanie testów obejmuje osobny eksperyment, który wymaga izolacji. Testy usług pozostają wyłączone w standardowym --check.
+- Nie mieszaj wyników symulatora z pomiarem Windows. Wskazanie w H2 wymaga interpretacji. Nie łącz prognozy stanu kanałów z identyfikacją aktora. Zachowaj oznaczenie DEV do ukończenia niezależnej walidacji.
+
+## Warunki kontroli 16.0.2 DEV
+
+Przed zmianą przypnij źródło i uruchom test_qualification.py. Zmieniaj regułę potwierdzenia danych jednocześnie w Live, evidence, observe5, health10, Logic i Coverage. Po zmianie spraw sprawdź starszy wpis, konflikt, pomyłkę próby, utratę potwierdzenia po przeniesieniu i powrót do szkicu w CheckCases. Stosuj [protokół](docs/walidacja.md). Zachowaj osobne wersje eksperymentu, czytnika oraz projekcji historycznej.
+
+
+## Odbiór zmian
+
+Włącz test_release16.py do regresji. Przetestuj awarię po zapisie, szkic bez tekstu, wczytanie wzorca w innej próbie, konflikt identyfikatora partii i brak całej grupy dowodów. Testy mają działać w prywatnym katalogu. Zmiana trybu czytnika wymaga zgodności przypięcia i osobnego sprawdzenia pakietu. Eksperymenty i zasady odrzucenia wyniku opisują [semantyka](docs/semantyka.md) i [walidacja](docs/walidacja.md).

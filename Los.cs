@@ -21,7 +21,7 @@ partial class Tray : Form {
   try{
    using(var hash=SHA256.Create()){
     foreach(var pin in Pins.Hashes){
-     using(var stream=File.OpenRead(Path.Combine(pin.Key.EndsWith(".py")?Path.Combine(dir,"engine15"):dir,pin.Key))){
+     using(var stream=File.OpenRead(Path.Combine(pin.Key.EndsWith(".py")?Path.Combine(dir,"engine16"):dir,pin.Key))){
       if(BitConverter.ToString(hash.ComputeHash(stream)).Replace("-","").ToLowerInvariant()!=pin.Value)return false;
      }
     }
@@ -54,8 +54,8 @@ partial class Tray : Form {
  static string[] logs={"System","Application","Microsoft-Windows-Windows Defender/Operational","Security"};
  static string[] labels={"System","Application","Defender","Security"};
  NotifyIcon icon=new NotifyIcon();
- ListView eventsList=new ListView();
- ComboBox channels=new ComboBox();
+ ListView eventsList=new DetailTable();
+ ComboBox channels=new Picker();
  TextBox details=new TextBox();
  Label status=new Label(),logInfo=new Label();
  System.Windows.Forms.Timer timer=new System.Windows.Forms.Timer();
@@ -76,12 +76,19 @@ partial class Tray : Form {
   }catch(Exception){MessageBox.Show("Nie otwarto Podglądu zdarzeń. Uprawnienia monitora pozostają bez zmian.");}
  }
  static string FileAt(string name){return Path.Combine(root,name);}
- static string ReadRun(){
+ internal static string ReadRun(){
   var path=FileAt(@"runs\last.txt");
-  if(!File.Exists(path))return null;
+  if(!File.Exists(path)||(File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0||
+    (File.GetAttributes(Path.GetDirectoryName(path))&FileAttributes.ReparsePoint)!=0)return null;
   var n=File.ReadAllText(path).Trim();
   if(!System.Text.RegularExpressions.Regex.IsMatch(n,@"^[0-9]{8}T[0-9]{12}Z$"))return null;
-  return FileAt(Path.Combine("runs",n));
+  var result=FileAt(Path.Combine("runs",n));
+  if(!Directory.Exists(result)||(File.GetAttributes(result)&FileAttributes.ReparsePoint)!=0)return null;
+  foreach(string leaf in new[]{"data.sqlite","report.json"}){
+   string file=Path.Combine(result,leaf);
+   if(File.Exists(file)&&(File.GetAttributes(file)&FileAttributes.ReparsePoint)!=0)return null;
+  }
+  return result;
  }
  Studio studio;
  void OpenStudio(){ToggleView();OpenPage(10);}
@@ -95,17 +102,64 @@ partial class Tray : Form {
  static string State(){
   using(var f=new FileStream(Path.Combine(ReadRun(),"report.json"),FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete))using(var reader=new StreamReader(f))return reader.ReadToEnd();
  }
+ static bool Fresh(double sample,double report,bool running){
+  return running&&sample>=0&&sample<=125&&report>=0&&report<=125;
+ }
+ static bool LiveState(Dictionary<string,object> d,string sample){
+  var now=DateTime.UtcNow;
+  return Fresh((now-DateTime.Parse(sample).ToUniversalTime()).TotalSeconds,
+   (now-DateTime.Parse((string)d["updated"]).ToUniversalTime()).TotalSeconds,
+   (string)d["status"]=="running"&&!File.Exists(FileAt("STOP"))&&Running());
+ }
+ internal const string FirstTrialHint="Brak pomiarów. Wybierz Więcej → Uruchom wszystko.";
+ internal static bool BeforeFirstTrial(){
+  try{
+   if(!File.Exists(FileAt("STOP"))||Directory.Exists(FileAt("runs")))return false;
+   // An inaccessible folder, malformed pointer or orphan history is never a clean start.
+   return !Directory.EnumerateFileSystemEntries(root,"runs").Any();
+  }catch(IOException){return false;}catch(UnauthorizedAccessException){return false;}
+ }
+ static bool AllowAutomaticStart(){
+  if(File.Exists(FileAt("STOP")))return false;
+  try{
+   string p=ReadRun();
+   if(p==null)return !File.Exists(FileAt(@"runs\last.txt"));
+   if(File.Exists(Path.Combine(p,"DONE")))return false;
+   var d=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(State());
+   return (string)d["status"]=="running";
+  }catch{return false;}
+ }
  async void Poll(){
   if(polling)return;polling=true;
   try{
+   var expectedRun=ReadRun();
+   if(expectedRun==null&&BeforeFirstTrial()){
+    online=false;studio.PauseFeeds();status.Text=FirstTrialHint;
+    icon.Icon=Icon;icon.Text="MOON ŁOŚ • Przed pierwszym pomiarem";prior="";return;
+   }
    var raw=await Task.Run(()=>State());
+   if(expectedRun==null||expectedRun!=ReadRun())throw new IOException("Zmieniono próbę podczas odczytu.");
    var d=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(raw);
    var last=((System.Collections.ArrayList)d["latest"]);
-   online=(string)d["status"]=="running" && (DateTime.UtcNow-DateTime.Parse((string)d["updated"]).ToUniversalTime()).TotalSeconds<125;
-   if(!online||!Running())throw new Exception();
-   if(last.Count==0){status.Text="Trwa pierwszy odczyt";return;}
-   var ob=(Dictionary<string,object>)last[0];
-   var age=DateTime.UtcNow-DateTime.Parse((string)d["updated"]).ToUniversalTime();
+   bool paused=File.Exists(FileAt("STOP"))||(string)d["status"]=="stopped";
+   bool process=Running();
+   bool live=!paused&&!stopping&&(string)d["status"]=="running"&&process;
+   var now=DateTime.UtcNow;
+   var age=now-DateTime.Parse((string)d["updated"]).ToUniversalTime();
+   var ob=last.Count==0?null:(Dictionary<string,object>)last[0];
+   var sample=ob==null?-1:(now-DateTime.Parse((string)ob["utc"]).ToUniversalTime()).TotalSeconds;
+   online=Fresh(sample,age.TotalSeconds,live);AccessStatus();
+   object pendingValue;
+   var pending=d.TryGetValue("pending",out pendingValue)?pendingValue as System.Collections.ArrayList:null;
+   string pendingText=pending==null||pending.Count==0?"":(live&&Equals(pending[0],d["samples"])?"   ·   Ocena w toku #":"   ·   Bez odpowiedzi #")+pending[0]+(pending.Count>1?" (łącznie "+pending.Count+")":"");
+   string times="   ·   Pomiar "+(sample<0?"—":Math.Floor(sample)+" s")+"   ·   Raport "+Math.Floor(age.TotalSeconds)+" s   ·   Widok "+DateTime.Now.ToString("HH:mm:ss");
+   times=pendingText+times;
+   if(!online){
+    studio.PauseFeeds();
+    status.Text=(paused?(process?"Wstrzymywanie":"Wstrzymano"):live?"Oczekiwanie na świeży pomiar":process?"Proces działa · raport nieaktywny":"Monitor nieaktywny")+times;
+    icon.Text=paused?"MOON ŁOŚ • Wstrzymano":"MOON ŁOŚ • Brak świeżych danych";return;
+   }
+   studio.ResumeFeeds();
    var review=(bool)ob["review"];
    string flag=age.TotalSeconds>125?"Brak świeżych danych":review?"Do oceny":"Odczyt działa";
    if(d.ContainsKey("agents")){
@@ -114,32 +168,35 @@ partial class Tray : Form {
     else if(agents.ContainsKey("issues")){
       var issues=(System.Collections.ArrayList)agents["issues"];
       if(issues.Count>0 && age.TotalSeconds<=125){
-       var issue=(Dictionary<string,object>)issues[0];flag=issue["channel"]+" • "+(issue.ContainsKey("restored")?"Wznowiono odczyt":issue["cause"]);
+       var issue=(Dictionary<string,object>)issues[0];flag=issue["channel"]+" • "+(issue.ContainsKey("restored")?"Powrót "+issue["restored"]+"/3":issue["cause"]);
       }
     }
    }
-   status.Text=flag+"    |    Odczyty "+d["samples"]+"    |    Okna z luką "+d["gaps"]+"    |    Do "+DateTime.Parse((string)d["end"]).ToLocalTime().ToString("dd.MM HH:mm");
+   status.Text=flag+"   ·   #"+d["samples"]+"   ·   Luki "+d["gaps"]+times;
    icon.Text="ŁOŚ • Centrum • "+flag.Substring(0,Math.Min(43,flag.Length));
    icon.Icon=Icon;
    if(prior!=flag && flag!="Odczyt działa")Say(flag);
    prior=flag;
   }catch{
-   online=false;status.Text="Monitor zatrzymany lub niedostępny. Dzienniki Windows można przeglądać niezależnie.";
+   online=false;studio.PauseFeeds();status.Text="Monitor zatrzymany lub niedostępny. Dzienniki Windows można przeglądać niezależnie.";
    icon.Icon=Icon;icon.Text="MOON ŁOŚ • bez odczytu";prior="";
   }finally{polling=false;}
  }
- void StartMonitor(){
+ bool CanStart(){try{return !stopping&&!Running()&&(child==null||child.HasExited);}catch{return false;}}
+ bool CanPause(){try{return !stopping&&Running();}catch{return false;}}
+ void StartMonitor(bool resume=true){
   try{
-   studio.ResumeFeeds();if(!Verified(root)){MessageBox.Show("Nie uruchomiono silnika. Brak pliku lub zmiana SHA-256. Przywróć sprawdzoną wersję.");return;}
+   if(!Verified(root)){MessageBox.Show("Nie uruchomiono silnika. Brak pliku lub zmiana SHA-256. Przywróć sprawdzoną wersję.");return;}
    if(stopping || Running() || (child!=null&&!child.HasExited)){Say("Monitor jest już uruchomiony.");return;}
+   shadow=false;
    string exe=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),@"Programs\Python\Python312\pythonw.exe");
    if(!File.Exists(exe)){MessageBox.Show("Wymagany jest lokalny Python 3.12.");return;}
-   Journal.Log("Monitor","Żądanie startu");child=Process.Start(new ProcessStartInfo(exe,"-I -S -B monitor3.py --hours 72"){UseShellExecute=false,WorkingDirectory=Path.Combine(root,"engine15")});
+   Journal.Log("Monitor","Żądanie startu");child=Process.Start(new ProcessStartInfo(exe,"-I -S -B monitor3.py --hours 72"+(resume?" --resume":"")){UseShellExecute=false,WorkingDirectory=Path.Combine(root,"engine16")});
    status.Text="Uruchamianie obserwacji…";
   }catch(Exception e){MessageBox.Show(e.Message);}
  }
  bool stopping=false;
- static bool Running(){
+ internal static bool Running(){
   var path=FileAt(@"runs\monitor.lock");
   if(!File.Exists(path))return false;
   using(var f=new FileStream(path,FileMode.Open,FileAccess.ReadWrite,FileShare.ReadWrite)){
@@ -154,6 +211,8 @@ partial class Tray : Form {
    for(int j=0;j<180;j++){
     if(!Running()&&(child==null||child.HasExited)){
      Journal.Log("Monitor","Zatrzymany");if(exit){
+      // A new edit may have arrived while waiting for the monitor.
+      if(HasUnsavedCases()){Show();OpenPage(14);status.Text="Monitor zatrzymany • zapisz szkice przed wyjściem.";return;}
       quitting=true;Close();}else {Poll();UpdateData("view");}return;
     }
     if(Running()&&!File.Exists(FileAt("STOP")))File.WriteAllText(FileAt("STOP"),"stop");
@@ -205,32 +264,103 @@ partial class Tray : Form {
   var b=new Button{Text=name,AutoSize=true,FlatStyle=FlatStyle.Flat,ForeColor=fg,BackColor=Color.FromArgb(20,48,68),Height=36,Padding=new Padding(5,2,5,2)};
   b.FlatAppearance.BorderColor=Color.FromArgb(50,90,110);b.Click+=(s,e)=>action();p.Controls.Add(b);
  }
+ bool told;
+ void HiddenHint(){if(!told){Say("Okno ukryte. Dwuklik ikony przywróci widok. Stan pomiaru bez zmian.");told=true;}}
  public Tray(bool check){
-  testing=check;Build();BindKeys();
-  var menu=new ContextMenuStrip();menu.Items.Add("Diagnostyka",null,(s,e)=>GoTo(13));menu.Items.Add("Podręcznik",null,(s,e)=>GoTo(16));
-  menu.Items.Add("Historia alertów",null,(s,e)=>GoTo(14));menu.Items.Add("Symuluj alert AI",null,(s,e)=>GoTo(15));menu.Items.Add("Studio • kanały i modelowanie",null,(s,e)=>OpenStudio());
-  menu.Items.Add("Pulpit i wykresy",null,(s,e)=>{ToggleView();OpenPage(0);});
-  menu.Items.Add("Adaptacja źródeł",null,(s,e)=>{ToggleView();OpenPage(9);});
-  menu.Items.Add("Zakres działań",null,(s,e)=>{ToggleView();OpenPage(6);});
-  menu.Items.Add("Security (UAC) • włącz / wyłącz",null,(s,e)=>Permission());
-  menu.Items.Add("Zdarzenia Windows",null,(s,e)=>{ToggleView();OpenPage(1);});menu.Items.Add("Mitygacje AI",null,(s,e)=>Advice());
-  menu.Items.Add("Panel i agenci",null,(s,e)=>{ToggleView();OpenPage(3);});menu.Items.Add("Podgląd Windows",null,(s,e)=>Viewer(false));
-  menu.Items.Add("Zabezpieczenia Windows",null,(s,e)=>Open("windowsdefender:"));menu.Items.Add("Uruchom wszystko",null,(s,e)=>StartMonitor());menu.Items.Add("Zatrzymaj monitor",null,(s,e)=>StopMonitor());
-  menu.Items.Add("Zakończ wszystko",null,(s,e)=>Shutdown(true));menu.Items.Add("Zamknij tylko ikonę",null,(s,e)=>{if(!ConfirmCaseClose())return;quitting=true;Close();});
+  testing=check;Build();BindKeys();Theme("Systemowy");
+  var menu=new ContextMenuStrip();
+  menu.Items.Add("Otwórz MOON ŁOŚ",null,(s,e)=>ToggleView());
+  menu.Items.Add("Pulpit     Ctrl+1",null,(s,e)=>GoTo(0));
+  menu.Items.Add("Alerty     Ctrl+2",null,(s,e)=>GoTo(14));
+  menu.Items.Add("Zero-Day Hunter",null,(s,e)=>GoTo(HunterPage));
+  var views=new ToolStripMenuItem("Analiza");menu.Items.Add(views);
+  foreach(int i in new[]{10,1,2,8,9,3,5,6,7,4,11,12,ArenaPage}){
+   int page=i;views.DropDownItems.Add(labels9[page],null,(s,e)=>GoTo(page));
+  }
+  menu.Items.Add("Diagnostyka     F8",null,(s,e)=>GoTo(13));
+  menu.Items.Add("Podręcznik     F1",null,(s,e)=>{ToggleView();HelpHere();});
+  menu.Items.Add(new ToolStripSeparator());
+  var startItem=menu.Items.Add("Uruchom wszystko",null,(s,e)=>StartMonitor());
+  var pauseItem=menu.Items.Add("Wstrzymaj pomiar",null,(s,e)=>StopMonitor());
+  menu.Items.Add("Security (UAC) • włącz lub wyłącz",null,(s,e)=>Permission());
+  var windows=new ToolStripMenuItem("Windows");menu.Items.Add(windows);
+  windows.DropDownItems.Add("Podgląd Windows",null,(s,e)=>Viewer(false));
+  windows.DropDownItems.Add("Zabezpieczenia Windows",null,(s,e)=>Open("windowsdefender:"));
+  menu.Opening+=(s,e)=>{startItem.Enabled=CanStart();pauseItem.Enabled=CanPause();};
+  menu.Items.Add(new ToolStripSeparator());
+  menu.Items.Add("Zamknij tylko ikonę",null,(s,e)=>{if(!ConfirmCaseClose())return;quitting=true;Close();});
+  menu.Items.Add("Zakończ wszystko…",null,(s,e)=>Shutdown(true));
   icon.ContextMenuStrip=menu;icon.Icon=Icon;icon.Text="MOON ŁOŚ";icon.DoubleClick+=(s,e)=>ToggleView();icon.BalloonTipClicked+=(s,e)=>Advice();
-  FormClosing+=(s,e)=>{if(!quitting&&e.CloseReason==CloseReason.UserClosing){e.Cancel=true;Hide();}};
+  FormClosing+=(s,e)=>{if(!testing&&e.CloseReason!=CloseReason.UserClosing&&HasUnsavedCases()){e.Cancel=true;quitting=false;Show();OpenPage(14);return;}if(!quitting&&e.CloseReason==CloseReason.UserClosing){e.Cancel=true;Hide();HiddenHint();}};
   FormClosed+=(s,e)=>{timer.Stop();studio.Finish();Detach();if(watch!=null)watch.Dispose();icon.Visible=false;icon.Dispose();};
-  Resize+=(s,e)=>{if(WindowState==FormWindowState.Minimized)Hide();};
+  Resize+=(s,e)=>{if(WindowState==FormWindowState.Minimized){Hide();HiddenHint();}};
+  collapse.AccessibleName="Zwiń lub rozwiń nawigację";back.AccessibleName="Wstecz, Alt i lewa strzałka";
+  navigationTip.SetToolTip(collapse,"Zwiń lub rozwiń nawigację");navigationTip.SetToolTip(back,"Wstecz   Alt+Lewo");
+  Disposed+=(s,e)=>navigationTip.Dispose();
   if(check)return;Journal.Log("Centrum","Otwarcie");
   icon.Visible=true;icon.Text="MOON ŁOŚ • Centrum";timer.Interval=10000;timer.Tick+=(s,e)=>{AccessStatus();RefreshNotices();Poll();if(Visible)UpdateData("view");};timer.Start();
-  Shown+=(s,e)=>{care.Begin();studio.BeginLive();RestoreReader();RefreshNotices();Watch();if(!Running() && !File.Exists(Path.Combine(ReadRun()??root,"DONE")))StartMonitor();Poll();UpdateData("view");};
+  Shown+=(s,e)=>{care.Begin();studio.BeginLive();if(!File.Exists(FileAt("STOP")))RestoreReader();RefreshNotices();Watch();if(!Running()&&AllowAutomaticStart())StartMonitor(false);Poll();UpdateData("view");};
+ }
+ // Test a second Windows process without signalling any live profile or launching a sampler.
+ static int CheckShell(string marker){
+  if(!File.Exists(FileAt("STOP"))||Running()||AllowAutomaticStart()||!Verified(root))return 21;
+  Guid id;
+  bool second=marker!="1";
+  if(second&&!Guid.TryParseExact(marker,"N",out id))return 22;
+  string token=second?marker:Guid.NewGuid().ToString("N");
+  bool owner;using(var mutex=new Mutex(true,@"Local\MoonLosCheckMain"+token,out owner))
+  using(var signal=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\MoonLosCheckShow"+token)){
+   if(second)return !owner&&signal.Set()?0:23;
+   if(!owner)return 24;
+   var run=ReadRun();bool empty=!File.Exists(FileAt(@"runs\last.txt"));
+   if(empty!=(run==null))return 25;
+   using(var v=new Tray(true)){
+    try{
+     v.icon.Visible=true;v.Show();Application.DoEvents();
+     if(!v.CanStart()||v.CanPause()||v.Text!=ReleaseInfo.WindowTitle||v.Icon==null||
+        Application.OpenForms.Count!=1||!v.icon.Visible)return 26;
+     if(empty){
+      if(!BeforeFirstTrial())return 33;
+      v.Poll();v.UpdateData("view");v.RefreshNotices();v.studio.Reload();v.care.RefreshLog();
+      if(v.status.Text!=FirstTrialHint||v.notice.tag.Text!="PRZED PIERWSZYM POMIAREM"||
+         !v.count.Text.StartsWith("Brak pomiarów")||!v.care.FirstView||!v.studio.FirstView)return 27;
+      for(int j=0;j<v.pages.Count;j++){v.OpenPage(j);Application.DoEvents();}
+      v.OpenPage(0);
+      if(v.alertInfo.Text!="Brak pomiaru"||!v.hStatus.Text.Contains("Brak pomiaru")||
+         v.batch!=null||v.busy||v.checking||v.child!=null)return 34;
+     }else if(BeforeFirstTrial())return 35;
+     v.Close();Application.DoEvents();
+     if(v.IsDisposed||v.Visible||!v.icon.Visible)return 28;
+     v.icon.ContextMenuStrip.Items[0].PerformClick();Application.DoEvents();
+     if(!v.Visible||Application.OpenForms.Count!=1)return 29;
+     v.Hide();
+     var info=new ProcessStartInfo(Application.ExecutablePath,"--check"){UseShellExecute=false,WorkingDirectory=root};
+     info.EnvironmentVariables["MOON_CHECK_SHELL"]=token;
+     using(var child=Process.Start(info)){
+      if(!child.WaitForExit(15000)||child.ExitCode!=0||!signal.WaitOne(1500))return 30;
+     }
+     v.ToggleView();Application.DoEvents();
+     var t=Stopwatch.StartNew();
+     while((v.busy||v.polling)&&t.ElapsedMilliseconds<20000){Application.DoEvents();Thread.Sleep(10);}
+     if(v.busy||v.polling||!v.Visible||Application.OpenForms.Count!=1||v.child!=null||Running()||
+       run!=ReadRun()||!File.Exists(FileAt("STOP")))return 31;
+     var items=v.icon.ContextMenuStrip.Items;
+     items[items.Count-2].PerformClick();Application.DoEvents();
+     if(!v.IsDisposed||Application.OpenForms.Count!=0)return 32;
+     return 0;
+    }finally{v.icon.Dispose();}
+   }
+  }
  }
  [STAThread] static int Main(string[] args){
   Application.EnableVisualStyles();
+  Application.SetCompatibleTextRenderingDefault(false);
   Journal.Log("Aplikacja","Start");
   Application.ApplicationExit+=(s,e)=>Journal.Log("Aplikacja","Koniec");
   AppDomain.CurrentDomain.UnhandledException+=(s,e)=>Journal.Log("Aplikacja","Wyjątek",e.ExceptionObject.GetType().Name);
   if(args.Length==1&&args[0]=="--check"){
+   string shell=Environment.GetEnvironmentVariable("MOON_CHECK_SHELL");
+   if(!String.IsNullOrEmpty(shell))return CheckShell(shell);
    using(var v=new Tray(true)){
     if(v.plots.Count!=6||v.pages.Count!=v.labels9.Length)return 7;
     if(v.Text!=ReleaseInfo.WindowTitle||FileVersionInfo.GetVersionInfo(Application.ExecutablePath).FileMajorPart!=ReleaseInfo.Major){File.WriteAllText(FileAt("check9.txt"),"Release title mismatch: "+v.Text);return 13;}
@@ -245,7 +375,7 @@ partial class Tray : Form {
       rebound.Set();if(!reader.WaitOne(0))throw new Exception("Wycofanie zgody");
      }
     }
-    if(Running()&&MonitorId().Split(' ').Length!=2)throw new Exception("Identyfikacja monitora");var testBatch=ReadBatch(120);PaintNotice(v.notice,testBatch);if(testBatch.last==0||v.notice.Width<600)throw new Exception("Test alertu");File.WriteAllText(FileAt("check9.txt"),"version "+typeof(ReleaseInfo).Assembly.GetName().Version.ToString(2)+" / 1 form / "+v.pages.Count+" sections / 6 diagnostic tabs / cases, inspector, Hunter, coverage, WWW and Arena OK");}catch(Exception ex){File.WriteAllText(FileAt("check9.txt"),ex.ToString());return 12;}v.icon.Dispose();
+    if(Running()&&MonitorId().Split(' ').Length!=2)throw new Exception("Identyfikacja monitora");var testBatch=ReadBatch(120);PaintNotice(v.notice,testBatch);if(testBatch.last==0||v.notice.Width<600)throw new Exception("Test alertu");File.WriteAllText(FileAt("check9.txt"),"version "+typeof(ReleaseInfo).Assembly.GetName().Version.ToString(3)+" DEV / 1 form / "+v.pages.Count+" sections / 6 diagnostic tabs / cases, inspector, Hunter, coverage OK / "+(Environment.GetEnvironmentVariable("MOON_CHECK_LOCAL_SERVICES")=="1"?"separate checks enabled":"network checks excluded"));}catch(Exception ex){File.WriteAllText(FileAt("check9.txt"),ex.ToString());return 12;}v.icon.Dispose();
     if(!Verified(root))return 3;
     using(var sub=Subscribe()){sub.Enabled=true;if(!sub.Enabled)return 4;sub.Enabled=false;}
     var sample=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>("{\"latest\":[{\"review\":false}]}");

@@ -11,7 +11,7 @@ using System.Linq;
 using D=System.Collections.Generic.Dictionary<string,object>;
 using A=System.Collections.ArrayList;
 
-class Trend:Panel {
+partial class Trend:Panel {
  public A data=new A();
  public int metric;
  public Color ink;
@@ -21,38 +21,72 @@ class Trend:Panel {
  int last=-1;
  public Trend(string title,int k,Color color){
   DoubleBuffered=true;Dock=DockStyle.Fill;Margin=new Padding(6);BackColor=Color.FromArgb(22,39,57);
+  SetStyle(ControlStyles.Selectable,true);TabStop=true;AccessibleRole=AccessibleRole.Chart;AccessibleName=title;AccessibleDescription="Strzałki wybierają okno. Enter otwiera szczegóły.";
   caption=title;metric=k;ink=color;Cursor=Cursors.Hand;
  }
  protected override void Dispose(bool disposing){if(disposing)tip.Dispose();base.Dispose(disposing);}
  int Pick(int x){return Math.Max(0,Math.Min(data.Count-1,(int)Math.Round((x-18.0)*Math.Max(0,data.Count-1)/Math.Max(1,Width-36))));}
  protected override void OnMouseMove(MouseEventArgs e){
   if(data.Count==0)return;
-  int i=Pick(e.X);if(i==last)return;last=i;
-  A r=(A)data[i];tip.SetToolTip(this,"Okno "+r[0]+"   •   "+Clock(r)+"   •   "+r[metric]+"   •   Kliknij, aby zbadać");
+  int i=Pick(e.X);if(i==last)return;last=i;Invalidate();
+  A r=(A)data[i];tip.SetToolTip(this,"Okno "+r[0]+"   •   "+Clock(r)+"   •   "+(r[metric]??"brak pomiaru")+"   •   Kliknij, aby zbadać");
  }
- protected override void OnMouseClick(MouseEventArgs e){if(data.Count>0)jump((int)((A)data[Pick(e.X)])[0]);}
+ protected override bool IsInputKey(Keys k){return k==Keys.Left||k==Keys.Right||k==Keys.Home||k==Keys.End||k==Keys.Enter||base.IsInputKey(k);}
+ protected override void OnKeyDown(KeyEventArgs e){
+  if(data.Count==0)return;
+  if(last<0||last>=data.Count)last=data.Count-1;
+  switch(e.KeyCode){
+   case Keys.Left:last=Math.Max(0,last-1);break;
+   case Keys.Right:last=Math.Min(data.Count-1,last+1);break;
+   case Keys.Home:last=0;break;
+   case Keys.End:last=data.Count-1;break;
+   case Keys.Enter:jump((int)((A)data[last])[0]);break;
+   default:base.OnKeyDown(e);return;
+  }
+  e.SuppressKeyPress=true;Invalidate();
+ }
+ void Interval(int x,out int start,out int end){
+  int point=Pick(x);
+  start=Math.Min(point,Math.Max(0,(int)Math.Floor((x-18.5)*(data.Count-1)/Math.Max(1,Width-36))));
+  end=Math.Max(point,Math.Min(data.Count-1,(int)Math.Ceiling((x-17.5)*(data.Count-1)/Math.Max(1,Width-36))));
+ }
+ protected override void OnMouseClick(MouseEventArgs e){
+  if(data.Count==0)return;
+  Focus();int pos=Pick(e.X);last=pos;
+  if(data.Count<=Width-36){jump((int)((A)data[pos])[0]);return;}
+  int start,end;Interval(e.X,out start,out end);
+  var menu=new ContextMenuStrip();
+  for(int j=start;j<=end;j++){var r=(A)data[j];int id=(int)r[0];menu.Items.Add("#"+id+"  ·  "+Clock(r)+"   "+r[metric],null,(sender,args)=>jump(id));}
+  menu.Closed+=(sender,args)=>BeginInvoke((Action)(()=>menu.Dispose()));menu.Show(this,e.Location);
+ }
  string Clock(A r){return DateTime.Parse((string)r[1]).ToLocalTime().ToString("dd.MM HH:mm");}
  protected override void OnPaint(PaintEventArgs e){
   base.OnPaint(e);var g=e.Graphics;g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
   int n=data.Count,w=Width-36,h=Height-88;if(w<40||h<8)return;
-  TextRenderer.DrawText(g,caption,Font,new Point(14,11),Color.WhiteSmoke);
+  TextRenderer.DrawText(g,caption,Font,new Point(14,11),Skin.Ink);
   if(n==0)return;
   int max=metric==3?4:metric==4?2:Math.Max(1,data.Cast<A>().Max(r=>Convert.ToInt32(r[metric])));
-  using(var pen=new Pen(ink,2))using(var grey=new Pen(Color.FromArgb(46,65,84)))using(var dot=new SolidBrush(ink))using(var gap=new SolidBrush(Color.FromArgb(215,255,170,84))){
+  using(var pen=new Pen(ink,2))using(var grey=new Pen(Skin.Line))using(var dot=new SolidBrush(ink))using(var gap=new SolidBrush(Color.FromArgb(215,255,170,84))){
    for(int a=0;a<=2;a++)g.DrawLine(grey,18,53+h*a/2,18+w,53+h*a/2);
    PointF prev=PointF.Empty;DateTime t=DateTime.MinValue;
    for(int j=0;j<n;j++){
     var row=(A)data[j];DateTime cur=DateTime.Parse((string)row[1]);
+    if(row[metric]==null){t=DateTime.MinValue;g.DrawLine(Pens.Orange,18+w*j/Math.Max(1,n-1),53+h,18+w*j/Math.Max(1,n-1),57+h);continue;}
     float x=18+w*j/(float)Math.Max(1,n-1),y=53+h-h*Convert.ToSingle(row[metric])/max;
     if((int)row[3]<4)g.FillRectangle(gap,x-1,57+h,Math.Max(2,w/n),3);
-    if(j>0 && (cur-t).TotalSeconds<=90)g.DrawLine(pen,prev,new PointF(x,y));
+    if(j>0 && (cur-t).TotalSeconds>0&&(cur-t).TotalSeconds<=90&&(int)row[0]==(int)((A)data[j-1])[0]+1)g.DrawLine(pen,prev,new PointF(x,y));
     else if(j>0)g.DrawLine(Pens.Orange,x,50,x,53+h);
     if(n<100||j==n-1)g.FillEllipse(dot,x-2,y-2,4,4);
     prev=new PointF(x,y);t=cur;
    }
-   TextRenderer.DrawText(g,"Ostatnio   "+((A)data[n-1])[metric]+"    /    Skala  0–"+max,Font,new Point(14,30),ink);
-   TextRenderer.DrawText(g,Clock((A)data[0]),Font,new Point(14,Height-24),Color.LightSteelBlue);
-   TextRenderer.DrawText(g,Clock((A)data[n-1]),Font,new Point(Width-110,Height-24),Color.LightSteelBlue);
+   if(Focused&&last>=0&&last<n){
+    int x=18+w*last/Math.Max(1,n-1);
+    using(var p=new Pen(Skin.Ink))g.DrawLine(p,x,53,x,53+h);
+    ControlPaint.DrawFocusRectangle(g,Rectangle.Inflate(ClientRectangle,-2,-2));
+   }
+   TextRenderer.DrawText(g,(Focused&&last>=0&&last<n?"#"+((A)data[last])[0]+"   "+(((A)data[last])[metric]??"brak pomiaru"):"Ostatnio   "+(((A)data[n-1])[metric]??"brak pomiaru"))+"    /    Skala  0–"+max,Font,new Point(14,30),ink);
+   TextRenderer.DrawText(g,Clock((A)data[0]),Font,new Point(14,Height-24),Skin.Muted);
+   TextRenderer.DrawText(g,Clock((A)data[n-1]),Font,new Point(Width-110,Height-24),Skin.Muted);
   }
  }
 }
@@ -66,7 +100,7 @@ partial class Tray {
  Label count=new Label(),policy=new Label(),msg=new Label();
  TextBox inspect=Box(),advice=Box();
  CheckBox[] bits=new CheckBox[5];int version=0;bool busy=false;int current=0;
- ComboBox period=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Width=128};
+ ComboBox period=new Picker{DropDownStyle=ComboBoxStyle.DropDownList,Width=128};
  TextBox search=new TextBox{Width=190};
  static TextBox Box(){return new TextBox{ReadOnly=true,Multiline=true,ScrollBars=ScrollBars.Vertical,ForeColor=fg,BackColor=card,BorderStyle=BorderStyle.None,Dock=DockStyle.Fill,Font=new Font("Segoe UI",10)};}
  Label Line(string t,int height,Color c,float size=10){
@@ -74,13 +108,10 @@ partial class Tray {
  }
  FlowLayoutPanel Tools(int h){return new FlowLayoutPanel{Height=h,Dock=DockStyle.Top,AutoScroll=true};}
  ListView Grid(string key,string cols){
-  ListView v=key=="windows"?eventsList:new ListView();
+  ListView v=key=="windows"?eventsList:new DetailTable();
   v.View=View.Details;v.BackColor=card;v.ForeColor=fg;v.FullRowSelect=true;v.Dock=DockStyle.Fill;v.HideSelection=false;v.MultiSelect=false;v.BorderStyle=BorderStyle.None;v.HeaderStyle=ColumnHeaderStyle.Nonclickable;
   foreach(string item in cols.Split('|')){var pair=item.Split('/');v.Columns.Add(pair[0],int.Parse(pair[1]));}
-  tables[key]=v;v.OwnerDraw=true;
-  v.DrawColumnHeader+=(s,e)=>{using(var b=new SolidBrush(Color.FromArgb(33,59,80)))e.Graphics.FillRectangle(b,e.Bounds);TextRenderer.DrawText(e.Graphics,e.Header.Text,Font,e.Bounds,aqua,TextFormatFlags.VerticalCenter|TextFormatFlags.Left);};
-  v.DrawItem+=(s,e)=>e.DrawDefault=true;
-  v.DrawSubItem+=(s,e)=>e.DrawDefault=true;
+  tables[key]=v;
   return v;
  }
  void Rows(string name){
@@ -90,7 +121,7 @@ partial class Tray {
   foreach(A a in (A)snap[name]){
    string[] r=a.Cast<object>().Select(x=>Convert.ToString(x)).ToArray();
    if(name=="trace"&&string.Join(" ",r).IndexOf(search.Text,StringComparison.OrdinalIgnoreCase)<0)continue;
-   var item=new ListViewItem(r);
+   var item=new ListViewItem(r){Tag=a};
    if(r.Any(x=>x=="HOLD"||x=="denied"||x=="do oceny"||x=="luka"))item.ForeColor=gold;
    g.Items.Add(item);if(old!=null&&old.Text==item.Text&&(name!="patterns"||old.SubItems[1].Text==r[1]))item.Selected=true;
   }
@@ -98,19 +129,20 @@ partial class Tray {
  }
  void OpenPage(int i){
   if(i<0||i>=pages.Count)return;
-  drawer.Visible=false;current=i;Journal.Log("Widok",nav[i].Text.Trim());for(int j=0;j<pages.Count;j++){pages[j].Visible=j==i;nav[j].BackColor=j==i?Color.FromArgb(25,70,83):card;nav[j].ForeColor=j==i?aqua:fg;}
+  if(current!=i)Keep();drawer.Visible=false;current=i;Journal.Log("Widok",nav[i].Text.Trim());for(int j=0;j<pages.Count;j++){pages[j].Visible=j==i;nav[j].BackColor=j==i?Color.FromArgb(25,70,83):card;nav[j].ForeColor=j==i?aqua:fg;}
   if(i>=8 && i<=12 && studio!=null){
    if(studio.Parent!=pages[i])pages[i].Controls.Add(studio);
    studio.Show();studio.Navigate(i-8);
   }
-  section.Text=nav[i].Text.Trim();
+  section.Text=labels9[i];Text=ReleaseInfo.Title(labels9[i]);LayoutRail();
   if(i==13||i==16){if(care.Parent!=pages[i])pages[i].Controls.Add(care);if(!testing)care.Go(i==16?4:0);}
-  if(i==14)DisplayAlerts();if(i==HunterPage){if(rangeOnLeave>=0){period.SelectedIndex=rangeOnLeave;rangeOnLeave=-1;}RenderHunter();}((FlowLayoutPanel)nav[i].Parent).ScrollControlIntoView(nav[i]);
-  if(i==ArenaPage)ArenaRefresh();pages[i].BringToFront();if(i==1)RefreshEvents();if(i==5)ReadAdvice();
+  if(i==14)DisplayAlerts();if(i==HunterPage){if(rangeOnLeave>=0){period.SelectedIndex=rangeOnLeave;rangeOnLeave=-1;}RenderHunter();}if(nav[i].Top<0||nav[i].Bottom>routes.Height)routes.ScrollControlIntoView(nav[i]);if(i==0)routes.AutoScrollPosition=Point.Empty;
+  if(i==ArenaPage&&!testing)ArenaRefresh();pages[i].BringToFront();if(i==1&&!testing)RefreshEvents();if(i==5)ReadAdvice();
  }
  void FocusRow(int id){
-  search.Clear();OpenPage(2);var grid=tables["trace"];
-  foreach(ListViewItem it in grid.Items)if(it.Text==id.ToString()){it.Selected=true;it.EnsureVisible();grid.Focus();break;}
+  OpenPage(2);search.Clear();var grid=tables["trace"];
+  foreach(ListViewItem it in grid.Items)if(it.Text==id.ToString()){it.Selected=true;it.EnsureVisible();grid.Focus();return;}
+  grid.SelectedItems.Clear();inspect.Text="Okno #"+id+" poza zakresem. Poszerz zakres historii.";
  }
  void ReadAdvice(){
   try{
@@ -120,61 +152,84 @@ partial class Tray {
     b.AppendLine().AppendLine(issue["channel"]+"   /   "+issue["cause"]);
     if(issue.ContainsKey("restored"))b.AppendLine("Wznowione odczyty   "+issue["restored"]+" / 3");
     b.AppendLine("Zalecenie   "+issue["baseline"]);
-    foreach(var item in (D)issue["answers"]){var a=(D)item.Value;b.AppendLine(item.Key+"   •   "+a["status"]+"   "+(a.ContainsKey("action")?a["action"]:""));}
+    b.AppendLine("Wykonanie i skutek wymagają dowodu operatora.");
+    if(issue.ContainsKey("origin"))b.AppendLine("Zestaw "+issue["origin"]+"   ·   prezentacje "+issue["presentations"]);
+    foreach(var item in (D)issue["answers"]){var a=(D)item.Value;b.AppendLine(item.Key+"   •   "+a["status"]+"   "+(a.ContainsKey("code")?a["code"]:"kod nieustalony")+"   "+(a.ContainsKey("action")?a["action"]:""));}
     b.AppendLine("Weryfikacja   "+issue["verification"]);
    }
    if(((A)ag["issues"]).Count==0)b.AppendLine("Brak bieżących wskazań.");
    if(advice.Text!=b.ToString())advice.Text=b.ToString();
   }catch{advice.Text="Brak aktualnego raportu mitygacji.";}
  }
- D Query(string cmd,int rev,int mask,int limit){
+ D Query(string cmd,int rev,int mask,int limit,string expected=null){
+  if(expected==null)expected=Path.GetFileName(ReadRun());
+  if(string.IsNullOrEmpty(expected))throw new IOException("Brak pomiaru aktywnej próby.");
   if(!Verified(root))throw new Exception("Pliki aplikacji nie przeszły kontroli SHA-256.");
   string exe=Journal.Python();
-  using(var p=Process.Start(new ProcessStartInfo(exe,"-I -S -B scope3.py "+cmd+" "+rev+" "+mask+" "+limit){UseShellExecute=false,WorkingDirectory=Path.Combine(root,"engine15"),CreateNoWindow=true,RedirectStandardOutput=true})){
+  using(var p=Process.Start(new ProcessStartInfo(exe,"-I -S -B scope3.py "+cmd+" "+rev+" "+mask+" "+limit+" "+expected){UseShellExecute=false,WorkingDirectory=Path.Combine(root,"engine16"),CreateNoWindow=true,RedirectStandardOutput=true})){
    var read=p.StandardOutput.ReadToEndAsync();
    if(!p.WaitForExit(20000)||p.ExitCode!=0)throw new Exception("Nie potwierdzono operacji. Odśwież stan i sprawdź wersję zasad.");
-   return new JavaScriptSerializer{MaxJsonLength=48000000}.Deserialize<D>(read.Result);
+   var value=new JavaScriptSerializer{MaxJsonLength=48000000}.Deserialize<D>(read.Result);
+   if((string)value["run"]!=expected)throw new IOException("Inna próba.");
+   return value;
   }
  }
  int Mask(){int n=0;for(int i=0;i<5;i++)if(bits[i].Checked)n|=1<<i;return n;}
  void Draft(int mask){for(int i=0;i<5;i++)bits[i].Checked=(mask&(1<<i))!=0;}
+ int viewRequest;bool pendingView,policyDraft;string currentRun="",draftRun="";int draftRev;
  async void UpdateData(string cmd){
-  if(busy){if(cmd!="view")MessageBox.Show("Trwa odczyt. Spróbuj ponownie.");return;}
+  int ticket=cmd=="view"?++viewRequest:viewRequest;
+  if(busy){if(cmd=="view")pendingView=true;else MessageBox.Show("Trwa odczyt. Spróbuj ponownie.");return;}
+  if(cmd=="view"&&BeforeFirstTrial()&&snap.Count==0){
+   count.Text="Brak pomiarów w tej instalacji";msg.Text=FirstTrialHint;return;
+  }
   if(cmd=="undo"&&version<2){msg.Text="Brak poprzedniej wersji.";return;}
   if(cmd=="apply"||cmd=="undo"){
+   if(currentRun!=Path.GetFileName(ReadRun())){msg.Text="Inna próba. Sprawdź aktywny zakres i odśwież.";return;}
    if(version<1)return;
+   if(policyDraft&&(draftRun!=currentRun||draftRev!=version)){msg.Text="Szkic ma inną podstawę. Sprawdź symulację albo wczytaj bieżące zasady.";return;}
    if(MessageBox.Show((cmd=="undo"?"Przywrócić poprzedni zakres?":"Wdrożyć zaznaczone uprawnienia?")+" Zmiana dotyczy tylko nowych wpisów agentów w tej próbie.","MOON ŁOŚ",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
   }
   busy=true;var duration=Stopwatch.StartNew();
   try{
+   string expectedRun=cmd=="view"?Path.GetFileName(ReadRun()):currentRun;
+   if(string.IsNullOrEmpty(expectedRun)||expectedRun!=Path.GetFileName(ReadRun()))throw new IOException("Odśwież próbę przed zmianą.");
    int mask=Mask(),rev=version,limit=new int[]{15,60,120,360,1440,4320}[period.SelectedIndex];
-   D result=await Task.Run(()=>Query(cmd,rev,mask,limit));
-   if(IsDisposed)return;
+   D result=await Task.Run(()=>Query(cmd,rev,mask,limit,expectedRun));
+   if(IsDisposed||(cmd=="view"&&ticket!=viewRequest))return;
+   if(expectedRun!=Path.GetFileName(ReadRun()))throw new IOException("Próba zmieniła się. Sprawdź potwierdzenie w jej historii.");
+   bool changed=currentRun!=expectedRun;currentRun=expectedRun;
    Journal.Log("Centrum",cmd,"OK",duration.ElapsedMilliseconds);snap=result;AccessStatus();
-   if(version!=(int)snap["rev"]){version=(int)snap["rev"];Draft((int)snap["mask"]);msg.Text="Odczytano aktywną wersję "+version+".";}
-   if(cmd=="preview"){var r=(D)snap["sim"];msg.Text="Symulacja do 120 ostatnich okien   •   "+string.Join("    ",r.Select(x=>x.Key+"  "+x.Value))+"   •   bez zapisu";}
+   if(changed||version!=(int)snap["rev"]){
+    bool conflict=policyDraft&&cmd!="apply"&&cmd!="undo";
+    version=(int)snap["rev"];
+    if(!conflict){Draft((int)snap["mask"]);policyDraft=false;msg.Text="Odczytano aktywną wersję "+version+".";}
+    else msg.Text="Inna rewizja zasad. Twój szkic zachowano. Porównaj i ponów symulację.";
+   }
+   if(cmd=="preview"){if(version==rev&&mask==Mask()){draftRun=currentRun;draftRev=version;}var r=(D)snap["sim"];msg.Text="Symulacja do 120 ostatnich okien   •   "+string.Join("    ",r.Select(x=>x.Key+"  "+x.Value))+"   •   bez zapisu";}
    policy.Text="Wersja "+version+"    /    Aktywny zakres "+snap["mask"]+"    /    Dozwolone wyłącznie wpisy w rejestrze tej próby";
    foreach(var chart in plots){chart.data=(A)snap["series"];chart.Invalidate();}
-   var a=(A)snap["series"];count.Text=a.Count+" okien     •     "+a.Cast<A>().Sum(x=>(long)Convert.ToInt32(x[2]))+" zdarzeń     •     "+a.Cast<A>().Count(x=>(int)x[3]<4)+" z luką     •     "+a.Cast<A>().Count(x=>(int)x[4]==2)+" z dwiema trafnymi ocenami";
+   var a=(A)snap["series"];count.Text=a.Count+" okien     •     "+a.Cast<A>().Sum(x=>(long)Convert.ToInt32(x[2]))+" zdarzeń     •     "+a.Cast<A>().Count(x=>(int)x[3]<4)+" z luką     •     "+a.Cast<A>().Count(x=>(int)x[4]==2)+" z dwiema ocenami zgodnymi z regułą";
    foreach(var k in tables.Keys)if(k!="windows"&&k!="alarms")Rows(k);
    ReadAdvice();
   }catch(Exception e){Journal.Log("Centrum",cmd,e.GetType().Name,duration.ElapsedMilliseconds);count.Text=msg.Text=e.Message;}
-  finally{busy=false;}
+  finally{busy=false;if(pendingView&&!IsDisposed){pendingView=false;UpdateData("view");}}
  }
  void Build(){
-  Text=ReleaseInfo.WindowTitle;Icon=new Icon(FileAt("Los.ico"),32,32);Font=new Font("Segoe UI",10);Size=new Size(1420,910);MinimumSize=new Size(1150,760);StartPosition=FormStartPosition.CenterScreen;BackColor=bg;ForeColor=fg;
+  Text=ReleaseInfo.WindowTitle;Icon=new Icon(FileAt("Los.ico"),32,32);Font=new Font(Skin.Family,10.5f);AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;Size=new Size(1440,940);MinimumSize=new Size(580,510);StartPosition=FormStartPosition.CenterScreen;BackColor=bg;ForeColor=fg;
+  surface=new Panel{Dock=DockStyle.Fill};Controls.Add(surface);
   var side=BuildNavigation();
-  var body=new Panel{Dock=DockStyle.Fill,Padding=new Padding(18,8,18,8)};Controls.Add(body);Controls.Add(side);var workspace=new Panel{Dock=DockStyle.Fill};body.Controls.Add(workspace);workspace.Controls.Add(main);workspace.Controls.Add(drawer);
-  var bar=Tools(48);period.Items.AddRange(new string[]{"15 okien","60 okien","120 okien","360 okien","1440 okien","4320 okien"});period.SelectedIndex=2;period.SelectedIndexChanged+=(s,e)=>UpdateData("view");bar.Controls.Add(period);
-  ButtonFor(bar,"Odśwież",()=>{Poll();RefreshNotices();UpdateData("view");studio.Reload();});ButtonFor(bar,"Uruchom wszystko",StartMonitor);ButtonFor(bar,"Wstrzymaj",StopMonitor);ButtonFor(bar,"Do zasobnika",Hide);ButtonFor(bar,"Zakończ wszystko",()=>Shutdown(true));
+  var body=new Panel{Dock=DockStyle.Fill,Padding=new Padding(18,8,18,8)};surface.Controls.Add(body);surface.Controls.Add(side);var workspace=new Panel{Dock=DockStyle.Fill};body.Controls.Add(workspace);workspace.Controls.Add(main);workspace.Controls.Add(drawer);
+  var bar=Tools(48);period.Items.AddRange(new string[]{"15 okien","60 okien","120 okien","360 okien","1440 okien","4320 okien"});period.SelectedIndex=2;period.SelectedIndexChanged+=(s,e)=>{if(!testing){UpdateData("view");RefreshNotices();}};bar.Controls.Add(period);
+  CommandBar(bar);
   access=Line("Security   /   Włącz odczyt na czas sesji przyciskiem Security (UAC).",29,gold);
-  var sec=Tools(46);ButtonFor(sec,"Mapa modelu",OpenStudio);ButtonFor(sec,"Security (UAC)  •  włącz / wyłącz",Permission);access.Dock=DockStyle.None;access.Width=495;sec.Controls.Add(access);body.Controls.Add(sec);
-  body.Controls.Add(bar);status=Line("Odczyt stanu…",31,aqua,11);body.Controls.Add(status);section=Line("Pulpit",46,fg,19);body.Controls.Add(section);
+  access.Dock=DockStyle.None;access.Width=412;bar.Controls.Add(access);period.Margin=new Padding(8,7,10,4);
+  body.Controls.Add(bar);status=Line("Odczyt stanu…",31,aqua,11);body.Controls.Add(status);section=Line("Pulpit",46,fg,20);section.Font=new Font(Skin.Family,20,FontStyle.Bold);body.Controls.Add(section);
   live=Line("",26,aqua);live.Dock=DockStyle.Bottom;body.Controls.Add(live);
   var charts=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=3,RowCount=2};
   for(int j=0;j<3;j++)charts.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,33.33f));
   for(int j=0;j<2;j++)charts.RowStyles.Add(new RowStyle(SizeType.Percent,50));
-  foreach(var chart in new[]{new Trend("Zdarzenia w odczytanych kanałach",2,aqua),new Trend("Pełne kanały  /  4",3,gold),new Trend("Trafne oceny  /  2",4,Color.LightSkyBlue),new Trend("Wolniejszy model  /  ms",5,Color.Plum),new Trend("Błędy i krytyczne",6,Color.LightSalmon),new Trend("Defender  /  ID 1116",7,Color.LightPink)}){chart.jump=FocusRow;charts.Controls.Add(chart,plots.Count%3,plots.Count/3);plots.Add(chart);}
+  foreach(var chart in new[]{new Trend("Zdarzenia w odczytanych kanałach",2,aqua),new Trend("Pełne kanały  /  4",3,gold),new Trend("Zgodność z regułą  /  2",4,Color.LightSkyBlue),new Trend("Wolniejszy model  /  ms",5,Color.Plum),new Trend("Błędy i krytyczne",6,Color.LightSalmon),new Trend("Defender  /  ID 1116",7,Color.LightPink)}){chart.jump=FocusRow;charts.Controls.Add(chart,plots.Count%3,plots.Count/3);plots.Add(chart);}
   pages[0].Controls.Add(charts);InstallNotice();count=Line("Odczyt historii…",37,fg,12);pages[0].Controls.Add(count);
   var hint=Line("Pomarańczowy pasek oznacza lukę, pionowa linia przerwę ponad 90 s. Kliknij wykres, aby zbadać okno.",32,gold);hint.Dock=DockStyle.Bottom;pages[0].Controls.Add(hint);
   var ev=Tools(60);channels.DropDownStyle=ComboBoxStyle.DropDownList;channels.Items.AddRange(labels);channels.SelectedIndex=0;channels.SelectedIndexChanged+=(s,e)=>RefreshEvents();ev.Controls.Add(channels);
@@ -188,7 +243,7 @@ partial class Tray {
   search.TextChanged+=(s,e)=>Rows("trace");trace.SelectedIndexChanged+=(s,e)=>{if(trace.SelectedItems.Count>0)inspect.Text=(string)((D)snap["details"])[trace.SelectedItems[0].Text];else inspect.Clear();};
   var ag=Grid("acts","Okno/60|Autor/88|Kontrola/90|Wniosek/92|Decyzja/85|Wersja/66|Zapis/88|Przyczyna/370");pages[3].Controls.Add(ag);
   ag.DoubleClick+=(s,e)=>{if(ag.SelectedItems.Count>0)FocusRow(int.Parse(ag.SelectedItems[0].Text));};
-  var models=Grid("models","Model/115|Okna/76|Odpowiedzi/110|Trafne/90|Trafne próby/120|Zgodne ID/108|Śr. ms na okno/145");models.Height=102;models.Dock=DockStyle.Top;pages[3].Controls.Add(models);
+  var models=Grid("models","Model/115|Okna/76|Odpowiedzi/110|Reguła/90|Kontrola/120|Zgodne ID/108|Średnia ms/110|Pomiarów/95");models.Height=102;models.Dock=DockStyle.Top;pages[3].Controls.Add(models);
   pages[3].Controls.Add(Line("ALLOW zezwala tylko na wpis w rejestrze aplikacji. Dwuklik otwiera źródło oceny.",46,gold));
   pages[4].Controls.Add(Grid("patterns","Kanał/145|ID i poziom/145|Zdarzenia/140|Liczba okien/150|Ostatnie okno/155"));
   pages[4].Controls.Add(Line("Najczęstsze zdarzenia   /   do 200 grup według kanału, ID i poziomu",40,aqua));
@@ -198,11 +253,11 @@ partial class Tray {
   var stack=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoScroll=true,WrapContents=false,FlowDirection=FlowDirection.TopDown};pages[6].Controls.Add(stack);
   policy=Line("",42,aqua);msg=Line("",46,gold);policy.Dock=msg.Dock=DockStyle.None;policy.Width=msg.Width=740;stack.Controls.Add(policy);
   int k=0;foreach(string text in new[]{"Bielik   /   zgłoszenie do oceny","Bielik   /   podsumowanie","GPT-OSS   /   zgłoszenie do oceny","GPT-OSS   /   podsumowanie","Zezwalaj na zgłoszenie luki przy zgodności obu modeli"}){
-   var bit=new CheckBox{Text=text,Width=630,Height=34};bit.CheckedChanged+=(s,e)=>msg.Text="Projekt zmieniony. Przeprowadź symulację.";bits[k++]=bit;stack.Controls.Add(bit);
+   var bit=new CheckBox{Text=text,Width=630,Height=34};bit.CheckedChanged+=(s,e)=>{if(!policyDraft){draftRun=currentRun;draftRev=version;}policyDraft=true;msg.Text="Projekt zmieniony. Przeprowadź symulację.";};bits[k++]=bit;stack.Controls.Add(bit);
   }
-  var actions=Tools(96);actions.Dock=DockStyle.None;actions.Width=720;ButtonFor(actions,"Wstrzymaj wpisy w projekcie",()=>Draft(0));ButtonFor(actions,"Symuluj",()=>UpdateData("preview"));ButtonFor(actions,"Wdróż",()=>UpdateData("apply"));ButtonFor(actions,"Cofnij wdrożenie",()=>UpdateData("undo"));stack.Controls.Add(actions);stack.Controls.Add(msg);
+  var actions=Tools(96);actions.Dock=DockStyle.None;actions.Width=720;ButtonFor(actions,"Wstrzymaj wpisy w projekcie",()=>Draft(0));ButtonFor(actions,"Wczytaj bieżące",()=>{if(snap==null)return;if(policyDraft&&MessageBox.Show("Odrzucić szkic zasad i wczytać aktywną wersję?",Text,MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;Draft((int)snap["mask"]);policyDraft=false;msg.Text="Wczytano zasady "+version+".";});ButtonFor(actions,"Symuluj",()=>UpdateData("preview"));ButtonFor(actions,"Wdróż",()=>UpdateData("apply"));ButtonFor(actions,"Cofnij wdrożenie",()=>UpdateData("undo"));stack.Controls.Add(actions);stack.Controls.Add(msg);
   pages[7].Controls.Add(Grid("logs","Wersja/96|UTC/190|Operator/160|Operacja/156|Zakres/100"));pages[7].Controls.Add(Line("Suma uprawnień   •   Bielik 1 i 2   •   GPT-OSS 4 i 8   •   zgłaszanie luk 16   /   ostatnie 30 wersji",48,aqua));
-  care=new Care();pages[13].Controls.Add(care);BuildAlerts();BuildHunter();BuildDemo();BuildArena();
+  care=new Care();pages[13].Controls.Add(care);BuildAlerts();BuildHunter();BuildArena();
   studio=new Studio();
   studio.Dock=DockStyle.Fill;
   studio.OnPage=idx=>OpenPage(8+idx);

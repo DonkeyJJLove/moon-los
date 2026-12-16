@@ -80,7 +80,7 @@ Nie wysyłaj zapytań do modeli z widoku. Dla przyszłego porównania obu hipote
 
 - Monitor, scope i diagnostyka wymagają ścisłego typu ocen. Gate już sprawdza liczby całkowite i regułę, więc zachowano jego działanie. Observe oznacza brak rewizji jako brak potwierdzenia. Diagnostyka rozdziela wersje projekcji. Historia próby nie jest migrowana.
 - Live zachowuje sterowanie źródłami, Care porównuje koszty na identycznych danych. Mapa, edytor, uprawnienia, czytnik, mitygacje i model danych operatora zachowują dotychczasowe kontrakty. Testy obejmują nawigację, odtworzenie i odmowę zapisu.
-- build.ps1 pakuje skrypty w engine15. Starszy proces może dalej czytać swój komplet plików. Przywracaj wyłącznie poprzednią parę EXE i podręcznika z zachowanym silnikiem. Pozostaw runs, diagnostics, model-local i stan pomiaru. Nie cofaj wpisów spraw wraz z kodem.
+- build.ps1 pakuje skrypty w engine16. Starszy proces może dalej czytać swój komplet plików. Przywracaj wyłącznie poprzednią parę EXE i podręcznika z zachowanym silnikiem. Pozostaw runs, diagnostics, model-local i stan pomiaru. Nie cofaj wpisów spraw wraz z kodem.
 
 W wydaniu 15 `pair_context` w alarm12 utrzymuje odrębne referencje par,
 a `episode_groups` grupuje tylko widok. Wszystkie okna i klucze spraw nadal
@@ -96,20 +96,19 @@ dowodów w obrębie próby). Każda odpowiedź musi podać zmianę, alternatywę
 falsyfikator, sprawdzenie oraz niewiadome. Niedostępny odczyt ma count=null.
 Nie uruchamiają zapytań. Dwa identyczne błędne ID odrzuć oddzielnie.
 
-### Walidacja kandydata 15
-Pakiet hipotezy wiąże próbę, rewizję projekcji i zestaw dowodów przez deterministyczny skrót. Odpowiedź musi zwrócić packet_id i oczekiwany model_id; to kontrola powiązania, nie dowód tożsamości transportowej. Odrzucaj nieznane lub powtórzone ID. Prefiks widoku można pominąć jedynie po udowodnionej synchronizacji każdej pary: luce albo 20 kolejnych odczytach bez wspólnej aktywności. Długa zamrożona referencja nadal jest odtwarzana. Epizody grupują też kolejne relacje tego samego typu, zbioru kanałów i identycznej podstawy; klucze spraw pozostają bez zmian.
+### Walidacja kandydata 16 DEV
+Pakiet hipotezy wiąże próbę, rewizję projekcji i zestaw dowodów przez deterministyczny skrót. Odpowiedź musi zwrócić packet_id i oczekiwany model_id; to kontrola powiązania, nie dowód tożsamości transportowej. Odrzucaj nieznane lub powtórzone ID. validate_hypothesis sprawdza format i odwołania. Sprawdź każdy zadeklarowany licznik i kompletność przez adjudicate_claims. Brak danych strukturalnych pozostawia tylko sprawdzone odwołania. Nawet przy zgodności liczb treść wyjaśnienia i zewnętrzny skutek wymagają odrębnej weryfikacji. Prefiks widoku można pominąć jedynie po udowodnionej synchronizacji każdej pary: luce albo 20 kolejnych odczytach bez wspólnej aktywności. Długa zamrożona referencja nadal jest odtwarzana. Epizody grupują też kolejne relacje tego samego typu, zbioru kanałów i identycznej podstawy; klucze spraw pozostają bez zmian.
 
 ## Interfejs 15.1
 
-WebObservation.cs uruchamia lokalny nasłuch w Studio.BeginLive i kończy
+WebObservation.cs udostępnia osobny ręczny start i kończy pracę
 w Dispose. Jeden klient na raz, limit nagłówka 4096 bajtów, licznik połączeń
 przed odczytem. Journal.Log zapisuje wyniki do rotowanego dziennika.
 Nie łącz próbek WWW z czterema kanałami próby. Sprawdź WebObservation.Check
 dla 200 i 404 oraz oznaczenie w historii. Nie otwieraj interfejsu sieciowego
 poza loopback. Nie zapisuj danych klienta.
 
-Coverage.cs wyznacza przodków ostatniego węzła i proponuje cele zachłannie
-według przyrostu pokrycia na odczyt. To częściowy katalog i koszt nominalny.
+Coverage.cs wyznacza przodków wyniku. JointPlan sprawdza wszystkie dopuszczalne kombinacje do 16 kandydatów. Dla większej puli wybiera zachłannie pojedyncze źródła lub pary. Wspólny cel ma wartość dopiero po uzyskaniu obu dowodów. Plan uwzględnia limit odczytów i dostępne miejsca. Koszt wymaga pomiaru.
 Testuj CoveragePlan.Check, TraceResult i powtórzony czas w TestIntegrated.
 Zachowaj limit 24 źródeł, zapisane wyłączenia i rozdzielenie próbki od reguły.
 Wersję UI identyfikuje ui_version w manifeście i ui w diagnostyce.
@@ -117,6 +116,58 @@ Wersję UI identyfikuje ui_version w manifeście i ui w diagnostyce.
 ## ARENA WWW 15.2
 
 [Podręcznik eksperymentatora i pomiary](../docs/arena.md).
-W jednym formularzu działa 19 sekcji. Arena utrzymuje odrębne źródło WWW
+W jednym formularzu działa 18 sekcji. Arena utrzymuje odrębne źródło WWW
 dla Alertów, Huntera i Mapy. Nie dodawaj jego wyników do mianownika próby Windows.
 Zachowaj przy aktualizacji katalog arena-local i sprawdź sumy arena152 w manifeście.
+
+## Przepływ w 16.0.2 DEV
+
+W Navigation indeks 15 otwiera teraz ARENĘ, 16 pomoc, 17 Huntera. Odwołania do ARENY i Huntera w kodzie formularza prowadź przez ArenaPage i HunterPage. Tabela DetailTable z Design.cs obsługuje nagłówek i przewijanie. W trybie szczegółów Skin.Cell odpowiada za tło i tekst pojedynczej komórki. Samo DrawItem bywa jedynym zdarzeniem przy ruchu myszy. Zamazanie w nim całego wiersza kasuje pozostałe kolumny. CheckTablePainting w Join.cs sprawdza piksele i zachowanie tożsamości wiersza. Karty SheetTabs zachowują natywny wybór i układ podpisów.
+
+```mermaid
+flowchart TD
+    S["Wybór operatora"] --> Q["Próba, zakres, numer żądania"]
+    Q --> W["Cockpit i scope3"]
+    Q --> U["Studio i observe5"]
+    Q --> A["Alert i alarm12"]
+    U --> E["Engine z pamięcią wejść"]
+    A --> H["Hunter i wspólny klucz"]
+    W --> R{"Nadal ten sam kontekst?"}
+    E --> R
+    H --> R
+    R -->|Tak| V["Widok i szkic"]
+    R -->|Nie| X["Pomiń stary odczyt"]
+    V --> D{"Jawny zapis?"}
+    D -->|Tak| T["Weryfikacja i odczyt zwrotny"]
+    D -->|Nie| F["Zachowaj wybór"]
+```
+
+Design.cs obsługuje styl, pasek poleceń, gęstość i powrót. Navigation.cs mapuje 18 tras. Rozdziel odczyt stanu od polecenia zapisu. Starsze odpowiedzi odczytu można pominąć. Wynik zmiany zasad wymaga weryfikacji. Przed zmianą szczegółów sprawy utrwal w pamięci szkic bieżącego klucza.
+
+W Live.cs odczyt aktualizuje kopię. Dopiero powodzenie zapisu przenosi stan kursora. evidence.py oblicza osobno przedział i hipotezę. Ręczne Zbadaj zależności jest ograniczone do zatrzymanego archiwum i maksymalnie 4320 pomiarów. Próba starsza bez znacznika sesji nie uzyskuje go wstecz. Porównuj odtworzenie na prefiksach przed i po zmianie. Silnik nie wykonuje odpowiedzi modeli.
+
+Nowe testy są w test_workbench.py, Join.cs i ReplayCheck.cs. Skrypty demo_fixture, validate_replay, receipt_trial i review_fixture są narzędziami badawczymi poza pakietem aplikacji. Testy domyślne nie wysyłają zapytań do modeli. Więcej w [kontrakcie odtworzenia](../docs/architektura.md#granice-odtworzenia-w-1602-dev).
+
+## Kto odpowiada za dowód w 16.0.2 DEV
+
+- Live.cs zapisuje zestaw próbek i potwierdzenie. Funkcja committed_rows w evidence.py prowadzi wspólny odczyt dla observe5 i health10. Logic i Coverage odczytują piąte pole stanu dodatkowego źródła. Starsze dane pozostają retrospektywne.
+- alarm12.shadow_replay zwraca jedną mapę wyników według numeru w obrębie próby. To samo wejście zasila Hunter i observe5 w trybie badawczym. Kosztowny podgląd włączaj ręcznie na zatrzymanym archiwum.
+- Alert.cs odpowiada za intencję operatora i obsługę szkicu. CaseJournal.cs wiąże zaznaczoną sprawę z danymi, odczytuje poprzednią rewizję, wykrywa konflikt i sprawdza plik docelowy. CheckCases obejmuje próbę powtórzenia oraz błąd odczytu.
+- qualify_actor.py jest narzędziem badawczym poza pakietem. Testy syntetyczne znajdują się w test_qualification.py. [Granice i protokół](../docs/walidacja.md).
+
+
+## Własność i potwierdzanie stanu w DEV
+
+| Granica | Zapis i odczyt kontrolny | Niepowodzenie |
+|---|---|---|
+| monitor3 → gate3 → semantics | Cykl przed odpowiedzią trafia do pending. Po odpowiedzi bramka sprawdza role, sygnały i przypisaną wersję. Badawczy tryb U1 używa drugiego połączenia tylko do odczytu i nowej transakcji po każdym zatwierdzeniu. | Nieuzgodniony wpis nie potwierdza użycia ocen. U1 opisuje lokalny wpis Łosia. |
+| Live → evidence → observe5 i health10 | Ponowne otwarcie pliku i potwierdzenie partii poprzedza przeniesienie kursora. Identyczną dostawę licz raz, konflikt oznacz jako brak wiarygodnego dowodu. | Nie wypełniaj luki zerem. Stara próbka pozostaje rekonstrukcją. |
+| Care i PublicationTrack | W sesji kontrolnej porównuj licznik producenta z odczytem zatwierdzonych bajtów w zakresie jednej próby i sesji. | Nie przenoś stanu przez restart. Wcześniejsze pominięcie u producenta wymaga innego dowodu. |
+| Alert, CaseJournal i Los | Szkic należy do sprawy oraz wersji. Obejmuje stan, treść i powiązanie z dowodem. | Konflikt i błąd zapisu pozostawiają szkic. Zamknięcie wymaga rozliczenia zmian. |
+| Hunter i ReferenceJournal | Zatwierdzenie ręcznego porównania 20 okien, pauza, wznowienie i powrót tworzą rewizje w diagnostics/references. Wczytuj z właściwej próby i sprawdzaj ciągłość. | Niezgodność historii blokuje zapis. Porównanie wymaga zgodnych danych w zakresie. Nie służy do ponownego trenowania wzorca. |
+
+Testy formularza uruchamia Join.cs. test_release16.py obejmuje bramkę, publikację, ocenę i historię. study_loss.py i study_release16.py służą wyłącznie do odtworzeń w izolacji.
+
+### Pilotaż z niezależnym źródłem
+
+[Procedura arkusza](../docs/pilot.md) dotyczy osobnego wywołania w sesji użytkownika. pilot_document.py, study_pilot.py i study_office.py pozostają poza silnikiem. Rejestrator nie zna odpowiedzi wykonawcy ani kodu operacji. Kontrole test_document.py i test_pilot16.py obejmują ciągłość, kolizje, powtórzenie, fałszywy typ oraz odczyt po zatwierdzeniu. Weryfikator powiązań U1 dostaje jednorazową kopię dokładnych pól transakcji i wykonuje niezależny SELECT po zatwierdzeniu. Dla historycznych danych zachowaj pełne odkodowanie i odtworzenie warunków.

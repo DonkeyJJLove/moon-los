@@ -2,8 +2,9 @@
 from pathlib import Path
 import sys,json,re,sqlite3,datetime as dt,statistics,collections,math
 from contextlib import closing
+if sys.flags.isolated:sys.path.insert(0,str(Path(__file__).resolve().parent))
 ROOT=Path(__file__).resolve().parent
-if ROOT.name in ("engine14","engine15"):ROOT=ROOT.parent
+if ROOT.name in ("engine14","engine15","engine16"):ROOT=ROOT.parent
 UTC=dt.timezone.utc
 def ts(t):return dt.datetime.fromisoformat(t.replace('Z','+00:00')).timestamp()
 def utc():return dt.datetime.now(UTC).isoformat(timespec='seconds')
@@ -49,13 +50,16 @@ def metrics(source,out,run,now):
         summary.append(complete+good)
     out.executemany("insert or ignore into readings values(?,?,?,?,?,?,?)",records)
     age=round(now-previous)
-    status='BIEŻĄCE' if 0<=age<=125 else 'NIEAKTUALNE'
+    from evidence import fresh
+    status='BIEŻĄCE' if fresh(now-previous,now-previous,True) else 'NIEAKTUALNE'
     for k,n in enumerate(channels+agents):
         vals=[x[k] for x in summary];recent=vals[-20:]
         p=sorted(latency.get(n,[]));p95=str(p[math.ceil(.95*len(p))-1])+' ms' if p else '—'
         issues.append([n,('OK' if vals[-1] else 'LUKA' if k<4 else 'DO OCENY') if status=='BIEŻĄCE' else status,'%d / %d'%(sum(recent),len(recent)),'%d / %d'%(sum(vals),len(vals)),p95])
     notes=['Odstępy ponad 90 s lub nieprawidłowa kolejność czasu — %d. Zobacz wpisy Monitora.'%gaps,
         'Okna bez zapisanej decyzji — %d. Niespójne pary decyzja–wpis — %d.'%(missing,bad)]
+    observer=f[0].get('observer',{})
+    notes.append('Monitor ostatniego okna • '+str(observer.get('build') or 'wersja nieustalona')+' • '+str(observer.get('commit') or 'rewizja nieustalona'))
     for j,ch in enumerate(channels):
         if not summary[-1][j]:
             prior=next((k for k in range(len(summary)-1,-1,-1) if summary[k][j]),None)
@@ -95,14 +99,15 @@ def shadow(records,calm):
     return n,changes,fast
 
 def feeds(folder):
-    events=collections.defaultdict(list);errors=0
+    from evidence import committed_rows
+    events=collections.defaultdict(list);errors=0;bad=[0];seen={}
     files=sorted(folder.glob('feeds-????????.jsonl'))[-2:]
     for path in files:
         with path.open('rb') as f:
             if path.stat().st_size>4000000:f.seek(-4000000,2);f.readline()
-            for line in f:
+            for d in committed_rows(f,bad,seen):
                 try:
-                    d=json.loads(line.decode('utf-8-sig'));key=d['name']
+                    key=d['name']
                     if type(key)!=str or type(d['pace'])!=int or type(d['prior'])!=int:raise ValueError()
                     ts(d['utc']);events[key].append(d)
                 except (ValueError,TypeError,KeyError):errors+=1
@@ -115,7 +120,7 @@ def feeds(folder):
             n,x,y=shadow(g,3)
             _,z,w=shadow(g,4)
             data[-1].append(f'{n} próbek • zmiany {x} → {z} • szybkie {y} → {w}' if n>=8 else 'Za mało danych')
-    return sorted(data,key=lambda a:-a[2]),errors
+    return sorted(data,key=lambda a:-a[2]),errors+bad[0]
 def openlog(out):
     out.executescript('''create table if not exists readings(run text, i int,t text,area text,lvl text,kind text,detail text,primary key(run,i,area,kind));create index if not exists logtime on readings(t);''')
 def evolution(db,now,versions=None):
@@ -202,16 +207,18 @@ def evolution(db,now,versions=None):
 def record(db,run,report):
     # Persist compact summaries; per-segment detail is replayable, not copied per refresh.
     db.execute('create table if not exists evolution(run text,window_id int,version int,utc text,metrics text,primary key(run,window_id,version))')
-    db.execute('insert or ignore into evolution values(?,?,?,?,?)',(run,report['latest'],15,utc(),json.dumps(dict(report,windows={k:v for k,v in report['windows'].items() if not k.startswith('#')},segments=len(report.get('segments',[]))),ensure_ascii=False)))
+    db.execute('insert or ignore into evolution values(?,?,?,?,?)',(run,report['latest'],16,utc(),json.dumps(dict(report,windows={k:v for k,v in report['windows'].items() if not k.startswith('#')},segments=len(report.get('segments',[]))),ensure_ascii=False)))
     db.execute('delete from evolution where rowid in (select rowid from evolution order by rowid desc limit -1 offset 10000)')
 
 def run(root):
-    folder=root/'runs';name=(folder/'last.txt').read_text().strip()
-    if not re.fullmatch('[0-9]{8}T[0-9]{12}Z',name):raise ValueError('run')
+    from scope3 import scope_target
+    folder=root/'runs'
+    path=scope_target(folder,None,False)
+    name=path.parent.name
     logs=root/'diagnostics';logs.mkdir(exist_ok=True)
     with closing(sqlite3.connect(logs/'health.sqlite')) as out:
         openlog(out)
-        with out,closing(sqlite3.connect((folder/name/'data.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
+        with out,closing(sqlite3.connect(path.as_uri()+'?mode=ro',uri=True)) as db:
             db.execute('BEGIN')
             now=dt.datetime.now(UTC).timestamp()
             result=metrics(db,out,name,now)
@@ -225,6 +232,18 @@ def run(root):
                 if '--check' not in sys.argv and report['latest']==result['last']:record(out,name,report)
             out.execute("delete from readings where rowid in (select rowid from readings order by t desc,rowid desc limit -1 offset 50000)")
         result['events']=out.execute("select t,i,area,lvl,kind,detail from readings where run=? order by t desc,rowid desc limit 3000",(name,)).fetchall()
+    try:
+        info=json.loads((folder/name/'report.json').read_text(encoding="utf-8-sig"))
+        from evidence import fresh
+        age=now-ts(info['updated'])
+        stopped=(root/'STOP').exists() or info.get('status')=='stopped'
+        good=fresh(result['age'],age,not stopped and info.get('status')=='running' and '--active' in sys.argv)
+        result['status']='WSTRZYMANO' if stopped else 'BIEŻĄCE' if good else 'NIEAKTUALNE'
+        result['notes'].append('Wiek raportu '+str(int(age))+' s. Wiek pomiaru '+str(result['age'])+' s.')
+    except (ValueError,TypeError,KeyError,OSError):
+        result['status']='BRAK RAPORTU'
+    if result['status']!='BIEŻĄCE':
+        for item in result['summary']:item[1]=result['status']
     result['feeds'],errors=feeds(root/'model-local')
     if errors:result['notes'].append('Nieczytelne rekordy źródeł dodatkowych — '+str(errors))
     for f in result['feeds']:

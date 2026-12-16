@@ -1,5 +1,47 @@
-# Ewolucja • wersja 10
+# Ewolucja · MOON ŁOŚ
 
+## 16.0.2 DEV · odświeżanie tabel i nawigacja
+
+- Komórka rysuje tło i tekst razem. Najechanie myszą nie kasuje wartości sąsiedniej kolumny. Po usunięciu wierszy tabela dopasowuje nagłówek po zakończeniu przewijania.
+- Ostatnia kolumna zagospodarowuje szerokość okna. ARENA WWW korzysta ze wspólnego widoku kart. Przy mniejszej szerokości podpisy przechodzą do kolejnego rzędu.
+- Usunęliśmy ekran fikcyjnego alarmu i powiązane przyciski. Pozostało 18 sekcji. Historia spraw, badanie zależności i reguły monitorowania działają jak w 16.0.1.
+- W czasie wymiany samego interfejsu monitor może nadal raportować własną wcześniejszą wersję. Nie przypisuj jego dotychczasowych próbek nowemu wydaniu.
+
+## Wariant 16.0.1 DEV
+
+- Wpis w toku ma osobny stan. Błędne typy, niespójny sygnał i sprzeczne odpowiedzi blokują zgodę na wpis. Kontrola U1 dla nowej próby badawczej jest opcjonalna i wymaga oddzielnego pomiaru kosztu.
+- Szkic obejmuje zmianę stanu i dowodu także przy pustym tekście. Zatwierdzone porównania Huntera mają historię w granicach jednej próby.
+- Zapis partii wymaga potwierdzenia przed przeniesieniem kursora. Powtórzenie nie zwiększa liczby próbek. Plan dla dużej puli przyznaje wartość wspólnego celu dopiero po potwierdzeniu pary.
+- Testy odtwarzania rozdzielają brak jednego sygnału, brak rodziny powiązanych danych i brak niezależnej informacji o wykonawcy.
+
+- Alarm i projekcja historii korzystają z jednego odtworzenia. Obejmuje ono wszystkie wcześniejsze dostępne oceny danej próby, do 4320. Przy większej liczbie ocen zgłoś ograniczenie. Nie odcinaj początku po cichu.
+- H3 dodaje do porównania prognozę dla każdego kanału. Zachowuje poprzednią prognozę H2 i nie zmienia rejestru spraw, alarmów ani zasad. Dowód pochodzenia i etykieta wykonawcy pozostają osobnym zadaniem.
+- Live potwierdza liczbę wierszy i skrót partii po utrwaleniu danych. Stare próbki mają status rekonstrukcji. Pomiary modeli bez czasu pozostawiają przerwę. Gate sprawdza typ i brak wpisu, role, rewizję oraz skrót w transakcji.
+- Obsługa spraw rozpoznaje utracone potwierdzenie i konflikt wersji. Przed zamknięciem wymagane jest dołączenie danych wybranego okna.
+- W jednym formularzu pozostaje 19 sekcji. Badania prowadź w izolacji zgodnie z [protokołem](docs/walidacja.md).
+
+## Wariant 15.2.1 DEV
+
+Porównuj te same numery okien tej samej próby. Status, liczniki, poziom i ID, sekwencje oraz przypisanie do wersji stanowią osobne poziomy informacji. Wielokrotne użycie odpowiedzi tego samego modelu nie zwiększa liczby niezależnych ocen.
+
+- R1 opisuje obserwacje par. Po odrzuceniu okna nie wolno połączyć sąsiadujących w pamięci, lecz odległych w czasie obserwacji w następstwo.
+- H2 generuje kandydatów na relacje w historii. Minimum 20 przyjętych okien, najwyżej 60. Dla pary wymagane jest 10 wcześniejszych okazji i spójna odpowiedź. Przesunięcie o jeden wymaga sąsiednich indeksów. Dla prognozy stanu potrzeba pięciu przejść. Ocena poprzedza dopuszczenie do historii. Wyłączenie spraw z uczenia może powodować błąd selekcji.
+- Raportuj skuteczność odtworzenia czterech znaczników aktywności, wynik kontroli samych zer i liczbę przypadków bez prognozy. Weryfikuj dodatkowo wynik przy niezerowej aktywności. Etykieta sprawcy wymaga odrębnego, niezależnego pomiaru.
+- Warianty badawcze w validate_replay.py i receipt_trial.py symulują zwykłe operacje, opóźnienie dostarczenia oraz dostępność drugiego potwierdzenia. Porównaj na tym samym ziarnie próbę z niezależnym zanikiem i z parametrem --shared. Mianowniki uwzględniają również abstencje. To test hipotezy o pomiarze, bez automatycznego zastosowania na hoście.
+
+Uruchamiaj kontrole na syntetyce w izolacji. Reprodukcja dwóch wariantów kosztu i dostępności po zakończeniu testów jednostkowych.
+
+```text
+python -B validate_replay.py 10000
+python -B receipt_trial.py 60000
+python -B receipt_trial.py 60000 --shared
+```
+
+Kolumny macierzy w kolejności TP, TN, FP, FN, A+ i A−. Wersja G rozdziela czas operacji od czasu dostarczenia. H sprawdza zgodność osobnego, zaszumionego pomiaru tej samej operacji. Druga kopia tego samego stanu nie dostarcza odrębnej prawdy o sprawcy. Wyniki na próbkach znanych projektantowi pozostają rozwojowe.
+
+Kontrola rozróżnialności w audit_validation.py używa 24 sztucznie zrównoważonych grup. Każda zawiera cztery identyczne pomiary i cztery różne etykiety wykonawcy. Tor bez dodatkowych dowodów wstrzymuje atrybucję. Drugi tor po sprawdzeniu skrótu wyniku dopasowuje prywatną referencję do potwierdzonego skutku. To sprawdzian kontraktu. Rozkład etykiet nie pochodzi od użytkowników. Tolerancja dwóch sekund dotyczy tylko danych syntetycznych.
+
+## Historia · wersja 10
 Wersja 9 prezentowała ostatnie 20 ocen i historię całości. Przerwy powodują, że 20 obserwacji może obejmować bardzo różny czas. Wersja 10 zachowuje te miary i dodaje zakresy czasowe, podział zgodności według kompletności źródeł i rozkład czasu odpowiedzi. Definicje operatora są w PODRECZNIK.txt.
 
 ## Walidacja
@@ -37,7 +79,7 @@ Werdykt porównania projekcji wymaga identycznego zbioru, jawnego zakresu widoku
 Mapa modelu → WWW pokazuje lokalny adres i wyniki od pierwszego połączenia.
 GET /health zwraca 200. Błąd HTTP, błąd połączenia lub obsługa od 1 s
 dostają oznaczenie do sprawdzenia. Diagnostyka WWW jest odrębna od próby.
-Zatrzymaj WWW kończy nasłuch do ręcznego wznowienia lub kolejnego startu UI.
+W wariancie DEV ten moduł uruchamia się wyłącznie ręcznie. Ponowne otwarcie formularza nie wznawia go.
 
 Mapa modelu → Pokrycie i plan łączy grupy ID i poziomu z regułami osiągalnymi
 od wyniku. Plan uwzględnia koszt nowego celu i wolne miejsca. Pokaż źródło
@@ -54,3 +96,7 @@ i mieszczą się w limicie. Zapisane ustawienia mają pierwszeństwo.
 W jednym formularzu działa 19 sekcji. Arena utrzymuje odrębne źródło WWW
 dla Alertów, Huntera i Mapy. Nie dodawaj jego wyników do mianownika próby Windows.
 Zachowaj przy aktualizacji katalog arena-local i sprawdź sumy arena152 w manifeście.
+
+### Potwierdzenie decyzji i kontrola pilota
+
+Wpis wstrzymany dla wartości logicznej lub ułamkowej nie otrzymuje nazwy prawidłowej propozycji. W trybie U1 sprawdzaj tożsamość obu wywołań, kolejność czasów, wynik odtworzenia reguły i zgodność pełnego zapisu na drugim połączeniu. Brak zdarzenia w danym oknie może wynikać z opóźnienia odczytu. [Zadanie z arkuszem](docs/pilot.md) pozwala odnieść znany skutek do przedziału odczytu. Autor operacji pozostaje osobnym pytaniem badawczym.

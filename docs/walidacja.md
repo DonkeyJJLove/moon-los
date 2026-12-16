@@ -1,0 +1,60 @@
+# Walidacja 16.0.2 DEV
+
+Kandydat służy do sprawdzania sposobu obserwacji. Nie ma potwierdzenia, że same liczniki pozwalają zidentyfikować człowieka, agenta albo przyczynę incydentu.
+
+## Próbki i odtworzenie
+
+Zapisz w prywatnym katalogu granicę UTC, skrót kodu, wersję procesu i próbę. Oceniaj pełny prefiks do tej granicy. Użyj danych, których dostępność da się potwierdzić. Ostatnie okno nie uczy własnego wzorca. Zachowaj osobno wskaźnik pochodzenia, liczbę odczytów, ciszę, błędy i opóźnienia.
+
+Każda nowa partia ma wspólny identyfikator oraz co najwyżej 24 różne źródła z jednej sesji i próby. Po utrwaleniu danych nadawca wystawia pokwitowanie z czasem i skrótem SHA-256 wierszy UTF-8 połączonych LF, bez końcowego separatora. Publikacja wymaga przeczytania tego pokwitowania. Czas dokumentuje utrwalenie danych, nie potwierdza jeszcze odczytu przez decydenta. Przy sumowaniu odrzuć osierocone, uszkodzone i niepełne partie. Nie rekonstruuj z nich poprawnych zer. Wykrycie sprzecznej próby albo rewizji ma zatrzymać zapis.
+
+## Porównanie w Hunterze
+
+Przy zatrzymanym monitorze wybierz Zbadaj zależności, potem Wzorzec. Model H2 korzysta z ostatnich 60 dopuszczonych okien. Odrzuca niepełne pomiary, wpisy bez ALLOW i summary oraz okna ze wskazaniami. Zmiana sesji, wersji monitora lub deklarowanych modeli, cofnięcie czasu i przerwa ponad 90 sekund zaczynają nowy odcinek. Starsza próba może nie zawierać tych identyfikatorów. H2 potrzebuje co najmniej 20 przyjętych okien i 5 zaobserwowanych przejść z ostatniego stanu. Próba porównawcza dziedziczy te warunki i ograniczenia selekcji.
+
+H3 szacuje dodatni licznik w każdym kanale osobno. Porównuje częstość z zależnością od tego kanału sprzed 1–12 okien, z rozkładem Beta(½,½) dla każdej częstości. Wymaga pięciu obserwacji w obu grupach i ciągłości całego badanego opóźnienia. Dla każdej długości porównuje modele na tym samym zbiorze par. Waga częstości wynosi 1, każda pozostała waga jest ilorazem wiarygodności brzegowych podzielonym przez 12. To heurystyka łączenia prognoz. Próg aktywności jest ściśle większy od 0,5. Brak podanej wiarygodności nie jest prognozą ciszy.
+
+Na tych samych ocenialnych oknach policz dokładną zgodność wektora, trafienia w aktywnych oknach i błędne wskazania aktywności w ciszy. Porównaj stałe zero, poprzedni stan i modę ostatnich 20 dopuszczonych okien. Remis wygrywa pierwszy zaobserwowany stan. Brier i stratę logarytmiczną licz na kanał, z osobną kontrolą wygładzonej częstości. Wykonaj niezależną walidację po zamrożeniu metody. Nie aktywuj kandydata na podstawie samego dopasowania w historii.
+
+## T09. Czy znamy wykonawcę?
+
+Narzędzie qualify_actor.py działa poza aplikacją. Przyjmuje pseudonimy operacji i potwierdzenia z już zweryfikowanego, odrębnego źródła. Nie uwierzytelnia dostawcy. Wiarygodność źródła, podpisy, synchronizację zegarów oraz rozdzielenie arbitra od obserwatora udokumentuj osobno. Jeśli tego brakuje, pozostaw wynik nierozstrzygnięty. Używaj list JSON w prywatnym katalogu poza repozytorium.
+
+| Zbiór | Wymagane pola |
+|---|---|
+| Populacja ustalona przed oceną | run, operation, group, object, effect, at, deadline |
+| Potwierdzenia gotowe do analizy | run, operation, object, effect, producer, available, actor, verified |
+| Niezależne oznaczenia | run, operation, actor, judge |
+
+Zastosuj jedną skalę sekund UTC. Termin ma przypadać od 0 do 300 sekund po czynności. Tożsamość wiersza tworzą run i operation. Identyfikator group oznacza niezależną serię, a pole verified wymaga wartości logicznej. Cztery klasy to person, script, agent i mixed. Mixed oznacza udokumentowany współudział osoby i agenta korzystającego z modelu. Obecność odpowiedzi oceniającego modelu nie kwalifikuje czynności jako agent ani mixed.
+
+1. Przed ujawnieniem etykiet zarejestruj poza narzędziem skrót listy populacji według audit_validation.digest oraz ustaloną nazwę producenta. Nie dołączaj etykiet do populacji. Populacja obejmuje także czynności bez odpowiedzi.
+2. Uruchom tryb lock z plikiem populacji, plikiem potwierdzeń, zarejestrowanym skrótem i nazwą producenta. Przechowaj wyjście JSON prywatnie. Przekaż sam skrót do niezależnego rejestru przed odsłonięciem etykiet. Wynik opiera się wyłącznie na jednoznacznym potwierdzeniu zgodności obiektu i efektu przed terminem.
+3. Uruchom tryb score z zamrożonym wynikiem, niezależnie przechowanym skrótem, plikiem etykiet i nazwą arbitra. Sprawdź macierz person, script, agent, mixed z dodatkową kolumną odmowy oraz macierz udziału AI w kolejności TP, TN, FP, FN, brak dodatni, brak ujemny. Poza zakresem potwierdzeń narzędzie nie przypisuje autorstwa. Opóźnienie dotyczy dostępności pokwitowania. Czas do widocznego wyniku w UI wymaga osobnego pomiaru.
+4. Użyj flagi --independent tylko przy potwierdzonych niezależnych jednostkach. Ustal --family przed walidacją, uwzględniając ponowienia oraz wszystkie porównania. Domyślne 2 obejmuje wyłącznie dwa błędy binarne. Przy brakującej etykiecie, powtórzeniu grupy albo nieobecnej klasie granice są niedostępne. Jednostronne granice dwumianowe 95% uwzględniają korektę Bonferroniego oraz odmowy jako błędy. Dla zależnych sesji potrzebny jest odrębny plan i analiza całych grup.
+
+## Gotowość
+
+Uruchom testy z [architektury](architektura.md#walidacja-w-izolacji) i sprawdź stan STOP przed i po. Przejdź prawdziwą nawigację myszą, klawiaturą i Narratorem. Powtórz przy skalowaniu ekranu 100%, 125%, 150% oraz 200%. Sprawdź czas całej drogi, utratę potwierdzenia, konflikt, powrót ze szkicem, osobną historię archiwalną i odwracalność programu przy zachowaniu późniejszych danych. Zapisz wyniki negatywne. Do wydania wymagane są walidacja na niezależnym materiale, pełna próba trwałości oraz odrębna decyzja operatora.
+
+## Kontrola pakietu
+
+W izolowanym formularzu 16.0.2 sprawdź dwanaście podpisów ARENY, przejście do Alertów i brak przycisku demonstracji. CheckTablePainting odtwarza ruch nad wybranym i niewybranym wierszem, samodzielny komunikat rysowania, zmianę szerokości i oba tryby skrócenia przewiniętej listy. Włącz MOON_CHECK_VIEWS w teście z krótką historią syntetyczną. Obejrzyj zrzuty widoków 8 i 15, zwłaszcza końcówkę paska nagłówka i drugi rząd kart. Powtórz gesty na rzeczywistym pulpicie. Numer wydania interfejsu nie rozstrzyga o zakończeniu testu długotrwałego.
+
+Uruchom python -B check_package.py w czystej kopii po kompilacji ze świeżym czytnikiem. Kontrola odczytuje HEAD, stan drzewa, manifest, sumy źródeł, silnika, zasobów, osobnego eksperymentu, EXE i czytnika. Nie poświadcza działania procesu ani zainstalowanego czytnika. Funkcja rollback_allowed opisuje wyłącznie warunek zgodności wersji dziennika. Test odmowy dla wersji 15 po utworzeniu spraw w schemacie 1 nie zastępuje odwracalnej próby pełnej instalacji. Nie buduj programu w używanym katalogu.
+
+## Pomiar obciążenia formularza
+
+Zbuduj drugą czystą kopię. Wyłącznie w tej kopii uruchom python -B demo_fixture.py --scale. Ustaw MOON_CHECK_PYTHON jak w instrukcji kompilacji, MOON_CHECK_VIEWS na 0 i MOON_CHECK_BENCH na 1. Uruchom MOON-LOS.exe --check i odczytaj validation/benchmark.txt. Ten pomiar wykorzystuje 4320 syntetycznych okien. Liczba ta nie określa oczekiwanego pokrycia żadnej rzeczywistej próby. Zmierz koszt odtworzenia oddzielnie od 20 powtórzeń wyświetlenia tabeli i osi czasu.
+
+
+## Odbiór wariantu DEV w izolacji
+
+1. Zweryfikuj czystą kompilację trybu new-reader poleceniem python -B check_package.py. W osobnej kopii z zachowaniem wcześniej sprawdzonego czytnika użyj parametru -InstalledReaderHash kompilacji i python -B check_package.py --retained. Weryfikuj osobno przypięty czytnik z instalacji, plik w pakiecie oraz wygenerowany ReaderPin.cs. Nie włączaj czytnika podczas weryfikacji.
+2. Do kontroli znanych przeszkód użyj argumentu --check-return-to-15 ze ścieżką wyłącznie do zamkniętej izolowanej historii. Kontrola odmawia inspekcji przy plikach WAL, SHM lub dzienniku wycofania. Zachowaj te pliki. Nigdy nie usuwaj ich dla uzyskania wyniku. Tryb immutable dotyczy tylko odłączonej kopii bez dzienników z porównaniem pliku przed i po. Nie stosuj go do aktywnego pomiaru. Sprawdź schemat spraw, porównań i obecność usage_v1. W przypadku odmowy zachowaj wszystkie dane. Pusta lista przeszkód nie dowodzi odwracalności. Osobno sprawdź przełączenie na stanowisku testowym oraz tożsamość każdego rekordu i szkicu.
+3. MOON_OBSERVER_CHECK=1 w procesie testowym włącza kontrolę dziennika sesji. MOON_USAGE_RESEARCH=1 jest opcją dla nowej, osobno autoryzowanej próby. Bez tej opcji nowe próby pomijają U1. Trwająca próba zachowuje tryb powiązany z bazą. Nie zmieniaj konfiguracji aktywnej instalacji.
+4. Odseparuj dobór parametrów od zaślepionej walidacji. Zapisz wyniki negatywne, brak etykiet, odmowy i liczbę niezależnych sesji. Wymagaj potwierdzenia kosztu CPU do 110% kontroli w sparowanym badaniu całej ścieżki i p99 jądra do 5 ms. Wynik w pamięci nie wystarcza do oceny zapisu na dysk.
+
+### Kontrola pilota
+
+Przejdź [instrukcję testu z dokumentem](pilot.md) po aktualizacji w osobnym środowisku. Próbę 72 h i ocenę człowieka wykonaj po uruchomieniu wersji pilotażowej. Wyniki automatu, pomiar z konta operatora i ocenę niezależną raportuj osobno. study_recurrence.py bada tylko prefiksy. Nie dobiera rytmu ani źródeł w działającej aplikacji.

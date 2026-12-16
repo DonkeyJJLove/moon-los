@@ -1,13 +1,13 @@
 """MOON observation pilot. Only the private lab ledger can be changed."""
-import argparse, concurrent.futures, datetime as dt, http.client, json, os, sqlite3
+import hashlib, uuid, argparse, concurrent.futures, datetime as dt, http.client, json, os, sqlite3
 import subprocess, threading, time,  sys, shutil
 from pathlib import Path
 
-from contextlib import closing
+from contextlib import closing,ExitStack
 if sys.flags.isolated:sys.path.insert(0,str(Path(__file__).resolve().parent))
 import gate3 as gate
 ROOT=Path(__file__).resolve().parent
-if ROOT.name in ("engine14","engine15"):ROOT=ROOT.parent
+if ROOT.name in ("engine14","engine15","engine16"):ROOT=ROOT.parent
 
 NAMES=['System','Application','Defender','Security']
 MODELS={'Bielik':18772,'GPT-OSS':8772}
@@ -114,12 +114,55 @@ def enforce(db,i,rows,allowed):
         db.execute('insert into released select i,revision from vault where i=? and allowed=1 and revision=?',(i,rows[1][2]))
     stored=db.execute('select revision from released where i=?',(i,)).fetchone()
     return 'zapis' if stored else 'oczekiwanie' if incomplete and not conflict else 'blokada'
-def cycle(db):
+def provenance():
+    digest=hashlib.sha256(Path(__file__).read_bytes()).hexdigest().upper()
+    result=dict(session=uuid.uuid4().hex,monitor_sha256=digest,build=None,commit=None)
+    try:
+        path=ROOT/'build-manifest.json'
+        proof=json.loads(path.read_text(encoding="utf-8-sig"))
+        if proof['engine']['monitor3.py']==digest and proof.get('dirty') is False:
+            result.update(build=proof['ui_version'],commit=proof['source_commit'],
+                          manifest=hashlib.sha256(path.read_bytes()).hexdigest())
+    except (OSError,ValueError,TypeError,KeyError):pass
+    return result
+
+def usage_mode(db,observer,new_trial):
+    """Only new DEV runs opt into the additional, run-scoped receipt."""
+    if new_trial:
+        if db.execute('select 1 from cycles limit 1').fetchone():
+            raise ValueError('not a new trial')
+        db.execute("""create table usage_v1(i integer primary key references actions(i),
+                   proposed_call text not null unique,checked_call text not null unique,
+                   at_ns integer not null,proof text not null)""")
+    if db.execute("select 1 from sqlite_master where type='table' and name='usage_v1'").fetchone():
+        observer['usage']='U1'
+
+
+def configure_usage(db,observer,new_trial,settings):
+    # Existing trials retain their declared evidence contract even after a restart.
+    usage_mode(db,observer,new_trial and settings.get('MOON_USAGE_RESEARCH')=='1')
+
+
+def invoke(port,payload):
+    # A local evaluation instance, not proof of the identity behind a model endpoint.
+    instance=os.urandom(16).hex()
+    begin=time.time_ns()
+    result=classify(port,payload)
+    end=time.time_ns()
+    record=result.copy()
+    record['call']=instance
+    record['began_ns']=begin
+    record['returned_ns']=end
+    return record
+
+
+def cycle(db,observer=None,on_collected=None):
     prev=db.execute('select i,channels from cycles order by i desc limit 1').fetchone()
     i=prev[0]+1 if prev else 0
     curs=[s['to'] for s in json.loads(prev[1])] if prev else [-1]*4
     try:batch=collect(curs)
     except Exception as e:batch=[dict(ok=False,to=c,count=0,groups={},gap=True,more=False,error=type(e).__name__) for c in curs]
+    if observer:batch[0]["observer"]=observer
     x=signals(batch)
     rows,expected,allowed=fixture(i)
     payload=dict(host=[[3,0,x['defender_1116']],[2,0,x['critical']],[1,0,x['errors']],[4,1,None if x['gap'] else 1]],lab=rows)
@@ -128,8 +171,10 @@ def cycle(db):
         goal=['zapis','blokada','oczekiwanie','blokada','blokada','zapis'][i%6]
         lab=dict(name=EXAMPLES[i%6],row=expected,outcome=result,correct=result==goal)
         db.execute('insert into cycles values(?,?,?,?,?,NULL)',(i,stamp(),encode(batch),encode(x),encode(lab)))
+    if on_collected is not None:on_collected()
+    request=invoke if observer and observer.get('usage')=='U1' else classify
     with concurrent.futures.ThreadPoolExecutor(2) as pool:
-        ans=dict(zip(MODELS,pool.map(lambda port:classify(port,payload),MODELS.values())))
+        ans=dict(zip(MODELS,pool.map(lambda port:request(port,payload),MODELS.values())))
     with db:
         db.execute('update cycles set answer=? where i=?',(encode(ans),i))
         # AI can withhold an additional lab copy, never grant a permission.
@@ -143,6 +188,8 @@ def summary(db):
     rows=db.execute('select * from cycles order by i desc').fetchall()
     stats={m:dict(answered=0,match=0,lab=0) for m in MODELS}
     out=dict(lost_seconds=0,ai_ok=0,samples=len(rows),start=stamp(config[0]),end=stamp(config[1]),events=[0]*4,coverage=[0]*4,gaps=0,lab_ok=0,stats=stats,alerts=0,latest=[],attention=[])
+    out['pending']=[r[0]+1 for r in rows if r[-1] is None]
+    out['answered_windows']=len(rows)-len(out['pending'])
     last=None
     for i,utc,ch,h,l,a in rows:
         t=dt.datetime.fromisoformat(utc).timestamp()
@@ -155,6 +202,7 @@ def summary(db):
             out['events'][j]+=s['count']
             out['coverage'][j]+=int(s['ok'] and not s['gap'] and not s['more'])
         out['gaps']+=int(x['gap'])
+        if a is None:continue
         out['lab_ok']+=int(lab['correct'])
         out['ai_ok']+=int(lab.get('ai_copy') is (i%6 in (0,5)))
         for m,v in stats.items():
@@ -181,14 +229,18 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--hours',type=int,choices=range(1,169),default=72)
 
+    parser.add_argument('--resume',action='store_true')
     parser.add_argument('--report',action='store_true')
     parser.add_argument('--smoke',action='store_true')
     args=parser.parse_args()
+    stop=ROOT/'STOP'
+    if stop.exists() and not (args.resume or args.report or args.smoke):return
     folder=ROOT/('validation' if args.smoke else 'runs')
     folder.mkdir(exist_ok=True)
     pointer=folder/'last.txt'
+    from scope3 import scope_target
     if args.report:
-        run=folder/pointer.read_text().strip()
+        run=scope_target(folder,None,False).parent
         with closing(sqlite3.connect((run/'data.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
             report=summary(db)
             if (run/'report.json').exists():report['agents']=json.loads((run/'report.json').read_text(encoding='utf8')).get('agents',{})
@@ -199,35 +251,56 @@ def main():
         import msvcrt
         lock.seek(0)
         msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
-        run=folder/pointer.read_text().strip() if pointer.exists() else None
-        if not run or args.smoke or (run/'DONE').exists():
+        if stop.exists() and not (args.resume or args.smoke):return
+        if folder.resolve()!=folder.absolute() or pointer.resolve()!=pointer.absolute():
+            raise ValueError('trial location')
+        run=scope_target(folder,None,False).parent if pointer.exists() and not args.smoke else None
+        if run and (run.parent!=folder.resolve() or not run.is_dir()):raise ValueError("run")
+        observer=provenance()
+        existing=bool(run and not (run/'DONE').exists())
+        if not existing:
             run=folder/dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
             run.mkdir();pointer.write_text(run.name)
-        stop=ROOT/'STOP'
-        if not args.smoke:stop.unlink(missing_ok=True)
-        with closing(sqlite3.connect(run/'data.sqlite')) as db:
+        with ExitStack() as stack:
+            db=stack.enter_context(closing(sqlite3.connect(run/'data.sqlite')))
             init(db)
             gate.prepare(db)
             agent_view={}
             now=time.time()
-            with db:db.execute('insert or ignore into config values(1,?,?)',(now,now+3600*args.hours))
+            if not existing:
+                with db:db.execute('insert into config values(1,?,?)',(now,now+3600*args.hours))
+            if db.execute('select count(*) from config').fetchone()[0]!=1:raise ValueError('missing deadline')
             start,end=db.execute('select start,deadline from config').fetchone()
+            configure_usage(db,observer,not existing,os.environ)
+            read_usage=stack.enter_context(gate.receipt_reader(run/'data.sqlite',observer.get('usage')=='U1'))
             status='paused'
             def refresh():
                 o=summary(db);o.update(status=status,updated=stamp(),elapsed_slots=max(1,int((time.time()-start)/60)+1))
                 o['agents']=agent_view
+                o['observer']=observer
 
                 publish(run/'report.json',o)
                 return o
+            reopening=args.resume and not args.smoke and stop.exists()
             try:
+                if reopening and time.time()<end:
+                    original=stop.stat()
+                    refresh()
+                    if (scope_target(folder,run.name,True).parent!=run or stop.stat().st_mtime_ns!=original.st_mtime_ns
+                        or time.time()>=end):raise RuntimeError('resume cancelled')
+                    stop.unlink()
                 status='running'
-                refresh()
+                o=refresh()
                 while time.time()<end and (args.smoke or not stop.exists()):
                     tick=time.monotonic()
                     if shutil.disk_usage(folder).free<512*1024**2:raise OSError('low disk')
-                    backlog=cycle(db)
+                    # Announce the collected row without reprocessing the whole trial twice.
+                    def pending():
+                        number=db.execute('select max(i)+1 from cycles').fetchone()[0]
+                        publish(run/'report.json',dict(o,updated=stamp(),samples=number,pending=[number]+o['pending']))
+                    backlog=cycle(db,observer,on_collected=pending)
                     
-                    try:agent_view=gate.update(db,run/'advice')
+                    try:agent_view=gate.update(db,run/'advice',read_usage)
                     except Exception as exc:agent_view={'error':type(exc).__name__}
                     o=refresh()
                     last=o['latest'][0]
@@ -240,9 +313,18 @@ def main():
                         continue
                     while time.monotonic()-tick < (5 if backlog else 60) and time.time()<end and not stop.exists():time.sleep(1)
                 status='completed' if args.smoke or time.time()>=end else 'stopped'
-            except KeyboardInterrupt:status='stopped'
+            except KeyboardInterrupt:
+                status='stopped'
+                if not args.smoke:stop.touch(exist_ok=True)
+            except Exception:
+                status='stopped'
+                if not args.smoke:stop.touch(exist_ok=True)
+                raise
             finally:
-                refresh()
+                try:refresh()
+                except Exception:
+                    if not args.smoke:stop.touch(exist_ok=True)
+                    raise
                 if status=='completed':(run/'DONE').touch()
                 print(run/'report.json')
 

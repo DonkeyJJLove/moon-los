@@ -2,11 +2,24 @@
 
 # MOON ŁOŚ · Łowca Odchyleń Systemowych
 
-**Windows x64 · Wydanie 15.2 · Lokalna obserwacja przez 72 godziny**
+**Windows x64 · Wariant rozwojowy 16.0.2 DEV · Lokalna obserwacja przez 72 godziny**
+
+**Stan prac.** Wydanie interfejsu do obserwacji lokalnej. Ocena metod badawczych nadal trwa. Sprawdzaj historię spraw i wersje ręcznych porównań według [instrukcji operatora](docs/operator.md). [Warunki kwalifikacji](docs/walidacja.md) obejmują realną próbę trwałości i niezależną ocenę. Deklaracji o wykrywaniu udziału AI nie wolno wyprowadzać z samego ruchu w kanałach.
 
 Czy w dzienniku Windows rzeczywiście panowała cisza, czy przez kilka minut zabrakło odczytu? ŁOŚ pozwala sprawdzić, co system zarejestrował, kiedy obserwacja się urwała i od którego okna można znów śledzić zdarzenia. W jednym oknie porównasz wskazania reguł i dwóch lokalnych modeli, przejrzysz historię alertu i zapiszesz ustalenia.
 
-[Dla agentów · architektura](agents/README.md) · [Od pierwszego odczytu do zamknięcia sprawy](docs/operator.md) · [Architektura i reguły](docs/architektura.md) · [Podręcznik 19 sekcji](PODRECZNIK.txt) · [Metoda porównania modeli](EVOLUTION.md)
+[Dla agentów · architektura](agents/README.md) · [Od pierwszego odczytu do zamknięcia sprawy](docs/operator.md) · [Architektura i reguły](docs/architektura.md) · [Podręcznik 18 sekcji](PODRECZNIK.txt) · [Metoda porównania modeli](EVOLUTION.md)
+
+## Zmiany w wariancie rozwojowym
+
+W 16.0.2 zmieniliśmy sposób rysowania tabel. Tekst pozostaje na miejscu przy ruchu myszy i zmianie zaznaczenia. Ostatnia kolumna wypełnia wolne miejsce w nagłówku. Karty ARENY mieszczą pełne podpisy, także w kilku rzędach. Z pulpitu, Alertów i menu zniknęła demonstracja fikcyjnego alarmu AI. Historia alertów pozostaje dostępna przez **Ctrl+2**.
+
+Jeden formularz zawiera 18 sekcji i 6 kart diagnostyki. Wybierz **Więcej → Wygląd**, aby zmienić motyw lub gęstość. **F1** prowadzi do instrukcji bieżącej sekcji, **Alt+Lewo** wraca. Zasobnik rozdziela otwarcie widoku, analizę, kontrolę pomiaru i wyjście.
+
+- **Ciągłość.** Trzy udane odczyty wymagają kolejnych indeksów i rosnących czasów z odstępem do 90 s. R5 uwzględnia wcześniejsze pomiary poza widokiem. Wyświetlane statystyki dotyczą wyłącznie żądanego zakresu.
+- **Pokrycie.** W Mapie sprawdź odrębnie ostatnią próbkę i aktywność wewnątrz przedziału. Obsługa wielu spraw z tego samego okna wymaga wyboru celu.
+- **Hipotezy.** Zero-Day Hunter → Zbadaj zależności analizuje już wstrzymaną historię. Próba pozostaje bez zmian. System zestawia prognozę z kontrolą samych zer i pokazuje trafienia przy aktywności. Nie ma potwierdzonego pomiaru wykonawcy czynności.
+- **Pauza.** Aplikacja zachowuje znacznik STOP. Wznowienie przez Uruchom wszystko pozostawia pierwotny termin. Odświeżenie ekranu nie zmienia daty pomiaru.
 
 ## Co widać w jednym oknie pomiarowym
 
@@ -43,12 +56,13 @@ flowchart TD
 Wymagany jest Windows x64 z Windows PowerShell, kompilatorem C# .NET Framework 4.x i Pythonem 3.12 w profilu użytkownika pod `%LOCALAPPDATA%\Programs\Python\Python312`. Polecenia uruchom z katalogu repozytorium.
 
 ```powershell
-python -B -m unittest discover
+python -B -m unittest test7 test8 tests test_rows test_guard test_scope test_evolution test_ui test_workbench
 .\build.ps1
-.\dist\MOON-LOS.exe
 ```
 
-Skrypt tworzy katalog dist. Zachowaj podkatalog engine15 ze skryptami i uruchamiaj aplikację z katalogu dist. Uruchamiaj go w katalogu z prawem zapisu. Zachowaj razem pliki aplikacji i jej zasoby. Do uruchamiania całego interfejsu używaj tylko MOON-LOS.exe. Pierwsze otwarcie rozpoczyna lokalną próbę na 72 godziny. Po wznowieniu obowiązuje pierwotny termin. Do pracy z istniejącą próbą zachowaj katalogi runs, diagnostics oraz model-local w katalogu instalacji.
+W odrębnym, czystym drzewie testowym całego pakietu użyj `python -B -m unittest discover`. Obejmuje również testy osobnego modułu uruchamiające chwilowy nasłuch lokalny. Raportuj je oddzielnie. W świeżo zbudowanym katalogu bez danych scenariusz `python -B demo_fixture.py` tworzy wyłącznie syntetyczną historię i znacznik pauzy. Zobacz [procedurę testową](docs/architektura.md#walidacja-w-izolacji). Nie instaluj katalogu z próbkami.
+
+Skrypt tworzy katalog dist. Zachowaj podkatalog engine16 ze skryptami i uruchamiaj aplikację z katalogu dist. Uruchamiaj go w katalogu z prawem zapisu. Zachowaj razem pliki aplikacji i jej zasoby. Do uruchamiania całego interfejsu używaj tylko MOON-LOS.exe. Pierwsze otwarcie rozpoczyna lokalną próbę na 72 godziny. Po wznowieniu obowiązuje pierwotny termin. Do pracy z istniejącą próbą zachowaj katalogi runs, diagnostics oraz model-local w katalogu instalacji.
 
 Opcjonalny czytnik SecurityCounts.exe jest składnikiem technicznym do odczytu liczników Security z UAC. Nie ma własnego interfejsu, skrótu ani usługi. Administrator może zainstalować zbudowany plik w `C:\Program Files\MOON-LOS\`. Program sprawdza jego SHA-256 przed użyciem. Przy aktualizacji z wcześniej zweryfikowanym czytnikiem parametr -InstalledReaderHash pozwala zachować przypisany skrót. W takim przypadku użyj istniejącego czytnika zgodnego z podanym skrótem. Decyzję o włączeniu odczytu podejmuje operator w interfejsie.
 
@@ -76,17 +90,23 @@ Gotowość czytnika potwierdza połączenie. W „Kanały 72 h” wybierz Securi
 - Los.cs i Navigation.cs odpowiadają za jedyne okno, cykl życia i menu. Pozostałe moduły interfejsu korzystają z paneli i kontrolek osadzonych w tym oknie.
 - monitor3.py i events.ps1 prowadzą pomiar. gate3.py i scope3.py obsługują wpisy, wersje reguł i symulacje. advice3.py przygotowuje zalecenia.
 - Logic.cs, Map.cs i observe5.py obsługują modelowanie. alarm12.py i health10.py analizują zapisaną historię.
-- Testy Pythona korzystają z lokalnych danych syntetycznych. Na Windows po zapisaniu co najmniej jednego okna można użyć `Start-Process .\dist\MOON-LOS.exe -ArgumentList '--check' -Wait -PassThru`. Kod wyjścia 0 potwierdza test techniczny. Test sprawdza między innymi liczbę okien podczas przejść, 19 sekcji, sześć zakładek diagnostyki i przypięte sumy kontrolne.
+- Testy Pythona korzystają z lokalnych danych syntetycznych. Na Windows w oddzielnej kompilacji z historią syntetyczną użyj `Start-Process .\dist\MOON-LOS.exe -ArgumentList '--check' -Wait -PassThru`. Kod wyjścia 0 potwierdza test techniczny. Test sprawdza między innymi liczbę okien podczas przejść, 18 sekcji, sześć zakładek diagnostyki i przypięte sumy kontrolne.
 - Pliki źródłowe są przechowywane z zakończeniami LF. Przy modyfikacji obserwatorów sprawdź i uaktualnij odpowiednie sumy w Pins3.cs, Alert.cs, Studio.cs i Care.cs przed wydaniem.
 
 Repozytorium zawiera kod, ikonę, testy i dokumentację. Dane operacyjne, lokalne modele, wyniki z hosta, kopie baz i ustawienia pozostają poza repozytorium.
 
 
 
+## Co sprawdzamy w 16.0.2 DEV
+
+- Gdy w historii widzisz odmowę, odróżnij ją od poprawnego zera. W Pokryciu sprawdź, które dodatkowe próbki da się przypisać do próby i które zostały utrwalone przed wybranym oknem.
+- W Alertach zamknięcie sprawy wymaga powiązania jej danych i opisania weryfikacji. Jeśli zapis nie został potwierdzony, pozostaw szkic i ponów tę samą operację. Powtórzenie nie tworzy drugiego wpisu po utracie potwierdzenia.
+- W Hunterze porównaj H2 z H3 na tej samej historii. Oba szacują stan kanałów. Osobną metodę walidacji wykonawcy opisuje [protokół T09](docs/walidacja.md). Ta wersja wymaga dalszych prób w rzeczywistych warunkach.
+
 ## ARENA WWW 15.2
 
 [Podręcznik eksperymentatora i pomiary](docs/arena.md).
-W jednym formularzu działa 19 sekcji. Arena utrzymuje odrębne źródło WWW
+W jednym formularzu działa 18 sekcji. Arena utrzymuje odrębne źródło WWW
 dla Alertów, Huntera i Mapy. Nie dodawaj jego wyników do mianownika próby Windows.
 Zachowaj przy aktualizacji katalog arena-local i sprawdź sumy arena152 w manifeście.
 
@@ -95,7 +115,7 @@ Zachowaj przy aktualizacji katalog arena-local i sprawdź sumy arena152 w manife
 Mapa modelu → WWW pokazuje lokalny adres i wyniki od pierwszego połączenia.
 GET /health zwraca 200. Błąd HTTP, błąd połączenia lub obsługa od 1 s
 dostają oznaczenie do sprawdzenia. Diagnostyka WWW jest odrębna od próby.
-Zatrzymaj WWW kończy nasłuch do ręcznego wznowienia lub kolejnego startu UI.
+W wariancie DEV ten moduł uruchamia się wyłącznie ręcznie. Ponowne otwarcie formularza nie wznawia go.
 
 Mapa modelu → Pokrycie i plan łączy grupy ID i poziomu z regułami osiągalnymi
 od wyniku. Plan uwzględnia koszt nowego celu i wolne miejsca. Pokaż źródło
@@ -141,3 +161,7 @@ Zobacz [atrybucję wersji](docs/architektura.md#atrybucja-wersji-i-manifest-wyda
 oraz [epizody](docs/operator.md#epizody-i-miary-w-wydaniu-15).
 
 Kandydat 15 zachowuje klucze spraw przy grupowaniu powtórzeń relacji oraz rozróżnia stany pochodzenia projekcji. Przed zamknięciem aplikacji zapisz lub wyczyść szkice spraw. Manifest kompilacji obejmuje również zasoby; nie zastępuje manifestu aktywacji.
+
+### Odbiór na nowym stanowisku
+
+Zobacz [pierwsze uruchomienie, ćwiczenie z arkuszem i powrót do poprzedniego wydania](docs/pilot.md). Ćwiczenie jest zewnętrzne. Nie zmienia liczby sekcji, nie dodaje reguły alarmowej ani źródła etykiet w aplikacji.

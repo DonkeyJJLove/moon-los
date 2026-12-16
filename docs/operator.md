@@ -1,4 +1,4 @@
-[MOON ŁOŚ](../README.md) / Operator · wydanie 15
+[MOON ŁOŚ](../README.md) / Operator · 16.0.2 DEV
 
 # Od pierwszego odczytu do zamknięcia sprawy
 
@@ -6,7 +6,11 @@
 
 ## Pierwsze minuty
 
-Uruchom `dist\MOON-LOS.exe` zgodnie z [instrukcją budowania](../README.md#budowanie). Kolejne uruchomienie przywoła otwarte okno. Na pulpicie sprawdź czas ostatniego pomiaru. Po 125 sekundach bez świeżych danych panel oznacza wynik jako nieaktualny. Odśwież widok klawiszem **F5** i porównaj ostatnie okno z ostatnimi 20 oraz całą próbą.
+Po wymianie programu zapisz szkice i użyj polecenia **Zamknij tylko ikonę** w zasobniku. Uruchom program ze zwykłego skrótu i sprawdź wersję w tytule. Krzyżyk jedynie ukrywa poprzednie okno. Sam monitor może nadal zbierać dane. W **Kanałach 72 h** porównaj numer i czas ostatniego okna.
+
+Do listy rzeczywistych wskazań przejdziesz przyciskiem **Historia alertów** lub skrótem **Ctrl+2**. W 16.0.2 usunięto ekran fikcyjnego alarmu. W wąskim oknie karty ARENY układają się w kilku rzędach. Przechodź między nimi strzałkami po przeniesieniu fokusu na pasek kart.
+
+Uruchom `dist\MOON-LOS.exe` zgodnie z [instrukcją budowania](../README.md#budowanie). Kolejne uruchomienie przywoła otwarte okno. Na pulpicie sprawdź czas ostatniego pomiaru. Po przekroczeniu 125 sekund bez świeżych danych panel oznacza wynik jako nieaktualny. Odśwież widok klawiszem **F5** i porównaj ostatnie okno z ostatnimi 20 oraz całą próbą.
 
 W **Kanały 72 h** wybierz źródło. Dla Security sprawdź dostępność opcjonalnego czytnika i zgodę UAC. Samo połączenie z czytnikiem potwierdza jego gotowość. O ciągłości świadczą dopiero kolejne pomiary. Po restarcie monitora włącz liczniki Security ponownie.
 
@@ -77,9 +81,9 @@ Wybierz Zero-Day Hunter obok Alertów. Wskaźniki opisują zachowanie kanałów.
 
 Co się zmieniło pokazuje liczby zdarzeń i wcześniejszą aktywność. R1 sprawdza 20 wcześniejszych przyjętych pełnych odczytów osobno dla każdej pary. Luka w niezależnym kanale nie zeruje tej podstawy; luka w badanej parze, przerwa ponad 90 s, nieciągły indeks lub cofnięcie czasu zerują właściwy kontekst. Bieżące wskazanie R1 nie wchodzi automatycznie do wzorca tej pary. Jeżeli dwa kanały wcześniej miały zdarzenia osobno, a teraz oba mają je w jednym oknie, zobaczysz nowe współwystąpienie. Gdy w tym samym oknie istnieje już sprawa nowego układu grup, otwórz tę kartę. Brak pełnego wzorca nie wyklucza sygnału z pojedynczego kanału. Dowody i braki pokazują też sąsiednie okna. Hipotezy modeli odróżniają ocenę całego okna od opinii na temat przyczyny. Skutki wskazują, co jeszcze sprawdzić.
 
-Wybierz Sprawa i notatka. Obserwuj przygotowuje szkic w stanie W analizie. Dopisz powód i wybierz Zapisz wpis. Zapisz obserwację, uzasadnij wyjaśnienie dowodem lub otwórz sprawę ponownie. Wróć przez Hunter w Alertach. Szkic pozostaje w pamięci, więc przed zamknięciem ikony zapisz ustalenia. Po błędzie sprawdź komunikat i ponów zapis. Historia korzysta ze wspólnego rejestru. W Miary porównaj okna wskazane przez monitor, sygnały, sprawy i wpisy. Liczniki dotyczą wybranego zakresu, liczba nominalna biegnie od początku próby. Nieustalona wersja zasad wymaga weryfikacji. Nie uzupełniaj jej dzisiejszymi ustawieniami.
+Wybierz Sprawa i notatka. Obserwuj przygotowuje szkic w stanie W analizie. Dopisz powód i wybierz Zapisz wpis. Zapisz obserwację lub otwórz sprawę ponownie. Przed zamknięciem sprawy sprawdź kartę Dane okna, zaznacz Powiąż dane okna z ustaleniem i opisz ustalenie. Sam numer okna nie potwierdza weryfikacji. Wróć przez Hunter w Alertach. Szkic pozostaje w pamięci, więc przed zamknięciem ikony zapisz ustalenia. Po błędzie sprawdź komunikat i ponów zapis. Historia korzysta ze wspólnego rejestru. W Miary porównaj okna wskazane przez monitor, sygnały, sprawy i wpisy. Liczniki dotyczą wybranego zakresu, liczba nominalna biegnie od początku próby. Nieustalona wersja zasad wymaga weryfikacji. Nie uzupełniaj jej dzisiejszymi ustawieniami.
 
-We Wzorcu wybierz Podgląd 20. Zatwierdzenie wymaga pełnej serii bez wskazań przed wyborem. Wstrzymaj lub przywróć poprzednie porównanie. Ten punkt odniesienia działa tylko w bieżącej sesji i nie zmienia oryginalnego wskazania ani tempa. Diagnostyka pokazuje warianty 3 i 4 na ostatnich maksymalnie 500 zapisach źródła. Porównuj równocześnie zmiany tempa i liczbę wyborów szybkiego trybu. Są to obliczenia na tych samych wejściach, bez pomiaru kosztu alternatywnej pracy.
+We Wzorcu wybierz Podgląd 20. Zatwierdzenie wymaga pełnej serii bez wskazań przed wyborem. Wstrzymaj lub przywróć poprzednie porównanie. Zatwierdzony zakres, wstrzymanie i przywrócenie są osobnymi rewizjami tej próby. Wybierz zakres obejmujący także okna podstawy, aby sprawdzić ich dowody po ponownym otwarciu. Przy braku potwierdzenia nie opieraj decyzji na porównaniu. Oryginalne wskazanie i tempo pozostają bez zmian. Diagnostyka pokazuje warianty 3 i 4 na ostatnich maksymalnie 500 zapisach źródła. Porównuj równocześnie zmiany tempa i liczbę wyborów szybkiego trybu. Są to obliczenia na tych samych wejściach, bez pomiaru kosztu alternatywnej pracy.
 
 ### Epizody i miary w wydaniu 15
 
@@ -104,7 +108,7 @@ Kolejne relacje R1 o identycznej podstawie mogą współdzielić nagłówek epiz
 Mapa modelu → WWW pokazuje lokalny adres i wyniki od pierwszego połączenia.
 GET /health zwraca 200. Błąd HTTP, błąd połączenia lub obsługa od 1 s
 dostają oznaczenie do sprawdzenia. Diagnostyka WWW jest odrębna od próby.
-Zatrzymaj WWW kończy nasłuch do ręcznego wznowienia lub kolejnego startu UI.
+W wariancie DEV ten moduł uruchamia się wyłącznie ręcznie. Ponowne otwarcie formularza nie wznawia go.
 
 Mapa modelu → Pokrycie i plan łączy grupy ID i poziomu z regułami osiągalnymi
 od wyniku. Plan uwzględnia koszt nowego celu i wolne miejsca. Pokaż źródło
@@ -118,6 +122,28 @@ i mieszczą się w limicie. Zapisane ustawienia mają pierwszeństwo.
 ## ARENA WWW 15.2
 
 [Podręcznik eksperymentatora i pomiary](../docs/arena.md).
-W jednym formularzu działa 19 sekcji. Arena utrzymuje odrębne źródło WWW
+W jednym formularzu działa 18 sekcji. Arena utrzymuje odrębne źródło WWW
 dla Alertów, Huntera i Mapy. Nie dodawaj jego wyników do mianownika próby Windows.
 Zachowaj przy aktualizacji katalog arena-local i sprawdź sumy arena152 w manifeście.
+
+## Codzienna praca w 16.0.2 DEV
+
+| Pytanie | Ścieżka | Potwierdzenie wyniku |
+|---|---|---|
+| Czy obserwacja trwa? | Pulpit → trzy czasy → F8 | Wiek cyklu i raportu wynosi od 0 do 125 s, monitor pracuje, brak pauzy. |
+| Czy patrzę na tę samą sprawę? | Alerty → numer → typ i czas → Obsługa i historia | Po zapisie i odświeżeniu wpis należy do właściwej próby i sprawy. |
+| Skąd brak w R7? | Ctrl+3 → okno analizy → R7 → Ścieżka dowodu | Przejdź do brakującego wejścia i poprzedniego okna. Jeśli zakres jest zbyt wąski, poszerz go. |
+| Czy zero trwało przez całą minutę? | Mapa → Pokrycie i plan → źródło | Porównaj ostatnią próbkę i obserwacje wewnętrzne. Rekonstrukcja nie gwarantuje pełnego pokrycia. |
+| Czy mam dowód wykonawcy i skutku? | Pokrycie i plan → dwa pytania o czynność | Licznik, stan reguły i ALLOW nie rozstrzygają autorstwa. Wymagaj oddzielnego pomiaru skutku. |
+| Czy hipoteza pomaga? | Wstrzymane archiwum → Zero-Day Hunter → Zbadaj zależności → Wzorzec | Porównaj z prognozą ciszy, poprzedniego stanu i najczęstszego stanu. Sprawdź trafienia dla aktywnych okien. Wróć przez Zakończ porównanie. |
+
+**Wygląd.** Z menu Więcej wybierz Wygląd. Użyj Systemowy, Jasny, Ciemny lub Kontrastowy. Wąski obszar zwija opisy stron. Przycisk nawigacji rozwija listę. F1 otwiera bieżący rozdział. Alt+Lewo przywraca poprzednią sekcję.
+
+**Powrót po błędzie.** Zachowaj szkic. W przypadku konfliktu porównaj wersję na dysku z tym, co zmieniasz. W Zakresie działań możesz wczytać aktywną konfigurację po świadomym odrzuceniu szkicu. Samo odświeżenie nie uruchamia monitorowania. W razie problemu z aktualizacją zachowaj dane, decyzje operatora i STOP. Przywracaj razem wyłącznie poprzedni pakiet binarny, kod silnika i odpowiadający mu manifest.
+
+
+## Jak bezpiecznie zakończyć pracę
+
+Zmiana stanu, zaznaczenie dowodu lub wpisanie tekstu tworzy szkic sprawy. Przejdź do jej historii i sprawdź ostatni zapis. Jeśli zapis się nie potwierdził, wróć do tej samej próby, okna i rodzaju sygnału. Sprawdź, czy wpis już istnieje. Zachowaj własną treść przed uzgodnieniem konfliktu. Przycisk „Odrzuć szkic” wymaga potwierdzenia i dotyczy jednej sprawy. Zamknięcie aplikacji z pozostałymi szkicami jest blokowane.
+
+Gdy widać odczyt bez odpowiedzi, sprawdź aktualność monitora i raportu. Oddziel ocenę w toku od starszego okna z trwałym brakiem odpowiedzi. Samo odświeżanie widoku nie wznowi pomiaru.

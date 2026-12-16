@@ -38,7 +38,20 @@ class Engine {
   if(r.Op==3)return Names[r.Channel]+"   /   "+(r.Event==0?"wszystkie ID":"ID "+r.Event)+"   ≤ "+r.N;
   return Ops[r.Op]+(r.Op==1||r.Op==2?"  "+r.N:"")+"   ( "+string.Join(", ",r.Inputs.Select(Key))+" )";
  }
- public Engine(List<Rule> r,A rows){
+ public static int RequiredHistory(List<Rule> rules){
+  var h=new int[rules.Count];
+  for(int j=11;j<h.Length;j++){
+   var q=rules[j];
+   h[j]=q.Inputs.Select(i=>h[i]).DefaultIfEmpty(0).Max()+(q.Op==2?q.N-1:0);
+  }
+  return h.Max();
+ }
+ public A source;
+ public int offset;
+ public List<int[]> all;
+ public Engine(List<Rule> r,A rows,A prefix=null){
+  source=new A();if(prefix!=null)source.AddRange(prefix);
+  offset=source.Count;source.AddRange(rows);rows=source;
   if(r==null||r.Count<12||r.Count>50)throw new Exception("Wymagany jest graf z 12–50 węzłami.");
   rules=r;depth=new int[r.Count];
   for(int j=0;j<r.Count;j++){
@@ -76,11 +89,17 @@ class Engine {
      case 3:int count=Sum((A)feeds[q.Channel],q.Event,0);v[j]=a[0]!=1?-1:count<=q.N?1:0;proof+=a[0]==1?"    •    liczba "+count:"    •    brak pełnego pomiaru";break;
      case 4:v[j]=a[0]!=1?-1:a[1];if(a[0]!=1)proof+="    •    przesłanka niepotwierdzona";break;
      case 6:object item;v[j]=-1;proof="Brak świeżego odczytu";
-      if(((D)row[14]).TryGetValue(q.FeedName,out item)){var f=(A)item;v[j]=f[0]==null?-1:(int)f[0]<=q.N?1:0;proof="Ostatni odczyt "+(f[0]??"—")+" • wiek "+f[1]+" s • odstęp "+f[2]+" s • "+f[3];}break;
+      if(((D)row[14]).TryGetValue(q.FeedName,out item)){var f=(A)item;v[j]=f[0]==null||f.Count<5||!Equals(f[4],true)?-1:(int)f[0]<=q.N?1:0;proof="Ostatni odczyt "+(f[0]??"—")+" • wiek "+f[1]+" s • odstęp "+f[2]+" s • "+f[3];}break;
      default:v[j]=a.Any(z=>z<0)?-1:a[0]==a[1]?1:0;break;
+    }
+    if(q.Op==6&&row.Count>15&&((D)row[15]).ContainsKey(q.FeedName)){
+     var z=(D)((D)row[15])[q.FeedName];
+     proof+="\r\nWewnątrz "+(z["inner"]??"—")+" • brzeg "+(z["edge"]??"—")+" • "+z["quality"]+" • reguła używa tylko ostatniej próbki";
     }
     w[j]=Formula(q)+"\r\n"+proof;
    }
   }
+  all=val;
+  if(offset>0){val=val.Skip(offset).ToList();why=why.Skip(offset).ToList();}
  }
 }

@@ -9,14 +9,14 @@ using System.Web.Script.Serialization;
 using System.Collections.Generic;
 
 partial class Tray {
- const int ArenaPage=18;
+ const int ArenaPage=15;
  class ArenaData {
   public string address{get;set;} public string status{get;set;}
   public string[][][] tabs{get;set;}
   public int alerts{get;set;} public int hunter{get;set;}
  }
  readonly string[] arenaNames={"Stan aplikacji","Obserwacja","Kanały","Zdarzenia","Relacje","Niezmienniki","Metaniezmienniki","Luki obserwacyjne","Adaptacja","Eksperymenty","Wyniki","Historia"};
- readonly TabControl arenaTabs=new TabControl{Dock=DockStyle.Fill,Multiline=true};
+ readonly TabControl arenaTabs=new SheetTabs{Dock=DockStyle.Fill};
  readonly ListView[] arenaLists=new ListView[12];
  readonly TextBox arenaDetail=Box();
  readonly Label arenaStatus=new Label{Dock=DockStyle.Top,Height=38,ForeColor=aqua,TextAlign=ContentAlignment.MiddleLeft};
@@ -87,7 +87,7 @@ partial class Tray {
   arenaAddress=data.address;
   arenaStatus.Text=data.status+"    •    "+arenaAddress+"    •    Alerty WWW "+data.alerts+"    •    Hunter WWW "+data.hunter+"    •    osobna historia";
   arenaLinks[14].Text="ARENA WWW • wskazania "+data.alerts;
-  arenaLinks[17].Text="ARENA WWW • do oceny "+data.hunter;
+  arenaLinks[HunterPage].Text="ARENA WWW • do oceny "+data.hunter;
   for(int j=0;j<12;j++){
    var list=arenaLists[j];string selected=list.SelectedItems.Count==0?null:String.Join("|",list.SelectedItems[0].SubItems.Cast<ListViewItem.ListViewSubItem>().Select(c=>c.Text));
    list.BeginUpdate();list.Items.Clear();
@@ -138,7 +138,7 @@ partial class Tray {
   ButtonFor(bar,"Próba 100 • syntetyczna",ArenaRun);
   for(int i=0;i<12;i++){
    var page=new TabPage(arenaNames[i]);arenaTabs.TabPages.Add(page);
-   var list=new ListView{Dock=DockStyle.Fill,View=View.Details,FullRowSelect=true,MultiSelect=false,BackColor=card,ForeColor=fg,HideSelection=false};
+   var list=new DetailTable{Dock=DockStyle.Fill,View=View.Details,FullRowSelect=true,MultiSelect=false,BackColor=card,ForeColor=fg,HideSelection=false};
    arenaLists[i]=list;list.Columns.Add("Obiekt / okno",300);list.Columns.Add("Stan / wynik",540);
    page.Controls.Add(list);
    if(i==8){
@@ -150,8 +150,8 @@ partial class Tray {
    list.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Enter)ArenaDescribe();};
   }
   arenaTabs.SelectedIndexChanged+=(s,e)=>ArenaDescribe();
-  ArenaLink(14,7);ArenaLink(17,7);ArenaLink(10,6);
-  arenaClock.Tick+=(s,e)=>{if(current==18||current==14||current==17||current==10)ArenaRefresh();};
+  ArenaLink(14,7);ArenaLink(HunterPage,7);ArenaLink(10,6);
+  arenaClock.Tick+=(s,e)=>{if(current==ArenaPage||current==14||current==HunterPage||current==10)ArenaRefresh();};
   if(!testing)arenaClock.Start();
   FormClosed+=(s,e)=>{arenaClock.Dispose();if(arenaOwner!=null&&!arenaOwner.HasExited)ArenaStop();};
  }
@@ -166,8 +166,8 @@ partial class Tray {
    arenaTabs.SelectedIndex=i;PerformLayout();
    if(!arenaLists[i].Visible||arenaLists[i].Items.Count==0)throw new Exception("Arena tab "+i);
   }
-  OpenPage(17);arenaLinks[17].PerformClick();
-  if(current!=18||arenaTabs.SelectedIndex!=7)throw new Exception("Hunter → Arena");
+  OpenPage(HunterPage);arenaLinks[HunterPage].PerformClick();
+  if(current!=ArenaPage||arenaTabs.SelectedIndex!=7)throw new Exception("Hunter → Arena");
  }
 }
 partial class Studio {

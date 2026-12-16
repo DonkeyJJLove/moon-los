@@ -36,10 +36,10 @@ class Guard(unittest.TestCase):
         self.assertFalse(self.apply(c,0,0))
     def test_recovery(self):
         c=snapshot();c[3].update(ok=False,gap=True,category='denied')
-        state=advisor.build(c,{},mock)
+        state=advisor.build(c,{},mock,sample=(0,0))
         self.assertEqual(state['issues'][0]['kind'],'access')
         for n in (1,2,3):
-            state=advisor.build(snapshot(),state,mock)
+            state=advisor.build(snapshot(),state,mock,sample=(n,n*60))
             self.assertEqual(state['issues'][0]['restored'],n)
         self.assertFalse(advisor.build(snapshot(),state,mock)['issues'])
     def test_advice_invalid(self):

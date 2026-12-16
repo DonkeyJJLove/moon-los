@@ -1,4 +1,4 @@
-[MOON ŁOŚ](../README.md) / Architektura · wydanie 15
+[MOON ŁOŚ](../README.md) / Architektura · 16.0.2 DEV
 
 # Jak ŁOŚ oblicza wynik
 
@@ -95,12 +95,12 @@ Do odtworzenia przykładu w publicznym zgłoszeniu użyj syntetycznych licznikó
 
 Rozliczaj oddzielnie odpowiedź całkowitą z dozwolonego zakresu, zgodność z regułą, obecność obu oczekiwanych identyfikatorów oraz syntetyczną próbę. Wartość logiczna nie jest liczbą oceny. Nieustalona wersja zasad wymaga weryfikacji. Zapis decyzji nie odtwarza uprawnień z przeszłości.
 
-Pakiet przechowuje skrypty w engine15, a historię w katalogach danych obok tego podkatalogu. Proces rozpoczęty przed aktualizacją zachowuje załadowany silnik do swojego zakończenia. Test formularza nie potwierdza wykrywania zagrożeń.
+Pakiet przechowuje skrypty w engine16, a historię w katalogach danych obok tego podkatalogu. Proces rozpoczęty przed aktualizacją zachowuje załadowany silnik do swojego zakończenia. Test formularza nie potwierdza wykrywania zagrożeń.
 
-### Atrybucja wersji i manifest wydania 15
+### Atrybucja wersji i manifest wydania 16 DEV
 
 `build.ps1` zapisuje w dist/build-manifest.json numer wydania, SHA źródła, dirty,
-czas UTC, skrót EXE, podręcznika, czytnika i każdego pliku engine15.
+czas UTC, skrót EXE, podręcznika, czytnika i każdego pliku engine16.
 Kompilacja z dirty=true nie identyfikuje dokładnej treści przez sam commit. Plik
 jest lokalny; nie publikuj go jako dowodu aktywacji. `reader_sha256` to przypięty
 skrót, a `reader_binary_sha256` dotyczy skompilowanego pliku w dist. W trybie
@@ -127,20 +127,19 @@ Wycofanie: przywróć poprzedni komplet EXE, manifestu kompilacji, podręcznika 
 przypiętego silnika. Nie modyfikuj historii aktywacji, runs, diagnostics, cases,
 model-local ani szkiców. Wydanie 15 nie migruje bazy próby.
 
-### Integralność kandydata 15
+### Integralność kandydata 16 DEV
 Manifest kompilacji schematu 2 obejmuje także assets (ikonę, events.ps1 i podręcznik). Manifest aktywacji musi być zapisany osobno dopiero po autoryzowanym przełączeniu: commit, skrót manifestu i EXE, czas, identyfikator procesu, próba oraz pierwszy poprawny pomiar. Nie odtwarzaj historycznej wersji monitora z danych projekcji. Rozróżnij brak pliku, brak rekordu, niezgodny schemat, błąd odczytu i konflikt wersji.
 
 ## Interfejs 15.1
 
-WebObservation.cs uruchamia lokalny nasłuch w Studio.BeginLive i kończy
+WebObservation.cs udostępnia osobny ręczny start i kończy pracę
 w Dispose. Jeden klient na raz, limit nagłówka 4096 bajtów, licznik połączeń
 przed odczytem. Journal.Log zapisuje wyniki do rotowanego dziennika.
 Nie łącz próbek WWW z czterema kanałami próby. Sprawdź WebObservation.Check
 dla 200 i 404 oraz oznaczenie w historii. Nie otwieraj interfejsu sieciowego
 poza loopback. Nie zapisuj danych klienta.
 
-Coverage.cs wyznacza przodków ostatniego węzła i proponuje cele zachłannie
-według przyrostu pokrycia na odczyt. To częściowy katalog i koszt nominalny.
+Coverage.cs wyznacza przodków wyniku. JointPlan sprawdza wszystkie dopuszczalne kombinacje do 16 kandydatów. Dla większej puli wybiera zachłannie pojedyncze źródła lub pary. Wspólny cel ma wartość dopiero po uzyskaniu obu dowodów. Plan uwzględnia limit odczytów i dostępne miejsca. Koszt wymaga pomiaru.
 Testuj CoveragePlan.Check, TraceResult i powtórzony czas w TestIntegrated.
 Zachowaj limit 24 źródeł, zapisane wyłączenia i rozdzielenie próbki od reguły.
 Wersję UI identyfikuje ui_version w manifeście i ui w diagnostyce.
@@ -148,6 +147,81 @@ Wersję UI identyfikuje ui_version w manifeście i ui w diagnostyce.
 ## ARENA WWW 15.2
 
 [Podręcznik eksperymentatora i pomiary](../docs/arena.md).
-W jednym formularzu działa 19 sekcji. Arena utrzymuje odrębne źródło WWW
+W jednym formularzu działa 18 sekcji. Arena utrzymuje odrębne źródło WWW
 dla Alertów, Huntera i Mapy. Nie dodawaj jego wyników do mianownika próby Windows.
 Zachowaj przy aktualizacji katalog arena-local i sprawdź sumy arena152 w manifeście.
+
+## Granice odtworzenia w 16.0.2 DEV
+
+```mermaid
+flowchart TD
+    A["Próba i numer okna"] --> B["Pomiar podstawowy"]
+    A --> C["Przedziały dodatkowe"]
+    B --> D{"Pełne wymagane wejścia?"}
+    C --> E["Świeża próbka i część wewnętrzna"]
+    D -->|Tak| F["Wynik reguły z pamięcią"]
+    D -->|Nie| G["Brak wspólnego dowodu"]
+    E --> F
+    F --> H["Karta i ślad wyniku"]
+    G --> H
+    B --> I["Historia par R1"]
+    I --> J["Przyjęte okna bez wskazania"]
+    J --> K["H2 i H3 na żądanie"]
+    K --> L["Porównanie z kontrolą"]
+    I --> H
+    H --> M{"Dokładny klucz?"}
+    M -->|Tak| N["Wpis operatora"]
+    M -->|Nie| O["Jawny wybór"]
+    O --> M
+```
+
+| Właściciel | Wejście i wynik | Zachowanie w razie braku |
+|---|---|---|
+| monitor3 i Bound | Blokada, stan, STOP oraz dwa czasy decydują o pracy. Obiekt observer przenosi sesję, skrót monitora i dane zgodnego manifestu. | Brak wiarygodnej wersji zostaje jawny. Po błędzie wznowienia monitor próbuje zachować STOP. |
+| Live i observe5 | Osobne kursory źródeł. Zapis partii poprzedza publikację kursorów. Zapis zawiera próbę, sesję, znaczniki odczytu i dostępności oraz czas wykonania. | Przy błędzie pozostaje dotychczasowy kursor. Nowy odczyt nigdy nie potwierdza wstecz przerwy. |
+| evidence.interval | Przedział po lewym do prawego pomiaru. Rozdziela ostatnią próbkę, dodatni dowód całkowicie wewnętrzny i próbkę przecinającą brzeg. | Nieciągłość, błędny licznik, zmiana sesji lub kolejka ograniczają wynik. Stary format ma słabsze pochodzenie. Czas available oznacza gotowość odczytu przed zapisem. |
+| Studio i Logic.Engine | RequiredHistory wylicza pamięć po zależnościach. Z jednego zapytania pobierane są hidden i rows. Tylko rows trafia do mianowników. | Nieobecny przypięty numer daje pusty wybór. Widok Pokrycie i plan nie przechodzi wtedy do najnowszego okna. |
+| scope3 i gate3 | Zapis weryfikuje tożsamość próby i oczekiwaną rewizję. Zmiany dotyczą dziennika aplikacji. | Nieaktualna podstawa wymaga ponownego odczytu i symulacji. |
+| alarm12, Hunter i Alert | R1, epizod i wspólny rejestr. H2 działa wyłącznie w odtworzeniu na żądanie. | Przy wielu wynikach numer nie wystarcza do zapisu. Brak danych o wykonawcy blokuje atrybucję. |
+| Care, Design i Navigation | Wspólne polecenia, stan nawigacji, kontekst F1 i odróżnienie czasu widoku od pomiaru. | Zmiana motywu zachowuje kontrolki. Stan szkiców należy sprawdzić przed wyjściem. |
+
+Znacznik sesji ogranicza łączenie nowszych danych. Brak historycznego znacznika nie dowodzi wspólnej sesji. Zapis i odczyt dokumentują spójność plików w chwili kontroli. Nie gwarantują odporności na zmianę przez właściciela plików.
+
+## Walidacja w izolacji
+
+W interfejsie 16.0.2 wszystkie tabele szczegółowe korzystają z DetailTable. Ostatnia kolumna wypełnia wolne miejsce w nagłówku i zachowuje minimalną szerokość. Po usunięciu wierszy tabela czeka na aktualizację położenia listy, zanim zmieni szerokość kolumn. Karty korzystają z klasy SheetTabs i natywnego pomiaru podpisów. Kontrola formularza obejmuje 18 sekcji, 5 szerokości oraz 3 motywy.
+
+Użyj oddzielnego drzewa Git z własnym katalogiem dist. Nigdy nie zastępuj historii operacyjnej danymi demonstracyjnymi. Skrypt demonstracyjny odmawia zapisu przy istniejących runs lub STOP. Po zbudowaniu zgodnie z README uruchom w katalogu źródłowym poniższy test wyłącznie w pustej kopii testowej.
+
+```powershell
+python -B demo_fixture.py
+if ($LASTEXITCODE) {throw 'Brak świeżej próby demonstracyjnej'}
+$env:MOON_CHECK_PYTHON = (Get-Command python.exe).Source
+$env:MOON_CHECK_VIEWS = '1'
+$proc = Start-Process .\dist\MOON-LOS.exe -ArgumentList '--check' -PassThru -Wait
+if ($proc.ExitCode -ne 0) {throw "Błąd testu $($proc.ExitCode)"}
+Get-Content .\dist\validation\layout.txt
+```
+
+Test zapisuje lokalne pliki diagnostyczne, czyta pojedynczy rekord systemowy i sprawdza subskrypcję. Testowanie osobnych usług jest domyślnie wyłączone. Zrzuty przedstawiają formularz z syntetycznym wejściem. Licznik układów mierzy osiągalność stron i wymiary, a nie fizyczne użycie ani poprawność wszystkich napisów. Testy przy większym DPI, z Narratorem i użytkownikiem wymagają odrębnego stanowiska. Nie przenoś katalogów validation, runs, diagnostics, model-local ani kompilacji do Git.
+
+## Kontrakt 16.0.2 DEV
+
+Pole [14] wiersza zawiera dla źródła ostatni licznik, wiek, odstęp, uzasadnienie i potwierdzenie dostępności dla bieżącej próby. Pole [15] zawiera informację o granicach i jakości odcinka. Brak piątej wartości w próbce oznacza niepotwierdzone pochodzenie. Okno krótsze od pełnego interwału może zawierać poprawną ostatnią próbkę. Wnioski o sumie wymagają osobnego sprawdzenia granic.
+
+W sprawach odczytaj pliki bez wersji przed wpisami schematu 1. Każdy nowy wpis ma rewizję, skrót poprzednika, identyfikator operacji i skrót treści. Zamknięcie wiąże wpis z prezentowanymi danymi sprawy, bez kopiowania treści dziennika do notatki. Wykrycie uszkodzenia zatrzymuje zapis. Starszy program nie sprawdza tego łańcucha. Zablokuj powrót do zapisu w takim programie, dopóki nie zweryfikujesz zgodności. Nie przywracaj wcześniejszych danych w miejsce aktualnej historii.
+
+Opis protokołu, przypadków granicznych i wymagań dla odtworzenia znajduje się w [walidacji](walidacja.md).
+
+
+## Własność i potwierdzanie stanu w DEV
+
+| Granica | Zapis i odczyt kontrolny | Niepowodzenie |
+|---|---|---|
+| monitor3 → gate3 → semantics | Cykl przed odpowiedzią trafia do pending. Po odpowiedzi bramka sprawdza role, sygnały i przypisaną wersję. Badawczy tryb U1 używa drugiego połączenia tylko do odczytu i nowej transakcji po każdym zatwierdzeniu. | Nieuzgodniony wpis nie potwierdza użycia ocen. U1 opisuje lokalny wpis Łosia. |
+| Live → evidence → observe5 i health10 | Ponowne otwarcie pliku i potwierdzenie partii poprzedza przeniesienie kursora. Identyczną dostawę licz raz, konflikt oznacz jako brak wiarygodnego dowodu. | Nie wypełniaj luki zerem. Stara próbka pozostaje rekonstrukcją. |
+| Care i PublicationTrack | W sesji kontrolnej porównuj licznik producenta z odczytem zatwierdzonych bajtów w zakresie jednej próby i sesji. | Nie przenoś stanu przez restart. Wcześniejsze pominięcie u producenta wymaga innego dowodu. |
+| Alert, CaseJournal i Los | Szkic należy do sprawy oraz wersji. Obejmuje stan, treść i powiązanie z dowodem. | Konflikt i błąd zapisu pozostawiają szkic. Zamknięcie wymaga rozliczenia zmian. |
+| Hunter i ReferenceJournal | Zatwierdzenie ręcznego porównania 20 okien, pauza, wznowienie i powrót tworzą rewizje w diagnostics/references. Wczytuj z właściwej próby i sprawdzaj ciągłość. | Niezgodność historii blokuje zapis. Porównanie wymaga zgodnych danych w zakresie. Nie służy do ponownego trenowania wzorca. |
+
+Testy formularza uruchamia Join.cs. test_release16.py obejmuje bramkę, publikację, ocenę i historię. study_loss.py i study_release16.py służą wyłącznie do odtworzeń w izolacji.

@@ -3,12 +3,16 @@ import json,sys,sqlite3,re
 from pathlib import Path
 from contextlib import closing
 ROOT=Path(__file__).resolve().parent
-if ROOT.name in ("engine14","engine15"):ROOT=ROOT.parent
-def read(db,n):
+if ROOT.name in ("engine14","engine15","engine16"):ROOT=ROOT.parent
+if sys.flags.isolated:sys.path.insert(0,str(Path(__file__).resolve().parent))
+from evidence import interval,committed_rows,consecutive,uint
+
+def read(db,n,prefix=0,run=None,shadow=False):
+    if type(prefix)!=int or not 0<=prefix<=4641:raise ValueError('prefix')
     if n not in (15,60,120,360,1440,4320):raise ValueError('limit')
     rows=db.execute("""SELECT c.i,c.utc,c.channels,c.host,c.answer,c.lab,a.decision,a.proposed,n.kind,a.cycle_hash,n.digest,a.agent,a.checked_by,b.rev
     FROM cycles c LEFT JOIN actions a USING(i) LEFT JOIN notes n USING(i) LEFT JOIN bindings b USING(i)
-    WHERE c.answer IS NOT NULL ORDER BY c.i DESC LIMIT ?""",(n,)).fetchall()
+    WHERE c.answer IS NOT NULL ORDER BY c.i DESC LIMIT ?""",(n+prefix,)).fetchall()
     result=[]
     import hashlib
     for i,t,raw,x,r,l,decision,prop,note,digest,nd,agent,check,rev in reversed(rows):
@@ -31,34 +35,62 @@ def read(db,n):
         binding=hashlib.sha256(json.dumps((t,raw,x,r)).encode()).hexdigest()
         ledger=-1 if not decision or rev is None else int(digest==binding and ((decision=='HOLD' and note is None) or (decision=='ALLOW' and note==prop and nd==digest and prop in ('summary','review'))))
         result.append([i+1,t,feeds,models,fw,av,ledger,decision or '—',prop or '—',note or '—',agent or '—',check or '—',rev,json.loads(l)['row']])
-    enrich(result,ROOT/'model-local')
+    replay={}
+    if shadow:
+        from alarm12 import shadow_replay
+        replay=shadow_replay(db)
+    enrich(result,ROOT/'model-local',run,replay)
     return result
 
-def enrich(result,folder):
+def enrich(result,folder,run=None,replay=None):
     import datetime as dt
     from bisect import bisect_right
-    data={}
+    data={};seen={}
     def ts(x):return dt.datetime.fromisoformat(x.replace('Z','+00:00')).timestamp()
     for file in sorted(folder.glob('feeds-????????.jsonl'))[-5:]:
         with file.open(encoding='utf-8-sig') as f:
-            for line in f:
+            for d in committed_rows(f,seen=seen):
                 try:
-                    d=json.loads(line); t=ts(d['utc']);k=d['name']
-                    data.setdefault(k,[]).append((t,d['state'],d['count'],d['pace'],d['reason']))
-                except (KeyError,ValueError,TypeError):continue
-    for row in result:row.append({})
+                    t=ts(d['utc']);k=d['name']
+                    if run and d.get('run',run)!=run:continue
+                    d['utc']=t
+                    if 'available' in d:d['available']=ts(d['available'])
+                    try:d['from']=ts(d['from'])
+                    except (KeyError,ValueError,TypeError,AttributeError,OSError):d['from']=None
+                    if not uint(d.get('pace')):
+                        d.update(state='brak',pace=1,reason='nieprawidłowy odstęp')
+                    if d.get('state')=='OK' and uint(d.get('count')) is None:
+                        d.update(state='brak',reason='nieprawidłowy licznik')
+                    if not d.get('state'):d['state']='brak'
+                    data.setdefault(k,[]).append(d)
+                except (KeyError,ValueError,TypeError,AttributeError,OSError):continue
+    stamps=[ts(row[1]) for row in result]
+    for row in result:
+        row.extend([{}, {}, replay[row[0]] if replay else {}])
     for k,items in data.items():
-        items.sort();times=[x[0] for x in items]
-        for row in result:
-            now=ts(row[1]);idx=bisect_right(times,now)-1
+        items.sort(key=lambda d:d['utc']);times=[x['utc'] for x in items]
+        for j,row in enumerate(result):
+            now=stamps[j];end=bisect_right(times,now)
+            idx=end-1
+            while idx>=0 and items[idx].get('available',times[idx])>now:idx-=1
             if idx<0:continue
-            t,state,n,pace,reason=items[idx]
-            if now-t<=min(90,pace+5):row[-1][k]=[int(n) if state=='OK' else None,round(now-t),pace,reason]
+            d=items[idx];pace=int(d['pace'])
+            if now-times[idx]<=min(90,pace+5):
+                row[14][k]=[int(d['count']) if d['state']=='OK' else None,round(now-times[idx]),pace,d.get('reason','')+('' if d.get('confirmed') else ' • rekonstrukcja bez potwierdzenia czasu'),bool(run and d.get('run')==run and d.get('confirmed') is True)]
+            if not j or not consecutive((result[j-1][0],stamps[j-1]),(row[0],now)):continue
+            left=stamps[j-1]
+            part=interval(items[bisect_right(times,left):end],left,now,run)
+            if part['quality']!='brak':row[15][k]=part
 
 if __name__=='__main__':
+    from scope3 import scope_target
     folder=ROOT/'runs'
-    name=(folder/'last.txt').read_text().strip()
-    if not re.fullmatch('[0-9]{8}T[0-9]{12}Z',name):raise ValueError('run')
-    with closing(sqlite3.connect((folder/name/'data.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
+    path=scope_target(folder,None,False)
+    name=path.parent.name
+    with closing(sqlite3.connect(path.as_uri()+'?mode=ro',uri=True)) as db:
         db.execute('BEGIN')
-        print(json.dumps(read(db,int(sys.argv[1])),separators=(',',':'),ensure_ascii=True))
+        n=int(sys.argv[1]);prefix=int(sys.argv[2]) if len(sys.argv)>2 else 0
+        data=read(db,n,prefix,name)
+        db.rollback()
+        result=dict(run=name,hidden=data[:-n],rows=data[-n:]) if len(sys.argv)>2 else data
+        print(json.dumps(result,separators=(',',':'),ensure_ascii=True))

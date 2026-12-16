@@ -11,6 +11,7 @@ try {
  $dirty=$sourceChanges.Count -ne 0
  $csc=Join-Path $env:SystemRoot 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
  $bin=Join-Path $PSScriptRoot 'dist'
+ if((Test-Path $bin) -and (Get-ChildItem -LiteralPath $bin -Force | Select-Object -First 1)){throw 'Build requires an empty dist. Preserve the existing package and data.'}
  New-Item $bin -ItemType Directory -Force | Out-Null
  $reader=Join-Path $bin 'SecurityCounts.exe'
  & $csc /nologo /target:exe /codepage:65001 /win32icon:Los.ico "/out:$reader" /reference:System.Web.Extensions.dll Reader.cs
@@ -25,11 +26,13 @@ try {
  $pin=Join-Path $bin 'ReaderPin.cs'
  [IO.File]::WriteAllText($pin,('static class ReaderPin { public const string Sha256="'+$digest+'"; }'))
  $output=Join-Path $bin 'MOON-LOS.exe'
- & $csc /nologo /target:winexe /codepage:65001 /win32icon:Los.ico "/out:$output" /reference:System.Web.Extensions.dll /reference:System.Management.dll Los.cs Arena.cs Coverage.cs WebObservation.cs Inspector.cs Hunter.cs Navigation.cs Cockpit.cs Bound.cs Pins3.cs Join.cs Live.cs Logic.cs Map.cs Studio.cs Alert.cs Care.cs Version15.cs $pin
+ & $csc /nologo /target:winexe /codepage:65001 /win32icon:Los.ico "/out:$output" /reference:System.Web.Extensions.dll /reference:System.Management.dll Los.cs Design.cs Arena.cs Coverage.cs WebObservation.cs Inspector.cs Hunter.cs ReferenceJournal.cs Navigation.cs Cockpit.cs Bound.cs Pins3.cs Join.cs Live.cs Logic.cs Map.cs Studio.cs Alert.cs CaseJournal.cs Care.cs Version15.cs $pin
  if($LASTEXITCODE){throw 'MOON LOS compile error'}
- $engine=Join-Path $bin 'engine15'
+ $major=[Diagnostics.FileVersionInfo]::GetVersionInfo($output).FileMajorPart
+ if($major -ne 16){throw 'Wrong engine directory for UI'}
+ $engine=Join-Path $bin ('engine'+$major)
  New-Item $engine -ItemType Directory -Force | Out-Null
- Copy-Item -Path monitor3.py,scope3.py,advice3.py,gate3.py,alarm12.py,health10.py,observe5.py -Destination $engine -Force
+ Copy-Item -Path monitor3.py,evidence.py,semantics.py,scope3.py,advice3.py,gate3.py,alarm12.py,health10.py,observe5.py -Destination $engine -Force
  Copy-Item -Path Los.ico,events.ps1,PODRECZNIK.txt -Destination $bin -Force
  $engineHashes=[ordered]@{}
  Get-ChildItem -LiteralPath $engine -File | Sort-Object Name | ForEach-Object {$engineHashes[$_.Name]=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash}
@@ -42,7 +45,7 @@ try {
   Copy-Item $file $arena -Force
   $arenaHashes[$file]=(Get-FileHash (Join-Path $arena $file)).Hash
  }
- $manifest=[ordered]@{schema=2;arena=$arenaHashes;assets=$assets;release=15;ui_version=[Diagnostics.FileVersionInfo]::GetVersionInfo($output).FileVersion;source_commit=$commit;dirty=$dirty;build_utc=[DateTime]::UtcNow.ToString('o');exe_sha256=(Get-FileHash -LiteralPath $output -Algorithm SHA256).Hash;engine=$engineHashes;reader_sha256=$digest;reader_binary_sha256=$readerBuiltHash;reader_mode=$(if($InstalledReaderHash){'retain-installed'}else{'new-reader'});manual_sha256=(Get-FileHash -LiteralPath (Join-Path $bin 'PODRECZNIK.txt')).Hash}
+ $manifest=[ordered]@{schema=2;arena=$arenaHashes;assets=$assets;release=$major;ui_version=[Diagnostics.FileVersionInfo]::GetVersionInfo($output).FileVersion;source_commit=$commit;dirty=$dirty;build_utc=[DateTime]::UtcNow.ToString('o');exe_sha256=(Get-FileHash -LiteralPath $output -Algorithm SHA256).Hash;engine=$engineHashes;reader_sha256=$digest;reader_binary_sha256=$readerBuiltHash;reader_mode=$(if($InstalledReaderHash){'retain-installed'}else{'new-reader'});manual_sha256=(Get-FileHash -LiteralPath (Join-Path $bin 'PODRECZNIK.txt')).Hash}
  $manifest | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $bin 'build-manifest.json') -Encoding UTF8
  Write-Output $output
 } finally {Pop-Location}

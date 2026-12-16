@@ -21,6 +21,13 @@ partial class Tray {
  int fails;
  Label access;
  const string stopPrefix=@"Local\LosStop";
+ static bool MonitorArguments(string command,string py){
+  const string args=" -I -S -B monitor3.py --hours 72";
+  foreach(var file in new[]{py,"\""+py+"\""})
+   foreach(var tail in new[]{""," --resume"})
+    if(string.Equals(command,file+args+tail,StringComparison.OrdinalIgnoreCase))return true;
+  return false;
+ }
  static string MonitorId(){
   string py=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),@"Programs\Python\Python312\pythonw.exe");
   string owner=null;
@@ -29,8 +36,7 @@ partial class Tray {
    foreach(ManagementObject row in rows)using(row){
     if(Convert.ToInt32(row["SessionId"])!=Process.GetCurrentProcess().SessionId||!String.Equals((string)row["ExecutablePath"],py,StringComparison.OrdinalIgnoreCase))continue;
     var cmd=((string)row["CommandLine"]??"").Trim();
-    if(!String.Equals(cmd,"\""+py+"\" -I -S -B monitor3.py --hours 72",StringComparison.OrdinalIgnoreCase)&&
-       !String.Equals(cmd,py+" -I -S -B monitor3.py --hours 72",StringComparison.OrdinalIgnoreCase))continue;
+    if(!MonitorArguments(cmd,py))continue;
     if(owner!=null)throw new IOException("Multiple monitors");
     using(var p=Process.GetProcessById(Convert.ToInt32(row["ProcessId"]))){
      using(var hash=SHA256.Create()){
@@ -130,7 +136,7 @@ partial class Tray {
   try{
    var d=new JavaScriptSerializer().Deserialize<D>(State());var last=(D)((A)d["latest"])[0];
    object n=((A)last["counts"])[3];
-   bool fresh=(string)d["status"]=="running"&&Running()&&(DateTime.UtcNow-DateTime.Parse((string)d["updated"]).ToUniversalTime()).TotalSeconds<=125;
+   bool fresh=LiveState(d,(string)last["utc"]);
    string summary=(fresh?"Ostatni pomiar":"Pomiar historyczny")+" • okno "+((int)last["i"]+1);
    if(!(n is int)){logInfo.Text=summary+" • brak danych Security";details.Text="Użyj przycisku Security (UAC). Odczyt liczników wymaga potwierdzenia Windows.";return;}
    var groups=(A)((A)last["top"])[3];

@@ -11,7 +11,26 @@ class Structure(unittest.TestCase):
     def test_navigation(self):
         nav=(ROOT/'Navigation.cs').read_text(encoding='utf-8')
         items=re.findall(r'group\(".*?",new\[\]\{([\d,]+)\}',nav)
-        self.assertEqual(sorted(int(v) for row in items for v in row.split(',')),list(range(19)))
+        self.assertEqual(sorted(int(v) for row in items for v in row.split(',')),list(range(18)))
+        labels=re.findall(r'"([^"]+)"',re.search(r'labels9=\{(.*?)\}',nav)[1])
+        self.assertEqual(len(set(labels)),18)
+        for file,key,caption in [('Arena.cs','ArenaPage','ARENA WWW'),('Hunter.cs','HunterPage','Zero-Day Hunter')]:
+            page=int(re.search(r'const int '+key+r'=(\d+)',(ROOT/file).read_text(encoding='utf-8'))[1])
+            self.assertEqual(labels[page],caption)
+        self.assertEqual([labels[int(x)] for x in items[0].split(',')][:4],
+                         ['Pulpit','Alerty','Zero-Day Hunter','ARENA WWW'])
+        self.assertEqual(labels[16],'Podręcznik')
+        self.assertEqual(labels[14],'Alerty')
+    def test_no_fictional_alert_entry(self):
+        src='\n'.join(f.read_text(encoding='utf-8') for f in ROOT.glob('*.cs'))
+        self.assertNotRegex(src,r'BuildDemo|Symuluj alert AI|Symulacja alertu AI|PRZYKŁAD FIKCYJNY')
+        self.assertIn('notice.detail.Click+=(s,e)=>OpenPage(14)',src)
+    def test_shared_detail_tables_and_tabs(self):
+        src='\n'.join(f.read_text(encoding='utf-8') for f in ROOT.glob('*.cs'))
+        self.assertNotRegex(src,r'new (?:ListView|TabControl)\s*[\(\{]')
+        self.assertIn('CheckTablePainting();',src)
+        self.assertIn('CheckPartialRepaint(list,row);',src)
+        self.assertIn('class DetailTable:ListView',src)
     def test_pins(self):
         for name,value in re.findall(r'\{"(.*?)","([\da-f]{64})"\}',(ROOT/'Pins3.cs').read_text(encoding='utf-8')):
             self.assertEqual(hashlib.sha256((ROOT/name).read_bytes()).hexdigest(),value)

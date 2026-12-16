@@ -103,7 +103,7 @@ partial class Tray {
   drawerTitle.Text=caption;
   summaryBox.Text=body.AppendLine().AppendLine(help).AppendLine().Append(info).ToString();
   summaryBox.Select(0,0);summaryBox.ScrollToCaret();
-  drawer.Width=Math.Max(285,Math.Min(380,main.Parent.ClientSize.Width/3));
+  drawer.Width=main.Parent.ClientSize.Width<890?main.Parent.ClientSize.Width:Math.Max(320,Math.Min(420,main.Parent.ClientSize.Width/3));
   drawer.Visible=true;
  }
  void BindList(ListView list,string key){
@@ -125,7 +125,7 @@ partial class Tray {
   var keys=new[]{"channel","proof","pace","feed","health","event","feeds","app","periods","timings"};
   int k=0;foreach(var list in studio.Inspectors().Concat(care.Inspectors()))BindList(list,keys[k++]);
   alerts.Cursor=Cursors.Hand;
-  alerts.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Enter&&chosen!=null){cardTabs.SelectedIndex=2;noteInput.Focus();e.SuppressKeyPress=true;}};
+
  }
 }
 partial class Tray {
