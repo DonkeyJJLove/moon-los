@@ -4,6 +4,10 @@
 
 **Windows x64 · Wariant rozwojowy 16.0.3 DEV · Lokalna obserwacja przez 72 godziny**
 
+**16 grudnia 2026 · [Kod 16.0.3 DEV](https://github.com/DonkeyJJLove/moon-los/tree/4696e7c26a781ae2274483449f39f4607247af25)**. Analiza okna pozwala odtworzyć, co wywołało alert, i sprawdzić, które wnioski zmienią się po korekcie jednego pomiaru. [Przykład z dwoma wskazaniami](https://github.com/DonkeyJJLove/writeups/blob/6aa64144911dbd9f4137e67bf0a5edaaf8ccc875/badania/predictive-observability/MOON-LOS-16.0.3-DEV.md) prowadzi od reguły do dowodu.
+
+Na Windows przeszło 261 testów jednostkowych. Automat sprawdził 270 kombinacji układu przy 96 DPI. **Otwarte pozostają** odbiór przez operatora, porównanie użyteczności hipotez Bielika i GPT-OSS oraz oddzielna próba 72 h po aktualizacji. [Wyniki i zakres kontroli](docs/walidacja.md#stan-wydania-dev)
+
 **Stan prac.** Wydanie interfejsu do obserwacji lokalnej. Ocena metod badawczych nadal trwa. Sprawdzaj historię spraw i wersje ręcznych porównań według [instrukcji operatora](docs/operator.md). [Warunki kwalifikacji](docs/walidacja.md) obejmują realną próbę trwałości i niezależną ocenę. Deklaracji o wykrywaniu udziału AI nie wolno wyprowadzać z samego ruchu w kanałach.
 
 Czy w dzienniku Windows rzeczywiście panowała cisza, czy przez kilka minut zabrakło odczytu? ŁOŚ pozwala sprawdzić, co system zarejestrował, kiedy obserwacja się urwała i od którego okna można znów śledzić zdarzenia. W jednym oknie porównasz wskazania reguł i dwóch lokalnych modeli, przejrzysz historię alertu i zapiszesz ustalenia.

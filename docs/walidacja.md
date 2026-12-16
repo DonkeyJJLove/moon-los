@@ -2,6 +2,31 @@
 
 Kandydat służy do sprawdzania sposobu obserwacji. Nie ma potwierdzenia, że same liczniki pozwalają zidentyfikować człowieka, agenta albo przyczynę incydentu.
 
+## Stan wydania DEV
+
+16 grudnia 2026 r. · [Sprawdzony zestaw plików](https://github.com/DonkeyJJLove/moon-los/tree/4696e7c26a781ae2274483449f39f4607247af25) · [Przykład analizy okna](https://github.com/DonkeyJJLove/writeups/blob/6aa64144911dbd9f4137e67bf0a5edaaf8ccc875/badania/predictive-observability/MOON-LOS-16.0.3-DEV.md).
+
+W badaniu technicznym na Windows przeszło 261 z 261 testów z `python -B -m unittest discover`. Cztery kontrole `MOON-LOS.exe --check` zakończyły się kodem 0. Automat sprawdził 270 kombinacji układu przy 96 DPI. Na odłączonej historii syntetycznej po przejściu 16.0.2 → 16.0.3 → 16.0.2 starszy czytnik odczytał obie notatki tej samej sprawy i drugą rewizję wzorca. Skrót zamkniętej bazy pozostał taki sam.
+
+### Czas otwierania szczegółów
+
+Każda wartość to p95 w milisekundach ze 100 otwarć danego wariantu na Windows. Dane obejmowały 4320 syntetycznych okien. Liczba reguł określa rozmiar wejścia do testu.
+
+| Liczba reguł | W0 dawny panel, pierwsze | W1 analiza, pierwsze | W1 ponowne | W1 graf |
+|---:|---:|---:|---:|---:|
+| 18 | 3,79 | 362,13 | 19,26 | 379,06 |
+| 50 | 3,83 | 359,73 | 18,74 | 371,04 |
+
+W0 korzystał z załadowanej tabeli. Pierwsze otwarcie W1 obejmowało 100 ms oczekiwania i uruchomienie procesu pomocniczego. Nie opróżniano pamięci podręcznej Windows. Rozbudowane szczegóły otwierały się wolniej od dawnego panelu. Oba rozmiary W1 zmieściły się w budżetach p95 wynoszących odpowiednio 1500 ms, 400 ms i 4000 ms. Współdzielone stanowisko nie pozwala z tego pomiaru wyznaczyć wpływu na monitor ani czasu pracy człowieka.
+
+### Otwarte warunki odbioru
+
+- **F17 · operator.** Sprawdź z człowiekiem Narratora, klawiaturę, przewijanie, najechanie myszą i skale 125%, 150% oraz 200%. Zapisz błędne wybory sprawy, utracone szkice i poprawność wyjaśnień.
+- **F20 · hipotezy AI.** Na zatwierdzonym, zatrzymanym archiwum porównaj te same przypadki bez podpowiedzi i z ocenami Bielika oraz GPT-OSS. Oceń niezależnie poprawność uzasadnień, wstrzymanie przy braku dowodu i czas pracy. Testy weryfikatora odpowiedzi nie mierzą użyteczności modeli.
+- **T15 · trwałość.** Przeprowadź osobną próbę 72 h po aktualizacji. Zapisz początek, termin, wersję procesu, kadencję, pokrycie i przerwy. Wydziel zmiany obserwatora. Nie zaliczaj odtworzenia 4320 okien jako czasu rzeczywistej pracy.
+
+Do czasu uzyskania tych wyników wydanie zachowuje status DEV.
+
 ## Próbki i odtworzenie
 
 Zapisz w prywatnym katalogu granicę UTC, skrót kodu, wersję procesu i próbę. Oceniaj pełny prefiks do tej granicy. Użyj danych, których dostępność da się potwierdzić. Ostatnie okno nie uczy własnego wzorca. Zachowaj osobno wskaźnik pochodzenia, liczbę odczytów, ciszę, błędy i opóźnienia.
