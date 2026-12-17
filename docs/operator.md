@@ -1,4 +1,4 @@
-[MOON ŁOŚ](../README.md) / Operator · 16.0.3 DEV
+[MOON ŁOŚ](../README.md) / Operator · 16.0.4 DEV
 
 # Od pierwszego odczytu do zamknięcia sprawy
 
@@ -159,3 +159,8 @@ Wybierz wiersz w Alertach i kliknij **Analizuj okno**. Na liście pod nagłówki
 5. **Hipotezy AI** rozróżniają historyczny priorytet i dodatkowe pytanie do dwóch lokalnych modeli. Używaj porównania tylko w zatwierdzonej, zatrzymanej kopii. Próba ślepa pomija m.in. decyzję i progi. Odrzucony argument, brak odpowiedzi i opinia modelu nie dają podstaw do zamknięcia sprawy.
 6. **Dowody i log** zawierają prywatny rekord. Podgląd skrócony pomija szczegóły potrzebne do odtworzenia. Po podglądzie możesz skopiować rekord lub zapisać osobny plik w diagnostics/window-exports. Pilnuj lokalnego dostępu i retencji tych plików.
 7. **Sprawa i historia** prowadzi do tej samej karty. **Dołącz do szkicu** wpisuje odwołanie. Przeczytaj je i dopiero potem zdecyduj o zapisie. Gdy sprawa wypadła z zakresu, poszerz go i ponów wybór. Wróć lub Alt+Lewo odtwarza widok źródłowy. Esc wycofuje kolejno szczegół, rozwinięcie i podgląd.
+
+
+## Sygnał operatora w 16.0.4 DEV
+
+Pasek stanu pokazuje krótką, deterministyczną interpretację ostatniego okna. Luka, brak odpowiedzi i rozbieżność pozostają jawne; brak danych nie jest zerem. Pełny odczyt bez wskazania reguły nie wyklucza zagrożenia. Wskazanie reguły jest prośbą o ręczną weryfikację, nie przypisaniem aktora ani przyczyny. Raport wskazuje dowód, niepewność i następną czynność, ale nie uruchamia napraw. Próba trwa do ręcznej pauzy; wznowienie nie uzupełnia przerwy.
