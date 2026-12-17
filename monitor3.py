@@ -14,6 +14,8 @@ MODELS={'Bielik':18772,'GPT-OSS':8772}
 EXAMPLES=['zgodność','inny dokument','brak pomiaru','zmiana wersji','cofnięcie przy zapisie','zgodność po zmianie']
 def stamp(t=None):
     return dt.datetime.fromtimestamp(time.time() if t is None else t,dt.timezone.utc).isoformat(timespec='seconds')
+def expired(deadline,now=None):
+    return deadline is not None and (time.time() if now is None else now)>=deadline
 def encode(o):return json.dumps(o,ensure_ascii=False,separators=(',',':'),allow_nan=False)
 def collect(cursors):
     exe=Path(os.environ['SystemRoot'])/'System32/WindowsPowerShell/v1.0/powershell.exe'
@@ -103,6 +105,7 @@ def init(db):
     CREATE TABLE IF NOT EXISTS released(i INTEGER PRIMARY KEY,revision INTEGER);
     CREATE TABLE IF NOT EXISTS reviewed(i INTEGER PRIMARY KEY, revision INTEGER);
     CREATE TABLE IF NOT EXISTS config(id INTEGER PRIMARY KEY,start REAL,deadline REAL);
+    CREATE TABLE IF NOT EXISTS trial_events(id INTEGER PRIMARY KEY,utc TEXT NOT NULL,event TEXT NOT NULL,previous_deadline REAL);
     ''')
 def enforce(db,i,rows,allowed):
     # Every challenge addresses one disposable database row. Re-read inside transaction.
@@ -187,7 +190,9 @@ def summary(db):
     config=db.execute('select start,deadline from config').fetchone()
     rows=db.execute('select * from cycles order by i desc').fetchall()
     stats={m:dict(answered=0,match=0,lab=0) for m in MODELS}
-    out=dict(lost_seconds=0,ai_ok=0,samples=len(rows),start=stamp(config[0]),end=stamp(config[1]),events=[0]*4,coverage=[0]*4,gaps=0,lab_ok=0,stats=stats,alerts=0,latest=[],attention=[])
+    deadline=config[1]
+    out=dict(lost_seconds=0,ai_ok=0,samples=len(rows),start=stamp(config[0]),end=None if deadline is None else stamp(deadline),duration_mode='continuous' if deadline is None else 'bounded',trial_events=[],events=[0]*4,coverage=[0]*4,gaps=0,lab_ok=0,stats=stats,alerts=0,latest=[],attention=[])
+    out['trial_events']=[dict(utc=utc,event=event,previous_deadline=None if previous is None else stamp(previous)) for utc,event,previous in db.execute('select utc,event,previous_deadline from trial_events order by id desc limit 20)]
     out['pending']=[r[0]+1 for r in rows if r[-1] is None]
     out['answered_windows']=len(rows)-len(out['pending'])
     last=None
@@ -228,6 +233,7 @@ def publish(path,o):
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--hours',type=int,choices=range(1,169),default=72)
+    parser.add_argument('--continuous',action='store_true',help='continue until an explicit operator pause')
 
     parser.add_argument('--resume',action='store_true')
     parser.add_argument('--report',action='store_true')
@@ -268,9 +274,18 @@ def main():
             agent_view={}
             now=time.time()
             if not existing:
-                with db:db.execute('insert into config values(1,?,?)',(now,now+3600*args.hours))
+                with db:db.execute('insert into config values(1,?,?)',(now,None if args.continuous else now+3600*args.hours))
             if db.execute('select count(*) from config').fetchone()[0]!=1:raise ValueError('missing deadline')
             start,end=db.execute('select start,deadline from config').fetchone()
+            if end is None and not args.continuous:raise ValueError('missing deadline')
+            if args.continuous:
+                with db:
+                    if end is None:
+                        if not existing:db.execute('insert into trial_events(utc,event,previous_deadline) values(?,?,NULL)',(stamp(),'continuous_started'))
+                    else:
+                        db.execute('update config set deadline=NULL where id=1')
+                        db.execute('insert into trial_events(utc,event,previous_deadline) values(?,?,?)',(stamp(),'converted_to_continuous',end))
+                        end=None
             configure_usage(db,observer,not existing,os.environ)
             read_usage=stack.enter_context(gate.receipt_reader(run/'data.sqlite',observer.get('usage')=='U1'))
             status='paused'
@@ -283,15 +298,17 @@ def main():
                 return o
             reopening=args.resume and not args.smoke and stop.exists()
             try:
-                if reopening and time.time()<end:
+                if reopening and not expired(end):
                     original=stop.stat()
                     refresh()
                     if (scope_target(folder,run.name,True).parent!=run or stop.stat().st_mtime_ns!=original.st_mtime_ns
-                        or time.time()>=end):raise RuntimeError('resume cancelled')
+                        or expired(end)):raise RuntimeError('resume cancelled')
                     stop.unlink()
+                    if existing:
+                        with db:db.execute('insert into trial_events(utc,event,previous_deadline) values(?,?,?)',(stamp(),'resumed',end))
                 status='running'
                 o=refresh()
-                while time.time()<end and (args.smoke or not stop.exists()):
+                while not expired(end) and (args.smoke or not stop.exists()):
                     tick=time.monotonic()
                     if shutil.disk_usage(folder).free<512*1024**2:raise OSError('low disk')
                     # Announce the collected row without reprocessing the whole trial twice.
@@ -311,8 +328,8 @@ def main():
                             if o['lab_ok']!=6 or o['gaps'] or any(s['answered']!=6 for s in o['stats'].values()):raise ValueError('incomplete')
                             break
                         continue
-                    while time.monotonic()-tick < (5 if backlog else 60) and time.time()<end and not stop.exists():time.sleep(1)
-                status='completed' if args.smoke or time.time()>=end else 'stopped'
+                    while time.monotonic()-tick < (5 if backlog else 60) and not expired(end) and not stop.exists():time.sleep(1)
+                status='completed' if args.smoke or expired(end) else 'stopped'
             except KeyboardInterrupt:
                 status='stopped'
                 if not args.smoke:stop.touch(exist_ok=True)
@@ -321,6 +338,8 @@ def main():
                 if not args.smoke:stop.touch(exist_ok=True)
                 raise
             finally:
+                if status=='stopped' and not args.smoke and stop.exists():
+                    with db:db.execute('insert into trial_events(utc,event,previous_deadline) values(?,?,?)',(stamp(),'paused',end))
                 try:refresh()
                 except Exception:
                     if not args.smoke:stop.touch(exist_ok=True)
