@@ -31,7 +31,8 @@ class Upgrade(unittest.TestCase):
         pin=up.fingerprint(self.reader)
         assets={k:put(k,k+(v if k=='PODRECZNIK.txt' else '')) for k in up.ASSETS}
         arena={k:put('arena152/'+k,k) for k in up.EXPERIMENT}
-        engine={k:put('engine16/'+k,k+v) for k in up.ENGINE if v==up.NEW or k not in up.ADDED}
+        engine_files=up.ENGINE if v in (up.OLD,up.NEW) else up.ENGINE-up.ADDED
+        engine={k:put('engine16/'+k,k+v) for k in engine_files}
         put('ReaderPin.cs','static class ReaderPin { public const string Sha256="'+pin+'"; }')
         data=dict(ui_version=v,release=16,schema=2,dirty=False,engine=engine,assets=assets,arena=arena,
                   exe_sha256=put(up.EXE,v),manual_sha256=assets['PODRECZNIK.txt'],reader_sha256=pin,
@@ -50,6 +51,15 @@ class Upgrade(unittest.TestCase):
         up.switch(self.current,self.root/'later',self.root/'again',self.old,self.new,self.reader,True)
         self.assertEqual(self.history.read_bytes(),b'earlier+later')
         self.assertEqual(up.fingerprint(self.current/up.MANIFEST),self.new)
+    def test_direct_upgrade_from_16_0_2_preserves_its_engine(self):
+        legacy=self.root/'legacy'
+        pin=self.make(legacy,up.LEGACY)
+        before=(legacy/'engine16'/'monitor3.py').read_bytes()
+        plan=up.switch(legacy,self.next,self.root/'legacy-backup',pin,self.new,self.reader,True)
+        self.assertTrue(plan['applied'])
+        self.assertEqual((legacy/'engine16'/'monitor3.py').read_bytes(),before)
+        self.assertEqual((legacy/'engine16.0.4'/'monitor3.py').read_text(),'monitor3.py'+up.NEW)
+
     def test_locked_application(self):
         old=Path.rename
         def lock(path,dest):
