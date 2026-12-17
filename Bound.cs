@@ -22,10 +22,10 @@ partial class Tray {
  Label access;
  const string stopPrefix=@"Local\LosStop";
  static bool MonitorArguments(string command,string py){
-  const string args=" -I -S -B monitor3.py --hours 72";
-  foreach(var file in new[]{py,"\""+py+"\""})
-   foreach(var tail in new[]{""," --resume"})
-    if(string.Equals(command,file+args+tail,StringComparison.OrdinalIgnoreCase))return true;
+  foreach(var args in new[]{" -I -S -B monitor3.py --hours 72"," -I -S -B monitor3.py --continuous"})
+   foreach(var file in new[]{py,"\""+py+"\""})
+    foreach(var tail in new[]{""," --resume"})
+     if(string.Equals(command,file+args+tail,StringComparison.OrdinalIgnoreCase))return true;
   return false;
  }
  static string MonitorId(){
