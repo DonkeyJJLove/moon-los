@@ -158,9 +158,15 @@ partial class Tray : Form {
    string pendingText=pending==null||pending.Count==0?"":(live&&Equals(pending[0],d["samples"])?"   ·   Ocena w toku #":"   ·   Bez odpowiedzi #")+pending[0]+(pending.Count>1?" (łącznie "+pending.Count+")":"");
    string times="   ·   Pomiar "+(sample<0?"—":Math.Floor(sample)+" s")+"   ·   Raport "+Math.Floor(age.TotalSeconds)+" s   ·   Widok "+DateTime.Now.ToString("HH:mm:ss");
    times=pendingText+times;
+   string signalText="";
+   object signalValue;
+   if(d.TryGetValue("control_signal",out signalValue)){
+    var signal=signalValue as Dictionary<string,object>;
+    if(signal!=null&&signal.ContainsKey("headline"))signalText="   ·   "+Convert.ToString(signal["headline"]);
+   }
    if(!online){
     studio.PauseFeeds();
-    status.Text=(paused?(process?"Wstrzymywanie":"Wstrzymano"):live?"Oczekiwanie na świeży pomiar":process?"Proces działa · raport nieaktywny":"Monitor nieaktywny")+times;
+    status.Text=(paused?(process?"Wstrzymywanie":"Wstrzymano"):live?"Oczekiwanie na świeży pomiar":process?"Proces działa · raport nieaktywny":"Monitor nieaktywny")+signalText+times;
     icon.Text=paused?"MOON ŁOŚ • Wstrzymano":"MOON ŁOŚ • Brak świeżych danych";return;
    }
    studio.ResumeFeeds();
@@ -176,7 +182,7 @@ partial class Tray : Form {
       }
     }
    }
-   status.Text=flag+"   ·   #"+d["samples"]+"   ·   Luki "+d["gaps"]+times;
+   status.Text=flag+"   ·   #"+d["samples"]+"   ·   Luki "+d["gaps"]+signalText+times;
    icon.Text="ŁOŚ • Centrum • "+flag.Substring(0,Math.Min(43,flag.Length));
    icon.Icon=Icon;
    if(prior!=flag && flag!="Odczyt działa")Say(flag);
