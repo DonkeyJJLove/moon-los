@@ -275,7 +275,7 @@ def main():
         return
     require(len(sys.argv)==1,'Nieznane parametry.')
     ctrl,_=snapshot(base)
-    print('Ćwiczenie z arkuszem  •  MOON ŁOŚ 16.0.3 DEV\nOkno początkowe  #'+str(ctrl['i']+1))
+    print('Ćwiczenie z arkuszem  •  MOON ŁOŚ 16.0.4 DEV\nOkno początkowe  #'+str(ctrl['i']+1))
     print('Po rozpoczęciu powstaną dwa przykładowe pliki CSV i trzy informacyjne zdarzenia Application.')
     if input('Naciśnij Enter, żeby zacząć, lub wpisz X, żeby anulować.  ').strip():return
     ctrl,_=snapshot(base)
