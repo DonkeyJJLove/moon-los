@@ -171,3 +171,7 @@ Kandydat 15 zachowuje klucze spraw przy grupowaniu powtórzeń relacji oraz rozr
 ### Odbiór na nowym stanowisku
 
 Zobacz [pierwsze uruchomienie, ćwiczenie z arkuszem i powrót do poprzedniego wydania](docs/pilot.md). Ćwiczenie jest zewnętrzne. Nie zmienia liczby sekcji, nie dodaje reguły alarmowej ani źródła etykiet w aplikacji.
+
+## R20: wynik badania, bez twierdzenia o integracji
+
+W R20F ograniczona optymalizacja planowania zużyła o 46,87% mniej CPU niż silna referencja przy identycznych śladach i decyzjach na syntetycznym zbiorze kwalifikacyjnym. Nie poprawiła jakości decyzji względem tej referencji i nie została zakwalifikowana do integracji z monitorem Windows. Wskazania pozostają wsparciem operatora; nie stanowią automatycznej naprawy ani dowodu identyfikacji ukrytej AI. [Raport R20 i warunki dalszej próby](https://github.com/DonkeyJJLove/writeups/blob/master/badania/predictive-observability/R20-wyniki-i-koncepcja-kontroli-czlowieka.md).
