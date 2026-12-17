@@ -97,6 +97,8 @@ class Worksheet(unittest.TestCase):
             db.execute("insert into actions values(0,'','HOLD','','','','')")
         with patch.object(kit,'PIN',pin):
             anchor,_=kit.snapshot(base)
+            with db:db.execute('update config set deadline=NULL where id=1')
+            self.assertEqual(kit.snapshot(base)[0],anchor)
             live.write_text(json.dumps(dict(status='running',updated=m.stamp(time.time()-300))))
             self.assertRaises(ValueError,kit.snapshot,base)
             (base/'STOP').touch()
