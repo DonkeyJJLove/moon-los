@@ -134,8 +134,8 @@ def openlog(out):
 def evolution(db,now,versions=None):
     """Use actual timestamps. A missing model reply must not erase a channel sample."""
     start,end=db.execute('select start,deadline from config').fetchone()
-    if not end>start:raise ValueError('deadline')
-    stop=min(now,end)
+    if end is not None and not end>start:raise ValueError('deadline')
+    stop=now if end is None else min(now,end)
     names=('Bielik','GPT-OSS')
     keys=('System','Application','Defender','Security')
     data=[];breaks=[];last=None
@@ -153,7 +153,7 @@ def evolution(db,now,versions=None):
         verdicts=[v.get('host') if type(v.get('host')) is int and -1<=v['host']<=3 else None for v in values]
         data.append((when,complete,verdicts,ref,values,lab,channels,i+1))
     elapsed=max(0,stop-start)
-    report=dict(progress=round(100*elapsed/(end-start),3),expected=math.ceil(elapsed/60),
+    report=dict(progress=None if end is None else round(100*elapsed/(end-start),3),duration_mode='continuous' if end is None else 'bounded',expected=math.ceil(elapsed/60),
         actual=len(data),breaks=breaks,lost=sum(max(0,d-60) for _,d in breaks),
         latest=data[-1][-1] if data else 0,windows={})
     table=[];models=[]
