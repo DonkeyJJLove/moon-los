@@ -81,7 +81,7 @@ class Worksheet(unittest.TestCase):
         exe=base/'MOON-LOS.exe'
         exe.write_bytes(b'fixture')
         spec=base/'build-manifest.json'
-        spec.write_text(json.dumps(dict(source_commit='a'*40,exe_sha256=kit.file_hash(exe),ui_version='16.0.3.0',dirty=False)))
+        spec.write_text(json.dumps(dict(source_commit='a'*40,exe_sha256=kit.file_hash(exe),ui_version='16.0.4.0',dirty=False)))
         pin=kit.file_hash(spec)
         live=p/'report.json'
         live.write_text(json.dumps(dict(status='running',updated=m.stamp())))
@@ -97,6 +97,8 @@ class Worksheet(unittest.TestCase):
             db.execute("insert into actions values(0,'','HOLD','','','','')")
         with patch.object(kit,'PIN',pin):
             anchor,_=kit.snapshot(base)
+            with db:db.execute('update config set deadline=NULL where id=1')
+            self.assertEqual(kit.snapshot(base)[0],anchor)
             live.write_text(json.dumps(dict(status='running',updated=m.stamp(time.time()-300))))
             self.assertRaises(ValueError,kit.snapshot,base)
             (base/'STOP').touch()

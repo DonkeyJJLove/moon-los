@@ -189,7 +189,7 @@ def snapshot(base,anchor=None):
     """The application directory is fixed, never supplied by a receipt or operator."""
     spec=exact(base/'build-manifest.json')
     meta=json.loads(spec.read_text('utf-8-sig'))
-    require(PIN and PIN==file_hash(spec) and meta['ui_version']=='16.0.3.0' and meta['dirty'] is False
+    require(PIN and PIN==file_hash(spec) and meta['ui_version']=='16.0.4.0' and meta['dirty'] is False
             and file_hash(base/'MOON-LOS.exe')==meta['exe_sha256'],'Inny pakiet niż przygotowany do próby.')
     runs=base/'runs'
     if anchor is None:
@@ -231,7 +231,7 @@ def snapshot(base,anchor=None):
     require(valid(a),'Początkowy odczyt Application jest niepełny.')
     control=dict(run=run,start=start,i=i,cursor=a['to'],origin=hashlib.sha256(rows[0][2].encode()).hexdigest())
     if anchor is None:
-        require(start<=time.time()<deadline and 0<=time.time()-datetime.fromisoformat(rows[0][1]).timestamp()<=125
+        require((deadline is None or start<=time.time()<deadline) and 0<=time.time()-datetime.fromisoformat(rows[0][1]).timestamp()<=125
                 and run==exact(runs/'last.txt').read_text('utf-8-sig').strip() and not (base/'STOP').exists(),
                 'Brak świeżej, aktywnej próby.')
     else:require(control==anchor,'Nie zgadza się próba lub zapis początkowy.')
@@ -275,7 +275,7 @@ def main():
         return
     require(len(sys.argv)==1,'Nieznane parametry.')
     ctrl,_=snapshot(base)
-    print('Ćwiczenie z arkuszem  •  MOON ŁOŚ 16.0.3 DEV\nOkno początkowe  #'+str(ctrl['i']+1))
+    print('Ćwiczenie z arkuszem  •  MOON ŁOŚ 16.0.4 DEV\nOkno początkowe  #'+str(ctrl['i']+1))
     print('Po rozpoczęciu powstaną dwa przykładowe pliki CSV i trzy informacyjne zdarzenia Application.')
     if input('Naciśnij Enter, żeby zacząć, lub wpisz X, żeby anulować.  ').strip():return
     ctrl,_=snapshot(base)

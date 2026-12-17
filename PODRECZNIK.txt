@@ -1,8 +1,14 @@
-MOON ŁOŚ    /    Podręcznik operatora    /    16.0.3 DEV
+MOON ŁOŚ    /    Podręcznik operatora    /    16.0.4 DEV
+
+## Sygnał operatora · co wiadomo, a czego nie
+
+W pasku stanu zobaczysz krótkie wyjaśnienie ostatniego okna. „Luka obserwacji” oznacza, że kanał był niepełny, miał przerwę lub kolejkę. Tego nie wolno traktować jako poprawnego zera. „Pełny odczyt bez wskazania reguły” opisuje tylko dane z tego odczytu i nie dowodzi braku zagrożenia. Wskazanie reguły jest priorytetem do ręcznego sprawdzenia, nie rozpoznaniem sprawcy ani przyczyny. Brak lub rozbieżność ocen modeli również wymaga ręcznego porównania.
+
+Raport podaje stan kanałów, liczniki, priorytet reguły, stan oceny modeli, niepewność i następną czynność operatora. Aplikacja nie wykonuje na tej podstawie napraw. Następny odczyt ma stały interwał 60 s; tryb nie wybiera jeszcze adaptacyjnie źródeł. Pauzy i wznowienia pozostają w historii, a pominiętych okresów nie dopisuje się wstecz.
 
 ## Pulpit · czy pomiar jest bieżący?
 
-Gdy widzisz „Brak pomiarów”, w tym katalogu nie ma jeszcze próby. Przed startem sprawdź wersję na pasku tytułu. Polecenie „Więcej → Uruchom wszystko” rozpoczyna nową próbę w pustym katalogu. Pierwszy odczyt może zawierać zdarzenia z poprzednich 30 minut. Traktuj to okno jako rozgrzewkę. Przy istniejącej, wstrzymanej próbie przycisk wznawia pomiar do pierwotnego terminu. Archiwum innej instalacji pozostaje w jej katalogu. Nie przenoś samodzielnie pliku last.txt.
+Gdy widzisz „Brak pomiarów”, w tym katalogu nie ma jeszcze próby. Przed startem sprawdź wersję 16.0.4 DEV na pasku tytułu. „Więcej → Uruchom wszystko” rozpoczyna próbę ciągłą. Przy istniejącej, wstrzymanej próbie wznowienie zachowuje historię; termin starej próby jest jawnie zmieniany na brak terminu i odnotowany w raporcie. Pauzy i przerwy nie są uzupełniane wstecz. Pierwszy odczyt nowej próby może zawierać zdarzenia z poprzednich 30 minut. Traktuj je jako rozgrzewkę. Archiwum innej instalacji pozostaje w jej katalogu. Nie przenoś samodzielnie pliku last.txt.
 
 Zacznij od wiersza pod tytułem. „Pomiar” to wiek ostatniego okna. „Raport” mierzy wiek informacji o pracy monitora. „Widok” podaje czas odświeżenia ekranu. F5 ponawia odczyt. Jeśli zmienia się wyłącznie czas widoku, otwórz Diagnostykę klawiszem F8.
 

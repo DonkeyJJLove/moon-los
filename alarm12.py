@@ -7,7 +7,7 @@ from contextlib import closing
 from collections import deque
 if sys.flags.isolated:sys.path.insert(0,str(Path(__file__).resolve().parent))
 ROOT=Path(__file__).resolve().parent
-if ROOT.name in ("engine14","engine15","engine16","engine16.0.3"):ROOT=ROOT.parent
+if ROOT.name in ("engine14","engine15","engine16","engine16.0.3","engine16.0.4"):ROOT=ROOT.parent
 NAMES=('System','Application','Defender','Security')
 def complete(c):
     return c['ok'] and not c['gap'] and not c['more']
@@ -367,7 +367,8 @@ def projection(db,records,samples,result,limit,versions=None,trace=None):
             model_ids=[(model.get(m) or {}).get("model") for m in names]))
     if whole and samples:
         start,end=whole
-        totals['expected']=max(0,min(int((samples[-1][1].timestamp()-start)//60)+1,math.ceil((end-start)/60)))
+        observed=max(0,int((samples[-1][1].timestamp()-start)//60)+1)
+        totals['expected']=observed if end is None else min(observed,math.ceil((end-start)/60))
     shared={x['number']:x for x in result if x['key']=='novel'}
     totals['relations']=len(extra)
     for x in extra:

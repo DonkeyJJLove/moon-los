@@ -50,6 +50,14 @@ Zachowaj przy aktualizacji katalog arena-local i sprawdź sumy arena152 w manife
 - Użyj test_workbench.py, procedury z [architektury](docs/architektura.md#walidacja-w-izolacji) i syntetycznego dist. Pełne wykrywanie testów obejmuje osobny eksperyment, który wymaga izolacji. Testy usług pozostają wyłączone w standardowym --check.
 - Nie mieszaj wyników symulatora z pomiarem Windows. Wskazanie w H2 wymaga interpretacji. Nie łącz prognozy stanu kanałów z identyfikacją aktora. Zachowaj oznaczenie DEV do ukończenia niezależnej walidacji.
 
+## Kontrakt rozwojowy 16.0.4 DEV
+
+- Próba ma brak terminu końcowego w config.deadline. Pauzy, wznowienia i konwersja starszego terminu zapisują zdarzenia w trial_events; nie uzupełniaj przerw.
+- report.json.end jest null dla próby ciągłej. Zachowaj zgodność health10, alarm12 i narzędzia pilot_document z tą wartością.
+- control_signal/1 jest deterministycznym, wyłącznie informacyjnym wyjaśnieniem stanu, dowodów, niepewności i następnego kroku. Nie przypisuje aktora ani przyczyny, nie daje uprawnień i nie wykonuje napraw.
+- Zachowaj stały interwał 60 s; nie opisuj go jako adaptacyjnej selekcji. R20 pozostaje badaniem oddzielnym od aktywnego monitora.
+- Uruchom test_continuous.py, pełne unittest discover, build.ps1 i odizolowane MOON-LOS.exe --check. Sprawdź manifest, Pins3.cs, wersję widoczną, puste poprawne zero, lukę, pauzę, wznowienie i brak backfill.
+
 ## Warunki kontroli 16.0.3 DEV
 
 Przed zmianą przypnij źródło i uruchom test_qualification.py. Zmieniaj regułę potwierdzenia danych jednocześnie w Live, evidence, observe5, health10, Logic i Coverage. Po zmianie spraw sprawdź starszy wpis, konflikt, pomyłkę próby, utratę potwierdzenia po przeniesieniu i powrót do szkicu w CheckCases. Stosuj [protokół](docs/walidacja.md). Zachowaj osobne wersje eksperymentu, czytnika oraz projekcji historycznej.

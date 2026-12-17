@@ -26,6 +26,13 @@ class Evolution(unittest.TestCase):
         x=self.report()
         self.assertEqual((x['windows']['5 min']['n'],x['lost'],x['expected']),(3,219,10))
         self.assertEqual(x['breaks'],[(3,279),(4,-1)])
+    def test_continuous_has_no_percentage_deadline(self):
+        self.db.execute('update config set deadline=NULL')
+        self.put(10);self.put(70)
+        x=self.report()
+        self.assertEqual(x['duration_mode'],'continuous')
+        self.assertIsNone(x['progress'])
+        self.assertEqual(x['expected'],10)
     def test_latency(self):
         for i in range(1,101):self.put(i,ms=i)
         self.assertEqual(self.total()['models']['GPT-OSS']['ms'],[50,95,99])

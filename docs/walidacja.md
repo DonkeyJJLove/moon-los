@@ -1,8 +1,21 @@
-# Walidacja 16.0.3 DEV
+# Walidacja 16.0.4 DEV
 
 Kandydat służy do sprawdzania sposobu obserwacji. Nie ma potwierdzenia, że same liczniki pozwalają zidentyfikować człowieka, agenta albo przyczynę incydentu.
 
 ## Stan wydania DEV
+
+### Kontrole techniczne 16.0.4
+
+17 grudnia 2026 r. pełne `python -B -m unittest discover` na Windows zakończyło się wynikiem **267 testów, 267 zaliczonych**. Czysta kompilacja utworzyła `MOON-LOS.exe` 16.0.4.0; `check_package.py` zakończył się kodem 0, a `MOON-LOS.exe --check` zwrócił kod 0 na wyłącznie syntetycznej, wstrzymanej próbie. Kontrola interfejsu potwierdziła jedno okno, 18 sekcji oraz sześć kart diagnostycznych. `--check` działał w izolowanym katalogu budowania, bez czytników ani aktywnego pomiaru dzienników MOON. To potwierdza kompilację i ścieżkę techniczną, nie ocenę zrozumiałości przez operatora, skuteczność detekcji ani wynik próby ciągłej. Odbiór operatora i próba w rzeczywistej pracy pozostają otwarte.
+
+## Wnioski badawcze dla 16.0.4
+
+R20F wykazał 46,87% mniej CPU planowania niż silny grupowany planista przy identycznych decyzjach i śladach w określonym syntetycznym teście. Jakość decyzji nie wzrosła względem referencji, a duża część przypadków pozostała nierozstrzygnięta. Osobna próba przez OpenTelemetry Collector Contrib v0.167.0 wykazała 3,15% mniej CPU i 2,97% krótszy czas całego przebiegu. R20 nie jest kwalifikowaną detekcją Windows ani przewagą całego systemu, dlatego nie jest integrowany jako automatyczna decyzja. [Pełny zakres wyników i dalsza falsyfikacja](https://github.com/DonkeyJJLove/writeups/blob/master/badania/predictive-observability/R20-wyniki-i-koncepcja-kontroli-czlowieka.md).
+
+Wariant 16.0.4 dodaje jawny sygnał operatora oraz ciągły zapis próby. Ocena zrozumiałości przez człowieka nadal wymaga badania; sygnał nie rozpoznaje aktora ani przyczyny i nie wykonuje napraw.
+
+
+### Walidacja 16.0.3 — zapis historyczny
 
 16 grudnia 2026 r. · [Sprawdzony zestaw plików](https://github.com/DonkeyJJLove/moon-los/tree/4696e7c26a781ae2274483449f39f4607247af25) · [Przykład analizy okna](https://github.com/DonkeyJJLove/writeups/blob/6aa64144911dbd9f4137e67bf0a5edaaf8ccc875/badania/predictive-observability/MOON-LOS-16.0.3-DEV.md).
 
@@ -23,7 +36,7 @@ W0 korzystał z załadowanej tabeli. Pierwsze otwarcie W1 obejmowało 100 ms ocz
 
 - **F17 · operator.** Sprawdź z człowiekiem Narratora, klawiaturę, przewijanie, najechanie myszą i skale 125%, 150% oraz 200%. Zapisz błędne wybory sprawy, utracone szkice i poprawność wyjaśnień.
 - **F20 · hipotezy AI.** Na zatwierdzonym, zatrzymanym archiwum porównaj te same przypadki bez podpowiedzi i z ocenami Bielika oraz GPT-OSS. Oceń niezależnie poprawność uzasadnień, wstrzymanie przy braku dowodu i czas pracy. Testy weryfikatora odpowiedzi nie mierzą użyteczności modeli.
-- **T15 · trwałość.** Przeprowadź osobną próbę 72 h po aktualizacji. Zapisz początek, termin, wersję procesu, kadencję, pokrycie i przerwy. Wydziel zmiany obserwatora. Nie zaliczaj odtworzenia 4320 okien jako czasu rzeczywistej pracy.
+- **T15 · ciągłość.** Prowadź próbę bez automatycznego terminu. Zapisuj rozpoczęcie, pauzę, wznowienie, wersję procesu, kadencję, pokrycie i każdą przerwę. Nie uzupełniaj luk wstecz i nie zaliczaj odtworzenia 4320 okien jako czasu rzeczywistej pracy.
 
 Do czasu uzyskania tych wyników wydanie zachowuje status DEV.
 
@@ -82,10 +95,10 @@ Zbuduj drugą czystą kopię. Wyłącznie w tej kopii uruchom python -B demo_fix
 
 ### Kontrola pilota
 
-Przejdź [instrukcję testu z dokumentem](pilot.md) po aktualizacji w osobnym środowisku. Próbę 72 h i ocenę człowieka wykonaj po uruchomieniu wersji pilotażowej. Wyniki automatu, pomiar z konta operatora i ocenę niezależną raportuj osobno. study_recurrence.py bada tylko prefiksy. Nie dobiera rytmu ani źródeł w działającej aplikacji.
+Przejdź [instrukcję testu z dokumentem](pilot.md) po aktualizacji w osobnym środowisku. Ocenę człowieka wykonaj w działającym pilocie; czas kalendarzowy nie kończy automatycznie próby. Wyniki automatu, pomiar z konta operatora i ocenę niezależną raportuj osobno. study_recurrence.py bada tylko prefiksy. Nie dobiera rytmu ani źródeł w działającej aplikacji.
 
 ## Próby szczegółów i aktualizacji
 
 Wykonaj test_window_analysis, test_layers, test_hypotheses_v2 i test_upgrade16 wraz z regresją. W odizolowanym --check formularz wykonuje CheckSelectedWindow i CheckWindowAnalysis. Wariant MOON_CHECK_VIEWS=1 obejmuje również stronę 2. Wariant MOON_CHECK_BENCH=1 wymaga osobnego syntetycznego zbioru 4320. Plik validation/analysis.txt zawiera pomiary w ms dla 100 pierwszych i 100 ponownych otwarć na rozmiar grafu. W0 mierzy dawny panel przy załadowanej tabeli. W1 obejmuje odtworzenie, oczekiwanie i rysowanie. Nowy proces pomocniczy nie oznacza opróżnienia pamięci dyskowej systemu. Porównuj p95 do 1500 ms i 400 ms, pełny graf do 4000 ms, pracę synchroniczną do 100 ms i zwolnienie po anulowaniu do 1000 ms.
 
-Oddziel test Windows, próbę operatora, odtworzenie archiwum, próbę modeli na dopuszczonym stanowisku i badanie 72 h. Żaden wynik automatyczny nie mierzy czasu rozumowania człowieka. Utrata notatki, błędny klucz, akceptacja zmyślonego dowodu lub wykorzystanie przyszłości blokuje odbiór. Sprawdź instalację w obu kierunkach z wpisem sprzed zmiany i po niej, skrótem zamkniętej bazy, porównaniem R1 i wersją czytnika.
+Oddziel test Windows, próbę operatora, odtworzenie archiwum, próbę modeli na dopuszczonym stanowisku i próbę ciągłą. Żaden wynik automatyczny nie mierzy czasu rozumowania człowieka. Utrata notatki, błędny klucz, akceptacja zmyślonego dowodu lub wykorzystanie przyszłości blokuje odbiór. Sprawdź instalację w obu kierunkach z wpisem sprzed zmiany i po niej, skrótem zamkniętej bazy, porównaniem R1 i wersją czytnika.
