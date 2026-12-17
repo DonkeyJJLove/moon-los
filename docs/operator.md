@@ -1,4 +1,4 @@
-[MOON ŁOŚ](../README.md) / Operator · 16.0.4 DEV
+[MOON ŁOŚ](../README.md) / Operator · 16.0.5 DEV
 
 # Od pierwszego odczytu do zamknięcia sprawy
 

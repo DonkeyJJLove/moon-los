@@ -1,4 +1,15 @@
-# Walidacja 16.0.4 DEV
+# Walidacja 16.0.5 DEV
+
+## Kontrole techniczne 16.0.5
+
+17 grudnia 2026 r. pełne `python -B -m unittest discover` na odizolowanym drzewie Windows zakończyło się wynikiem **271 testów, 271 zaliczonych**. Zestaw obejmuje regresję formatowania trybu ciągłego, zgodność wersji próbki oraz przejścia i rollback między silnikami 16.0.2–16.0.5. Czysty build Windows utworzył `MOON-LOS.exe` 16.0.5.0 w trybie `retain-installed`, zachowując istniejący czytnik o SHA-256 `DC878D5E96103B74A0E478812767278078B46BD237F43DF14DFA0BC89E33D47E`. `python -B check_package.py --retained` zakończył się kodem 0; kontrola potwierdziła 13 plików silnika, 15 przypięć oraz 7 plików Areny, osobno związanych skrótami. `MOON-LOS.exe --check` zakończył się kodem 0 na syntetycznej, wstrzymanej próbie. Kontrola układu objęła 270 kombinacji przy 96 DPI i zapisała 42 zrzuty dla trzech motywów, dwóch szerokości oraz siedmiu widoków; `layout.txt` zanotował 2655 ms czasu całej kontroli, 86 437 888 bajtów working set i 400 uchwytów. Próbka nie uruchamiała czytników ani pomiaru dzienników MOON. Wyniki potwierdzają kompilację i tę techniczną ścieżkę, nie detekcję zero-day, przewagę systemową ani zrozumiałość operatora.
+
+16.0.5 naprawia formatter w `health10.py`: próba bez terminu końcowego nie próbuje już formatować `None` jako procentu. Zmienione sumy `Pins3.cs`, `Care.cs`, `Alert.cs` i `Studio.cs` wiążą dokładnie testowane pliki. Aktualizacja zachowuje starsze katalogi silników i nie modyfikuje dzienników próby.
+
+R21 pozostaje planem. [Protokół prerejestracji R21](https://github.com/DonkeyJJLove/writeups/blob/master/badania/predictive-observability/R21-protokol.md) definiuje porównanie przy równym koszcie całej ścieżki; nie podaje wyników eksperymentu.
+
+---
+
 
 Kandydat służy do sprawdzania sposobu obserwacji. Nie ma potwierdzenia, że same liczniki pozwalają zidentyfikować człowieka, agenta albo przyczynę incydentu.
 

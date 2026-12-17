@@ -257,3 +257,8 @@ WindowRoute przechowuje cel i generację nawigacji. WindowInspector odrzuca spó
 Monitor buduje deterministyczny control_signal/1 na podstawie ostatniego zapisanego okna. Sygnał oddziela niekompletność kanałów, priorytet reguły, niedostępność lub rozbieżność ocen modeli oraz pełny odczyt bez wskazania. W każdym przypadku pozostawia jawne ograniczenie: to nie jest ustalenie aktora ani przyczyny. Następna czynność jest zaleceniem dla człowieka, a nie działaniem systemowym.
 
 Tryb ciągły zapisuje pauzę, wznowienie i konwersję starego terminu w tabeli trial_events. Brak terminu w raporcie oznacza tryb ciągły; brakujące okna pozostają luką. Kadencja pozostaje stała i nie jest jeszcze sterowana wynikami R20.
+
+
+## Diagnostyka czasu próby 16.0.5 DEV
+
+Próba bez terminu końcowego nie ma sensownego procentu ukończenia. Silnik zwraca `duration_mode=continuous` i `progress=None`; warstwa prezentacji pokazuje więc „Czas próby: ciągła, bez terminu końcowego”. Nadal raportuje faktyczną liczbę okien, oczekiwaną liczbę dla stałej kadencji 60 s, przerwy oraz szacowaną stratę. Dla próby ograniczonej czasowo format procentowy pozostaje. Wskaźnik jest informacyjny i nie zmienia kadencji, nie zapisuje decyzji ani nie steruje obserwatorem.

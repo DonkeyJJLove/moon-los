@@ -20,6 +20,14 @@ Testuj dokładność skróconego zasiewania historii par wobec pełnego odtworze
 
 Weryfikuj widoczny tytuł formularza i numer wersji pliku w teście Windows --check. Numer interfejsu i wersja diagnostyki mają pochodzić z ReleaseInfo, a nie z kopiowanego literału.
 
+## Kontrakt rozwojowy 16.0.5 DEV
+
+- W próbie ciągłej health10 otrzymuje progress=None. Widok ma wyświetlić tryb ciągły, bez procentu, razem z oknami, przerwami i szacowaną stratą. Nie zmieniaj kadencji ani danych próby.
+- Każdy moduł silnika rozpoznaje engine16.0.5. Zaktualizuj Pins3.cs oraz przypięcia health10.py w Care.cs, alarm12.py w Alert.cs i observe5.py w Studio.cs.
+- Utrzymaj osobne katalogi engine16, engine16.0.3, engine16.0.4 i engine16.0.5. Migracja i rollback zachowują poprzednie silniki, wspólne dane oraz komplet logów; sprawdź każdy kierunek przejścia.
+- Uruchom test_evolution, test_upgrade16, pełne unittest discover, build.ps1 z zachowaniem zainstalowanego czytnika, check_package.py i odizolowane MOON-LOS.exe --check.
+- R21 jest osobnym, prerejestrowanym eksperymentem z publicznego protokołu writeups. Nie łącz jego replay z P16-B ani nie zmieniaj aktywnej kadencji, uprawnień, dzienników czy konfiguracji MOON. Zachowuj wyniki ujemne i nie deklaruj przewagi przed spełnieniem bramek.
+
 ## Interfejs 15.1
 
 WebObservation.cs udostępnia osobny ręczny start i kończy pracę

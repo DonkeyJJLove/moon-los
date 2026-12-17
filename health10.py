@@ -4,7 +4,7 @@ import sys,json,re,sqlite3,datetime as dt,statistics,collections,math
 from contextlib import closing
 if sys.flags.isolated:sys.path.insert(0,str(Path(__file__).resolve().parent))
 ROOT=Path(__file__).resolve().parent
-if ROOT.name in ("engine14","engine15","engine16","engine16.0.3","engine16.0.4"):ROOT=ROOT.parent
+if ROOT.name in ("engine14","engine15","engine16","engine16.0.3","engine16.0.4","engine16.0.5"):ROOT=ROOT.parent
 UTC=dt.timezone.utc
 def ts(t):return dt.datetime.fromisoformat(t.replace('Z','+00:00')).timestamp()
 def utc():return dt.datetime.now(UTC).isoformat(timespec='seconds')
@@ -218,6 +218,20 @@ def record(db,run,report):
     db.execute('insert or ignore into evolution values(?,?,?,?,?)',(run,report['latest'],16,utc(),json.dumps(dict(report,windows={k:v for k,v in report['windows'].items() if not k.startswith('#')},segments=len(report.get('segments',[]))),ensure_ascii=False)))
     db.execute('delete from evolution where rowid in (select rowid from evolution order by rowid desc limit -1 offset 10000)')
 
+
+def progress_line(report):
+    """Render trial duration without treating an unbounded run as a percentage."""
+    if report.get('duration_mode')=='continuous':
+        duration='Czas próby: ciągła, bez terminu końcowego'
+    else:
+        progress=report.get('progress')
+        if type(progress) in (int,float) and math.isfinite(progress):
+            duration=f'Czas próby {progress:.2f}%'
+        else:
+            duration='Czas próby: brak wiarygodnego postępu'
+    return (f"{duration}   •   okna {report['actual']} / ~{report['expected']} przy 60 s"
+            f"   •   przerwy {len(report['breaks'])}   •   szacowana strata {report['lost']} s")
+
 def run(root):
     from scope3 import scope_target
     folder=root/'runs'
@@ -236,7 +250,7 @@ def run(root):
                 versions=observer_versions(root,name)
                 report,result['periods'],result['timings']=evolution(db,now,versions)
                 if versions.status!="ok":result['notes'].append(versions.source_for(0))
-                result['progress']=f"Czas próby {report['progress']:.2f}%   •   okna {report['actual']} / ~{report['expected']} przy 60 s   •   przerwy {len(report['breaks'])}   •   szacowana strata {report['lost']} s"
+                result['progress']=progress_line(report)
                 if '--check' not in sys.argv and report['latest']==result['last']:record(out,name,report)
             out.execute("delete from readings where rowid in (select rowid from readings order by t desc,rowid desc limit -1 offset 50000)")
         result['events']=out.execute("select t,i,area,lvl,kind,detail from readings where run=? order by t desc,rowid desc limit 3000",(name,)).fetchall()

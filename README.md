@@ -2,9 +2,9 @@
 
 # MOON ŁOŚ · Łowca Odchyleń Systemowych
 
-**Windows x64 · Wariant rozwojowy 16.0.4 DEV · Próba ciągła do ręcznej pauzy operatora**
+**Windows x64 · Wariant rozwojowy 16.0.5 DEV · Próba ciągła do ręcznej pauzy operatora**
 
-**17 grudnia 2026 · 16.0.4 DEV.** Wersja dodaje ciągłą obserwację, audytowane przejścia pauzy i wznowienia oraz sygnał operatora pokazujący kompletność, wskazanie reguły i niepewność. [Wyniki R20](https://github.com/DonkeyJJLove/writeups/blob/master/badania/predictive-observability/R20-wyniki-i-koncepcja-kontroli-czlowieka.md) nie są zintegrowane jako kwalifikowana detekcja: potwierdzają oszczędność kosztu planowania w określonym teście, bez poprawy decyzji względem mocnej referencji.
+**17 grudnia 2026 · 16.0.5 DEV.** Wydanie naprawia diagnostykę próby bez terminu końcowego i utrzymuje odrębny katalog engine16.0.5 wraz z przypięciami; poprzednie silniki pozostają dostępne do odtworzenia historycznych prób. Wyniki R20 ograniczają tezę do oszczędności kosztu planowania; przewaga całego systemu i zrozumiałość operatora nie zostały wykazane.
 
 W pełnej serii Windows przeszło 267 testów Pythona. Zbudowana paczka 16.0.4 przeszła `check_package.py` oraz `MOON-LOS.exe --check` (kod 0) na odizolowanej, syntetycznej próbie. **Otwarte pozostają** odbiór przez operatora, porównanie użyteczności hipotez Bielika i GPT-OSS oraz ciągła próba w rzeczywistej pracy po aktualizacji. [Wyniki i zakres kontroli](docs/walidacja.md#stan-wydania-dev)
 
@@ -13,6 +13,13 @@ W pełnej serii Windows przeszło 267 testów Pythona. Zbudowana paczka 16.0.4 p
 Czy w dzienniku Windows rzeczywiście panowała cisza, czy przez kilka minut zabrakło odczytu? ŁOŚ pozwala sprawdzić, co system zarejestrował, kiedy obserwacja się urwała i od którego okna można znów śledzić zdarzenia. W jednym oknie porównasz wskazania reguł i dwóch lokalnych modeli, przejrzysz historię alertu i zapiszesz ustalenia.
 
 [Dla agentów · architektura](agents/README.md) · [Od pierwszego odczytu do zamknięcia sprawy](docs/operator.md) · [Architektura i reguły](docs/architektura.md) · [Podręcznik 18 sekcji](PODRECZNIK.txt) · [Metoda porównania modeli](EVOLUTION.md)
+
+## Zmiany w 16.0.5 DEV
+
+- Raport ciągłej próby pokazuje jawnie brak terminu końcowego zamiast formatować wartość `None` jako procent. Zachowuje liczbę okien, przerwy i szacowaną stratę czasu.
+- Zachowano osobny engine16.0.5, sumy kodu oraz zgodność odczytu. Aktualizacja i powrót nie podmieniają dzienników ani baz, a starszy engine16.0.4 pozostaje do wstecznego odczytu.
+- Pełny zestaw regresji: 271/271 testów. Wynik kompilacji, kontroli paczki i izolowanego `--check` jest zapisany w [walidacji](docs/walidacja.md).
+- Prerejestrowany eksperyment R21 porównuje reinwestycję oszczędzonego budżetu w niezależne dowody. To plan, nie wynik ani kwalifikowana detekcja. [Protokół R21](https://github.com/DonkeyJJLove/writeups/blob/master/badania/predictive-observability/R21-protokol.md).
 
 ## Zmiany w 16.0.4 DEV
 

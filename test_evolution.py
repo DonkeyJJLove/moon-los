@@ -1,5 +1,5 @@
 import sqlite3,json,unittest,datetime as dt
-from health10 import evolution,record
+from health10 import evolution,record,progress_line
 
 class Evolution(unittest.TestCase):
     def setUp(self):
@@ -78,3 +78,23 @@ class Segments(unittest.TestCase):
         self.assertEqual([r['version'] for r in data['segments']],[None,10,14,None,None])
         self.assertEqual(data['windows']['Ostatnie 20 ocen']['n'],5)
         self.assertEqual(data['windows']['Ostatnia pełna godz. UTC']['n'],0)
+
+
+class ProgressLine(unittest.TestCase):
+    def setUp(self):
+        self.report=dict(actual=2,expected=10,breaks=[(2,120)],lost=60)
+    def test_continuous_does_not_format_none_as_percentage(self):
+        line=progress_line(dict(self.report,duration_mode='continuous',progress=None))
+        self.assertIn('Czas próby: ciągła, bez terminu końcowego',line)
+        self.assertNotIn('%',line)
+        self.assertIn('okna 2 / ~10 przy 60 s',line)
+        self.assertIn('przerwy 1',line)
+        self.assertIn('szacowana strata 60 s',line)
+    def test_bounded_trial_keeps_percentage(self):
+        line=progress_line(dict(self.report,duration_mode='bounded',progress=42.346))
+        self.assertIn('Czas próby 42.35%',line)
+    def test_invalid_bounded_percentage_is_explicit(self):
+        for value in (None,True,float('nan'),float('inf')):
+            with self.subTest(value=value):
+                line=progress_line(dict(self.report,duration_mode='bounded',progress=value))
+                self.assertIn('brak wiarygodnego postępu',line)

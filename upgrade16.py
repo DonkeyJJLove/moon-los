@@ -1,4 +1,4 @@
-"""Install or roll back the 16.0.2/3/4 UI without opening, moving or restoring user data.
+"""Install or roll back a 16.0.2/3/4/5 UI without opening, moving or restoring user data.
 
 Inputs are separately authenticated SHA256 fingerprints of complete manifests.
 No process control, online downloads, setup of readers, or changes to permissions.
@@ -11,10 +11,17 @@ import shutil
 import uuid
 from check_package import ENGINE, ASSETS, EXPERIMENT, require, fingerprint
 
-NEW = '16.0.4.0'
-OLD = '16.0.3.0'
+NEW = '16.0.5.0'
+PREVIOUS = '16.0.4.0'
+OLDER = '16.0.3.0'
 LEGACY = '16.0.2.0'
-VERSIONS = (LEGACY, OLD, NEW)
+VERSIONS = (LEGACY, OLDER, PREVIOUS, NEW)
+ENGINE_BY_VERSION = {
+    LEGACY: 'engine16',
+    OLDER: 'engine16.0.3',
+    PREVIOUS: 'engine16.0.4',
+    NEW: 'engine16.0.5',
+}
 ADDED = {'window_analysis.py', 'layer_evidence.py', 'hypotheses_v2.py', 'window_analysis.schema.json'}
 MANIFEST = 'build-manifest.json'
 EXE = 'MOON-LOS.exe'
@@ -33,9 +40,10 @@ def package(folder, pin, reader):
     pin_code = 'static class ReaderPin { public const string Sha256="'+meta['reader_sha256']+'"; }'
     files = {EXE:meta['exe_sha256'], MANIFEST:pin.upper(), 'SecurityCounts.exe':meta['reader_binary_sha256'],
              'ReaderPin.cs':sha256(pin_code.encode('ascii')).hexdigest().upper()}
-    engine = {LEGACY:'engine16', OLD:'engine16.0.3', NEW:'engine16.0.4'}[ver]
-    if not (folder/engine).is_dir():engine='engine16'
-    expected_engine = ENGINE if ver in (OLD, NEW) else ENGINE-ADDED
+    engine = ENGINE_BY_VERSION[ver]
+    expected_engine = ENGINE-ADDED if ver == LEGACY else ENGINE
+    if not (folder/engine).is_dir() and ver == LEGACY:
+        engine = 'engine16'
     for key, sub, expected in [('assets', '', ASSETS), ('arena', 'arena152', EXPERIMENT),
                                ('engine', engine, expected_engine)]:
         require(set(meta[key]) == expected)
@@ -68,15 +76,14 @@ def switch(target, incoming, backup, current_pin, incoming_pin, reader, apply=Fa
     version, old, engine = package(target, current_pin, reader)
     wanted, new, source = package(incoming, incoming_pin, reader)
     require(wanted != version)
-    # The old observer keeps its own verified code. The replacement uses its own directory.
-    dest = {LEGACY:'engine16', OLD:'engine16.0.3', NEW:'engine16.0.4'}[wanted]
-    expected_engine = ENGINE if wanted in (OLD, NEW) else ENGINE-ADDED
+    dest = ENGINE_BY_VERSION[wanted]
+    expected_engine = ENGINE-ADDED if wanted == LEGACY else ENGINE
     if (target/dest).exists():
         require({p.name for p in (target/dest).iterdir()} == expected_engine)
         for n in expected_engine:
             require(fingerprint(target/dest/n) == new[source+'/'+n])
     else:
-        require(wanted == NEW)
+        require(source == dest)
     shared = [k for k in new if k.startswith('arena152/') or k in ('events.ps1','Los.ico','ReaderPin.cs')]
     require(all(new[n] == old[n] for n in shared))
     plan = dict(previous=version, installed=wanted, engine=dest, backup=str(backup), applied=False)
@@ -100,7 +107,6 @@ def switch(target, incoming, backup, current_pin, incoming_pin, reader, apply=Fa
             require(fingerprint(target/n) == old[n])
             require(fingerprint(stage/n) == new[n])
             previous = stage/('old-'+n)
-            # Windows permits renaming a mapped image more often than overwriting it.
             (target/n).rename(previous)
             replaced.append((n, previous))
             (stage/n).rename(target/n)
@@ -116,7 +122,6 @@ def switch(target, incoming, backup, current_pin, incoming_pin, reader, apply=Fa
         package(target, current_pin, reader)
         raise
     plan['applied'] = True
-    # Keep any mapped old image until Windows releases it. Never traverse the data tree.
     try:
         shutil.rmtree(stage)
     except OSError:

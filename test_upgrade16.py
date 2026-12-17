@@ -16,7 +16,7 @@ class Upgrade(unittest.TestCase):
         self.backup=self.root/'before'
         self.reader=self.root/'installed'
         self.reader.write_bytes(b'installed')
-        self.old=self.make(self.current,up.OLD)
+        self.old=self.make(self.current,up.PREVIOUS)
         self.new=self.make(self.next,up.NEW)
         self.history=self.current/'runs'/'sample'
         self.history.parent.mkdir()
@@ -31,8 +31,8 @@ class Upgrade(unittest.TestCase):
         pin=up.fingerprint(self.reader)
         assets={k:put(k,k+(v if k=='PODRECZNIK.txt' else '')) for k in up.ASSETS}
         arena={k:put('arena152/'+k,k) for k in up.EXPERIMENT}
-        engine_files=up.ENGINE if v in (up.OLD,up.NEW) else up.ENGINE-up.ADDED
-        engine_dir='engine16.0.3' if v==up.OLD else 'engine16'
+        engine_files=up.ENGINE if v != up.LEGACY else up.ENGINE-up.ADDED
+        engine_dir=up.ENGINE_BY_VERSION[v]
         engine={k:put(engine_dir+'/'+k,k+v) for k in engine_files}
         put('ReaderPin.cs','static class ReaderPin { public const string Sha256="'+pin+'"; }')
         data=dict(ui_version=v,release=16,schema=2,dirty=False,engine=engine,assets=assets,arena=arena,
@@ -42,16 +42,19 @@ class Upgrade(unittest.TestCase):
 
     def switch(self,apply=True):
         return up.switch(self.current,self.next,self.backup,self.old,self.new,self.reader,apply)
+
     def test_forward_back_and_again(self):
         self.assertFalse(self.switch(False)['applied'])
         self.assertFalse(self.backup.exists())
         self.switch()
-        self.assertEqual((self.current/'engine16.0.3'/'monitor3.py').read_text(),'monitor3.py'+up.OLD)
+        self.assertEqual((self.current/'engine16.0.4'/'monitor3.py').read_text(),'monitor3.py'+up.PREVIOUS)
+        self.assertEqual((self.current/'engine16.0.5'/'monitor3.py').read_text(),'monitor3.py'+up.NEW)
         self.history.write_bytes(b'earlier+later')
         up.switch(self.current,self.backup,self.root/'later',self.new,self.old,self.reader,True)
         up.switch(self.current,self.root/'later',self.root/'again',self.old,self.new,self.reader,True)
         self.assertEqual(self.history.read_bytes(),b'earlier+later')
         self.assertEqual(up.fingerprint(self.current/up.MANIFEST),self.new)
+
     def test_direct_upgrade_from_16_0_2_preserves_its_engine(self):
         legacy=self.root/'legacy'
         pin=self.make(legacy,up.LEGACY)
@@ -59,7 +62,16 @@ class Upgrade(unittest.TestCase):
         plan=up.switch(legacy,self.next,self.root/'legacy-backup',pin,self.new,self.reader,True)
         self.assertTrue(plan['applied'])
         self.assertEqual((legacy/'engine16'/'monitor3.py').read_bytes(),before)
-        self.assertEqual((legacy/'engine16.0.4'/'monitor3.py').read_text(),'monitor3.py'+up.NEW)
+        self.assertEqual((legacy/'engine16.0.5'/'monitor3.py').read_text(),'monitor3.py'+up.NEW)
+
+    def test_direct_upgrade_from_16_0_3_preserves_its_engine(self):
+        older=self.root/'older'
+        pin=self.make(older,up.OLDER)
+        before=(older/'engine16.0.3'/'monitor3.py').read_bytes()
+        plan=up.switch(older,self.next,self.root/'older-backup',pin,self.new,self.reader,True)
+        self.assertTrue(plan['applied'])
+        self.assertEqual((older/'engine16.0.3'/'monitor3.py').read_bytes(),before)
+        self.assertEqual((older/'engine16.0.5'/'monitor3.py').read_text(),'monitor3.py'+up.NEW)
 
     def test_locked_application(self):
         old=Path.rename
@@ -67,9 +79,10 @@ class Upgrade(unittest.TestCase):
             if path==self.current/up.EXE:raise PermissionError('synthetic')
             return old(path,dest)
         with patch.object(Path,'rename',lock),self.assertRaises(PermissionError):self.switch()
-        self.assertEqual(up.package(self.current,self.old,self.reader)[0],up.OLD)
+        self.assertEqual(up.package(self.current,self.old,self.reader)[0],up.PREVIOUS)
         self.assertEqual(self.history.read_bytes(),b'earlier')
+
     def test_mismatch_refused_before_backup(self):
-        (self.next/'engine16'/'alarm12.py').write_bytes(b'other')
+        (self.next/up.ENGINE_BY_VERSION[up.NEW]/'alarm12.py').write_bytes(b'other')
         with self.assertRaises(ValueError):self.switch()
         self.assertFalse(self.backup.exists())

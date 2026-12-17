@@ -1,5 +1,12 @@
 # Ewolucja · MOON ŁOŚ
 
+## 16.0.5 DEV · diagnostyka bezterminowej próby
+
+- `health10.evolution` celowo zwraca `progress=None` dla trybu ciągłego. `progress_line` rozdziela opis ciągły od procentu próby z terminem; brak procentu nie przerywa raportu.
+- Przypięcia źródła są spójne między Pins3.cs, Care.cs, Alert.cs i Studio.cs. Nowy engine16.0.5 pozostaje odrębny od engine16.0.4; testy migracji sprawdzają bezpieczny powrót i zachowanie danych.
+- Testy 16.0.5 potwierdziły 271/271 przypadków syntetycznych. Nie mierzą skuteczności wykrywania ukrytej AI ani zrozumiałości przez operatora.
+- [Protokół R21](https://github.com/DonkeyJJLove/writeups/blob/master/badania/predictive-observability/R21-protokol.md) bada, czy oszczędzony budżet poprawia rozstrzyganie po przeznaczeniu go na niezależne dowody. R21 nie został jeszcze wykonany.
+
 ## 16.0.3 DEV · od alertu do podstawy
 
 - Podgląd i rozwinięta analiza działają w Oknach obserwacji. Jedno okno może mieć kilka spraw. Jedna sprawa może wynikać z kilku reguł. Powrót zachowuje szkic przy jego kluczu.
