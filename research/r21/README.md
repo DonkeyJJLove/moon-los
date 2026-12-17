@@ -89,3 +89,7 @@ Przed integracją i wydaniem wymagane są pełna regresja, Windows build
 i check_package/--check, audyt poprawności wykresów oraz przyjęcie
 wymaganej bramki R21 (niezależne scenariusze, realny tor OpenTelemetry
 z równoważnym analitykiem i pełnym budżetem, ostatni ślepy test).
+
+## Dalsze badania D7–D10 (17.12.2026)
+
+[Realny tor OpenTelemetry Collector oraz selektywne obliczanie cech czasowych HDFS](https://github.com/DonkeyJJLove/do-t-log-observatory/blob/2d2c902f315023ec527e30ec4f33a04c5c582fff/docs/r21-d7-d10-collector.md). W osobnym eksperymencie D9 uzyskano 34,11% dodatkowej oszczędności CPU względem wcześniej zoptymalizowanego D6C (48/48 dodatnich bloków) bez zmiany prawdopodobieństw. Po uwzględnieniu wspólnego sprawnego odbiorcy i rzeczywistego Collectora D10 oszczędza 8,01% łącznego CPU wobec eager-factorized oraz 4,02% wobec D6C. Jest to dowód obliczeniowy dla przygotowanych HDFS, nie pomiar skuteczności systemu MOON. Nie zmieniono aplikacji, wersji ani dzienników. Następna seria R21 wymaga nowych, niezależnych jednostek z możliwością poprawy rozstrzygnięć o wymagane +10 pp.
