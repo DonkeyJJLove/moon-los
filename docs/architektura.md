@@ -250,3 +250,10 @@ flowchart TD
 ```
 
 WindowRoute przechowuje cel i generację nawigacji. WindowInspector odrzuca spóźnione odpowiedzi. WindowAnalysis.Read uruchamia pojedynczy proces pomocniczy po weryfikacji sum, przesyła żądanie lokalnym potokiem i wiąże odpowiedź Engine z odciskiem wejść. Historia operacyjna jest otwarta tylko w krótkiej transakcji. Kopia wybranych kolumn pozostaje w pamięci procesu. Limit pamięci podręcznej to osiem rekordów i 32 MiB według szacunku rozmiaru, bez gwarancji limitu całego procesu. Wybór nie aktualizuje zasad, historii porównań ani pomiarów Windows. Szczegóły korzystają z istniejącej sekcji 2. Alerty i Hunter mają indeksy 14 i 17. Nadal istnieje 18 sekcji.
+
+
+## Sygnał operatora w 16.0.4 DEV
+
+Monitor buduje deterministyczny control_signal/1 na podstawie ostatniego zapisanego okna. Sygnał oddziela niekompletność kanałów, priorytet reguły, niedostępność lub rozbieżność ocen modeli oraz pełny odczyt bez wskazania. W każdym przypadku pozostawia jawne ograniczenie: to nie jest ustalenie aktora ani przyczyny. Następna czynność jest zaleceniem dla człowieka, a nie działaniem systemowym.
+
+Tryb ciągły zapisuje pauzę, wznowienie i konwersję starego terminu w tabeli trial_events. Brak terminu w raporcie oznacza tryb ciągły; brakujące okna pozostają luką. Kadencja pozostaje stała i nie jest jeszcze sterowana wynikami R20.
