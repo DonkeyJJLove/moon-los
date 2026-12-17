@@ -1,5 +1,11 @@
 # Ewolucja · MOON ŁOŚ
 
+## 16.0.6 DEV · dokładna faktoryzacja klasyfikatora semantycznego
+
+- Integracja zweryfikowanego wariantu S2-G. Identyczność wyjść i reguł wyboru, oszczędność obliczeń komponentu, bez zmian danych wejściowych.
+- Osobny silnik engine16.0.6, kontrolowane przejścia dla 16.0.2–16.0.6 i przypięte skrypty.
+- Program D28–D31: [roadmap](research/r21/ROADMAP-16.0.6.md). R21 niezaliczony; wersja rozwojowa opublikowana niezależnie od bramki, zgodnie z decyzją autora.
+
 ## 16.0.5 DEV · diagnostyka bezterminowej próby
 
 - `health10.evolution` celowo zwraca `progress=None` dla trybu ciągłego. `progress_line` rozdziela opis ciągły od procentu próby z terminem; brak procentu nie przerywa raportu.

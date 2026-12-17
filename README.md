@@ -2,9 +2,11 @@
 
 # MOON ŁOŚ · Łowca Odchyleń Systemowych
 
-**Windows x64 · Wariant rozwojowy 16.0.5 DEV · Próba ciągła do ręcznej pauzy operatora**
+**Windows x64 · Wariant rozwojowy 16.0.6 DEV · Próba ciągła do ręcznej pauzy operatora**
 
-**17 grudnia 2026 · 16.0.5 DEV.** Wydanie naprawia diagnostykę próby bez terminu końcowego i utrzymuje odrębny katalog engine16.0.5 wraz z przypięciami; poprzednie silniki pozostają dostępne do odtworzenia historycznych prób. Wyniki R20 ograniczają tezę do oszczędności kosztu planowania; przewaga całego systemu i zrozumiałość operatora nie zostały wykazane.
+**17 grudnia 2026 · 16.0.6 DEV (kod rozwojowy).** Wdrożono bezstratną faktoryzację S2-G: współdzielenie obliczeń między identycznymi profilami przy zachowaniu tożsamości grup, progów, remisów i wyników. Odrębne badania D25–D27 dokumentują nowe klasy dowodów przyczynowych. [Program dalszych badań](research/r21/ROADMAP-16.0.6.md). Nie deklarujemy przełomu R21 ani przewagi całego systemu.
+
+**Historyczne 16.0.5 DEV.** Wydanie naprawia diagnostykę próby bez terminu końcowego i utrzymuje odrębny katalog engine16.0.5 wraz z przypięciami; poprzednie silniki pozostają dostępne do odtworzenia historycznych prób. Wyniki R20 ograniczają tezę do oszczędności kosztu planowania; przewaga całego systemu i zrozumiałość operatora nie zostały wykazane.
 
 W pełnej serii Windows przeszło 267 testów Pythona. Zbudowana paczka 16.0.4 przeszła `check_package.py` oraz `MOON-LOS.exe --check` (kod 0) na odizolowanej, syntetycznej próbie. **Otwarte pozostają** odbiór przez operatora, porównanie użyteczności hipotez Bielika i GPT-OSS oraz ciągła próba w rzeczywistej pracy po aktualizacji. [Wyniki i zakres kontroli](docs/walidacja.md#stan-wydania-dev)
 
@@ -14,7 +16,14 @@ Czy w dzienniku Windows rzeczywiście panowała cisza, czy przez kilka minut zab
 
 [Dla agentów · architektura](agents/README.md) · [Od pierwszego odczytu do zamknięcia sprawy](docs/operator.md) · [Architektura i reguły](docs/architektura.md) · [Podręcznik 18 sekcji](PODRECZNIK.txt) · [Metoda porównania modeli](EVOLUTION.md)
 
-[Badanie rozwojowe R21: faktoryzacja kosztu S2-G](research/r21/README.md) — potwierdzona równoważność projekcji w replay; nie jest kwalifikacją R21 ani nowym wydaniem.
+[Badanie rozwojowe R21: faktoryzacja kosztu S2-G](research/r21/README.md) — potwierdzona równoważność projekcji w replay; faktoryzacja włączona do 16.0.6 DEV, nie jest kwalifikacją R21.
+
+## Zmiany w 16.0.6 DEV
+
+- S2-G: dokładna faktoryzacja obliczeń z zachowaniem tożsamości i wartości projekcji. W historycznym replay 1136 wywołań potwierdzono zero rozbieżności i medianę 54,44% mniej CPU samego klasyfikatora, nie całej aplikacji.
+- Zachowane migracje i rollback 16.0.2–16.0.6, osobny engine16.0.6, brak zmian w logach, modelach, uprawnieniach i kadencji.
+- [Roadmap D28–D31](research/r21/ROADMAP-16.0.6.md), D25–D27 pozostają badaniami na innych domenach, bez automatycznych decyzji procesu Windows.
+- Walidacja źródeł: 274 testy Linux, 273 zaliczone, 1 pominięty (platformowy). Status Windows i wdrożenia dokumentowany osobno.
 
 ## Zmiany w 16.0.5 DEV
 

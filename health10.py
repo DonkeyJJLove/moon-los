@@ -4,7 +4,7 @@ import sys,json,re,sqlite3,datetime as dt,statistics,collections,math
 from contextlib import closing
 if sys.flags.isolated:sys.path.insert(0,str(Path(__file__).resolve().parent))
 ROOT=Path(__file__).resolve().parent
-if ROOT.name in ("engine14","engine15","engine16","engine16.0.3","engine16.0.4","engine16.0.5"):ROOT=ROOT.parent
+if ROOT.name in ("engine14","engine15","engine16","engine16.0.3","engine16.0.4","engine16.0.5","engine16.0.6"):ROOT=ROOT.parent
 UTC=dt.timezone.utc
 def ts(t):return dt.datetime.fromisoformat(t.replace('Z','+00:00')).timestamp()
 def utc():return dt.datetime.now(UTC).isoformat(timespec='seconds')

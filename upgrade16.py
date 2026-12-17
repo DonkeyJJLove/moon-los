@@ -1,4 +1,4 @@
-"""Install or roll back a 16.0.2/3/4/5 UI without opening, moving or restoring user data.
+"""Install or roll back a 16.0.2/3/4/5/6 UI without opening, moving or restoring user data.
 
 Inputs are separately authenticated SHA256 fingerprints of complete manifests.
 No process control, online downloads, setup of readers, or changes to permissions.
@@ -11,16 +11,18 @@ import shutil
 import uuid
 from check_package import ENGINE, ASSETS, EXPERIMENT, require, fingerprint
 
-NEW = '16.0.5.0'
-PREVIOUS = '16.0.4.0'
+NEW = '16.0.6.0'
+PREVIOUS = '16.0.5.0'
+EARLIER = '16.0.4.0'
 OLDER = '16.0.3.0'
 LEGACY = '16.0.2.0'
-VERSIONS = (LEGACY, OLDER, PREVIOUS, NEW)
+VERSIONS = (LEGACY, OLDER, EARLIER, PREVIOUS, NEW)
 ENGINE_BY_VERSION = {
     LEGACY: 'engine16',
     OLDER: 'engine16.0.3',
-    PREVIOUS: 'engine16.0.4',
-    NEW: 'engine16.0.5',
+    EARLIER: 'engine16.0.4',
+    PREVIOUS: 'engine16.0.5',
+    NEW: 'engine16.0.6',
 }
 ADDED = {'window_analysis.py', 'layer_evidence.py', 'hypotheses_v2.py', 'window_analysis.schema.json'}
 MANIFEST = 'build-manifest.json'

@@ -1,3 +1,7 @@
+# Aktualizacja 16.0.6 DEV · 17 grudnia 2026
+
+Wersja 16.0.6 włącza zweryfikowaną bezstratną faktoryzację S2-G z poniższego historycznego doświadczenia. Wydanie DEV nie oznacza kwalifikacji R21; [plan kontynuacji D28–D31](ROADMAP-16.0.6.md). D25–D27 dotyczą niezależnego materiału transakcyjnego; nie zostały automatycznie podłączone do monitora Windows. Poniższe opisy decyzji 16.0.5 pozostają historią badania.
+
 # R21 · development evidence: exact factorization of S2-G
 
 ## Wniosek (17 grudnia 2026)

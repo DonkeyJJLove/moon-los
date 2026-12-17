@@ -76,3 +76,10 @@ Przed zmianą przypnij źródło i uruchom test_qualification.py. Zmieniaj regu�
 Włącz test_release16.py do regresji. Przetestuj awarię po zapisie, szkic bez tekstu, wczytanie wzorca w innej próbie, konflikt identyfikatora partii i brak całej grupy dowodów. Testy mają działać w prywatnym katalogu. Zmiana trybu czytnika wymaga zgodności przypięcia i osobnego sprawdzenia pakietu. Eksperymenty i zasady odrzucenia wyniku opisują [semantyka](docs/semantyka.md) i [walidacja](docs/walidacja.md).
 
 Przy zmianach analizy utrzymaj WindowAnalysis/1 i rozdzielenie pierwotnego wyniku, późniejszej obserwacji i wariantu w pamięci. Sprawdź przejścia z Alertów i Huntera, także przy dwóch podstawach i odrębnych sprawach dla jednego okna. Kontroluj przypięcia modułów, schematu i obu ścieżek silnika. Uruchom test_window_analysis, test_hypotheses_v2, test_layers i test_upgrade16. Procedura aktualizacji w miejscu znajduje się w docs/pilot.md.
+
+
+## Kontrakt rozwojowy 16.0.6 DEV
+- Faktoryzacja S2-G musi zachować każdy klucz grupy, kolejność remisu, wartości prognoz, listy wsparcia i limity. Testuj niezależną referencję 16.0.5 na nowych syntetycznych profilach.
+- Zachowaj wszystkie engine16.0.2–16.0.6 (16.0.2 używa engine16), przepływ aktualizacji i rollback oraz przypięcia pięciu zmienionych skryptów i semantics.py, bez zmian logów i modeli.
+- Termin „klasyfikator semantyczny” oznacza obliczeniową strukturę relacji, nie automatyczną atrybucję AI. D26/D27 dotyczą modelu rejestru, wymagają osobnego adaptera semantycznego dla Windows.
+- Roadmap i warunki falsyfikacji: research/r21/ROADMAP-16.0.6.md. Nie utożsamiaj wydania DEV z kwalifikacją R21. Sprawdź build Windows/--check, nie aktywuj w trakcie pracy operatora.

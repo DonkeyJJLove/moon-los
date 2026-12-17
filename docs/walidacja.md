@@ -1,3 +1,7 @@
+# Walidacja 16.0.6 DEV
+
+Źródła 16.0.6: pełne unittest discover w Linux: 274 testy, 273 zaliczone, 1 pominięty. Zmiana S2-G sprawdzona względem niezmienionej referencji na 1200 syntetycznych profilach, z zachowaniem odrębnych kluczy grup. Test 20 uporządkowanych par wersji 16.0.2–16.0.6 zachowuje historię i silniki. Status Windows: wymaga odizolowanej kompilacji, check_package i --check, odrębnej dokumentacji wyniku. Nie oznacza kwalifikacji R21. [Roadmap](../research/r21/ROADMAP-16.0.6.md).
+
 # Walidacja 16.0.5 DEV
 
 ## Kontrole techniczne 16.0.5

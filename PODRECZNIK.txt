@@ -1,4 +1,4 @@
-MOON ŁOŚ    /    Podręcznik operatora    /    16.0.5 DEV
+MOON ŁOŚ    /    Podręcznik operatora    /    16.0.6 DEV
 
 ## Sygnał operatora · co wiadomo, a czego nie
 
@@ -8,7 +8,7 @@ Raport podaje stan kanałów, liczniki, priorytet reguły, stan oceny modeli, ni
 
 ## Pulpit · czy pomiar jest bieżący?
 
-Gdy widzisz „Brak pomiarów”, w tym katalogu nie ma jeszcze próby. Przed startem sprawdź wersję 16.0.5 DEV na pasku tytułu. „Więcej → Uruchom wszystko” rozpoczyna próbę ciągłą. Przy istniejącej, wstrzymanej próbie wznowienie zachowuje historię; termin starej próby jest jawnie zmieniany na brak terminu i odnotowany w raporcie. Pauzy i przerwy nie są uzupełniane wstecz. Pierwszy odczyt nowej próby może zawierać zdarzenia z poprzednich 30 minut. Traktuj je jako rozgrzewkę. Archiwum innej instalacji pozostaje w jej katalogu. Nie przenoś samodzielnie pliku last.txt.
+Gdy widzisz „Brak pomiarów”, w tym katalogu nie ma jeszcze próby. Przed startem sprawdź wersję 16.0.6 DEV na pasku tytułu. „Więcej → Uruchom wszystko” rozpoczyna próbę ciągłą. Przy istniejącej, wstrzymanej próbie wznowienie zachowuje historię; termin starej próby jest jawnie zmieniany na brak terminu i odnotowany w raporcie. Pauzy i przerwy nie są uzupełniane wstecz. Pierwszy odczyt nowej próby może zawierać zdarzenia z poprzednich 30 minut. Traktuj je jako rozgrzewkę. Archiwum innej instalacji pozostaje w jej katalogu. Nie przenoś samodzielnie pliku last.txt.
 
 Zacznij od wiersza pod tytułem. „Pomiar” to wiek ostatniego okna. „Raport” mierzy wiek informacji o pracy monitora. „Widok” podaje czas odświeżenia ekranu. F5 ponawia odczyt. Jeśli zmienia się wyłącznie czas widoku, otwórz Diagnostykę klawiszem F8.
 

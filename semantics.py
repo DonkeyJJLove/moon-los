@@ -319,9 +319,10 @@ def forecast(hist):
 
 
 def fit_groups(hist):
-    """S2-G. Leave one target group out of all feature sets.
-    Fit on the oldest 2/3, select a single predictor on the more recent 1/3.
-    A separate cap bounds the quadratic screen in the interactive replay.
+    """S2-G exact factorization; identical ties, group identity and history.
+
+    Use one pair of leaf losses per distinct observation profile and target.
+    Duplicated profiles share arithmetic but never a group/key.
     """
     if len(hist)<20:
         return None
@@ -332,22 +333,37 @@ def fit_groups(hist):
             if len(cols)>24:
                 return None
     fit,val=split(len(hist))
-    allbits=fit|val
+    nf,nv=fit.bit_count(),val.bit_count()
+    items=sorted(cols.items())
+    # Group identical observation profiles, not group identities.
+    vectors=tuple(dict.fromkeys(cols.values()))
+    counts={x:((x&fit).bit_count(),(x&val).bit_count()) for x in vectors}
     ranking={}
-    for b,y in sorted(cols.items()):
-        _,loss,p=_loss(y,[(allbits,True)],fit,val)
+    for b,y in items:
+        yf,yv=counts[y]
+        p=(yf+.5)/(nf+1)
+        loss=yv*(1-p)**2+(nv-yv)*p*p
         selected=(None,p,p,None)
-        for a,x in sorted(cols.items()):
+        best_rounded=round(loss,12)
+        # Reuse exact candidate loss for identical x vectors for the same y.
+        candidates={}
+        for a,x in items:
             if a==b:continue
-            _,alt,yes=_loss(y,[(x,True),(allbits^x,False)],fit,val)
-            if round(alt,12)<round(loss,12):
-                _,_,no=_loss(y,[(x,False),(allbits^x,True)],fit,val)
-                support=[((x&y&m).bit_count(),(x&m).bit_count()) for m in (fit,val)]
-                selected=(a,yes,no,support)
-                loss=alt
+            if x not in candidates:
+                m,v=counts[x]
+                k,d=((x&y&fit).bit_count(),(x&y&val).bit_count())
+                yes=(k+.5)/(m+1) if m>=3 else p
+                no=(yf-k+.5)/(nf-m+1) if nf-m>=3 else p
+                alt=0.
+                alt+=d*(1-yes)**2+(v-d)*yes*yes
+                alt+=(yv-d)*(1-no)**2+(nv-v-yv+d)*no*no
+                candidates[x]=round(alt,12),yes,no,[(k,m),(d,v)]
+            rounded,yes,no,support=candidates[x]
+            if rounded<best_rounded:
+                selected=(a,yes,no,support.copy())
+                best_rounded=rounded
         ranking[b]=selected
     return ranking
-
 
 def reconstruct(ranking,keys):
     """No other inputs. Excludes totals, priority, decision, votes and target."""

@@ -47,8 +47,8 @@ class Upgrade(unittest.TestCase):
         self.assertFalse(self.switch(False)['applied'])
         self.assertFalse(self.backup.exists())
         self.switch()
-        self.assertEqual((self.current/'engine16.0.4'/'monitor3.py').read_text(),'monitor3.py'+up.PREVIOUS)
-        self.assertEqual((self.current/'engine16.0.5'/'monitor3.py').read_text(),'monitor3.py'+up.NEW)
+        self.assertEqual((self.current/'engine16.0.5'/'monitor3.py').read_text(),'monitor3.py'+up.PREVIOUS)
+        self.assertEqual((self.current/'engine16.0.6'/'monitor3.py').read_text(),'monitor3.py'+up.NEW)
         self.history.write_bytes(b'earlier+later')
         up.switch(self.current,self.backup,self.root/'later',self.new,self.old,self.reader,True)
         up.switch(self.current,self.root/'later',self.root/'again',self.old,self.new,self.reader,True)
@@ -62,7 +62,7 @@ class Upgrade(unittest.TestCase):
         plan=up.switch(legacy,self.next,self.root/'legacy-backup',pin,self.new,self.reader,True)
         self.assertTrue(plan['applied'])
         self.assertEqual((legacy/'engine16'/'monitor3.py').read_bytes(),before)
-        self.assertEqual((legacy/'engine16.0.5'/'monitor3.py').read_text(),'monitor3.py'+up.NEW)
+        self.assertEqual((legacy/'engine16.0.6'/'monitor3.py').read_text(),'monitor3.py'+up.NEW)
 
     def test_direct_upgrade_from_16_0_3_preserves_its_engine(self):
         older=self.root/'older'
@@ -71,7 +71,23 @@ class Upgrade(unittest.TestCase):
         plan=up.switch(older,self.next,self.root/'older-backup',pin,self.new,self.reader,True)
         self.assertTrue(plan['applied'])
         self.assertEqual((older/'engine16.0.3'/'monitor3.py').read_bytes(),before)
-        self.assertEqual((older/'engine16.0.5'/'monitor3.py').read_text(),'monitor3.py'+up.NEW)
+        self.assertEqual((older/'engine16.0.6'/'monitor3.py').read_text(),'monitor3.py'+up.NEW)
+
+    def test_all_supported_direction_pairs_preserve_history(self):
+        for old in up.VERSIONS:
+            for new in up.VERSIONS:
+                if old==new:continue
+                with self.subTest(old=old,new=new):
+                    base=self.root/(old+'-to-'+new);base.mkdir()
+                    current=base/'current';incoming=base/'incoming';backup=base/'backup'
+                    pin_old=self.make(current,old);pin_new=self.make(incoming,new)
+                    history=current/'runs'/'sample';history.parent.mkdir();history.write_bytes(b'original')
+                    engine=up.ENGINE_BY_VERSION[old]
+                    prior=(current/engine/'monitor3.py').read_bytes()
+                    up.switch(current,incoming,backup,pin_old,pin_new,self.reader,True)
+                    self.assertEqual((current/engine/'monitor3.py').read_bytes(),prior)
+                    self.assertEqual(history.read_bytes(),b'original')
+                    self.assertEqual(up.package(current,pin_new,self.reader)[0],new)
 
     def test_locked_application(self):
         old=Path.rename
