@@ -53,7 +53,7 @@ class Continuous(unittest.TestCase):
             with closing(sqlite3.connect(run/'data.sqlite')) as db:
                 m.init(db)
                 gate.prepare(db)
-                db.execute('insert into config values(1,10,20)')
+                with db: db.execute('insert into config values(1,10,20)')
             def pause_after_sample(_seconds):
                 stop.touch()
             answer=lambda *_:dict(host=0,lab=0,model='fixture')
