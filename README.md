@@ -2,9 +2,9 @@
 
 # MOON ŁOŚ · Łowca Odchyleń Systemowych
 
-**Windows x64 · Wariant rozwojowy 16.0.3 DEV · Lokalna obserwacja przez 72 godziny**
+**Windows x64 · Wariant rozwojowy 16.0.4 DEV · Próba ciągła do ręcznej pauzy operatora**
 
-**16 grudnia 2026 · [Kod 16.0.3 DEV](https://github.com/DonkeyJJLove/moon-los/tree/4696e7c26a781ae2274483449f39f4607247af25)**. Analiza okna pozwala odtworzyć, co wywołało alert, i sprawdzić, które wnioski zmienią się po korekcie jednego pomiaru. [Przykład z dwoma wskazaniami](https://github.com/DonkeyJJLove/writeups/blob/6aa64144911dbd9f4137e67bf0a5edaaf8ccc875/badania/predictive-observability/MOON-LOS-16.0.3-DEV.md) prowadzi od reguły do dowodu.
+**17 grudnia 2026 · 16.0.4 DEV.** Wersja dodaje ciągłą obserwację, audytowane przejścia pauzy i wznowienia oraz sygnał operatora pokazujący kompletność, wskazanie reguły i niepewność. [Wyniki R20](https://github.com/DonkeyJJLove/writeups/blob/master/badania/predictive-observability/R20-wyniki-i-koncepcja-kontroli-czlowieka.md) nie są zintegrowane jako kwalifikowana detekcja: potwierdzają oszczędność kosztu planowania w określonym teście, bez poprawy decyzji względem mocnej referencji.
 
 Na Windows przeszło 261 testów jednostkowych. Automat sprawdził 270 kombinacji układu przy 96 DPI. **Otwarte pozostają** odbiór przez operatora, porównanie użyteczności hipotez Bielika i GPT-OSS oraz oddzielna próba 72 h po aktualizacji. [Wyniki i zakres kontroli](docs/walidacja.md#stan-wydania-dev)
 
@@ -13,6 +13,13 @@ Na Windows przeszło 261 testów jednostkowych. Automat sprawdził 270 kombinacj
 Czy w dzienniku Windows rzeczywiście panowała cisza, czy przez kilka minut zabrakło odczytu? ŁOŚ pozwala sprawdzić, co system zarejestrował, kiedy obserwacja się urwała i od którego okna można znów śledzić zdarzenia. W jednym oknie porównasz wskazania reguł i dwóch lokalnych modeli, przejrzysz historię alertu i zapiszesz ustalenia.
 
 [Dla agentów · architektura](agents/README.md) · [Od pierwszego odczytu do zamknięcia sprawy](docs/operator.md) · [Architektura i reguły](docs/architektura.md) · [Podręcznik 18 sekcji](PODRECZNIK.txt) · [Metoda porównania modeli](EVOLUTION.md)
+
+## Zmiany w 16.0.4 DEV
+
+- Próba nie kończy się po 72 godzinach. Ręczna pauza i wznowienie są zdarzeniami zapisanymi w raporcie.
+- Przy wznowieniu starszej próby ograniczony termin jest zmieniany na brak terminu; poprzednia wartość pozostaje w historii migracji. Historia odczytów zostaje zachowana.
+- Sygnał operatora wyjaśnia stan kanałów, wskazanie reguły, braki ocen oraz niepewność. Nie przypisuje działania osobie ani AI i nie wykonuje napraw.
+- Następny odczyt nadal odbywa się w stałym interwale 60 s. R20 nie steruje jeszcze pozyskiwaniem danych.
 
 ## Zmiany w wariancie rozwojowym
 
@@ -25,7 +32,7 @@ Jeden formularz zawiera 18 sekcji i 6 kart diagnostyki. Wybierz **Więcej → Wy
 - **Ciągłość.** Trzy udane odczyty wymagają kolejnych indeksów i rosnących czasów z odstępem do 90 s. R5 uwzględnia wcześniejsze pomiary poza widokiem. Wyświetlane statystyki dotyczą wyłącznie żądanego zakresu.
 - **Pokrycie.** W Mapie sprawdź odrębnie ostatnią próbkę i aktywność wewnątrz przedziału. Obsługa wielu spraw z tego samego okna wymaga wyboru celu.
 - **Hipotezy.** Zero-Day Hunter → Zbadaj zależności analizuje już wstrzymaną historię. Próba pozostaje bez zmian. System zestawia prognozę z kontrolą samych zer i pokazuje trafienia przy aktywności. Nie ma potwierdzonego pomiaru wykonawcy czynności.
-- **Pauza.** Aplikacja zachowuje znacznik STOP. Wznowienie przez Uruchom wszystko pozostawia pierwotny termin. Odświeżenie ekranu nie zmienia daty pomiaru.
+- **Pauza i wznowienie.** Aplikacja zachowuje STOP, odnotowuje zmianę trybu, pauzę i wznowienie. Próba nie ma automatycznego terminu końcowego. Przerwa pozostaje widoczna; system nie uzupełnia jej wstecz.
 
 ## Co widać w jednym oknie pomiarowym
 
@@ -68,7 +75,7 @@ python -B -m unittest test7 test8 tests test_rows test_guard test_scope test_evo
 
 W odrębnym, czystym drzewie testowym całego pakietu użyj `python -B -m unittest discover`. Obejmuje również testy osobnego modułu uruchamiające chwilowy nasłuch lokalny. Raportuj je oddzielnie. W świeżo zbudowanym katalogu bez danych scenariusz `python -B demo_fixture.py` tworzy wyłącznie syntetyczną historię i znacznik pauzy. Zobacz [procedurę testową](docs/architektura.md#walidacja-w-izolacji). Nie instaluj katalogu z próbkami.
 
-Skrypt tworzy katalog dist. Zachowaj podkatalog engine16 ze skryptami i uruchamiaj aplikację z katalogu dist. Uruchamiaj go w katalogu z prawem zapisu. Zachowaj razem pliki aplikacji i jej zasoby. Do uruchamiania całego interfejsu używaj tylko MOON-LOS.exe. Pierwsze otwarcie rozpoczyna lokalną próbę na 72 godziny. Po wznowieniu obowiązuje pierwotny termin. Do pracy z istniejącą próbą zachowaj katalogi runs, diagnostics oraz model-local w katalogu instalacji.
+Skrypt tworzy katalog dist. Zachowaj podkatalog engine16 ze skryptami i uruchamiaj aplikację z katalogu dist. Uruchamiaj go w katalogu z prawem zapisu. Zachowaj razem pliki aplikacji i jej zasoby. Do uruchamiania całego interfejsu używaj tylko MOON-LOS.exe. Pierwsze uruchomienie rozpoczyna lokalną próbę ciągłą. Działa do jawnej pauzy operatora, zamknięcia procesu lub błędu. Wznowienie zachowuje historię i zapisuje zdarzenie; przerwy nie są uzupełniane wstecz. Security UAC ma osobną, ograniczoną zgodę czytnika. Do pracy z istniejącą próbą zachowaj katalogi runs, diagnostics oraz model-local w katalogu instalacji.
 
 Opcjonalny czytnik SecurityCounts.exe jest składnikiem technicznym do odczytu liczników Security z UAC. Nie ma własnego interfejsu, skrótu ani usługi. Administrator może zainstalować zbudowany plik w `C:\Program Files\MOON-LOS\`. Program sprawdza jego SHA-256 przed użyciem. Przy aktualizacji z wcześniej zweryfikowanym czytnikiem parametr -InstalledReaderHash pozwala zachować przypisany skrót. W takim przypadku użyj istniejącego czytnika zgodnego z podanym skrótem. Decyzję o włączeniu odczytu podejmuje operator w interfejsie.
 
@@ -103,7 +110,7 @@ Repozytorium zawiera kod, ikonę, testy i dokumentację. Dane operacyjne, lokaln
 
 
 
-## Co sprawdzamy w 16.0.3 DEV
+## Co sprawdzamy w 16.0.3 DEV — zakres historyczny
 
 - Gdy w historii widzisz odmowę, odróżnij ją od poprawnego zera. W Pokryciu sprawdź, które dodatkowe próbki da się przypisać do próby i które zostały utrwalone przed wybranym oknem.
 - W Alertach zamknięcie sprawy wymaga powiązania jej danych i opisania weryfikacji. Jeśli zapis nie został potwierdzony, pozostaw szkic i ponów tę samą operację. Powtórzenie nie tworzy drugiego wpisu po utracie potwierdzenia.
