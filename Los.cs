@@ -106,6 +106,19 @@ partial class Tray : Form {
  static string State(){
   using(var f=new FileStream(Path.Combine(ReadRun(),"report.json"),FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete))using(var reader=new StreamReader(f))return reader.ReadToEnd();
  }
+ internal static bool FinalReportState(string raw,bool stopPresent,bool donePresent){
+  try{
+   var d=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(raw);
+   string state=Convert.ToString(d["status"]);
+   return state=="completed"?donePresent:state=="stopped"&&stopPresent;
+  }catch{return false;}
+ }
+ static bool FinalizedStop(){
+  if(Running())return false;
+  string run=ReadRun();
+  if(run==null)return BeforeFirstTrial()&&File.Exists(FileAt("STOP"));
+  return FinalReportState(State(),File.Exists(FileAt("STOP")),File.Exists(Path.Combine(run,"DONE")));
+ }
  static bool Fresh(double sample,double report,bool running){
   return running&&sample>=0&&sample<=125&&report>=0&&report<=125;
  }
@@ -220,6 +233,12 @@ partial class Tray : Form {
   try{
    for(int j=0;j<180;j++){
     if(!Running()&&(child==null||child.HasExited)){
+     if(!FinalizedStop()){
+      Journal.Log("Monitor","Brak finalizacji raportu");
+      status.Text="Proces pomiarowy nie działa, ale raport nie potwierdza bezpiecznego zatrzymania.";
+      MessageBox.Show("Proces pomiarowy zakończył się bez potwierdzonej finalizacji raportu. Historia pozostaje na dysku; sprawdź diagnostykę przed wznowieniem.");
+      return;
+     }
      Journal.Log("Monitor","Zatrzymany");if(exit){
       // A new edit may have arrived while waiting for the monitor.
       if(HasUnsavedCases()){Show();OpenPage(14);status.Text="Monitor zatrzymany • zapisz szkice przed wyjściem.";return;}
@@ -390,6 +409,12 @@ partial class Tray : Form {
     using(var sub=Subscribe()){sub.Enabled=true;if(!sub.Enabled)return 4;sub.Enabled=false;}
     var sample=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>("{\"latest\":[{\"review\":false}]}");
     if(!(sample["latest"] is System.Collections.ArrayList))return 5;
+    if(FinalReportState("{\"status\":\"running\"}",true,false)||
+       FinalReportState("{\"status\":\"stopped\"}",false,false)||
+       FinalReportState("{\"status\":\"completed\"}",false,false)||
+       !FinalReportState("{\"status\":\"stopped\"}",true,false)||
+       !FinalReportState("{\"status\":\"completed\"}",false,true)||
+       FinalReportState("{}",true,true))return 14;
     return 0;
    }
   }
