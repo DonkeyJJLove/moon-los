@@ -32,7 +32,8 @@ class Upgrade(unittest.TestCase):
         assets={k:put(k,k+(v if k=='PODRECZNIK.txt' else '')) for k in up.ASSETS}
         arena={k:put('arena152/'+k,k) for k in up.EXPERIMENT}
         engine_files=up.ENGINE if v in (up.OLD,up.NEW) else up.ENGINE-up.ADDED
-        engine={k:put('engine16/'+k,k+v) for k in engine_files}
+        engine_dir='engine16.0.3' if v==up.OLD else 'engine16'
+        engine={k:put(engine_dir+'/'+k,k+v) for k in engine_files}
         put('ReaderPin.cs','static class ReaderPin { public const string Sha256="'+pin+'"; }')
         data=dict(ui_version=v,release=16,schema=2,dirty=False,engine=engine,assets=assets,arena=arena,
                   exe_sha256=put(up.EXE,v),manual_sha256=assets['PODRECZNIK.txt'],reader_sha256=pin,
@@ -45,7 +46,7 @@ class Upgrade(unittest.TestCase):
         self.assertFalse(self.switch(False)['applied'])
         self.assertFalse(self.backup.exists())
         self.switch()
-        self.assertEqual((self.current/'engine16'/'monitor3.py').read_text(),'monitor3.py'+up.OLD)
+        self.assertEqual((self.current/'engine16.0.3'/'monitor3.py').read_text(),'monitor3.py'+up.OLD)
         self.history.write_bytes(b'earlier+later')
         up.switch(self.current,self.backup,self.root/'later',self.new,self.old,self.reader,True)
         up.switch(self.current,self.root/'later',self.root/'again',self.old,self.new,self.reader,True)
