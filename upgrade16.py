@@ -1,4 +1,4 @@
-"""Install or roll back the 16.0.2/3 UI without opening, moving or restoring user data.
+"""Install or roll back the 16.0.2/3/4 UI without opening, moving or restoring user data.
 
 Inputs are separately authenticated SHA256 fingerprints of complete manifests.
 No process control, online downloads, setup of readers, or changes to permissions.
@@ -11,8 +11,10 @@ import shutil
 import uuid
 from check_package import ENGINE, ASSETS, EXPERIMENT, require, fingerprint
 
-NEW = '16.0.3.0'
-OLD = '16.0.2.0'
+NEW = '16.0.4.0'
+OLD = '16.0.3.0'
+LEGACY = '16.0.2.0'
+VERSIONS = (LEGACY, OLD, NEW)
 ADDED = {'window_analysis.py', 'layer_evidence.py', 'hypotheses_v2.py', 'window_analysis.schema.json'}
 MANIFEST = 'build-manifest.json'
 EXE = 'MOON-LOS.exe'
@@ -24,16 +26,18 @@ def package(folder, pin, reader):
     require(fingerprint(file) == pin.upper())
     meta = json.loads(file.read_text('utf-8-sig'))
     ver = meta['ui_version']
-    require(meta['schema'] == 2 and meta['dirty'] is False and ver in (OLD, NEW))
+    require(meta['schema'] == 2 and meta['dirty'] is False and ver in VERSIONS)
     require(meta['release'] == 16 and meta['reader_mode'] == 'retain-installed')
     require(fingerprint(reader) == meta['reader_sha256'])
     require(meta['manual_sha256'] == meta['assets']['PODRECZNIK.txt'])
     pin_code = 'static class ReaderPin { public const string Sha256="'+meta['reader_sha256']+'"; }'
     files = {EXE:meta['exe_sha256'], MANIFEST:pin.upper(), 'SecurityCounts.exe':meta['reader_binary_sha256'],
              'ReaderPin.cs':sha256(pin_code.encode('ascii')).hexdigest().upper()}
-    engine = 'engine16.0.3' if ver == NEW and (folder/'engine16.0.3').is_dir() else 'engine16'
+    engine = {LEGACY:'engine16', OLD:'engine16.0.3', NEW:'engine16.0.4'}[ver]
+    if not (folder/engine).is_dir():engine='engine16'
+    expected_engine = ENGINE if ver in (OLD, NEW) else ENGINE-ADDED
     for key, sub, expected in [('assets', '', ASSETS), ('arena', 'arena152', EXPERIMENT),
-                               ('engine', engine, ENGINE if ver == NEW else ENGINE-ADDED)]:
+                               ('engine', engine, expected_engine)]:
         require(set(meta[key]) == expected)
         if sub:
             require({p.name for p in (folder/sub).iterdir()} == expected)
@@ -65,10 +69,11 @@ def switch(target, incoming, backup, current_pin, incoming_pin, reader, apply=Fa
     wanted, new, source = package(incoming, incoming_pin, reader)
     require(wanted != version)
     # The old observer keeps its own verified code. The replacement uses its own directory.
-    dest = 'engine16.0.3' if wanted == NEW else 'engine16'
+    dest = {LEGACY:'engine16', OLD:'engine16.0.3', NEW:'engine16.0.4'}[wanted]
+    expected_engine = ENGINE if wanted in (OLD, NEW) else ENGINE-ADDED
     if (target/dest).exists():
-        require({p.name for p in (target/dest).iterdir()} == ENGINE-(ADDED if wanted == OLD else set()))
-        for n in ENGINE-(ADDED if wanted == OLD else set()):
+        require({p.name for p in (target/dest).iterdir()} == expected_engine)
+        for n in expected_engine:
             require(fingerprint(target/dest/n) == new[source+'/'+n])
     else:
         require(wanted == NEW)
