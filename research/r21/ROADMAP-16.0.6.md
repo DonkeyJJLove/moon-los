@@ -8,7 +8,7 @@
 - R21 D25: realny Collector + relacje SQLite; adaptacyjny wybór źródeł nie osiąga +10 pp wobec najlepszej równie poinformowanej referencji.
 - R21 D26: dwie temporalne kotwice wystarczają do zachowania klasy koniecznych świadków; 64/79 nieliniaryzowalnych historii etcd, 0 błędnych świadków na 23 poprawnych, 38 abstencji; 95,42% mniej sprawdzeń względem wszystkich kotwic.
 - R21 D27: symetria identycznych przejść i deterministyczne wykonanie legalnych obserwacji niemutujących; 102/102 zgodnych werdyktów na tych samych jawnych historiach, w tym 15 negatywów nierozstrzygniętych przez D26. 12 000 małych historii sprawdzonych niezależnym dokładnym checkerem. Najsilniejsza referencja także 102/102. Na LAB-UBUNTU skompilowany i przypięty Porcupine Go 1.22.2 rozstrzyga 102/102; D27 canonical Python rozstrzyga 102/102 przy 68,59% mniejszym CPU w medianie sparowanej (20/20 bloków), hybrid 64,83%. Wybieramy canonical domyślnie. To rzeczywista przewaga kosztu zadania komponentowego, w dwóch językach, na jawnym materiale; nie dowód przewagi systemowej.
-- Wyniki w [DO-T Log Observatory](https://github.com/DonkeyJJLove/do-t-log-observatory/tree/main/research/r21), szczegóły metod i wyników negatywnych w raportach każdego etapu. Nie mylić logów z rzeczywistym efektem, podpisu z prawdziwością przesłanki, zgodności modelu z atrybucją AI.
+- Wyniki w [DO-T Log Observatory](https://github.com/DonkeyJJLove/do-t-log-observatory/tree/5d16aa053723bc8035cb3f825f5c5296564a51df/research/r21), szczegóły metod i wyników negatywnych w raportach każdego etapu. Nie mylić logów z rzeczywistym efektem, podpisu z prawdziwością przesłanki, zgodności modelu z atrybucją AI.
 
 ## Kolejne zadania badawcze (w kolejności odbioru)
 

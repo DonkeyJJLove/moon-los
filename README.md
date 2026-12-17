@@ -23,7 +23,7 @@ Czy w dzienniku Windows rzeczywiście panowała cisza, czy przez kilka minut zab
 - S2-G: dokładna faktoryzacja obliczeń z zachowaniem tożsamości i wartości projekcji. W historycznym replay 1136 wywołań potwierdzono zero rozbieżności i medianę 54,44% mniej CPU samego klasyfikatora, nie całej aplikacji.
 - Zachowane migracje i rollback 16.0.2–16.0.6, osobny engine16.0.6, brak zmian w logach, modelach, uprawnieniach i kadencji.
 - [Roadmap D28–D31](research/r21/ROADMAP-16.0.6.md), D25–D27 pozostają badaniami na innych domenach, bez automatycznych decyzji procesu Windows.
-- Walidacja źródeł: 274 testy Linux, 273 zaliczone, 1 pominięty (platformowy). Status Windows i wdrożenia dokumentowany osobno.
+- Walidacja: 274/274 testów Windows, czysty build, check_package i izolowany MOON-LOS.exe --check (kod 0). Dodatkowo 273/274 + jeden pominięty w Linux. Pakiet sprawdzony, nie przełączono aktywnej instalacji. [Szczegóły kontroli](docs/walidacja.md#walidacja-1606-dev).
 
 ## Zmiany w 16.0.5 DEV
 
