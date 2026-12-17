@@ -216,12 +216,53 @@ def summary(db):
             v['match']+=int(valid_vote(reply.get('host')) and reply['host']==ref)
             v['lab']+=int(type(reply.get('lab')) is int and reply['lab']==lab['row'])
             review|=not valid_vote(reply.get('host')) or reply['host']!=ref
-        item=dict(i=i,utc=utc,ref=ref,host=x,lab=lab,models=ans,review=review,counts=[s['count'] if s['ok'] else '—' for s in channels],top=[sorted(s['groups'].items(),key=lambda kv:-kv[1])[:5] for s in channels])
+        states=['pełny' if s['ok'] and not s['gap'] and not s['more'] else 'brak' if not s['ok'] else 'luka' if s['gap'] else 'kolejka' for s in channels]
+        item=dict(i=i,utc=utc,ref=ref,host=x,lab=lab,models=ans,review=review,channel_states=states,counts=[s['count'] if s['ok'] else '—' for s in channels],top=[sorted(s['groups'].items(),key=lambda kv:-kv[1])[:5] for s in channels])
         if len(out['latest'])<15:out['latest'].append(item)
         if review:
             out['alerts']+=1
             if len(out['attention'])<12:out['attention'].append(item)
     return out
+def control_signal(report,run_status='running'):
+    """Deterministic operator-facing explanation; it never attributes an actor or cause."""
+    latest=report['latest'][0] if report.get('latest') else None
+    if latest is None:
+        signal=dict(state='no_completed_window',headline='Brak ukończonego odczytu.',evidence=None,
+                    unknown_channels=list(NAMES),next_action='Uruchom lub sprawdź monitor; nie traktuj braku odczytu jak zera.')
+    else:
+        states=latest.get('channel_states',[])
+        unknown=[name for name,state in zip(NAMES,states) if state!='pełny']
+        votes={name:(latest.get('models',{}).get(name) or {}).get('host') for name in MODELS}
+        missing=[name for name,value in votes.items() if not valid_vote(value)]
+        disagreement=not missing and len(set(votes.values()))>1
+        if unknown:
+            state='incomplete_observation'
+            headline='Luka obserwacji: '+', '.join(unknown)+'. Brak danych nie jest zerem.'
+            action='Sprawdź kanały oznaczone jako brak, luka lub kolejka; zachowaj lukę w historii.'
+        elif latest['ref']:
+            state='rule_signal'
+            headline='Reguła wskazała priorytet '+str(latest['ref'])+'; przyczyna wymaga weryfikacji.'
+            action='Otwórz Alerty i sprawdź dane źródłowe. Decyzję podejmuje operator.'
+        elif missing or disagreement:
+            state='assessment_review'
+            headline='Brak oceny lub rozbieżność modeli; porównaj je z regułą i danymi.'
+            action='Sprawdź odpowiedzi modeli i dane okna; nie stosuj automatycznego głosowania.'
+        else:
+            state='complete_no_rule_signal'
+            headline='Pełny odczyt bez wskazania reguły; nie dowodzi braku zagrożenia.'
+            action='Kontynuuj obserwację i ponownie oceń po zmianie warunków.'
+        signal=dict(state=state,headline=headline,evidence=dict(window=latest['i']+1,channel_states=states,
+                    counts=latest['counts'],rule_priority=latest['ref'],model_votes=votes),
+                    unknown_channels=unknown,missing_model_assessments=missing,
+                    next_action=action)
+    signal['monitor_status']=run_status
+    signal['uncertainty']='Odczyt nie ustala sam przez się aktora, przyczyny ani skutku.'
+    signal['next_observation']='Stały interwał 60 s; wybór źródeł nie jest obecnie adaptacyjny.'
+    signal['authority']='advisory_only'
+    if run_status!='running':
+        signal['headline']='Pomiar wstrzymany. '+signal['headline']
+        signal['next_action']='Wznów pomiar ręcznie; przerwa pozostanie widoczna i nie będzie uzupełniana wstecz.'
+    return signal
 def publish(path,o):
     temp=path.with_suffix('.tmp')
     temp.write_text(encode(o),encoding='utf8')
@@ -293,6 +334,7 @@ def main():
                 o=summary(db);o.update(status=status,updated=stamp(),elapsed_slots=max(1,int((time.time()-start)/60)+1))
                 o['agents']=agent_view
                 o['observer']=observer
+                o['control_signal']=control_signal(o,status)
 
                 publish(run/'report.json',o)
                 return o
