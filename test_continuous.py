@@ -20,6 +20,18 @@ class Continuous(unittest.TestCase):
         self.assertTrue(m.expired(10, now=10))
         self.assertFalse(m.expired(10, now=9))
 
+    def test_operator_signal_keeps_gaps_and_uncertainty_visible(self):
+        empty=m.control_signal({'latest':[]},'stopped')
+        self.assertEqual(empty['authority'],'advisory_only')
+        self.assertIn('Brak odczytu',empty['headline'])
+        incomplete=dict(i=2,channel_states=['pełny','luka','pełny','pełny'],counts=[0,5,0,0],ref=0,models={'Bielik':0,'GPT-OSS':0})
+        signal=m.control_signal({'latest':[incomplete]})
+        self.assertEqual(signal['state'],'incomplete_observation')
+        self.assertIn('Application',signal['headline'])
+        self.assertIn('Brak danych nie jest zerem',signal['headline'])
+        self.assertIn('aktora',signal['uncertainty'])
+        self.assertIn('nie jest obecnie adaptacyjny',signal['next_observation'])
+
     def test_summary_marks_unbounded_run(self):
         with closing(sqlite3.connect(':memory:')) as db:
             m.init(db)
