@@ -23,7 +23,7 @@ class Continuous(unittest.TestCase):
     def test_operator_signal_keeps_gaps_and_uncertainty_visible(self):
         empty=m.control_signal({'latest':[]},'stopped')
         self.assertEqual(empty['authority'],'advisory_only')
-        self.assertIn('Brak odczytu',empty['headline'])
+        self.assertIn('Brak ukończonego odczytu',empty['headline'])
         incomplete=dict(i=2,channel_states=['pełny','luka','pełny','pełny'],counts=[0,5,0,0],ref=0,models={'Bielik':0,'GPT-OSS':0})
         signal=m.control_signal({'latest':[incomplete]})
         self.assertEqual(signal['state'],'incomplete_observation')
