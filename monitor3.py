@@ -192,7 +192,7 @@ def summary(db):
     stats={m:dict(answered=0,match=0,lab=0) for m in MODELS}
     deadline=config[1]
     out=dict(lost_seconds=0,ai_ok=0,samples=len(rows),start=stamp(config[0]),end=None if deadline is None else stamp(deadline),duration_mode='continuous' if deadline is None else 'bounded',trial_events=[],events=[0]*4,coverage=[0]*4,gaps=0,lab_ok=0,stats=stats,alerts=0,latest=[],attention=[])
-    out['trial_events']=[dict(utc=utc,event=event,previous_deadline=None if previous is None else stamp(previous)) for utc,event,previous in db.execute('select utc,event,previous_deadline from trial_events order by id desc limit 20)]
+    out['trial_events']=[dict(utc=utc,event=event,previous_deadline=None if previous is None else stamp(previous)) for utc,event,previous in db.execute('select utc,event,previous_deadline from trial_events order by id desc limit 20')]
     out['pending']=[r[0]+1 for r in rows if r[-1] is None]
     out['answered_windows']=len(rows)-len(out['pending'])
     last=None
