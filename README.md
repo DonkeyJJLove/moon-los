@@ -6,7 +6,7 @@
 
 **17 grudnia 2026 · 16.0.4 DEV.** Wersja dodaje ciągłą obserwację, audytowane przejścia pauzy i wznowienia oraz sygnał operatora pokazujący kompletność, wskazanie reguły i niepewność. [Wyniki R20](https://github.com/DonkeyJJLove/writeups/blob/master/badania/predictive-observability/R20-wyniki-i-koncepcja-kontroli-czlowieka.md) nie są zintegrowane jako kwalifikowana detekcja: potwierdzają oszczędność kosztu planowania w określonym teście, bez poprawy decyzji względem mocnej referencji.
 
-Na Windows przeszło 261 testów jednostkowych. Automat sprawdził 270 kombinacji układu przy 96 DPI. **Otwarte pozostają** odbiór przez operatora, porównanie użyteczności hipotez Bielika i GPT-OSS oraz oddzielna próba 72 h po aktualizacji. [Wyniki i zakres kontroli](docs/walidacja.md#stan-wydania-dev)
+W pełnej serii Windows przeszło 267 testów Pythona. Zbudowana paczka 16.0.4 przeszła `check_package.py` oraz `MOON-LOS.exe --check` (kod 0) na odizolowanej, syntetycznej próbie. **Otwarte pozostają** odbiór przez operatora, porównanie użyteczności hipotez Bielika i GPT-OSS oraz ciągła próba w rzeczywistej pracy po aktualizacji. [Wyniki i zakres kontroli](docs/walidacja.md#stan-wydania-dev)
 
 **Stan prac.** Wydanie interfejsu do obserwacji lokalnej. Ocena metod badawczych nadal trwa. Sprawdzaj historię spraw i wersje ręcznych porównań według [instrukcji operatora](docs/operator.md). [Warunki kwalifikacji](docs/walidacja.md) obejmują realną próbę trwałości i niezależną ocenę. Deklaracji o wykrywaniu udziału AI nie wolno wyprowadzać z samego ruchu w kanałach.
 
