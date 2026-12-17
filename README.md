@@ -14,6 +14,8 @@ Czy w dzienniku Windows rzeczywiście panowała cisza, czy przez kilka minut zab
 
 [Dla agentów · architektura](agents/README.md) · [Od pierwszego odczytu do zamknięcia sprawy](docs/operator.md) · [Architektura i reguły](docs/architektura.md) · [Podręcznik 18 sekcji](PODRECZNIK.txt) · [Metoda porównania modeli](EVOLUTION.md)
 
+[Badanie rozwojowe R21: faktoryzacja kosztu S2-G](research/r21/README.md) — potwierdzona równoważność projekcji w replay; nie jest kwalifikacją R21 ani nowym wydaniem.
+
 ## Zmiany w 16.0.5 DEV
 
 - Raport ciągłej próby pokazuje jawnie brak terminu końcowego zamiast formatować wartość `None` jako procent. Zachowuje liczbę okien, przerwy i szacowaną stratę czasu.
