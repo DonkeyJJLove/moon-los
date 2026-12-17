@@ -4,12 +4,18 @@ Kandydat służy do sprawdzania sposobu obserwacji. Nie ma potwierdzenia, że sa
 
 ## Stan wydania DEV
 
+### Kontrole techniczne 16.0.4
+
+17 grudnia 2026 r. pełne `python -B -m unittest discover` na Windows zakończyło się wynikiem **267 testów, 267 zaliczonych**. Czysta kompilacja utworzyła `MOON-LOS.exe` 16.0.4.0; `check_package.py` zakończył się kodem 0, a `MOON-LOS.exe --check` zwrócił kod 0 na wyłącznie syntetycznej, wstrzymanej próbie. Kontrola interfejsu potwierdziła jedno okno, 18 sekcji oraz sześć kart diagnostycznych. `--check` działał w izolowanym katalogu budowania, bez czytników ani aktywnego pomiaru dzienników MOON. To potwierdza kompilację i ścieżkę techniczną, nie ocenę zrozumiałości przez operatora, skuteczność detekcji ani wynik próby ciągłej. Odbiór operatora i próba w rzeczywistej pracy pozostają otwarte.
+
 ## Wnioski badawcze dla 16.0.4
 
 R20F wykazał 46,87% mniej CPU planowania niż silny grupowany planista przy identycznych decyzjach i śladach w określonym syntetycznym teście. Jakość decyzji nie wzrosła względem referencji, a duża część przypadków pozostała nierozstrzygnięta. Osobna próba przez OpenTelemetry Collector Contrib v0.167.0 wykazała 3,15% mniej CPU i 2,97% krótszy czas całego przebiegu. R20 nie jest kwalifikowaną detekcją Windows ani przewagą całego systemu, dlatego nie jest integrowany jako automatyczna decyzja. [Pełny zakres wyników i dalsza falsyfikacja](https://github.com/DonkeyJJLove/writeups/blob/master/badania/predictive-observability/R20-wyniki-i-koncepcja-kontroli-czlowieka.md).
 
 Wariant 16.0.4 dodaje jawny sygnał operatora oraz ciągły zapis próby. Ocena zrozumiałości przez człowieka nadal wymaga badania; sygnał nie rozpoznaje aktora ani przyczyny i nie wykonuje napraw.
 
+
+### Walidacja 16.0.3 — zapis historyczny
 
 16 grudnia 2026 r. · [Sprawdzony zestaw plików](https://github.com/DonkeyJJLove/moon-los/tree/4696e7c26a781ae2274483449f39f4607247af25) · [Przykład analizy okna](https://github.com/DonkeyJJLove/writeups/blob/6aa64144911dbd9f4137e67bf0a5edaaf8ccc875/badania/predictive-observability/MOON-LOS-16.0.3-DEV.md).
 
