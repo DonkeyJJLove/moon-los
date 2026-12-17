@@ -69,9 +69,11 @@ partial class Tray {
   var data=Query("view",0,0,120);if(((A)data["trace"]).Count==0)throw new Exception("Historia");
   for(int j=0;j<labels9.Length;j++){OpenPage(j);PerformLayout();if(!pages[j].Visible||pages[j].ClientSize.Width<500||pages[j].ClientSize.Height<185)throw new Exception("Widok "+j);}
   if(Fresh(126,125,true)||Fresh(125,126,true)||!Fresh(125,124,true)||Fresh(124,125,false)||AllowAutomaticStart()&&File.Exists(FileAt("STOP")))throw new Exception("Freshness / stop");
-  string monitorArgs=" -I -S -B monitor3.py --hours 72";
+  string monitorArgs=" -I -S -B monitor3.py --continuous";
+  string legacyArgs=" -I -S -B monitor3.py --hours 72";
   if(!MonitorArguments("py"+monitorArgs,"py")||!MonitorArguments("\"py\""+monitorArgs+" --resume","py")||
-     MonitorArguments("py"+monitorArgs+" --smoke","py")||MonitorArguments("other"+monitorArgs,"py"))throw new Exception("Monitor identity");
+     !MonitorArguments("py"+legacyArgs,"py")||MonitorArguments("py"+monitorArgs+" --smoke","py")||
+     MonitorArguments("other"+monitorArgs,"py"))throw new Exception("Monitor identity");
   PublicationTrack.Check();Journal.CheckPublication();
   studio.TestIntegrated();care.Verify();
   foreach(string topic in labels9)care.HelpFor(topic);
