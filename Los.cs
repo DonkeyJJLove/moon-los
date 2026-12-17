@@ -195,7 +195,7 @@ partial class Tray : Form {
    shadow=false;
    string exe=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),@"Programs\Python\Python312\pythonw.exe");
    if(!File.Exists(exe)){MessageBox.Show("Wymagany jest lokalny Python 3.12.");return;}
-   Journal.Log("Monitor","Żądanie startu");child=Process.Start(new ProcessStartInfo(exe,"-I -S -B monitor3.py --hours 72"+(resume?" --resume":"")){UseShellExecute=false,WorkingDirectory=Tray.EngineFolder(root)});
+   Journal.Log("Monitor","Żądanie startu");child=Process.Start(new ProcessStartInfo(exe,"-I -S -B monitor3.py --continuous"+(resume?" --resume":"")){UseShellExecute=false,WorkingDirectory=Tray.EngineFolder(root)});
    status.Text="Uruchamianie obserwacji…";
   }catch(Exception e){MessageBox.Show(e.Message);}
  }
