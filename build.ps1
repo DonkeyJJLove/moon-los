@@ -28,9 +28,11 @@ try {
  $output=Join-Path $bin 'MOON-LOS.exe'
  & $csc /nologo /target:winexe /codepage:65001 /win32icon:Los.ico "/out:$output" /reference:System.Web.Extensions.dll /reference:System.Management.dll Los.cs Design.cs Arena.cs Coverage.cs WebObservation.cs Inspector.cs Hunter.cs ReferenceJournal.cs Navigation.cs Cockpit.cs Bound.cs Pins3.cs Join.cs Live.cs Logic.cs Map.cs Studio.cs Alert.cs CaseJournal.cs Care.cs Version15.cs WindowRoute.cs WindowAnalysis.cs WindowInspector.cs WindowHypotheses.cs $pin
  if($LASTEXITCODE){throw 'MOON LOS compile error'}
- $major=[Diagnostics.FileVersionInfo]::GetVersionInfo($output).FileMajorPart
+ $versionInfo=[Diagnostics.FileVersionInfo]::GetVersionInfo($output)
+ $major=$versionInfo.FileMajorPart
  if($major -ne 16){throw 'Wrong engine directory for UI'}
- $engine=Join-Path $bin ('engine'+$major)
+ $engineName='engine'+$versionInfo.FileMajorPart+'.'+$versionInfo.FileMinorPart+'.'+$versionInfo.FileBuildPart
+ $engine=Join-Path $bin $engineName
  New-Item $engine -ItemType Directory -Force | Out-Null
  Copy-Item -Path monitor3.py,evidence.py,semantics.py,scope3.py,advice3.py,gate3.py,alarm12.py,health10.py,observe5.py,window_analysis.py,layer_evidence.py,hypotheses_v2.py,window_analysis.schema.json -Destination $engine -Force
  Copy-Item -Path Los.ico,events.ps1,PODRECZNIK.txt -Destination $bin -Force

@@ -120,7 +120,8 @@ def verify(root,source_head,*,installed_reader=None,location=None):
     pins=dict(re.findall(r'\{"([^"]+)","([a-f0-9]{64})"\}',(root/'Pins3.cs').read_text(encoding='utf8')))
     require(set(pins)==ENGINE|{'events.ps1','Los.ico'})
     versioned='engine'+meta['ui_version'].rsplit('.',1)[0]
-    selected=versioned if (dest/versioned).is_dir() else 'engine16'
+    require((dest/versioned).is_dir())
+    selected=versioned
     for field,directory,names in [('engine',selected,ENGINE),('assets','',ASSETS),('arena','arena152',EXPERIMENT)]:
         require(set(meta[field])==names)
         if directory:require({p.name for p in (dest/directory).iterdir()}==names)
