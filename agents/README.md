@@ -177,3 +177,7 @@ Testy formularza uruchamia Join.cs. test_release16.py obejmuje bramkę, publikac
 WindowRoute.cs wiąże próbę, numer, UTC, klucz sprawy i podstawę. WindowInspector.cs obsługuje przebieg z Alert.cs, Hunter.cs i Inspector.cs oraz powrót przez Design.cs. WindowAnalysis.cs przekazuje ograniczony odczyt przez potok i stosuje istniejący Engine. window_analysis.py używa alarm12.alerts z granicą through oraz śladem referencji. Zmieniaj schemat window_analysis.schema.json razem z validate i load_record. layer_evidence.py obsługuje dopuszczone metadane. WindowHypotheses.cs i hypotheses_v2.py przyjmują wyłącznie ręcznie uruchomione porównanie na zatrzymanej historii. Modele nie są właścicielami decyzji ani zapisów spraw.
 
 Weryfikuj dwa kierunki instalacji przez upgrade16.py oraz check_package.py. Wersja pliku określa katalog pomocników. Nie przenoś tej wersji wstecz na pomiary. Sprawdź [przepływ dowodu](../docs/architektura.md#analiza-okna-w-1603-dev).
+
+## R21 — ścieżka dowodowa 16.0.7 DEV
+
+[Architektura, kontrakty i mapa przepływu](../docs/r21-architecture.md) · [Mapa dziesięciu modułów](../R21-RELEASE-16.0.7-DEV.md). Rozdziel planowanie obserwacji, certyfikację epizodu i autoryzację wykonania. Plan CANDIDATE nie jest werdyktem LIVE. Raport causal_r21 ma authority=advisory_only. Brak skonfigurowanego źródła oznacza HOLD. Przed zmianą modułu sprawdź jego testy, przypięcia i granice zaufania; nie modyfikuj historycznego protokołu badawczego.
