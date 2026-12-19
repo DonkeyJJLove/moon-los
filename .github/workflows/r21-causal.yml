@@ -50,6 +50,9 @@ jobs:
       - name: Verify package provenance and pins
         if: runner.os == 'Windows'
         run: python -B check_package.py
+      - name: Create isolated synthetic UI history
+        if: runner.os == 'Windows'
+        run: python -B demo_fixture.py
       - name: Run isolated UI self-check
         if: runner.os == 'Windows'
         shell: pwsh
