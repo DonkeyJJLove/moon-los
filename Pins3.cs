@@ -4,7 +4,7 @@ static class Pins { public static readonly Dictionary<string,string> Hashes=new 
 {"events.ps1","b6d6bc5f8b6678941109b1c6b9faee571f2f40036972de1087b146583c7ed8c4"},
 {"Los.ico","75dbae7a137c2e9d470c9adf17b69e5aac89f5717ec5554e58b4aa7b467182c6"},
 {"scope3.py","886282924dbd250a103810056dfed72c67825e4cb1f2c6450988e65fbf54a083"},
-{"monitor3.py","3cd309265cf5cf69c696a431b2dfd6129f59e3ef25e2a37574596f11a9227c43"},
+{"monitor3.py","22db1725fcbdb70eaeaddab0f96e6951a42cf723f15420d8858d288bef57d0ff"},
 {"gate3.py","df2bd6031a82e0f5c8775315f870980e5cd36abfa2845794221666fc5ff4b5e7"},
 {"advice3.py","89649960b092941bc576b4504d702f7e3f9224137f7d10aae830c9d2593c1ea6"},
 {"alarm12.py","abebe92a2bbf7ffb768ed6f3c9c04fdb23a296205e3fec1303e9973a05923c16"},
@@ -23,4 +23,6 @@ static class Pins { public static readonly Dictionary<string,string> Hashes=new 
 {"causal_source21.py","072101f21eb27cf7481d9fb89cb62c74f830b0222695216ab4f4bfde51197ddd"},
 {"causal_producer21.py","154e5f8b1078804ce30a1be5bf7230ddc42ca8cf81f2c8ae4adc11b42815559b"},
 {"causal_journal21.py","9e6e1ea0724da90f648e9bf84d5cfb146137e557f9ebf25c92fbb833701f557b"},
+{"causal_reader21.py","39e3b617663c3bb01d54a765659142ca0020c477a10db063ea5b3f9383cb0a46"},
+{"causal_config21.py","10454eab46fc8a2fc813bedd2c3bc73c72cbd7341d23eb5a416c0d799e3ac4b9"},
 };}
