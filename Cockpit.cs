@@ -186,9 +186,10 @@ partial class Tray {
   if(string.IsNullOrEmpty(expected))throw new IOException("Brak pomiaru aktywnej próby.");
   if(!Verified(root))throw new Exception("Pliki aplikacji nie przeszły kontroli SHA-256.");
   string exe=Journal.Python();
-  using(var p=Process.Start(new ProcessStartInfo(exe,"-I -S -B scope3.py "+cmd+" "+rev+" "+mask+" "+limit+" "+expected){UseShellExecute=false,WorkingDirectory=Tray.EngineFolder(root),CreateNoWindow=true,RedirectStandardOutput=true})){
-   var read=p.StandardOutput.ReadToEndAsync();
-   if(!p.WaitForExit(20000)||p.ExitCode!=0)throw new Exception("Nie potwierdzono operacji. Odśwież stan i sprawdź wersję zasad.");
+  using(var p=Process.Start(new ProcessStartInfo(exe,"-I -S -B scope3.py "+cmd+" "+rev+" "+mask+" "+limit+" "+expected){UseShellExecute=false,WorkingDirectory=Tray.EngineFolder(root),CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true})){
+   var read=p.StandardOutput.ReadToEndAsync();var err=p.StandardError.ReadToEndAsync();
+   if(!p.WaitForExit(20000))throw new Exception("Nie potwierdzono operacji: timeout.");
+   if(p.ExitCode!=0)throw new Exception("Nie potwierdzono operacji. Odśwież stan i sprawdź wersję zasad."+(testing?" [exit "+p.ExitCode+"] "+err.Result:""));
    var value=new JavaScriptSerializer{MaxJsonLength=48000000}.Deserialize<D>(read.Result);
    if((string)value["run"]!=expected)throw new IOException("Inna próba.");
    return value;
