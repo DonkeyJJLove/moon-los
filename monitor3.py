@@ -6,6 +6,7 @@ from pathlib import Path
 from contextlib import closing,ExitStack
 if sys.flags.isolated:sys.path.insert(0,str(Path(__file__).resolve().parent))
 import gate3 as gate
+from causal_report21 import causal_report
 ROOT=Path(__file__).resolve().parent
 if ROOT.name in ("engine14","engine15","engine16","engine16.0.3","engine16.0.4","engine16.0.5","engine16.0.6"):ROOT=ROOT.parent
 
@@ -222,6 +223,7 @@ def summary(db):
         if review:
             out['alerts']+=1
             if len(out['attention'])<12:out['attention'].append(item)
+    out['causal_r21']=causal_report()
     return out
 def control_signal(report,run_status='running'):
     """Deterministic operator-facing explanation; it never attributes an actor or cause."""
