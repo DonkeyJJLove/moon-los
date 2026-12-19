@@ -161,12 +161,28 @@ partial class Tray {
   return "R21 • zapisany wynik: "+v+" — "+meaning+
     "\r\nWynik doradczy; nie stanowi autoryzacji ani oceny bezpieczeństwa hosta.";
  }
+ internal static string ObservationAdvice(D report,DateTimeOffset now){
+  const string hold="R22 • EKSPERYMENTALNY — HOLD: brak zweryfikowanego źródła.";
+  object raw;D v;
+  if(report==null||!report.TryGetValue("observation_r22",out raw)||(v=raw as D)==null)return hold;
+  object schema,authority,origin,stamp;
+  if(!v.TryGetValue("schema",out schema)||!Equals(schema,"moon-observation-r22/1")||
+     !v.TryGetValue("authority",out authority)||!Equals(authority,"advisory_only")||
+     !v.TryGetValue("origin",out origin)||!Equals(origin,"experimental_unverified")||
+     !v.TryGetValue("updated",out stamp)||!(stamp is string))return hold;
+  DateTimeOffset t;
+  if(!DateTimeOffset.TryParse((string)stamp,out t)||t>now||(now-t).TotalSeconds>120)return hold;
+  int[] counts=new int[3];string[] keys={"bound","recovered","hold"};
+  for(int i=0;i<3;i++){object n;if(!v.TryGetValue(keys[i],out n)||!(n is int)||(int)n<0||(int)n>4096)return hold;counts[i]=(int)n;}
+  if(counts.Sum()>4096)return hold;
+  return hold+"\r\nNiezaufana próbka eksperymentalna: BOUND "+counts[0]+" / RECOVERED "+counts[1]+" / HOLD "+counts[2];
+ }
  void ReadAdvice(){
   try{
    var d=new JavaScriptSerializer().Deserialize<D>(State());D ag=d.ContainsKey("agents")?d["agents"] as D:null;
    var b=new StringBuilder();b.AppendLine("Aktualizacja   "+DateTime.Parse((string)d["updated"]).ToLocalTime()+"   •   "+d["status"]);
    b.AppendLine().AppendLine(CausalAdvice(d));
-   b.AppendLine("R22 • EKSPERYMENTALNY — brak aktywnego źródła dowodowego (HOLD).");
+   b.AppendLine(ObservationAdvice(d,DateTimeOffset.UtcNow));
    b.AppendLine("BOUND: zgodność metamarkerów; RECOVERED: odzyskany dowód; HOLD: brak rozstrzygnięcia.");
    b.AppendLine("Wyniki R22 nie stanowią atrybucji AI ani upoważnienia do działania.");
    A issues=ag!=null&&ag.ContainsKey("issues")?ag["issues"] as A:null;
