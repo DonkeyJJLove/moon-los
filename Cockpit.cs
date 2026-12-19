@@ -144,11 +144,31 @@ partial class Tray {
   foreach(ListViewItem it in grid.Items)if(it.Text==id.ToString()){it.Selected=true;it.EnsureVisible();grid.Focus();if(!testing&&!openingSignal)TraceSelection(id,false);return;}
   grid.SelectedItems.Clear();inspect.Visible=true;inspect.Text="Okno #"+id+" poza zakresem. Poszerz zakres historii.";
  }
+ internal static string CausalAdvice(D report){
+  object raw;D value;
+  if(report==null||!report.TryGetValue("causal_r21",out raw)||(value=raw as D)==null)
+   return "R21: HOLD — brak raportu przyczynowego.";
+  object schema,authority,verdict;
+  if(!value.TryGetValue("schema",out schema)||!Equals(schema,"moon-causal-advisory/1")||
+     !value.TryGetValue("authority",out authority)||!Equals(authority,"advisory_only")||
+     !value.TryGetValue("verdict",out verdict)||!(verdict is string))
+   return "R21: HOLD — nieprawidłowy kontrakt raportu.";
+  string v=(string)verdict;
+  if(v!="LIVE"&&v!="NONLIVE"&&v!="HOLD")return "R21: HOLD — nieznany werdykt.";
+  // Historical report only; not a fresh independent verification by UI.
+  string meaning=v=="LIVE"?"potwierdzona mediacja w badanym torze":
+    v=="NONLIVE"?"brak bieżącej mediacji w badanym kompletnym torze":"nierozstrzygnięte";
+  return "R21 • zapisany wynik: "+v+" — "+meaning+
+    "\r\nWynik doradczy; nie stanowi autoryzacji ani oceny bezpieczeństwa hosta.";
+ }
  void ReadAdvice(){
   try{
-   var d=new JavaScriptSerializer().Deserialize<D>(State());D ag=(D)d["agents"];
+   var d=new JavaScriptSerializer().Deserialize<D>(State());D ag=d.ContainsKey("agents")?d["agents"] as D:null;
    var b=new StringBuilder();b.AppendLine("Aktualizacja   "+DateTime.Parse((string)d["updated"]).ToLocalTime()+"   •   "+d["status"]);
-   foreach(D issue in (A)ag["issues"]){
+   b.AppendLine().AppendLine(CausalAdvice(d));
+   A issues=ag!=null&&ag.ContainsKey("issues")?ag["issues"] as A:null;
+   if(issues==null)issues=new A();
+   foreach(D issue in issues){
     b.AppendLine().AppendLine(issue["channel"]+"   /   "+issue["cause"]);
     if(issue.ContainsKey("restored"))b.AppendLine("Wznowione odczyty   "+issue["restored"]+" / 3");
     b.AppendLine("Zalecenie   "+issue["baseline"]);
@@ -157,7 +177,7 @@ partial class Tray {
     foreach(var item in (D)issue["answers"]){var a=(D)item.Value;b.AppendLine(item.Key+"   •   "+a["status"]+"   "+(a.ContainsKey("code")?a["code"]:"kod nieustalony")+"   "+(a.ContainsKey("action")?a["action"]:""));}
     b.AppendLine("Weryfikacja   "+issue["verification"]);
    }
-   if(((A)ag["issues"]).Count==0)b.AppendLine("Brak bieżących wskazań.");
+   if(issues.Count==0)b.AppendLine("Brak bieżących wskazań.");
    if(advice.Text!=b.ToString())advice.Text=b.ToString();
   }catch{advice.Text="Brak aktualnego raportu mitygacji.";}
  }
@@ -166,9 +186,10 @@ partial class Tray {
   if(string.IsNullOrEmpty(expected))throw new IOException("Brak pomiaru aktywnej próby.");
   if(!Verified(root))throw new Exception("Pliki aplikacji nie przeszły kontroli SHA-256.");
   string exe=Journal.Python();
-  using(var p=Process.Start(new ProcessStartInfo(exe,"-I -S -B scope3.py "+cmd+" "+rev+" "+mask+" "+limit+" "+expected){UseShellExecute=false,WorkingDirectory=Tray.EngineFolder(root),CreateNoWindow=true,RedirectStandardOutput=true})){
-   var read=p.StandardOutput.ReadToEndAsync();
-   if(!p.WaitForExit(20000)||p.ExitCode!=0)throw new Exception("Nie potwierdzono operacji. Odśwież stan i sprawdź wersję zasad.");
+  using(var p=Process.Start(new ProcessStartInfo(exe,"-I -S -B scope3.py "+cmd+" "+rev+" "+mask+" "+limit+" "+expected){UseShellExecute=false,WorkingDirectory=Tray.EngineFolder(root),CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true})){
+   var read=p.StandardOutput.ReadToEndAsync();var err=p.StandardError.ReadToEndAsync();
+   if(!p.WaitForExit(20000))throw new Exception("Nie potwierdzono operacji: timeout.");
+   if(p.ExitCode!=0)throw new Exception("Nie potwierdzono operacji. Odśwież stan i sprawdź wersję zasad."+(testing?" [exit "+p.ExitCode+"] "+err.Result:""));
    var value=new JavaScriptSerializer{MaxJsonLength=48000000}.Deserialize<D>(read.Result);
    if((string)value["run"]!=expected)throw new IOException("Inna próba.");
    return value;

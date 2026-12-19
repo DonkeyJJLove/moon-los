@@ -1,0 +1,70 @@
+name: R21 causal regression
+on:
+  push:
+    branches: ['r21/causal-classifier-integration']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  causal:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -B -m unittest -v test_causal21 test_causal_plan21 test_causal_adapter21 test_causal_source21 test_causal_producer21 test_causal_journal21 test_causal_reader21 test_causal_config21
+  full-regression:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Canonicalize temporary directory on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $canonical = python -c "import tempfile,pathlib; print(pathlib.Path(tempfile.gettempdir()).resolve(strict=True))"
+          "TEMP=$canonical" >> $env:GITHUB_ENV
+          "TMP=$canonical" >> $env:GITHUB_ENV
+          "TMPDIR=$canonical" >> $env:GITHUB_ENV
+      - run: python -B -m unittest discover -v
+      - name: Compile Windows package
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: .\build.ps1
+      - name: Verify package provenance and pins
+        if: runner.os == 'Windows'
+        run: python -B check_package.py
+      - name: Create isolated synthetic UI history
+        if: runner.os == 'Windows'
+        run: python -B demo_fixture.py
+      - name: Run isolated UI self-check
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:MOON_CHECK_PYTHON = (Get-Command python).Source
+          $p = Start-Process -FilePath (Join-Path $PWD 'dist\MOON-LOS.exe') -ArgumentList '--check' -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'UI check timed out' }
+          if ($p.ExitCode -ne 0) {
+            $diagnostics = @(Get-ChildItem -LiteralPath (Join-Path $PWD 'dist') -Filter 'check9.txt' -File -Recurse)
+            foreach ($file in $diagnostics) {
+              Write-Output "UI diagnostic: $($file.FullName)"
+              Get-Content -LiteralPath $file.FullName -Tail 100
+            }
+            throw "UI check failed: $($p.ExitCode)"
+          }

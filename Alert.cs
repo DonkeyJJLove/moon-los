@@ -42,7 +42,7 @@ partial class Tray {
  static Batch ReadBatch(int limit,bool explore=false){
   var clock=Stopwatch.StartNew();
   if(!Verified(root))throw new IOException("Nie potwierdzono sum pakietu.");
-  using(var sha=SHA256.Create())if(BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(Path.Combine(EngineFolder(root),"alarm12.py")))).Replace("-","")!="ABEBE92A2BBF7FFB768ED6F3C9C04FDB23A296205E3FEC1303E9973A05923C16")throw new IOException();
+  using(var sha=SHA256.Create())if(BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(Path.Combine(EngineFolder(root),"alarm12.py")))).Replace("-","")!="17E4C132B5AE9BD8149F13824BBD44DD600D08764E063033A49AE920770D5B80")throw new IOException();
   string python=Journal.Python();
   using(var p=Process.Start(new ProcessStartInfo(python,"-I -S -B alarm12.py "+limit+(explore?" --shadow":"")){CreateNoWindow=true,UseShellExecute=false,WorkingDirectory=EngineFolder(root),RedirectStandardOutput=true})){
    var read=p.StandardOutput.ReadToEndAsync();if(!p.WaitForExit(20000)||p.ExitCode!=0)throw new IOException();

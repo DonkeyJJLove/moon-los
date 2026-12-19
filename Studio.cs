@@ -172,7 +172,7 @@ partial class Studio:UserControl {
   if(Journal.test)testReadPhase="opening "+limit;
   if(!Tray.Verified(root))throw new IOException("Niezgodne sumy silnika.");
   string path=Path.Combine(Tray.EngineFolder(root),"observe5.py");
-  using(var sha=SHA256.Create())if(BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(path))).Replace("-","")!="8C2C187C7B2F892BEEEA3AB88A98C91ABE640922036B3C0ED2AAE50BAD07FC5B")throw new IOException("Zmieniono plik odczytu.");
+  using(var sha=SHA256.Create())if(BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(path))).Replace("-","")!="AED503165AE6ACE2710AB1A5562D0BA17102ABF3E8F14098DDBB529E9ADBE2F3")throw new IOException("Zmieniono plik odczytu.");
   string python=Journal.Python();
   using(var p=Process.Start(new ProcessStartInfo(python,"-I -S -B observe5.py "+limit+" "+context){CreateNoWindow=true,UseShellExecute=false,WorkingDirectory=Tray.EngineFolder(root),RedirectStandardOutput=true})){
    if(Journal.test)testReadPhase="started "+limit;var read=p.StandardOutput.ReadToEndAsync();if(!p.WaitForExit(30000)||p.ExitCode!=0)throw new IOException("Brak bieżących danych próby.");var result=new JavaScriptSerializer{MaxJsonLength=96000000}.Deserialize<D>(read.Result);if(Journal.test)testReadPhase="ready "+limit;return result;
@@ -190,15 +190,24 @@ partial class Studio:UserControl {
   held=(int)((A)rows[rows.Count-1-window.SelectedIndex])[0];pinRun=loadedRun;
  }
  internal bool FirstView {get{return !busy&&headline.Text==Tray.FirstTrialHint&&rows.Count==0;}}
- async void UpdateRows(){
+ void UpdateRows(){
   int ticket=++requested;
   if(busy)return;busy=true;
   try{
-   if(Tray.BeforeFirstTrial()&&rows.Count==0){headline.Text=Tray.FirstTrialHint;return;}
-   int n=int.Parse(range.Text),context=Needed();
-   var data=await Task.Run(()=>Snapshot(n,context));if(Journal.test)testReadPhase="received "+n;
+   if(Tray.BeforeFirstTrial()&&rows.Count==0){headline.Text=Tray.FirstTrialHint;FinishRows(ticket);return;}
+   int n=int.Parse(Convert.ToString(range.SelectedItem,System.Globalization.CultureInfo.InvariantCulture),System.Globalization.CultureInfo.InvariantCulture),context=Needed();
+   // Capture the control handle on its owning thread before starting the worker.
+   var owner=Handle;
+   Task.Run(()=>Snapshot(n,context)).ContinueWith(task=>{
+    try{BeginInvoke(new Action(()=>{
+     try{
+      if(task.IsCanceled)throw new OperationCanceledException();
+      if(task.IsFaulted)throw task.Exception.GetBaseException();
+      var data=task.Result;
+      if(InvokeRequired)throw new InvalidOperationException("Snapshot publication outside UI thread");
+      if(Journal.test)testReadPhase="received "+n+" / UI="+System.Threading.Thread.CurrentThread.ManagedThreadId+" / ticket="+ticket;
    if((string)data["run"]!=Path.GetFileName(Tray.ReadRun()))throw new IOException("Próba zmieniła się podczas odczytu.");
-   if(IsDisposed||ticket!=requested)return;
+   if(IsDisposed||ticket!=requested){if(Journal.test)testReadPhase+=" / discarded disposed="+IsDisposed+" requested="+requested;return;}
    contextLoaded=context;rows=(A)data["rows"];HiddenRows=(A)data["hidden"];loadedRun=(string)data["run"];
    updating=true;window.BeginUpdate();window.Items.Clear();
    int target=held==0&&rows.Count>0?0:-1;
@@ -208,8 +217,19 @@ partial class Studio:UserControl {
    }
    window.SelectedIndex=target;window.EndUpdate();updating=false;
    Play();headline.Text=rows.Count==0?"Brak pomiaru":target<0?"Przypięto #"+held+" poza zakresem lub próbą. Poszerz zakres albo wybierz Najnowsze.":held>0?"Przypięto #"+held:"Ostatnie okno "+window.Items[0];
-  }catch(Exception e){Journal.Log("Model","Odczyt",e.GetType().Name);headline.Text="Odczyt nieaktualny   /   "+e.Message;}
-  finally{updating=false;busy=false;if(!IsDisposed&&requested!=ticket)UpdateRows();}
+
+     }catch(Exception e){RowsError(e);}
+     finally{FinishRows(ticket);}
+    }));}catch(InvalidOperationException){/* Control handle destroyed: no publication. */}
+   },TaskScheduler.Default);
+  }catch(Exception e){try{RowsError(e);}finally{FinishRows(ticket);}}
+ }
+ void RowsError(Exception e){
+  if(Journal.test)testReadPhase+=" / error="+e.ToString();
+  Journal.Log("Model","Odczyt",e.GetType().Name);headline.Text="Odczyt nieaktualny   /   "+e.Message;
+ }
+ void FinishRows(int ticket){
+  updating=false;busy=false;if(!IsDisposed&&requested!=ticket)UpdateRows();
  }
  void Edit(int j){
   inputs.Items.Clear();int end=j<11?rules.Count:j;

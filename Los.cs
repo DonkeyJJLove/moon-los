@@ -382,6 +382,10 @@ partial class Tray : Form {
   }
  }
  [STAThread] static int Main(string[] args){
+  if(args.Length==1&&args[0]=="--check"){
+   Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
+   AppDomain.CurrentDomain.UnhandledException+=(s,e)=>{try{File.AppendAllText(FileAt("check9.txt"),"\r\nUnhandled: "+e.ExceptionObject+"\r\n");}catch{}};
+  }
   Application.EnableVisualStyles();
   Application.SetCompatibleTextRenderingDefault(false);
   Journal.Log("Aplikacja","Start");
