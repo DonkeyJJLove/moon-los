@@ -289,7 +289,7 @@ partial class Studio {
    throw new Exception("Stale response 120/15/360 "+rows.Count+" "+window.SelectedIndex+" "+headline.Text);
   RangeIndex=0;WaitForIsolatedRead();
   if(held!=id||rows.Count!=15||window.SelectedIndex!=-1||map.index!=-1||!headline.Text.Contains("poza zakresem"))
-   throw new Exception("Missing pin "+rows.Count+" "+held+" "+window.SelectedIndex+" "+map.index);
+   throw new Exception("Missing pin "+rows.Count+" "+held+" "+window.SelectedIndex+" "+map.index+" / requested="+requested+" / selected="+range.SelectedIndex+" / phase="+testReadPhase+" / headline="+headline.Text);
   RefreshCoverage();
   if(coverageList.Items.Count!=0||!coverageSummary.Text.Contains("poza zakresem"))throw new Exception("Stale coverage");
   RangeIndex=2;WaitForIsolatedRead();
