@@ -398,7 +398,7 @@ partial class Tray : Form {
     if(v.plots.Count!=6||v.pages.Count!=v.labels9.Length)return 7;
     if(v.Text!=ReleaseInfo.WindowTitle||FileVersionInfo.GetVersionInfo(Application.ExecutablePath).FileMajorPart!=ReleaseInfo.Major){File.WriteAllText(FileAt("check9.txt"),"Release title mismatch: "+v.Text);return 13;}
     if(v.icon.ContextMenuStrip.Items.Count<7 || v.channels.Items.Count!=4 || Fetch(0,1).Count!=1)return 2;
-    try{int quiet=0;if(Feed.Pace(true,30,5,3,7,false,ref quiet,30,4)!=5)throw new Exception("Tempo");for(int f=1;f<=4;f++)if(Feed.Pace(true,30,5,3,0,false,ref quiet,5,4)!=(f==4?30:5))throw new Exception("Wyciszenie");v.SelfTest();
+    try{int quiet=0;if(Feed.Pace(true,30,5,3,7,false,ref quiet,30,4)!=5)throw new Exception("Tempo");for(int f=1;f<=4;f++)if(Feed.Pace(true,30,5,3,0,false,ref quiet,5,4)!=(f==4?30:5))throw new Exception("Wyciszenie");v.SelfTest();var now=DateTimeOffset.UtcNow;var rr=new Dictionary<string,object>();var obs=new Dictionary<string,object>{{"schema","moon-observation-r22/1"},{"authority","advisory_only"},{"origin","experimental_unverified"},{"updated",now.ToString("o")},{"bound",1},{"recovered",2},{"hold",3}};rr["observation_r22"]=obs;if(!ObservationAdvice(rr,now).Contains("RECOVERED 2"))throw new Exception("R22 fresh");obs["updated"]=now.AddSeconds(-121).ToString("o");if(ObservationAdvice(rr,now).Contains("RECOVERED 2"))throw new Exception("R22 stale");obs["updated"]=now.ToString("o");obs["bound"]=true;if(ObservationAdvice(rr,now).Contains("RECOVERED 2"))throw new Exception("R22 malformed");
     string token=Guid.NewGuid().ToString("N");
     using(var first=new EventWaitHandle(false,EventResetMode.ManualReset,stopPrefix+token))
     using(var reader=Attach("1 "+token)){
