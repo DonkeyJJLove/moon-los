@@ -190,15 +190,22 @@ partial class Studio:UserControl {
   held=(int)((A)rows[rows.Count-1-window.SelectedIndex])[0];pinRun=loadedRun;
  }
  internal bool FirstView {get{return !busy&&headline.Text==Tray.FirstTrialHint&&rows.Count==0;}}
- async void UpdateRows(){
+ void UpdateRows(){
   int ticket=++requested;
-  if(Journal.test)testReadPhase="request "+ticket+" / thread="+System.Threading.Thread.CurrentThread.ManagedThreadId+" / context="+(System.Threading.SynchronizationContext.Current==null?"null":System.Threading.SynchronizationContext.Current.GetType().Name);
   if(busy)return;busy=true;
   try{
-   if(Tray.BeforeFirstTrial()&&rows.Count==0){headline.Text=Tray.FirstTrialHint;return;}
+   if(Tray.BeforeFirstTrial()&&rows.Count==0){headline.Text=Tray.FirstTrialHint;FinishRows(ticket);return;}
    int n=int.Parse(Convert.ToString(range.SelectedItem,System.Globalization.CultureInfo.InvariantCulture),System.Globalization.CultureInfo.InvariantCulture),context=Needed();
-   var data=await Task.Run(()=>Snapshot(n,context));
-   if(InvokeRequired)throw new InvalidOperationException("Snapshot continuation outside UI thread");if(Journal.test)testReadPhase="received "+n+" / UI="+System.Threading.Thread.CurrentThread.ManagedThreadId+" / ticket="+ticket;
+   // Capture the control handle on its owning thread before starting the worker.
+   var owner=Handle;
+   Task.Run(()=>Snapshot(n,context)).ContinueWith(task=>{
+    try{BeginInvoke(new Action(()=>{
+     try{
+      if(task.IsCanceled)throw new OperationCanceledException();
+      if(task.IsFaulted)throw task.Exception.GetBaseException();
+      var data=task.Result;
+      if(InvokeRequired)throw new InvalidOperationException("Snapshot publication outside UI thread");
+      if(Journal.test)testReadPhase="received "+n+" / UI="+System.Threading.Thread.CurrentThread.ManagedThreadId+" / ticket="+ticket;
    if((string)data["run"]!=Path.GetFileName(Tray.ReadRun()))throw new IOException("Próba zmieniła się podczas odczytu.");
    if(IsDisposed||ticket!=requested){if(Journal.test)testReadPhase+=" / discarded disposed="+IsDisposed+" requested="+requested;return;}
    contextLoaded=context;rows=(A)data["rows"];HiddenRows=(A)data["hidden"];loadedRun=(string)data["run"];
@@ -210,8 +217,19 @@ partial class Studio:UserControl {
    }
    window.SelectedIndex=target;window.EndUpdate();updating=false;
    Play();headline.Text=rows.Count==0?"Brak pomiaru":target<0?"Przypięto #"+held+" poza zakresem lub próbą. Poszerz zakres albo wybierz Najnowsze.":held>0?"Przypięto #"+held:"Ostatnie okno "+window.Items[0];
-  }catch(Exception e){if(Journal.test)testReadPhase+=" / error="+e.ToString();Journal.Log("Model","Odczyt",e.GetType().Name);headline.Text="Odczyt nieaktualny   /   "+e.Message;}
-  finally{updating=false;busy=false;if(!IsDisposed&&requested!=ticket)UpdateRows();}
+
+     }catch(Exception e){RowsError(e);}
+     finally{FinishRows(ticket);}
+    }));}catch(InvalidOperationException){/* Control handle destroyed: no publication. */}
+   },TaskScheduler.Default);
+  }catch(Exception e){try{RowsError(e);}finally{FinishRows(ticket);}}
+ }
+ void RowsError(Exception e){
+  if(Journal.test)testReadPhase+=" / error="+e.ToString();
+  Journal.Log("Model","Odczyt",e.GetType().Name);headline.Text="Odczyt nieaktualny   /   "+e.Message;
+ }
+ void FinishRows(int ticket){
+  updating=false;busy=false;if(!IsDisposed&&requested!=ticket)UpdateRows();
  }
  void Edit(int j){
   inputs.Items.Clear();int end=j<11?rules.Count:j;
