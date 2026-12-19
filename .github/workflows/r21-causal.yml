@@ -21,3 +21,21 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -B -m unittest -v test_causal21 test_causal_plan21 test_causal_adapter21 test_causal_source21 test_causal_producer21 test_causal_journal21 test_causal_reader21 test_causal_config21
+  full-regression:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -B -m unittest discover -v
+      - name: Compile Windows package
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: .\build.ps1
