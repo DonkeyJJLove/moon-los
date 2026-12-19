@@ -172,7 +172,7 @@ partial class Studio:UserControl {
   if(Journal.test)testReadPhase="opening "+limit;
   if(!Tray.Verified(root))throw new IOException("Niezgodne sumy silnika.");
   string path=Path.Combine(Tray.EngineFolder(root),"observe5.py");
-  using(var sha=SHA256.Create())if(BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(path))).Replace("-","")!="AED503165AE6ACE2710AB1A5562D0BA17102ABF3E8F14098DDBB529E9ADBE2F3")throw new IOException("Zmieniono plik odczytu.");
+  using(var sha=SHA256.Create())if(BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(path))).Replace("-","")!="31D541FDAFB11BE23960B499B84A91BD268D610560722A7395B284C8BA5D402F")throw new IOException("Zmieniono plik odczytu.");
   string python=Journal.Python();
   using(var p=Process.Start(new ProcessStartInfo(python,"-I -S -B observe5.py "+limit+" "+context){CreateNoWindow=true,UseShellExecute=false,WorkingDirectory=Tray.EngineFolder(root),RedirectStandardOutput=true})){
    if(Journal.test)testReadPhase="started "+limit;var read=p.StandardOutput.ReadToEndAsync();if(!p.WaitForExit(30000)||p.ExitCode!=0)throw new IOException("Brak bieżących danych próby.");var result=new JavaScriptSerializer{MaxJsonLength=96000000}.Deserialize<D>(read.Result);if(Journal.test)testReadPhase="ready "+limit;return result;
