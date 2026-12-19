@@ -1,3 +1,30 @@
+# Walidacja 16.0.7 DEV — R21
+
+19 grudnia 2026: [CI #75](https://github.com/DonkeyJJLove/moon-los/actions/runs/50504268039) dla ad7582aeb484e11ab0807b0dc1844c756ca3019a: 337 pełnych i 63 dedykowane testy na Windows oraz Ubuntu, 800 wykonań z powtórzeniami, wszystkie pozytywne. Windows build i check_package.py: 23 pliki engine16.0.7, 25 przypięć, 3 zasoby, 7 osobnych plików. EXE SHA256 A2FF84DDB32333D12B417A7BC338459CC5EFB3D7B1FAA02388874D7A92163F36; manifest 4CA0CF53BFA8570AB69FC9162D95650870F0D8125481A69516F4452CD2546312. Izolowany --check: kod 0. [PR #2](https://github.com/DonkeyJJLove/moon-los/pull/2) scalony jako b60795d11abe633662f143bb7836cc3dc0d4d05e. Skróty dotyczą testowanego pakietu, nie aktualnej instalacji.
+
+## Macierz falsyfikacji i odbioru
+
+| Scenariusz | Oczekiwany wynik |
+|---|---|
+| Kompletne zgodne dowody wszystkich kroków | LIVE |
+| Kompletny uwierzytelniony epizod bez konsumpcji | NONLIVE |
+| Częściowa konsumpcja | HOLD |
+| Niezweryfikowana integralność, obca generacja, duplikat kroku, niezgodny czas | HOLD |
+| Brak jawnej konfiguracji źródła | HOLD |
+| Plan wskazuje jedną hipotezę bez certyfikacji | CANDIDATE, nie LIVE |
+| Nieprawidłowy schemat raportu w GUI | HOLD |
+| Szybka zmiana zakresu i przypięte okno | Ostatnie żądanie, zachowana tożsamość |
+
+Macierz określa oczekiwania, nie osobny raport wykonania każdego wiersza. Testy Python obejmują klasyfikator, integralność, planowanie, adapter, źródło, producenta, dziennik, czytnik i konfigurację. Ogólny --check potwierdza regresję GUI, nie osobny test wszystkich projekcji CausalAdvice. Odbiór operatora: trzy ślepe scenariusze z podręcznika, poprawne określenie zakresu i brak nieuprawnionej eskalacji; wynik zapisać osobno. Test ten pozostaje otwarty.
+
+## Rozdzielenie wyników
+
+R21-LIVE: 200/200 poprawnych rozstrzygnięć w zaufanym kompletnym torze, 29% fałszywych przypisań bez dowodu konsumpcji wobec 0% z dowodem, 32/32 par interwencji, 24,10% mniej zapytań. [Protokół](../research/r21/live-causal-2026-12-19/README.md). Nie są to wskaźniki produkcyjne Windows ani dowód przewagi nad OpenTelemetry.
+
+Otwarte bramki: niezależny świadek i generacja, test awarii między skutkiem i potwierdzeniem, koszt end-to-end, osobna kwalifikacja aktualnego main, odbiór operatora, rzeczywista próba ciągła, lokalne usługi, aktualizacja skrótu i rollback na MOON. Nie instalować syntetycznej historii.
+
+---
+
 # Walidacja 16.0.6 DEV
 
 Źródła 16.0.6: pełne unittest discover w Linux: 274 testy, 273 zaliczone, 1 pominięty. Zmiana S2-G sprawdzona względem niezmienionej referencji na 1200 syntetycznych profilach, z zachowaniem odrębnych kluczy grup. Test 20 uporządkowanych par wersji 16.0.2–16.0.6 zachowuje historię i silniki. Windows, 18 grudnia 2026 (czas lokalny): Python 3.12.10, pełne unittest discover **274/274** (16,74 s), czysty build z commitu `d5537cc54f9fb1078b2f22016936e26c5ac846bf`, wersja EXE 16.0.6.0, tryb retain-installed. check_package.py: 13 plików engine16.0.6, 15 przypięć, 7 osobnych plików Areny, 3 zasoby. SHA256 EXE `7EADB1E2885086D724FF8195B8466D0FDBF69E765EADA93CC6871A4067FBFA91`; manifest `C15E8EF6C6D87A9E53AAAC871BCF6C781D40B5FAFC73C2D8212C0D34DC1B40DC`. `MOON-LOS.exe --check` kod 0 na syntetycznej wstrzymanej próbie; 270 kombinacji układu, 96 DPI, 4002 ms, 86 056 960 B working set, 395 uchwytów. Pierwsze uruchomienie skryptu przerwało się przed testami z powodu braku python.exe w PATH konta usługowego; powtórzenie użyło istniejącego bezwzględnego interpretera, bez instalowania zależności. Nie przełączono aktywnego pakietu, nie zmieniono logów, modeli, czytnika ani pomiaru. Dokumentacja tego wyniku ma osobny commit; skompilowany EXE jest związany z wyżej wskazaną, wcześniejszą rewizją kodu. Nie oznacza kwalifikacji R21. [Roadmap](../research/r21/ROADMAP-16.0.6.md).
