@@ -272,10 +272,11 @@ partial class Studio {
   if(!Journal.test)throw new InvalidOperationException();
   var timer=Stopwatch.StartNew();
   if(!busy)return;
-  using(var pump=new ApplicationContext())
-  using(var clock=new System.Windows.Forms.Timer{Interval=20}){
-   clock.Tick+=(s,e)=>{if(!busy||timer.ElapsedMilliseconds>9000){clock.Stop();pump.ExitThread();}};
-   clock.Start();Application.Run(pump);
+  // Keep the existing UI thread and its controls alive between test reads.
+  // Exiting an Application.Run loop can tear down the WinForms thread context.
+  while(busy&&timer.ElapsedMilliseconds<=9000){
+   Application.DoEvents();
+   if(busy)System.Threading.Thread.Sleep(10);
   }
   if(busy)throw new Exception("Test snapshot timeout "+requested+" / "+testReadPhase+" / "+range.Text);
  }
