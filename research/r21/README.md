@@ -2,6 +2,10 @@
 
 Wersja 16.0.6 włącza zweryfikowaną bezstratną faktoryzację S2-G z poniższego historycznego doświadczenia. Wydanie DEV nie oznacza kwalifikacji R21; [plan kontynuacji D28–D31](ROADMAP-16.0.6.md). D25–D27 dotyczą niezależnego materiału transakcyjnego; nie zostały automatycznie podłączone do monitora Windows. Poniższe opisy decyzji 16.0.5 pozostają historią badania.
 
+## Uzupełniające badania przyczynowości · 19.12.2026
+
+[MOON-live-causal-v2: rzeczywisty aktor, kontrprzykłady i koszt dowodowy](live-causal-2026-12-19/README.md) — 200 epizodów, 333 rzeczywiste odpowiedzi Bielika, 464 trwałe efekty w odrębnej usłudze; 29 fałszywych przypisań po ablacji dziennika wykorzystania decyzji i 0 z dziennikiem. [Poprzedzająca seria syntetyczna i modelowa](live-causal-2026-12-19/preceding-experiments.md). Dwa badania uzupełniające nie zastępują D28–D31 ani bramki R21.
+
 # R21 · development evidence: exact factorization of S2-G
 
 ## Wniosek (17 grudnia 2026)

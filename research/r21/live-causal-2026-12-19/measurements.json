@@ -1,0 +1,163 @@
+{
+  "schema": "moon-los-live-causal-public-1",
+  "date": "2026-12-19",
+  "status": "supplementary_research_not_release_qualification",
+  "scope": "controlled loopback HTTP/SQLite experiment; trusted and complete application logs; model responses real; no public raw logs",
+  "primary": {
+    "n": 200,
+    "cases": {
+      "live": 100,
+      "decoy": 20,
+      "replay": 15,
+      "timer": 15,
+      "rule": 20,
+      "matched_decoy": 30
+    },
+    "actual_inference_receipts": 333,
+    "actual_effects": 464,
+    "interventions": 32,
+    "different_actions": 32,
+    "nonzero_reward_effect": 32,
+    "metrics": {
+      "fixed": {
+        "fp": 0,
+        "fn": 0,
+        "pos": 100,
+        "neg": 100,
+        "fpr": 0,
+        "fnr": 0,
+        "fpr_upper95": 0.026342720783174324,
+        "fnr_upper95": 0.026342720783174324,
+        "mean_reads": 5,
+        "mean_bytes": 3534.925,
+        "wall_total_ms": 270.8259,
+        "cpu_total_ms": 281.25,
+        "median_ms": 1.1371,
+        "p99_ms": 6.3194,
+        "by_arm": {
+          "live:LIVE": 100,
+          "decoy:NONLIVE": 20,
+          "replay:NONLIVE": 15,
+          "timer:NONLIVE": 15,
+          "rule:NONLIVE": 20,
+          "matched_decoy:NONLIVE": 30
+        }
+      },
+      "adaptive": {
+        "fp": 0,
+        "fn": 0,
+        "pos": 100,
+        "neg": 100,
+        "fpr": 0,
+        "fnr": 0,
+        "fpr_upper95": 0.026342720783174324,
+        "fnr_upper95": 0.026342720783174324,
+        "mean_reads": 3.795,
+        "mean_bytes": 3155.93,
+        "wall_total_ms": 194.5949,
+        "cpu_total_ms": 187.5,
+        "median_ms": 1.0189,
+        "p99_ms": 5.4216,
+        "by_arm": {
+          "live:LIVE": 100,
+          "decoy:NONLIVE": 20,
+          "replay:NONLIVE": 15,
+          "timer:NONLIVE": 15,
+          "rule:NONLIVE": 20,
+          "matched_decoy:NONLIVE": 30
+        }
+      },
+      "ablation": {
+        "fp": 29,
+        "fn": 0,
+        "pos": 100,
+        "neg": 100,
+        "fpr": 0.29,
+        "fnr": 0,
+        "fpr_upper95": 0.3693870247896241,
+        "fnr_upper95": 0.026342720783174324,
+        "mean_reads": 3.645,
+        "mean_bytes": 3152.49,
+        "wall_total_ms": 183.8002,
+        "cpu_total_ms": 187.5,
+        "median_ms": 0.8269,
+        "p99_ms": 5.0008,
+        "by_arm": {
+          "live:LIVE": 100,
+          "decoy:NONLIVE": 20,
+          "replay:NONLIVE": 15,
+          "timer:NONLIVE": 15,
+          "rule:NONLIVE": 20,
+          "matched_decoy:LIVE": 29,
+          "matched_decoy:NONLIVE": 1
+        }
+      }
+    }
+  },
+  "audit": {
+    "status": "pass",
+    "oracle_commitment_and_code_hash": true,
+    "durable_effects": 464,
+    "actual_model_responses": 333,
+    "authority_consumptions": 232,
+    "main_steps": {
+      "live": 200,
+      "decoy": 40,
+      "replay": 30,
+      "timer": 30,
+      "rule": 40,
+      "matched_decoy": 60
+    },
+    "live_steps_agree_rule": 194,
+    "live_episodes_agree_rule": 95,
+    "matched_decoy_steps_matching_model_output": 59,
+    "matched_decoy_episodes_matching_both": 29,
+    "independent_recomputed_errors": {
+      "fixed": {
+        "fp": 0,
+        "fn": 0
+      },
+      "adaptive": {
+        "fp": 0,
+        "fn": 0
+      },
+      "ablation": {
+        "fp": 29,
+        "fn": 0
+      }
+    },
+    "model_inference_ms": {
+      "median": 406.7196,
+      "p99": 1574.1355
+    },
+    "response_to_commit_ms": {
+      "median": 26.48935,
+      "p99": 54.2062
+    },
+    "crossover_12": {
+      "fixed_median_wall_ms": 230.8669,
+      "adaptive_median_wall_ms": 174.332,
+      "fixed_median_cpu_ms": 234.375,
+      "adaptive_median_cpu_ms": 179.6875,
+      "adaptive_faster_pairs": 11,
+      "fixed_total_reads": 1000,
+      "adaptive_total_reads": 759,
+      "fixed_returned_bytes": 706985,
+      "adaptive_returned_bytes": 631186,
+      "median_fixed_p99_ms": 5.1479,
+      "median_adaptive_p99_ms": 4.50385
+    }
+  },
+  "loss_control": {
+    "actual_truth": "LIVE",
+    "raw_verdict": "NONLIVE",
+    "integrity_gated_verdict": "HOLD",
+    "scope": "one deliberately removed record in disposable copy; integrity gate computed during audit, not part of measuring primary classifier"
+  },
+  "archive": {
+    "sha256": "e518252ac48d6ffb846f59fe8bd779b6164f18249ff3642b6f6d87aa72484f9e",
+    "bytes": 329750,
+    "members": 22,
+    "public": false
+  }
+}

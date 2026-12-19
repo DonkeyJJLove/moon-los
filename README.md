@@ -6,6 +6,9 @@
 
 **17 grudnia 2026 · 16.0.6 DEV (kod rozwojowy).** Wdrożono bezstratną faktoryzację S2-G: współdzielenie obliczeń między identycznymi profilami przy zachowaniu tożsamości grup, progów, remisów i wyników. Odrębne badania D25–D27 dokumentują nowe klasy dowodów przyczynowych. [Program dalszych badań](research/r21/ROADMAP-16.0.6.md). Nie deklarujemy przełomu R21 ani przewagi całego systemu.
 
+
+**19 grudnia 2026 · osobne badanie R21-LIVE (bez integracji z 16.0.6 DEV).** W izolowanej usłudze HTTP/SQLite z rzeczywistym Bielikiem: 200/200 poprawnych rozstrzygnięć w zaufanym, kompletnym torze dowodowym, 29% fałszywych przypisań AI po usunięciu dowodu faktycznego wykorzystania odpowiedzi, 0% z tym dowodem; 32/32 par interwencyjnych. Adaptacyjny odczyt zmniejszył liczbę zapytań o 24,10% wobec pełnego odczytu. [Metoda, wyniki, ograniczenia i procedura odtworzenia](research/r21/live-causal-2026-12-19/README.md). Nie jest to kwalifikacja R21, identyfikacja AI z dowolnych logów Windows ani przewaga całego systemu nad OpenTelemetry.
+
 **Historyczne 16.0.5 DEV.** Wydanie naprawia diagnostykę próby bez terminu końcowego i utrzymuje odrębny katalog engine16.0.5 wraz z przypięciami; poprzednie silniki pozostają dostępne do odtworzenia historycznych prób. Wyniki R20 ograniczają tezę do oszczędności kosztu planowania; przewaga całego systemu i zrozumiałość operatora nie zostały wykazane.
 
 W pełnej serii Windows przeszło 267 testów Pythona. Zbudowana paczka 16.0.4 przeszła `check_package.py` oraz `MOON-LOS.exe --check` (kod 0) na odizolowanej, syntetycznej próbie. **Otwarte pozostają** odbiór przez operatora, porównanie użyteczności hipotez Bielika i GPT-OSS oraz ciągła próba w rzeczywistej pracy po aktualizacji. [Wyniki i zakres kontroli](docs/walidacja.md#stan-wydania-dev)
