@@ -8,7 +8,7 @@ if sys.flags.isolated:sys.path.insert(0,str(Path(__file__).resolve().parent))
 import gate3 as gate
 from causal_config21 import configured_report
 ROOT=Path(__file__).resolve().parent
-if ROOT.name in ("engine14","engine15","engine16","engine16.0.3","engine16.0.4","engine16.0.5","engine16.0.6"):ROOT=ROOT.parent
+if ROOT.name in ("engine14","engine15","engine16","engine16.0.3","engine16.0.4","engine16.0.5","engine16.0.6","engine16.0.7"):ROOT=ROOT.parent
 
 NAMES=['System','Application','Defender','Security']
 MODELS={'Bielik':18772,'GPT-OSS':8772}
