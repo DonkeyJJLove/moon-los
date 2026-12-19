@@ -2,7 +2,7 @@
 
 # MOON ŁOŚ · Łowca Odchyleń Systemowych
 
-**Windows x64 · Wariant rozwojowy 16.0.7 DEV · Próba ciągła do ręcznej pauzy operatora**
+**Windows x64 · Wariant rozwojowy 16.0.8 DEV · Próba ciągła do ręcznej pauzy operatora**
 
 **17 grudnia 2026 · 16.0.6 DEV (kod rozwojowy).** Wdrożono bezstratną faktoryzację S2-G: współdzielenie obliczeń między identycznymi profilami przy zachowaniu tożsamości grup, progów, remisów i wyników. Odrębne badania D25–D27 dokumentują nowe klasy dowodów przyczynowych. [Program dalszych badań](research/r21/ROADMAP-16.0.6.md). Nie deklarujemy przełomu R21 ani przewagi całego systemu.
 
@@ -23,7 +23,24 @@ Czy w dzienniku Windows rzeczywiście panowała cisza, czy przez kilka minut zab
 
 [Aktualny program badań R22–R25](research/r21/ROADMAP-16.0.7.md) · [Architektura dowodowa R21](docs/r21-architecture.md)
 
-## Zmiany w 16.0.7 DEV — R21
+## Zmiany w 16.0.8 DEV — R22
+
+19 grudnia 2026: scalono [PR #3](https://github.com/DonkeyJJLove/moon-los/pull/3), obejmujący 54 commity i 51 plików. Pakiet 16.0.8.0 zainstalowano na MOON po zatrzymaniu pomiaru; zachowano poprzednie silniki, dane i kopię pakietu 16.0.7. Odbiór operatorski i wznowienie pozostają otwarte.
+
+- Pięć modułów R22: wiązanie metamarkerów, QPC i sekwencja sesji, odzyskiwanie SQLite tylko do odczytu, Two-pass i raport doradczy.
+- BOUND/RECOVERED/HOLD nie oznaczają atrybucji AI. Brak zaufanego producenta raportu pozostawia HOLD.
+- 351 testów Python, 28 plików silnika, 30 przypięć, 270 scenariuszy układu GUI, 18 sekcji i 6 kart; [CI PR #3](https://github.com/DonkeyJJLove/moon-los/actions/runs/50514600284) 4/4.
+- W kontrolowanym I06 odzyskano 30 dodatkowych rozstrzygnięć (30 → 60 na 120); syntetyczna mediacja, nie porównanie równych kosztów. Metaadaptacja R22.018/019 nie pokonała Two-pass.
+- [Dokumentacja wydania](R22-RELEASE-16.0.8-DEV.md) · [Kwalifikacja R22](research/r22/EXTENDED-QUALIFICATION.md) · [Pakiet](research/r22/I08C-PACKAGE.md) · [GUI](research/r22/I08D-GUI.md).
+
+### Historia scalonych gałęzi
+
+- [PR #2](https://github.com/DonkeyJJLove/moon-los/pull/2): r21/causal-classifier-integration → main, 16.0.7 DEV.
+- [PR #3](https://github.com/DonkeyJJLove/moon-los/pull/3): r22/windows-causal-witness → main, 16.0.8 DEV, merge 7509300a9b597f6f0f1b78853f705af506b3abf6.
+
+Historia badań pozostaje w main i w scalonych PR. Usunięcie scalonej gałęzi nie usuwa jej commitów osiągalnych z main.
+
+## Zmiany w 16.0.7 DEV — R21 (historyczne)
 
 Scalono [PR #2](https://github.com/DonkeyJJLove/moon-los/pull/2) do main. Klasyfikator semantyczny R21 rozstrzyga wyłącznie określony epizod na podstawie uwierzytelnionych dowodów pochodzenia, skutku, konsumpcji odpowiedzi i potwierdzeń. LIVE oznacza udokumentowaną konsumpcję w tym epizodzie; NONLIVE oznacza kompletny epizod bez dowodu konsumpcji; HOLD oznacza brak rozstrzygnięcia. Wynik ma charakter doradczy, nie nadaje uprawnień.
 
@@ -31,7 +48,7 @@ Scalono [PR #2](https://github.com/DonkeyJJLove/moon-los/pull/2) do main. Klasyf
 - Raport monitora zawiera causal_r21; istniejący panel zaleceń prezentuje wynik historyczny. Bez jawnie skonfigurowanego zaufanego źródła monitor pozostaje HOLD.
 - Zachowano 18 sekcji, 6 kart diagnostyki, kadencję 60 s i osobny engine16.0.7. Naprawiono publikację asynchroniczną GUI przez BeginInvoke oraz cykl życia kontekstu testowego.
 - [CI #75](https://github.com/DonkeyJJLove/moon-los/actions/runs/50504268039): 337 testów pełnych i 63 dedykowane na każdej z dwóch platform, łącznie 800 wykonań (z powtórzeniami); build Windows, 25 przypięć i izolowany --check z kodem 0. Test usług lokalnych i rzeczywista próba operatora nie są częścią tego wyniku.
-- [Dokumentacja wydania i granice zaufania](R21-RELEASE-16.0.7-DEV.md). Nie deklarujemy wdrożenia na MOON, uniwersalnej atrybucji AI ani przewagi całego systemu nad OpenTelemetry.
+- [Dokumentacja wydania i granice zaufania](R21-RELEASE-16.0.7-DEV.md). Historyczna kwalifikacja R21 nie dowodzi uniwersalnej atrybucji AI ani przewagi całego systemu nad OpenTelemetry.
 
 ## Zmiany w 16.0.6 DEV
 
@@ -108,7 +125,7 @@ python -B -m unittest test7 test8 tests test_rows test_guard test_scope test_evo
 
 W odrębnym, czystym drzewie testowym całego pakietu użyj `python -B -m unittest discover`. Obejmuje również testy osobnego modułu uruchamiające chwilowy nasłuch lokalny. Raportuj je oddzielnie. W świeżo zbudowanym katalogu bez danych scenariusz `python -B demo_fixture.py` tworzy wyłącznie syntetyczną historię i znacznik pauzy. Zobacz [procedurę testową](docs/architektura.md#walidacja-w-izolacji). Nie instaluj katalogu z próbkami.
 
-Skrypt tworzy katalog dist. Zachowaj podkatalog engine16.0.7 ze skryptami oraz poprzednie wersjonowane silniki i uruchamiaj aplikację z katalogu dist. Uruchamiaj go w katalogu z prawem zapisu. Zachowaj razem pliki aplikacji i jej zasoby. Do uruchamiania całego interfejsu używaj tylko MOON-LOS.exe. Pierwsze uruchomienie rozpoczyna lokalną próbę ciągłą. Działa do jawnej pauzy operatora, zamknięcia procesu lub błędu. Wznowienie zachowuje historię i zapisuje zdarzenie; przerwy nie są uzupełniane wstecz. Security UAC ma osobną, ograniczoną zgodę czytnika. Do pracy z istniejącą próbą zachowaj katalogi runs, diagnostics oraz model-local w katalogu instalacji.
+Skrypt tworzy katalog dist. Zachowaj podkatalog engine16.0.8 ze skryptami oraz poprzednie wersjonowane silniki i uruchamiaj aplikację z katalogu dist. Uruchamiaj go w katalogu z prawem zapisu. Zachowaj razem pliki aplikacji i jej zasoby. Do uruchamiania całego interfejsu używaj tylko MOON-LOS.exe. Pierwsze uruchomienie rozpoczyna lokalną próbę ciągłą. Działa do jawnej pauzy operatora, zamknięcia procesu lub błędu. Wznowienie zachowuje historię i zapisuje zdarzenie; przerwy nie są uzupełniane wstecz. Security UAC ma osobną, ograniczoną zgodę czytnika. Do pracy z istniejącą próbą zachowaj katalogi runs, diagnostics oraz model-local w katalogu instalacji.
 
 Opcjonalny czytnik SecurityCounts.exe jest składnikiem technicznym do odczytu liczników Security z UAC. Nie ma własnego interfejsu, skrótu ani usługi. Administrator może zainstalować zbudowany plik w `C:\Program Files\MOON-LOS\`. Program sprawdza jego SHA-256 przed użyciem. Przy aktualizacji z wcześniej zweryfikowanym czytnikiem parametr -InstalledReaderHash pozwala zachować przypisany skrót. W takim przypadku użyj istniejącego czytnika zgodnego z podanym skrótem. Decyzję o włączeniu odczytu podejmuje operator w interfejsie.
 
