@@ -47,3 +47,14 @@ jobs:
         if: runner.os == 'Windows'
         shell: powershell
         run: .\build.ps1
+      - name: Verify package provenance and pins
+        if: runner.os == 'Windows'
+        run: python -B check_package.py
+      - name: Run isolated UI self-check
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:MOON_CHECK_PYTHON = (Get-Command python).Source
+          $p = Start-Process -FilePath (Join-Path $PWD 'dist\MOON-LOS.exe') -ArgumentList '--check' -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'UI check timed out' }
+          if ($p.ExitCode -ne 0) { throw "UI check failed: $($p.ExitCode)" }
