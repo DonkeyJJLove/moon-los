@@ -15,7 +15,7 @@ Izolowaną usługę HTTP związano wyłącznie z 127.0.0.1, na automatycznie prz
 
 Rozdzielono cztery zbiory dowodów: stan i skutki (work.sqlite), rzeczywiste żądania i odpowiedzi modelu (gateway.sqlite), powiązania wykonania (lineage.sqlite) oraz osobny dziennik faktycznego odczytania i wykorzystania wartości odpowiedzi przez mechanizm wykonawczy (authority.sqlite). Ścieżka autoryzowana pobiera akcję z bieżącego rekordu modelu; alternatywna ścieżka otrzymuje akcję określoną przez regułę, zegar lub odtworzenie. Wariant matched_decoy dołącza prawdziwy identyfikator bieżącej odpowiedzi, ale wybiera akcję regułą jeszcze przed wywołaniem modelu.
 
-Próba ślepa w odniesieniu do etykiety przyczyny: obserwator działa w oddzielnym procesie i nie czyta pliku oracle-private.json. Referencyjne przyczyny są przydzielane losowo przez osobny kod organizujący próbę. W audycie obliczenia wykonano także na osobnej kopii czterech baz i identyfikatorów bez pliku oracle. Nie jest to podwójnie ślepa próba niezależnych badaczy ani izolacja bezpieczeństwa między nieufnymi użytkownikami systemu operacyjnego.
+Próba ślepa w odniesieniu do etykiety przyczyny: obserwator działa w oddzielnym procesie i nie czyta pliku oracle-private.json. Referencyjne przyczyny są przydzielane losowo przez osobny kod organizujący próbę. W audycie obliczenia wykonano także na osobnej kopii czterech baz i identyfikatorów bez pliku oracle. Nie jest to podwójnie ślepa próba niezależnych badaczy ani izolacja bezpieczeństwa między niezaufnymi użytkownikami systemu operacyjnego.
 
 ## Wynik główny
 
