@@ -1,0 +1,23 @@
+name: R21 causal regression
+on:
+  push:
+    branches: ['r21/causal-classifier-integration']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  causal:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -B -m unittest -v test_causal21 test_causal_plan21
