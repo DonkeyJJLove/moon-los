@@ -192,11 +192,13 @@ partial class Studio:UserControl {
  internal bool FirstView {get{return !busy&&headline.Text==Tray.FirstTrialHint&&rows.Count==0;}}
  async void UpdateRows(){
   int ticket=++requested;
+  if(Journal.test)testReadPhase="request "+ticket+" / thread="+System.Threading.Thread.CurrentThread.ManagedThreadId+" / context="+(System.Threading.SynchronizationContext.Current==null?"null":System.Threading.SynchronizationContext.Current.GetType().Name);
   if(busy)return;busy=true;
   try{
    if(Tray.BeforeFirstTrial()&&rows.Count==0){headline.Text=Tray.FirstTrialHint;return;}
    int n=int.Parse(Convert.ToString(range.SelectedItem,System.Globalization.CultureInfo.InvariantCulture),System.Globalization.CultureInfo.InvariantCulture),context=Needed();
-   var data=await Task.Run(()=>Snapshot(n,context));if(Journal.test)testReadPhase="received "+n+" / UI="+System.Threading.Thread.CurrentThread.ManagedThreadId+" / ticket="+ticket;
+   var data=await Task.Run(()=>Snapshot(n,context));
+   if(InvokeRequired)throw new InvalidOperationException("Snapshot continuation outside UI thread");if(Journal.test)testReadPhase="received "+n+" / UI="+System.Threading.Thread.CurrentThread.ManagedThreadId+" / ticket="+ticket;
    if((string)data["run"]!=Path.GetFileName(Tray.ReadRun()))throw new IOException("Próba zmieniła się podczas odczytu.");
    if(IsDisposed||ticket!=requested){if(Journal.test)testReadPhase+=" / discarded disposed="+IsDisposed+" requested="+requested;return;}
    contextLoaded=context;rows=(A)data["rows"];HiddenRows=(A)data["hidden"];loadedRun=(string)data["run"];
