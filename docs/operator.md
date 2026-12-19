@@ -1,4 +1,4 @@
-[MOON ŁOŚ](../README.md) / Operator · 16.0.6 DEV
+[MOON ŁOŚ](../README.md) / Operator · 16.0.7 DEV
 
 # Od pierwszego odczytu do zamknięcia sprawy
 
@@ -13,6 +13,22 @@ Do listy rzeczywistych wskazań przejdziesz przyciskiem **Historia alertów** lu
 Uruchom `dist\MOON-LOS.exe` zgodnie z [instrukcją budowania](../README.md#budowanie). Kolejne uruchomienie przywoła otwarte okno. Na pulpicie sprawdź czas ostatniego pomiaru. Po przekroczeniu 125 sekund bez świeżych danych panel oznacza wynik jako nieaktualny. Odśwież widok klawiszem **F5** i porównaj ostatnie okno z ostatnimi 20 oraz całą próbą.
 
 W **Kanały 72 h** wybierz źródło. Dla Security sprawdź dostępność opcjonalnego czytnika i zgodę UAC. Samo połączenie z czytnikiem potwierdza jego gotowość. O ciągłości świadczą dopiero kolejne pomiary. Po restarcie monitora włącz liczniki Security ponownie.
+
+## R21 — interpretacja zapisanego wyniku (16.0.7 DEV)
+
+W istniejącym panelu zaleceń odczytaj wiersz „R21 • zapisany wynik”. Sprawdź czas aktualizacji raportu oraz tożsamość próby. Panel pokazuje historyczną projekcję raportu, nie wykonuje niezależnej rewalidacji. Przy braku raportu lub błędnym kontrakcie wyświetla HOLD. Domyślna instalacja nie ma skonfigurowanego zaufanego źródła R21, więc HOLD jest oczekiwany.
+
+| Werdykt | Przykład syntetyczny | Działanie operatora |
+|---|---|---|
+| LIVE | Dwa oczekiwane kroki mają zgodne pochodzenie, skutek, konsumpcję i odrębne potwierdzenia odpowiedzi, w poprawnej kolejności czasowej; manifest jest zweryfikowany | Zapisz zakres epizodu i podstawę rozstrzygnięcia; osobno oceń, czy działanie było uprawnione |
+| NONLIVE | Te same skutki wystąpiły w kompletnym uwierzytelnionym epizodzie, lecz zamknięty kanał konsumpcji jest pusty | Wyklucz bieżącą mediację tylko w tym epizodzie; nie wykluczaj wcześniejszego użycia AI ani innych aktorów |
+| HOLD | Brak źródła, niepełna konsumpcja, niezgodna generacja, błędny podpis lub brak potwierdzenia | Zachowaj stan nierozstrzygnięty, sprawdź brakujący dowód; nie wymuszaj klasyfikacji |
+
+Przykład LIVE: dla kroków 0 i 1 odpowiedzi mają odrębne identyfikatory r0 i r1; czasy odpowiedź/konsumpcja/skutek wynoszą odpowiednio 10/11/12 i 20/21/22 (umowne jednostki wspólnego zegara). Wszystkie pozostałe pola i manifest są zgodne. Jeżeli konsumpcja kroku 1 zniknie, a kanał nadal zawiera krok 0, oczekiwany wynik to HOLD, nie NONLIVE. Jeżeli oba wpisy konsumpcji nie występują w niezależnie poświadczonym kompletnym kanale, oczekiwany wynik to NONLIVE.
+
+Przykładowy wpis operatora: „Epizod laboratoryjny E-01, generacja 3; zapisany LIVE, zakres kroki 0–1. Zweryfikowano źródło i powiązanie dowodów poza GUI. Legalność działania pozostaje do oceny.” To wzór notatki, nie rzeczywisty incydent.
+
+Nie utożsamiaj LIVE z atakiem, NONLIVE z bezpieczeństwem ani HOLD z awarią. R21 nie zmienia priorytetu Windows, nie uruchamia sond i nie nadaje uprawnień. Nie wprowadzaj klucza do notatek ani nie publikuj lokalnych baz. [Kontrakt dowodowy](r21-architecture.md).
 
 ## Ćwiczenie z luką w Security
 
