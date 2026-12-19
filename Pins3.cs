@@ -25,4 +25,9 @@ static class Pins { public static readonly Dictionary<string,string> Hashes=new 
 {"causal_journal21.py","9e6e1ea0724da90f648e9bf84d5cfb146137e557f9ebf25c92fbb833701f557b"},
 {"causal_reader21.py","39e3b617663c3bb01d54a765659142ca0020c477a10db063ea5b3f9383cb0a46"},
 {"causal_config21.py","10454eab46fc8a2fc813bedd2c3bc73c72cbd7341d23eb5a416c0d799e3ac4b9"},
+{"causal22_candidate.py","7f1a6bca53bb509a69361a86c7c1a190bbaa821c2fbda3bded373faa9ec599ce"},
+{"causal22_marker.py","db4e229df3187ca57f753aca3944ad543a758c4b66d546f1b442234819274684"},
+{"causal22_recovery.py","54b043c98b30920bd121731e2421867e4358335dc214cc4f94f1ed9e00bdb010"},
+{"causal22_report.py","6f1eb7f2248e537f737c048da8b8a9114c40cdac4d18b94de7716c3726c0521c"},
+{"causal22_twopass.py","0c3610950ecf5d11028465976d21ef72cae902cf0a683bf7d54a909d010b1fd4"},
 };}
