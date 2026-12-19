@@ -282,6 +282,13 @@ partial class Studio {
  }
  public void CheckRangeUpdates(){
   if(!Journal.test||rows.Count!=120)throw new InvalidOperationException();
+  var previousContext=System.Threading.SynchronizationContext.Current;
+  using(var uiContext=new WindowsFormsSynchronizationContext()){
+   System.Threading.SynchronizationContext.SetSynchronizationContext(uiContext);
+   try{CheckRangeUpdatesCore();}finally{System.Threading.SynchronizationContext.SetSynchronizationContext(previousContext);}
+  }
+ }
+ void CheckRangeUpdatesCore(){
   int id=(int)((A)rows[0])[0];
   Locate(id.ToString());
   UpdateRows();RangeIndex=0;RangeIndex=3;
