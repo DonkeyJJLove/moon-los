@@ -20,4 +20,4 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -B -m unittest -v test_causal21 test_causal_plan21 test_causal_adapter21
+      - run: python -B -m unittest -v test_causal21 test_causal_plan21 test_causal_adapter21 test_causal_source21
