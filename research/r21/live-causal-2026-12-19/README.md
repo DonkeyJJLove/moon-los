@@ -91,3 +91,7 @@ Audyt jest sprawdzianem określonej bramki i oczekiwanego projektu eksperymentu,
 [Poprzedzająca seria syntetyczna i modelowa](preceding-experiments.md) stanowi odrębny eksperyment z innymi jednostkami i mianownikami.
 
 **Wniosek projektowy:** MOON-ŁOŚ ma podstawę eksperymentalną do implementacji warstwy certyfikowanej mediacji przyczynowej: obserwacja → hipoteza → dowód wykorzystania decyzji → rzeczywisty efekt → potwierdzenie integralności → werdykt lub HOLD. Dalsza integracja wymaga niezależnie weryfikowalnej ciągłości dowodów, regresji, walidacji na heterogenicznych usługach i porównania z rzeczywistym wdrożeniem telemetrii.
+
+## Kontrola publikacji
+
+[Wyniki regresji i budowania dla commitu publikacji](publication-validation.md), w tym jawne ograniczenie testu interfejsu na koncie usługi. Kontrola pakietu nie stanowi aktywacji ani kwalifikacji R21.
