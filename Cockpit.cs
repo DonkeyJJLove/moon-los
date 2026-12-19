@@ -166,6 +166,9 @@ partial class Tray {
    var d=new JavaScriptSerializer().Deserialize<D>(State());D ag=d.ContainsKey("agents")?d["agents"] as D:null;
    var b=new StringBuilder();b.AppendLine("Aktualizacja   "+DateTime.Parse((string)d["updated"]).ToLocalTime()+"   •   "+d["status"]);
    b.AppendLine().AppendLine(CausalAdvice(d));
+   b.AppendLine("R22 • EKSPERYMENTALNY — brak aktywnego źródła dowodowego (HOLD).");
+   b.AppendLine("BOUND: zgodność metamarkerów; RECOVERED: odzyskany dowód; HOLD: brak rozstrzygnięcia.");
+   b.AppendLine("Wyniki R22 nie stanowią atrybucji AI ani upoważnienia do działania.");
    A issues=ag!=null&&ag.ContainsKey("issues")?ag["issues"] as A:null;
    if(issues==null)issues=new A();
    foreach(D issue in issues){
