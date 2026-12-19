@@ -262,3 +262,7 @@ Tryb ciągły zapisuje pauzę, wznowienie i konwersję starego terminu w tabeli 
 ## Diagnostyka czasu próby 16.0.5 DEV
 
 Próba bez terminu końcowego nie ma sensownego procentu ukończenia. Silnik zwraca `duration_mode=continuous` i `progress=None`; warstwa prezentacji pokazuje więc „Czas próby: ciągła, bez terminu końcowego”. Nadal raportuje faktyczną liczbę okien, oczekiwaną liczbę dla stałej kadencji 60 s, przerwy oraz szacowaną stratę. Dla próby ograniczonej czasowo format procentowy pozostaje. Wskaźnik jest informacyjny i nie zmienia kadencji, nie zapisuje decyzji ani nie steruje obserwatorem.
+
+## Rozszerzenie R21 w 16.0.7 DEV
+
+[Architektura dowodowa R21](r21-architecture.md) opisuje osobną ścieżkę klasyfikacji epizodu, cztery kanały dowodowe, manifest integralności, planowanie obserwacji i granice zaufania. Powyższy opis pomiaru Windows pozostaje podstawą historyczną. R21 nie zastępuje reguły priorytetu, bramki notatek ani kadencji monitora.
