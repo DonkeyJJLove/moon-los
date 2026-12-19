@@ -21,6 +21,8 @@ Czy w dzienniku Windows rzeczywiście panowała cisza, czy przez kilka minut zab
 
 [Badanie rozwojowe R21: faktoryzacja kosztu S2-G](research/r21/README.md) — potwierdzona równoważność projekcji w replay; faktoryzacja włączona do 16.0.6 DEV, nie jest kwalifikacją R21.
 
+[Aktualny program badań R22–R25](research/r21/ROADMAP-16.0.7.md) · [Architektura dowodowa R21](docs/r21-architecture.md)
+
 ## Zmiany w 16.0.7 DEV — R21
 
 Scalono [PR #2](https://github.com/DonkeyJJLove/moon-los/pull/2) do main. Klasyfikator semantyczny R21 rozstrzyga wyłącznie określony epizod na podstawie uwierzytelnionych dowodów pochodzenia, skutku, konsumpcji odpowiedzi i potwierdzeń. LIVE oznacza udokumentowaną konsumpcję w tym epizodzie; NONLIVE oznacza kompletny epizod bez dowodu konsumpcji; HOLD oznacza brak rozstrzygnięcia. Wynik ma charakter doradczy, nie nadaje uprawnień.
