@@ -83,3 +83,7 @@ Przy zmianach analizy utrzymaj WindowAnalysis/1 i rozdzielenie pierwotnego wynik
 - Zachowaj wszystkie engine16.0.2–16.0.6 (16.0.2 używa engine16), przepływ aktualizacji i rollback oraz przypięcia pięciu zmienionych skryptów i semantics.py, bez zmian logów i modeli.
 - Termin „klasyfikator semantyczny” oznacza obliczeniową strukturę relacji, nie automatyczną atrybucję AI. D26/D27 dotyczą modelu rejestru, wymagają osobnego adaptera semantycznego dla Windows.
 - Roadmap i warunki falsyfikacji: research/r21/ROADMAP-16.0.6.md. Nie utożsamiaj wydania DEV z kwalifikacją R21. Sprawdź build Windows/--check, nie aktywuj w trakcie pracy operatora.
+
+## Kontrakt rozwojowy 16.0.7 DEV — R21
+
+Przeczytaj [architekturę dowodową](docs/r21-architecture.md) i [kwalifikację](R21-RELEASE-16.0.7-DEV.md). Nie utożsamiaj LIVE/NONLIVE/HOLD z ALLOW/HOLD bramki notatek. Nie omijaj integralności, kompletności, generacji, wiązania konsumpcji i czasu. Nie ustawiaj integrity_verified=True na podstawie deklaracji modelu. Domyślne źródło pozostaje HOLD; klucz i generacja muszą pochodzić z zaufanej integracji. Nie zmieniaj kadencji 60 s ani uprawnień. Zachowaj engine16.0.7 i starsze silniki, 18 sekcji i 6 kart. Publikuj migawki GUI wyłącznie na wątku właściciela kontrolki, odrzucaj stare żądania. Uruchom pełną regresję, dedykowane testy R21, build, check_package i izolowany --check. Nie instaluj syntetycznej historii. Nie deklaruj kwalifikacji produkcyjnej bez niezależnej próby.
