@@ -1,5 +1,6 @@
 """Experimental advisory recovery; trusted anchors supplied by independent lab observer."""
 import hashlib,json,sqlite3
+from contextlib import closing
 from pathlib import Path
 
 def digest(value):
@@ -13,7 +14,7 @@ def recover(path,original,anchor,terminal):
         lo,hi=anchor['cursor'],terminal['cursor']
         if type(lo) is not int or type(hi) is not int or not 0<=lo<=hi<=lo+4096:
             return receipt
-        with sqlite3.connect(Path(path).resolve().as_uri()+'?mode=ro',uri=True,timeout=.1) as db:
+        with closing(sqlite3.connect(Path(path).resolve().as_uri()+'?mode=ro',uri=True,timeout=.1)) as db:
             db.execute('PRAGMA query_only=ON')
             db.execute('PRAGMA trusted_schema=OFF')
             db.execute('BEGIN')
