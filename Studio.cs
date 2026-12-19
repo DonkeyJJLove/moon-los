@@ -195,7 +195,7 @@ partial class Studio:UserControl {
   if(busy)return;busy=true;
   try{
    if(Tray.BeforeFirstTrial()&&rows.Count==0){headline.Text=Tray.FirstTrialHint;return;}
-   int n=int.Parse(range.Text),context=Needed();
+   int n=int.Parse(Convert.ToString(range.SelectedItem,System.Globalization.CultureInfo.InvariantCulture),System.Globalization.CultureInfo.InvariantCulture),context=Needed();
    var data=await Task.Run(()=>Snapshot(n,context));if(Journal.test)testReadPhase="received "+n;
    if((string)data["run"]!=Path.GetFileName(Tray.ReadRun()))throw new IOException("Próba zmieniła się podczas odczytu.");
    if(IsDisposed||ticket!=requested)return;
