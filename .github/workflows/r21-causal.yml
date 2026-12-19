@@ -1,9 +1,10 @@
 name: R21 causal regression
 on:
   push:
-    branches: ['r21/causal-classifier-integration']
+    branches: [main, 'r21/causal-classifier-integration']
   pull_request:
     branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
