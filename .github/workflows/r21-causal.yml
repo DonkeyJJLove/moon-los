@@ -57,4 +57,11 @@ jobs:
           $env:MOON_CHECK_PYTHON = (Get-Command python).Source
           $p = Start-Process -FilePath (Join-Path $PWD 'dist\MOON-LOS.exe') -ArgumentList '--check' -PassThru
           if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'UI check timed out' }
-          if ($p.ExitCode -ne 0) { throw "UI check failed: $($p.ExitCode)" }
+          if ($p.ExitCode -ne 0) {
+            $diagnostics = @(Get-ChildItem -LiteralPath (Join-Path $PWD 'dist') -Filter 'check9.txt' -File -Recurse)
+            foreach ($file in $diagnostics) {
+              Write-Output "UI diagnostic: $($file.FullName)"
+              Get-Content -LiteralPath $file.FullName -Tail 100
+            }
+            throw "UI check failed: $($p.ExitCode)"
+          }
