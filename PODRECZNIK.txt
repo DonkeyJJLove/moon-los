@@ -1,4 +1,12 @@
-MOON ŁOŚ    /    Podręcznik operatora    /    16.0.6 DEV
+MOON ŁOŚ    /    Podręcznik operatora    /    16.0.7 DEV
+
+## R21 · klasyfikator semantyczny
+
+Panel zaleceń pokazuje zapisany wynik R21: LIVE (potwierdzona mediacja w epizodzie), NONLIVE (brak bieżącej mediacji w kompletnym epizodzie) lub HOLD (nierozstrzygnięte). Bez zaufanego źródła domyślny wynik to HOLD. Nie jest to ocena bezpieczeństwa hosta ani zgoda na wykonanie. Sprawdź czas raportu, zakres epizodu i niezależne dowody. Nie wprowadzaj kluczy do notatek. Pełne scenariusze: docs/operator.md; architektura: docs/r21-architecture.md.
+
+## Kontrakt techniczny i aktualizacja
+
+Wersja silnika: engine16.0.7. Zachowaj starsze silniki, runs, diagnostics, model-local, konfigurację i tożsamość czytnika. Nie instaluj katalogu z demo_fixture.py. Przed zmianą zapisz szkice i sprawdź stan pomiaru; nie przerywaj go bez uzgodnienia. Sprawdź cel skrótu i wersję EXE po aktualizacji. Procedura kwalifikacji: unittest discover, build.ps1, check_package.py, izolowany --check. Kod 0 nie zastępuje odbioru operatora. Szczegóły: R21-RELEASE-16.0.7-DEV.md, docs/walidacja.md, docs/pilot.md. Roadmap: research/r21/ROADMAP-16.0.7.md.
 
 ## Sygnał operatora · co wiadomo, a czego nie
 
@@ -8,7 +16,7 @@ Raport podaje stan kanałów, liczniki, priorytet reguły, stan oceny modeli, ni
 
 ## Pulpit · czy pomiar jest bieżący?
 
-Gdy widzisz „Brak pomiarów”, w tym katalogu nie ma jeszcze próby. Przed startem sprawdź wersję 16.0.6 DEV na pasku tytułu. „Więcej → Uruchom wszystko” rozpoczyna próbę ciągłą. Przy istniejącej, wstrzymanej próbie wznowienie zachowuje historię; termin starej próby jest jawnie zmieniany na brak terminu i odnotowany w raporcie. Pauzy i przerwy nie są uzupełniane wstecz. Pierwszy odczyt nowej próby może zawierać zdarzenia z poprzednich 30 minut. Traktuj je jako rozgrzewkę. Archiwum innej instalacji pozostaje w jej katalogu. Nie przenoś samodzielnie pliku last.txt.
+Gdy widzisz „Brak pomiarów”, w tym katalogu nie ma jeszcze próby. Przed startem sprawdź wersję 16.0.7 DEV na pasku tytułu. „Więcej → Uruchom wszystko” rozpoczyna próbę ciągłą. Przy istniejącej, wstrzymanej próbie wznowienie zachowuje historię; termin starej próby jest jawnie zmieniany na brak terminu i odnotowany w raporcie. Pauzy i przerwy nie są uzupełniane wstecz. Pierwszy odczyt nowej próby może zawierać zdarzenia z poprzednich 30 minut. Traktuj je jako rozgrzewkę. Archiwum innej instalacji pozostaje w jej katalogu. Nie przenoś samodzielnie pliku last.txt.
 
 Zacznij od wiersza pod tytułem. „Pomiar” to wiek ostatniego okna. „Raport” mierzy wiek informacji o pracy monitora. „Widok” podaje czas odświeżenia ekranu. F5 ponawia odczyt. Jeśli zmienia się wyłącznie czas widoku, otwórz Diagnostykę klawiszem F8.
 
