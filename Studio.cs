@@ -196,9 +196,9 @@ partial class Studio:UserControl {
   try{
    if(Tray.BeforeFirstTrial()&&rows.Count==0){headline.Text=Tray.FirstTrialHint;return;}
    int n=int.Parse(Convert.ToString(range.SelectedItem,System.Globalization.CultureInfo.InvariantCulture),System.Globalization.CultureInfo.InvariantCulture),context=Needed();
-   var data=await Task.Run(()=>Snapshot(n,context));if(Journal.test)testReadPhase="received "+n;
+   var data=await Task.Run(()=>Snapshot(n,context));if(Journal.test)testReadPhase="received "+n+" / UI="+System.Threading.Thread.CurrentThread.ManagedThreadId+" / ticket="+ticket;
    if((string)data["run"]!=Path.GetFileName(Tray.ReadRun()))throw new IOException("Próba zmieniła się podczas odczytu.");
-   if(IsDisposed||ticket!=requested)return;
+   if(IsDisposed||ticket!=requested){if(Journal.test)testReadPhase+=" / discarded disposed="+IsDisposed+" requested="+requested;return;}
    contextLoaded=context;rows=(A)data["rows"];HiddenRows=(A)data["hidden"];loadedRun=(string)data["run"];
    updating=true;window.BeginUpdate();window.Items.Clear();
    int target=held==0&&rows.Count>0?0:-1;
@@ -208,7 +208,7 @@ partial class Studio:UserControl {
    }
    window.SelectedIndex=target;window.EndUpdate();updating=false;
    Play();headline.Text=rows.Count==0?"Brak pomiaru":target<0?"Przypięto #"+held+" poza zakresem lub próbą. Poszerz zakres albo wybierz Najnowsze.":held>0?"Przypięto #"+held:"Ostatnie okno "+window.Items[0];
-  }catch(Exception e){Journal.Log("Model","Odczyt",e.GetType().Name);headline.Text="Odczyt nieaktualny   /   "+e.Message;}
+  }catch(Exception e){if(Journal.test)testReadPhase+=" / error="+e.ToString();Journal.Log("Model","Odczyt",e.GetType().Name);headline.Text="Odczyt nieaktualny   /   "+e.Message;}
   finally{updating=false;busy=false;if(!IsDisposed&&requested!=ticket)UpdateRows();}
  }
  void Edit(int j){
