@@ -30,4 +30,5 @@ class P16Tests(unittest.TestCase):
       "observed":P.oracle(f),"completion_status":"COMPLETE","status":"VERIFIED","usage":{},"packet_tokens":1})
   next(r for r in rows if r["model"]=="Bielik" and r["grouping"]=="flat" and r["view"]=="middle")["completion_status"]="INCOMPLETE"
   summary,_=P.metrics(rows);self.assertEqual(summary["Bielik"]["H1"]["status"],"UNKNOWN")
+  self.assertIsNone(summary["GPT-OSS"]["nested_middle"]["BER"])
 if __name__=="__main__":unittest.main()
