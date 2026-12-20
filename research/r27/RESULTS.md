@@ -121,3 +121,10 @@ P7 prerejestrowała nowy zbiór Q37–Q42 oraz stały układ neutralnie zagnież
 ## Walidacja skonsolidowanego main po P7
 
 Na rewizji 224978d testy R27: 29/29; pełna regresja: 387/387. Build 16.0.9.0 i check_package.py --retained przeszły z zachowanym hashem zainstalowanego czytnika. Izolowany MOON-LOS.exe --check zwrócił kod 0; GitHub CI zakończył 4/4 zadania powodzeniem. Próby P6/P7 pozostają syntetyczne, a ich ograniczenia opisują oddzielne raporty.
+
+
+## R27.003-P8 — próba granicy `right <= available_at`
+
+Na MOON wykonano prerejestrowane 12/12 generacji (6 fixture × 2 modele) z limitem 512; transport zaliczony 2/2. Testy P8: 5/5, oracle-only: 6 fixture, 0 wywołań sieciowych. Bielik zaakceptował błędnie wszystkie trzy nowe ramki z `right > available_at` (3/3 false accept), a pozostałe trzy kontrolne ramki valid rozpoznał poprawnie. GPT-OSS uzyskał 6/6. Spełnia to próg H1, czyli ograniczoną replikację błędu Bielika z P7; nie dowodzi skali ani częstotliwości populacyjnej. P8: PARTIAL, G1: HOLD. Koszt generacji: 2604 tokeny wejściowe, 2183 wyjściowe, 31 ms CPU procesu, 8167 ms czasu ściennego; GPU/RAM niezmierzone. Surowe archiwum odpowiedzi pozostaje lokalne na MOON i jest identyfikowane hashem; publiczny zapis nie zawiera reasoning ani lokalnych ścieżek. Szczegóły: [raport](evidence/R27.003-P8.md) i [JSON](evidence/R27.003-P8.json).
+
+Następny test P9 ma porównać na nowych fixture wejście spłaszczone z neutralnie zagnieżdżonym, by odróżnić błąd granicy od błędu reprezentacji. Bez użycia Q43–Q48 i Q41 do strojenia; bez zmiany bramki G1.
