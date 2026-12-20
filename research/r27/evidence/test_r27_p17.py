@@ -11,7 +11,7 @@ class P17Tests(unittest.TestCase):
   self.assertEqual(sum(P.P.oracle(f)==P.P.VALID for _,f in fs),25)
  def test_packet_identity_across_limits(self):
   for _,f in P.fixtures():
-   packet=P.P.P.packet(f,"nested","middle")
+   packet=P.P.P.P.packet(f,"nested","middle")
    self.assertEqual(packet,P.packet(f,"nested","middle"))
  def test_hypothesis_thresholds_are_fixed(self):
   self.assertEqual(P.ORDER_SEED,2700359)
