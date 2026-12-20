@@ -22,7 +22,7 @@ def validate():
  if len(fs)!=50 or sum(P.oracle(f)==P.HOLD for _,f in fs)!=25 or sum(P.oracle(f)==P.VALID for _,f in fs)!=25:raise ValueError("fixture_counts")
  for _,f in fs:
   if P.oracle(f)!=P.P.P11.kernel_oracle(f):raise ValueError("kernel_oracle_mismatch")
-  pkt=P.packet(f,"nested","middle")
+  pkt=P.P.packet(f,"nested","middle")
   if P.P.P14.flatten(json.loads(pkt))!=f:raise ValueError("semantic_equivalence")
  return fs
 def transport():
