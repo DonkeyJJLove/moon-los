@@ -1,7 +1,7 @@
 protocol = "r27-research/1"
 version = 1
 current_stage = "E01"
-next_iteration = "R27.003-P27"
+next_iteration = "R27.008"
 stage_status = "PARTIAL"
 gate_G1 = "HOLD"
 completed_stages = 0
@@ -38,25 +38,25 @@ status = "PARTIAL"
 id = "R27.004"
 stage = "E01"
 task = "Reprodukcja rekonstrukcji trajektorii"
-status = "UNKNOWN"
+status = "PARTIAL"
 
 [[iteration]]
 id = "R27.005"
 stage = "E01"
 task = "Reprodukcja zależności wielorzędowych"
-status = "UNKNOWN"
+status = "PARTIAL"
 
 [[iteration]]
 id = "R27.006"
 stage = "E01"
 task = "Reprodukcja rekonstrukcji niezależności luster"
-status = "UNKNOWN"
+status = "PARTIAL"
 
 [[iteration]]
 id = "R27.007"
 stage = "E01"
 task = "Reprodukcja sekwencyjnej certyfikacji"
-status = "UNKNOWN"
+status = "PARTIAL"
 
 [[iteration]]
 id = "R27.008"
@@ -68,13 +68,13 @@ status = "UNKNOWN"
 id = "R27.009"
 stage = "E01"
 task = "Ujednolicenie pomiarów i testów regresji"
-status = "UNKNOWN"
+status = "PARTIAL"
 
 [[iteration]]
 id = "R27.010"
 stage = "E01"
 task = "Audyt kompletności i zamrożenie podstawy referencyjnej"
-status = "UNKNOWN"
+status = "PARTIAL"
 
 [[iteration]]
 id = "R27.011"
@@ -670,4 +670,11 @@ id = "R27.003-P27"
 parent = "R27.003"
 stage = "E01"
 task = "Wpływ kolejności i położenia informacji przy token match"
-status = "UNKNOWN"
+status = "FALSIFIED"
+
+[[subiteration]]
+id = "R27.003-F1"
+parent = "R27.003"
+stage = "E01"
+task = "Odłożona reprodukcja dwóch rankingów i kontrola generacji"
+status = "VERIFIED"
