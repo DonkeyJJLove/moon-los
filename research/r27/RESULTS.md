@@ -227,3 +227,9 @@ Wniosek nie jest przewagą algorytmiczną: potwierdza stabilność odpowiedzi lo
 ## R27.003-P23 — test jawnej krawędzi relacji, w toku
 
 P23 prerejestrowała nowe Q519–Q568 i porównanie pakietu faktów z wersją zawierającą metadane `right <= available_at` (operator i nazwy pól; bez wyliczonego booleana). Systemowa instrukcja jest taka sama. Oracle/kernel i semantyka 3/3 testów offline. Live uruchomione asynchronicznie: 400 generacji, 400 tokenizacji. Status UNKNOWN do zakończenia. [Prerejestracja](evidence/R27.003-P23-prereg.md), [runner](evidence/R27.003-P23-runner.py), [testy](evidence/test_r27_p23.py).
+
+## R27.003-P23 — jawna krawędź relacji, FALSIFIED
+
+P23 wykonała 400/400 generacji, wszystkie complete, i 400 tokenizacji. Nowe Q519–Q568; oracle/kernel i transport 2/2 przeszły. Treatment dołączał operator i nazwy pól bez obliczania truth value; systemowe RULES niezmienione. Bielik: flat FA/FH 0/25,25/25 bez krawędzi i 1/25,24/25 z krawędzią; nested 0/25,25/25 i 4/25,24/25. Prerejestrowane FA reductions wyniosły −1 i −4, H1 FALSIFIED; nested BER pogorszyło się 0,50→0,56. GPT-OSS 50/50 exact w każdej komórce. Koszt: 91 650 prompt, 94 633 completion, 34 850 packet tokens, CPU 828 ms, wall 331 214 ms; tokenizacja 1000 ms CPU/4552 ms wall; GPU/RAM null. Archiwum 311 383 B, SHA-256 `4888f1e21bec9e847580b2c4248439599ad11c107a99025b4fe0a9ca2f79418`. CI run 255 4/4 success. [Raport](evidence/R27.003-P23.md), [JSON](evidence/R27.003-P23.json), [prerejestracja](evidence/R27.003-P23-prereg.md).
+
+Następny test: nowe fixture i reprezentacja kilku relacji wraz z lokalnym sąsiedztwem, bez ujawniania oracle; limitować i raportować dodatkowy koszt. Q519–Q568 nie używać do strojenia. E01/G1 HOLD.
