@@ -215,3 +215,8 @@ Zakończono 800/800 generacji w dwóch losowych blokach. A: 400 complete; B: 397
 
 
 Korekta procesu po P21: stary runner zachowano jako R27.003-P21-runner-executed.py; aktualny runner usuwa nadmiarową tokenizację i testy 3/3 zaliczyły na MOON. Nie zmienia to surowego wyniku ani statusu PARTIAL/H1 UNKNOWN. Kolejny krok: prerejestrować próbę na nowych fixture, używając poprawionego runnera i limitu narzędzia asynchronicznego, aby uniknąć ręcznego wznowienia.
+
+
+## R27.003-P22 — próba LIVE w toku
+
+P22 prerejestrowała niezależną replikację P21 na Q469–Q518. Poprawiony runner planuje dokładnie 200 unikalnych tokenizacji; oracle/kernel, bilans fixture i kompletność bloków A/B przeszły 3/3 testy offline. Uruchomiono asynchronicznie 800 generacji na MOON; wynik pozostaje UNKNOWN do zakończenia. [Prerejestracja](evidence/R27.003-P22-prereg.md), [runner](evidence/R27.003-P22-runner.py), [testy](evidence/test_r27_p22.py).
