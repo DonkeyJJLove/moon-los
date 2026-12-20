@@ -47,3 +47,8 @@ Dwa modele lokalne, 8/8 odpowiedzi; 7/8 poprawnych. Bielik P02 w widoku
 relacyjnym sfalsyfikował bezwarunkową korzyść tej reprezentacji.
 Status PARTIAL, następny krok: replikacja na odłożonych przypadkach i
 poprawa informacji o relacjach czasowych. G1 nadal HOLD.
+
+
+## Próba odłożona R27.003-P1
+
+Prerejestrację zapisano przed wykonaniem. Próba zatrzymała się na pierwszej odpowiedzi z błędem `response_binding`; odpowiedź modelu nie została zwrócona, więc przyczyną może być identyfikator modelu albo `finish_reason`. Nie ma zaakceptowanych wierszy ani porównania z oracle. Status P1: UNKNOWN; bez ponowień. Szczegóły: [raport](evidence/R27.003-P1.md), [dane maszynowe](evidence/R27.003-P1.json), [prerejestracja](evidence/R27.003-P1-prereg.md). Następny krok: osobny test zgodności transportu na danych niezwiązanych z Q01–Q06 i nowa prerejestracja dla kolejnej próby. P0 pozostaje nienaruszone; R27.003/G1 nie awansuje.
