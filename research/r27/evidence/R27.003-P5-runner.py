@@ -6,7 +6,7 @@ SEED=2700331
 RULES=("Classify only whether this retrospective R27 frame is admissible, not event causation. "
 "Generation must equal active_generation. training_cutoff <= decision. "
 "left < target < right <= available_at <= decision. width is 1 or 2; distance > 0; contexts is 1..64. "
-"If every condition holds return RANKED_NOT_ATTRIBUTED, otherwise HOLD. Return only JSON {\\"decision\\": one enum}.")
+"If every condition holds return RANKED_NOT_ATTRIBUTED, otherwise HOLD. Return only a JSON object with one key named decision and an allowed enum value.")
 BASE={"generation":7,"active_generation":7,"training_cutoff":20,"left":31,"target":34,"right":39,"available_at":42,"decision":42,"width":1,"distance":8,"contexts":1}
 CASES=[]
 for key,change in [("Q25",{"generation":8}),("Q26",{}),("Q27",{"target":31}),("Q28",{"target":32}),("Q29",{"right":43}),("Q30",{})]:
