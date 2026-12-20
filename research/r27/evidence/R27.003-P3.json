@@ -3,7 +3,7 @@
   "iteration": "R27.003-P3",
   "parent": "R27.003-P2",
   "status": "PARTIAL",
-  "runner_blob_sha": "d69ecc2192c7ebe43bdea0738a1a1e9a0136b0e1e",
+  "runner_blob_sha": "d69ecc2192c7ebe43bdea0738a1bb06394ea11b6",
   "raw_archive": "R27.003-P3-live.json",
   "raw_archive_sha256": "d940a85f0ed1c65f9f477b6b0e723a102b6bc8aa5298e0ced7dda334a98bdeae",
   "planned_calls": 72,
