@@ -182,10 +182,21 @@
     "ram": null
   },
   "artifact": {
-    "moon_path": "C:\\ProgramData\\SentinelX\\workspace\\preserved-r27\\P26\\R27.003-P26-live.json",
     "bytes": 478396,
-    "sha256": "544518d2910a66e29fa453cd619614026597dbe10f782d4f3b302e005be3ca0a"
+    "sha256": "544518d2910a66e29fa453cd619614026597dbe10f782d4f3b302e005be3ca0a",
+    "filename": "R27.003-P26-live.json"
   },
   "next_iteration": "R27.003-P27",
-  "gate_G1": "HOLD"
+  "gate_G1": "HOLD",
+  "audit": {
+    "date": "2026-12-21",
+    "protocol_conformance": "PARTIAL",
+    "independent_replication": "UNKNOWN",
+    "reused_facts_P25": 50,
+    "matching_P25_edge_P26_true_hashes": 100,
+    "compared": 200,
+    "declared_seed": 2700842,
+    "request_seed_from_source": 2700342,
+    "wire_capture": false
+  }
 }
