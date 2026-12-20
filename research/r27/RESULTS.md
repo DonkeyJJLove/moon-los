@@ -192,3 +192,11 @@ Koszt: 45 000 prompt + 84 185 completion tokens; CPU 406 ms, wall 280 754 ms; GP
 ## R27.003-P19 — offline rekonstrukcja kontrprzykładu P16
 
 Audyt 400 odpowiedzi Bielika z P16, bez nowych wywołań modelu. Wszystkie 50 invalid fixture naruszały tylko `right <= available_at`; wszystkie inne niezmienniki były spełnione, a 50 valid fixture nie naruszało żadnego. FA: flat-middle 40/50, flat-boundary 39/50, nested-middle 5/50, nested-boundary 11/50. FH valid: 10/50, 48/50, 50/50 i 48/50. To VERIFIED jako rekonstrukcja archiwum/inwariantów, nie jako dowód mechanizmu wewnętrznego modelu lub przewagi formatu. Syntetyczny zakres; E01/G1 HOLD. [Raport](evidence/R27.003-P19-audit.md), [dane](evidence/R27.003-P19-audit.json).
+
+## R27.003-P20 — jawny warunek graniczny × grupowanie
+
+Na MOON wykonano 400/400 generacji oraz 400 tokenizacji na nowych Q369–Q418, przy 25 fixture HOLD i 25 valid. Oracle niezależny/kernel i serializacje flat/nested zgodne; transport 2/2; wszystkie odpowiedzi kompletne, bez retry. H1 Bielika FALSIFIED: flat FA 20→25 (FH 1→0), nested FA 0→3 (FH 24→16). Żaden warunek nie osiągnął prerejestrowanego spadku FA ≥8 przy FH wzroście ≤5. GPT-OSS uzyskał 50/50 exact w każdej z czterech komórek, FA=FH=0; ma efekt sufitowy. Zatem jawna reguła nie poprawiła Bielika w flat i zmieniła kompromis błędów w nested; nie ma wniosku o przewadze Łosia.
+
+Koszt: 91 100 prompt, 87 323 completion, 30 300 packet tokens; CPU 1078 ms, wall 318 029 ms; tokenizacja CPU 516 ms/wall 4576 ms; GPU/RAM null. Archiwum MOON 337 549 B, SHA-256 `822d5a94645546a39fc83d98a6ad95c35750a5e4c62510ef4407819a73d6f705`. Przypomnienie reguły dodaje tokeny, więc koszt należy do badanego zabiegu; wynik jest syntetyczny i nie izoluje samej semantyki od długości instrukcji. [Raport](evidence/R27.003-P20.md), [metryki](evidence/R27.003-P20.json), [prerejestracja](evidence/R27.003-P20-prereg.md).
+
+Następne zadanie: nowa prerejestracja o stabilności efektu przy kolejności randomizowanej warstwa-po-warstwie oraz nowych fixture. Q369–Q418 pozostają wyłącznie dowodem P20 i nie mogą służyć do strojenia. E01/G1 HOLD.
