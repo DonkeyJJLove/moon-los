@@ -107,3 +107,10 @@ P7 porównała limity 256/512 na nowych Q37–Q42 w stałym `nested_neutral`. Wy
 Na odłączonym worktree, rewizja `224978db102dd8d9797cc1d1fff6ff95aacfaaa3`: testy R27 `test_reconstruction27`, `test_r27_laboratorium`, `test_r27_p6`, `test_r27_p7` — 29/29; pełne `unittest discover` — 387/387. Build 16.0.9.0 zachował hash zainstalowanego SecurityCounts; `check_package.py --retained` potwierdził 30 plików silnika, 32 przypięcia i 7 modułów areny. Izolowany `MOON-LOS.exe --check` zakończył się kodem 0 (270 przypadków GUI, 96 DPI). Dla tego SHA GitHub CI: 4/4 zadań sukces. Nie aktywowano nowego pakietu i nie naruszono działających procesów operatora.
 
 Publiczne archiwa P6/P7 sprawdzono pod kątem lokalnych ścieżek, pól reasoning i surowych envelopów; elementy te nie występują w opublikowanych plikach. Pełne surowe archiwa pozostają zabezpieczone lokalnie na MOON.
+
+
+## R27.003-P8 — PARTIAL, H1 VERIFIED wąsko
+
+P8 wykonała 12/12 lokalnych generacji na MOON (Bielik i GPT-OSS, Q43–Q48, `nested_neutral`, limit 512) po transporcie 2/2. Testy P8: 5/5; oracle-only potwierdził sześć etykiet przy zerze wywołań sieciowych. Bielik poprawnie rozstrzygnął 3/6 i fałszywie zaakceptował wszystkie trzy przypadki z `right > available_at` (Q43/Q45/Q48); trzy kontrole valid przyjął poprawnie. GPT-OSS: 6/6 zgodnych z oracle. H1 prerejestracji jest VERIFIED na tym małym zestawie; cała próba PARTIAL i diagnostyczna. Koszt: 2604 tokeny wejściowe, 2183 wyjściowe, 31 ms CPU procesu i 8167 ms czasu ściennego; GPU/RAM niezmierzone. Surowe archiwa są lokalnie zabezpieczone na MOON; publiczny JSON usuwa reasoning, surowe envelopy i ścieżki lokalne. [Raport](evidence/R27.003-P8.md), [JSON](evidence/R27.003-P8.json), [prerejestracja](evidence/R27.003-P8-prereg.md), [runner](evidence/R27.003-P8-runner.py), [testy](evidence/test_r27_p8.py).
+
+**Następne zadanie:** P9 — na nowych wartościach porównać parowane wejście spłaszczone i neutralnie zagnieżdżone, by odróżnić błąd samej nierówności od błędu reprezentacji/odczytu. Nie używać Q43–Q48 ani Q41 do strojenia. E01 i G1 pozostają HOLD.
