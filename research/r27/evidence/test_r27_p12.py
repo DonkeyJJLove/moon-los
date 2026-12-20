@@ -36,12 +36,13 @@ class P12Tests(unittest.TestCase):
 
     def test_pairwise_discordance_threshold(self):
         rows=[]
-        for i in range(20):
-            k=f"Q{89+i}"
-            for grouping,order,decision in (
-                ("flat","canonical","HOLD"),("nested","canonical","HOLD"),
-                ("flat","reverse","HOLD"),("nested","reverse","HOLD")):
-                rows.append({"model":"Bielik","case":k,"grouping":grouping,"order":order,"observed":decision})
+        for model in P12.PORTS:
+            for i in range(20):
+                k=f"Q{89+i}"
+                for grouping,order,decision in (
+                    ("flat","canonical","HOLD"),("nested","canonical","HOLD"),
+                    ("flat","reverse","HOLD"),("nested","reverse","HOLD")):
+                    rows.append({"model":model,"case":k,"grouping":grouping,"order":order,"observed":decision})
         r=P12.deltas(rows)["Bielik"]
         self.assertFalse(r["grouping_visible"])
         self.assertFalse(r["order_visible"])
