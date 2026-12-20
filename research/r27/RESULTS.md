@@ -213,3 +213,7 @@ Następny krok: poprawić nadmiarową tokenizację i zaprojektować nową prób�
 ## P21 runner — korekta pomiaru kosztu
 
 Archiwalny kod wykonany w P21 zachowano w [R27.003-P21-runner-executed.py](evidence/R27.003-P21-runner-executed.py). Zmieniono aktualny [runner](evidence/R27.003-P21-runner.py), aby tokenizował tylko 200 unikalnych kombinacji model/fixture/grupowanie, a nie powtarzał wywołania dla obu reguł. Dodano [test_r27_p21.py](evidence/test_r27_p21.py): 3/3 zaliczone na MOON (bilans oracle, 200 unikalnych pakietów, zgodność zbioru komórek bloków). Ta korekta nie zmienia pomiaru P21 ani jego statusu; służy przyszłym eksperymentom.
+
+## R27.003-P22 — niezależna replikacja na nowych fixture, w toku
+
+P22 prerejestrowała Q469–Q518 (25 HOLD, 25 valid), z dwoma losowymi blokami i nowymi ziarnami. Używa poprawionego runnera tokenizującego 200 unikalnych pakietów, a nie 400 powtórzeń. Oracle/kernel i offline testy planu 3/3 zaliczone. Live: 800 generacji asynchronicznie na MOON; wynik UNKNOWN do zakończenia. [Prerejestracja](evidence/R27.003-P22-prereg.md), [runner](evidence/R27.003-P22-runner.py), [testy](evidence/test_r27_p22.py).
