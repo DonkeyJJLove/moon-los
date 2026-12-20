@@ -1,0 +1,67 @@
+{
+  "iteration":"R27.003-P10",
+  "parent":"R27.003-P9",
+  "date":"2026-12-20",
+  "status":"PARTIAL",
+  "hypotheses":{
+    "H1":{
+      "status":"VERIFIED",
+      "criterion":"Nested reduced invalid false accepts by >=2 and increased valid false holds by >=2 for Bielik.",
+      "observed":{"false_accept_reduction_nested":5,"false_hold_increase_nested":4}
+    },
+    "H2":{
+      "status":"VERIFIED",
+      "criterion":"Both views preserve exact fixture facts and match independent plus kernel oracle.",
+      "observed":"12/12 fixture validated before model calls; flat/nested flatten to identical fact maps."
+    }
+  },
+  "execution":{
+    "environment":"MOON local endpoints",
+    "models":["Bielik","GPT-OSS"],
+    "cases":"Q57-Q68",
+    "views":["flat","nested"],
+    "transport_calls":"2/2",
+    "live_calls":"48/48",
+    "complete":"48/48",
+    "retries":0,
+    "temperature":0,
+    "max_tokens":512
+  },
+  "results":{
+    "Bielik":{
+      "flat":{"correct":"5/12","false_accept_invalid":"6/6","false_hold_valid":"1/6","prompt_tokens":2280,"completion_tokens":185},
+      "nested":{"correct":"6/12","false_accept_invalid":"1/6","false_hold_valid":"5/6","prompt_tokens":2508,"completion_tokens":122}
+    },
+    "GPT-OSS":{
+      "flat":{"correct":"12/12","false_accept_invalid":"0/6","false_hold_valid":"0/6","prompt_tokens":2568,"completion_tokens":5370},
+      "nested":{"correct":"12/12","false_accept_invalid":"0/6","false_hold_valid":"0/6","prompt_tokens":2712,"completion_tokens":5418}
+    }
+  },
+  "packet_audit":{
+    "flat_packet_bytes_per_case":169,
+    "nested_packet_bytes_per_case":197,
+    "nested_byte_delta":28,
+    "bielik_prompt_tokens_per_case":{"flat":190,"nested":209,"delta":19},
+    "gpt_oss_prompt_tokens_per_case":{"flat":214,"nested":226,"delta":12},
+    "interpretation":"Fact maps are identical, but prompt-token budgets are not equal. No equal-token causal comparison is claimed."
+  },
+  "cost":{
+    "prompt_tokens":10068,
+    "completion_tokens":11095,
+    "total_tokens":21163,
+    "cpu_process_ms":62,
+    "wall_ms":40775,
+    "gpu_ms":null,
+    "peak_ram_bytes":null
+  },
+  "local_archive_sha256":"56f2337c6979455eda57baaad44f055ad3f73902cbccc316f0165acc404e761e",
+  "transport_archive_sha256":"d235d15d981c5bcc198f8657ebb5e6e6996014f87beee1d957a63c230bedccfc",
+  "limitations":[
+    "Synthetic twelve-fixture result; not evidence of broad model capability or statistical significance.",
+    "Nested representation consumes more tokens, so equal-compute/token causality was not isolated.",
+    "Nested view reduces false accepts but increases false holds; error cost depends on use case.",
+    "GPT-OSS was perfect on this small fixture set in both layouts.",
+    "No A/B/C/D experiment; E01/G1 remain HOLD; no MOON ŁOŚ superiority claim."
+  ],
+  "raw_reasoning_or_local_paths_published":false
+}
