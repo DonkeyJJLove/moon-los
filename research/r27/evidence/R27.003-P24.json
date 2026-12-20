@@ -1,0 +1,78 @@
+{
+  "iteration": "R27.003-P24",
+  "status": "FALSIFIED",
+  "H1": "FALSIFIED",
+  "fixture": "Q569-Q618",
+  "planned_generations": 400,
+  "completed_generations": 400,
+  "complete_responses": 400,
+  "tokenizer_calls": 400,
+  "transport": "2/2 VERIFIED",
+  "model_summary": {
+    "Bielik": {
+      "flat_base": {
+        "FA": 0,
+        "FH": 25,
+        "exact": 25,
+        "BER": 0.5,
+        "prompt_tokens": 10000,
+        "completion_tokens": 450,
+        "packet_tokens": 4050
+      },
+      "flat_relations": {
+        "FA": 9,
+        "FH": 21,
+        "exact": 20,
+        "BER": 0.6,
+        "prompt_tokens": 12550,
+        "completion_tokens": 541,
+        "packet_tokens": 6600
+      },
+      "nested_base": {
+        "FA": 0,
+        "FH": 25,
+        "exact": 25,
+        "BER": 0.5,
+        "prompt_tokens": 10950,
+        "completion_tokens": 450,
+        "packet_tokens": 5000
+      },
+      "nested_relations": {
+        "FA": 24,
+        "FH": 9,
+        "exact": 17,
+        "BER": 0.66,
+        "prompt_tokens": 13500,
+        "completion_tokens": 730,
+        "packet_tokens": 7550
+      }
+    },
+    "GPT_OSS": {
+      "all_four_cells": {
+        "FA": 0,
+        "FH": 0,
+        "exact": 50,
+        "BER": 0,
+        "prompt_tokens": 49650,
+        "completion_tokens": 68252,
+        "packet_tokens": 16650
+      }
+    }
+  },
+  "totals": {
+    "prompt_tokens": 96650,
+    "completion_tokens": 80423,
+    "packet_tokens": 39850,
+    "wall_seconds": 294.85,
+    "cpu_ms": null,
+    "gpu": null,
+    "ram": null
+  },
+  "runner_note": "Aggregation field mismatch occurred after all 400 rows were saved. Summary finalized offline; no inference repeated. Runner corrected after execution.",
+  "archive": {
+    "host": "MOON",
+    "path": "C:\\ProgramData\\SentinelX\\workspace\\preserved-r27\\P24\\R27.003-P24-live.json",
+    "bytes": 316435,
+    "sha256": "75609d407656017ab9171624d921dba7edd4718f08479147b1d5b3848faa736a"
+  }
+}
