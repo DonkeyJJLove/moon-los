@@ -163,5 +163,8 @@
     "single local instance per model name",
     "no GPU/RAM/process CPU measurement",
     "no claim about model internal memory or MOON ŁOŚ superiority"
-  ]
+  ],
+  "runner_executed": "R27.003-P21-runner-executed.py",
+  "runner_corrected": "R27.003-P21-runner.py",
+  "runner_regression": "test_r27_p21.py (3/3 passed on MOON)"
 }
