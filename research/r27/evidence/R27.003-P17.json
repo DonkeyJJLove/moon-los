@@ -1,0 +1,18 @@
+{
+  "iteration":"R27.003-P17",
+  "date":"2026-12-20",
+  "parent":"R27.003-P16",
+  "status":"VERIFIED",
+  "hypothesis_status":"VERIFIED",
+  "execution":{"host":"MOON","model":"GPT-OSS","fixture_count":50,"invalid":25,"valid":25,"conditions":["nested-middle:max_tokens=512","nested-middle:max_tokens=1024"],"planned_generations":100,"attempted_generations":100,"tokenizer_calls":50,"seed":2700342,"order_seed":2700359,"temperature":0,"retries":0},
+  "oracle":{"kernel_match":true,"labels":{"HOLD":25,"RANKED_NOT_ATTRIBUTED":25},"packet_semantics_verified":true},
+  "summary":{
+    "512":{"complete":44,"incomplete":6,"exact_oracle_correct":44,"prompt_tokens":11550,"completion_tokens":21968,"responses_at_exact_limit":7},
+    "1024":{"complete":50,"incomplete":0,"exact_oracle_correct":50,"prompt_tokens":11550,"completion_tokens":21777,"responses_at_exact_limit":0}
+  },
+  "paired":{"both_complete":44,"incomplete_512_to_complete_1024":6,"complete_512_to_incomplete_1024":0},
+  "H1":{"incomplete_rate_reduction":0.12,"minimum_reduction":0.10,"incomplete_1024":0,"maximum_incomplete_1024":3,"status":"VERIFIED"},
+  "cost":{"prompt_tokens":23100,"completion_tokens":43745,"packet_tokens":3300,"cpu_process_ms":125,"wall_ms":143426,"tokenizer_cpu_ms":null,"tokenizer_wall_ms":null,"gpu":null,"peak_ram":null},
+  "raw_archive":{"location":"MOON:C:\\ProgramData\\SentinelX\\workspace\\preserved-r27\\P17\\R27.003-P17-live.json","bytes":57021,"sha256":"34695d6256d145ac6c33cd1ec5048655f6fd06c94873ed5c2b2a3fc69f7ce360"},
+  "limitations":["Synthetic temporal-relation fixtures; one local model and one representation.","P17 supports a causal effect of output budget in this condition; it does not explain P16 classification failures or establish model superiority.","GPU, RAM and tokenizer timing were not measured."]
+}
