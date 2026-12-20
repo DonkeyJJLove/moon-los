@@ -16,4 +16,20 @@ class P24RunnerTests(unittest.TestCase):
       self.assertFalse(any("satisfied" in e or "value" in e for e in obj["relations"]))
  def test_matrix_has_400_cells(self):
   self.assertEqual(len(P.fixtures())*len(P.GROUPS)*2*len(P.L.PORTS),400)
+ def test_saved_rows_aggregate_without_inference(self):
+  rows=[];tokens=[];idx=0
+  for model in P.L.PORTS:
+   for group in P.GROUPS:
+    for edge in (False,True):
+     for i in range(50):
+      expected=P.HOLD if i<25 else P.VALID
+      observed=expected
+      if model=="Bielik" and edge and i<4: observed=P.VALID
+      rows.append({"index":idx,"model":model,"case":f"Q{i}","grouping":group,"relation_edge":edge,"expected":expected,"observed":observed,"completion_status":"COMPLETE","status":"VERIFIED" if observed==expected else "FALSIFIED","usage":{"prompt_tokens":2,"completion_tokens":1}})
+      tokens.append({"model":model,"grouping":group,"relational_neighborhood":edge,"packet_tokens":3});idx+=1
+  out=P.summarize({"rows":rows,"tokenization_rows":tokens})
+  self.assertEqual(out["H1"]["status"],"FALSIFIED")
+  self.assertEqual(out["summary"]["Bielik"]["flat_edge"]["FA"],4)
+  self.assertEqual(out["summary"]["Bielik"]["flat_base"]["FA"],0)
+  self.assertEqual(out["summary"]["GPT-OSS"]["nested_edge"]["packet_tokens"],150)
 if __name__=="__main__":unittest.main()
