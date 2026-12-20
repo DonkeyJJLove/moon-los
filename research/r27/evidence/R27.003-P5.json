@@ -1,0 +1,1 @@
+{"iteration":"R27.003-P5","status":"UNKNOWN","planned_calls":36,"completed_calls":0,"model_inference_calls":1,"accepted_rows":0,"reason":"runner executed during oracle preflight; first response JSON parsing failed; no durable archive","g1":"HOLD","next":"new preregistration with oracle-only mode and __main__ guard"}
