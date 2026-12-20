@@ -109,3 +109,10 @@ weryfikacji aktywna instancja 16.0.8 nadal prowadziła próbę, dlatego aktywacj
 nowego pakietu nie została wykonana. Kwalifikacja produkcyjna, rzeczywista
 próba 72 h i niezależne porównanie z OpenTelemetry pozostają oddzielnymi
 bramkami.
+
+
+## R27.003 — próby modeli po P4
+
+P5 zakończyła się UNKNOWN po błędzie runnera i jednym wywołaniu bez treści decyzji; nie użyto jej jako wyniku modelowego. P6, po osobnym transporcie 2/2, zatrzymała się po pierwszej z 36 komórek GPT-OSS/Q35/nested-neutral: `finish_reason=length` przy limicie 256. P6 pozostaje UNKNOWN.
+
+P7 prerejestrowała nowy zbiór Q37–Q42 oraz stały układ neutralnie zagnieżdżony. Zrealizowała 24/24 komórki i dwie próby transportu. GPT-OSS: kompletność 0/6 przy 256 i 6/6 przy 512; Bielik: 6/6 przy obu limitach, ale z jedną unikalną błędną akceptacją Q41 powtórzoną przy obu budżetach. Wykazano wąski efekt limitu wyjścia dla kompletności GPT-OSS, nie przewagę algorytmiczną. P7: PARTIAL; kontrprzykład i ograniczenia opisuje [raport](evidence/R27.003-P7.md), a publiczne, zanonimizowane metryki zawiera [JSON](evidence/R27.003-P7.json). Pełne surowe archiwum pozostało lokalnie na MOON. Następny krok P8: prerejestrowana analiza relacji granicznej `right <= available_at` na nowych fixture, stały limit 512.
