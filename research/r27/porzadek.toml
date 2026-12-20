@@ -1,7 +1,7 @@
 protocol = "r27-research/1"
 version = 1
 current_stage = "E01"
-next_iteration = "R27.008"
+next_iteration = "R27.008-H0"
 stage_status = "PARTIAL"
 gate_G1 = "HOLD"
 completed_stages = 0
@@ -62,7 +62,7 @@ status = "PARTIAL"
 id = "R27.008"
 stage = "E01"
 task = "Reprodukcja metawarstwy predykcyjnej"
-status = "UNKNOWN"
+status = "PARTIAL"
 
 [[iteration]]
 id = "R27.009"
@@ -678,3 +678,31 @@ parent = "R27.003"
 stage = "E01"
 task = "Odłożona reprodukcja dwóch rankingów i kontrola generacji"
 status = "VERIFIED"
+
+[[subiteration]]
+id = "R27.008-M1"
+parent = "R27.008"
+stage = "E01"
+task = "Prognoza zmiany TOP-2 na wspólnym horyzoncie"
+status = "FALSIFIED"
+
+[[subiteration]]
+id = "R27.008-K1"
+parent = "R27.008"
+stage = "E01"
+task = "Redukcja czasu i CPU o co najmniej 10% przez agregację strumieniową"
+status = "FALSIFIED"
+
+[[subiteration]]
+id = "R27.008-K2"
+parent = "R27.008"
+stage = "E01"
+task = "Minima lokalne i agregacja strumieniowa w pięciu panelach"
+status = "VERIFIED"
+
+[[subiteration]]
+id = "R27.008-H0"
+parent = "R27.008"
+stage = "E01"
+task = "Odtworzenie R26.070–071 z oryginalnym czasem zamrożenia i referencją"
+status = "UNKNOWN"
