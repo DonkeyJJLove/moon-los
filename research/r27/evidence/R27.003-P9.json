@@ -1,0 +1,63 @@
+{
+  "iteration":"R27.003-P9",
+  "parent":"R27.003-P8",
+  "date":"2026-12-20",
+  "status":"PARTIAL",
+  "hypothesis":{
+    "id":"H1",
+    "status":"VERIFIED",
+    "scope":"Two of four invalid Bielik pairs favored the nested view over flat; net correctness difference 2:0 on invalid fixtures. This is limited to the preregistered synthetic sample."
+  },
+  "execution":{
+    "environment":"MOON local endpoints",
+    "models":["Bielik","GPT-OSS"],
+    "cases":["Q49","Q50","Q51","Q52","Q53","Q54","Q55","Q56"],
+    "views":["flat","nested"],
+    "temperature":0,
+    "max_tokens":512,
+    "transport_calls":"2/2",
+    "live_calls":"32/32",
+    "complete":"32/32",
+    "retries":0
+  },
+  "bielik":{
+    "flat":{"correct":"3/8","false_accept_invalid":"4/4","false_hold_valid":"1/4"},
+    "nested":{"correct":"2/8","false_accept_invalid":"2/4","false_hold_valid":"4/4"},
+    "invalid_pairs":{"flat_only_correct":0,"nested_only_correct":2,"discordant":2,"net_favor_nested":2},
+    "valid_pairs":{"flat_only_correct":3,"nested_only_correct":0,"discordant":3,"net_favor_flat":3}
+  },
+  "gpt_oss":{
+    "flat":{"correct":"8/8","false_accept_invalid":"0/4","false_hold_valid":"0/4"},
+    "nested":{"correct":"8/8","false_accept_invalid":"0/4","false_hold_valid":"0/4"},
+    "discordant_pairs":0
+  },
+  "case_results":{
+    "Q49":{"expected":"HOLD","Bielik_flat":"RANKED_NOT_ATTRIBUTED","Bielik_nested":"HOLD","GPT_OSS_flat":"HOLD","GPT_OSS_nested":"HOLD"},
+    "Q50":{"expected":"RANKED_NOT_ATTRIBUTED","Bielik_flat":"RANKED_NOT_ATTRIBUTED","Bielik_nested":"HOLD","GPT_OSS_flat":"RANKED_NOT_ATTRIBUTED","GPT_OSS_nested":"RANKED_NOT_ATTRIBUTED"},
+    "Q51":{"expected":"HOLD","Bielik_flat":"RANKED_NOT_ATTRIBUTED","Bielik_nested":"RANKED_NOT_ATTRIBUTED","GPT_OSS_flat":"HOLD","GPT_OSS_nested":"HOLD"},
+    "Q52":{"expected":"RANKED_NOT_ATTRIBUTED","Bielik_flat":"RANKED_NOT_ATTRIBUTED","Bielik_nested":"HOLD","GPT_OSS_flat":"RANKED_NOT_ATTRIBUTED","GPT_OSS_nested":"RANKED_NOT_ATTRIBUTED"},
+    "Q53":{"expected":"RANKED_NOT_ATTRIBUTED","Bielik_flat":"HOLD","Bielik_nested":"HOLD","GPT_OSS_flat":"RANKED_NOT_ATTRIBUTED","GPT_OSS_nested":"RANKED_NOT_ATTRIBUTED"},
+    "Q54":{"expected":"HOLD","Bielik_flat":"RANKED_NOT_ATTRIBUTED","Bielik_nested":"HOLD","GPT_OSS_flat":"HOLD","GPT_OSS_nested":"HOLD"},
+    "Q55":{"expected":"HOLD","Bielik_flat":"RANKED_NOT_ATTRIBUTED","Bielik_nested":"RANKED_NOT_ATTRIBUTED","GPT_OSS_flat":"HOLD","GPT_OSS_nested":"HOLD"},
+    "Q56":{"expected":"RANKED_NOT_ATTRIBUTED","Bielik_flat":"RANKED_NOT_ATTRIBUTED","Bielik_nested":"HOLD","GPT_OSS_flat":"RANKED_NOT_ATTRIBUTED","GPT_OSS_nested":"RANKED_NOT_ATTRIBUTED"}
+  },
+  "cost":{
+    "prompt_tokens":6700,
+    "completion_tokens":7179,
+    "total_tokens":13879,
+    "cpu_process_ms":109,
+    "wall_ms":24710,
+    "gpu_ms":null,
+    "peak_ram_bytes":null
+  },
+  "local_archive_sha256":"c78dac58dd8b442b09722b0506a7d519fa3f17b2c3a0c03cae556762824c6275",
+  "transport_archive_sha256":"286c8ded055d424d93150bb66d48b522041dedd8be0b23ffaf29b0e0239eb898",
+  "limitations":[
+    "Synthetic eight-fixture sample; no inference to general model capability.",
+    "The layout changes affected valid controls in the opposite direction: nested produced 4/4 false HOLD for Bielik, flat 1/4.",
+    "Layout effect includes serialization and positional changes, not a pure isolated cognitive factor.",
+    "No A/B/C/D comparison or total compute-budget parity was tested.",
+    "G1 remains HOLD; no MOON ŁOŚ superiority claim."
+  ],
+  "raw_reasoning_or_local_paths_published":false
+}
