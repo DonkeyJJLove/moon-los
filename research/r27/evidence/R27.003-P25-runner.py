@@ -66,6 +66,8 @@ def summarize(a):
   ok=[x["FA_reduction"]>=8 and x["FH_increase"]<=5 for x in panels];hs="VERIFIED" if all(ok) else ("PARTIAL" if any(ok) else "FALSIFIED")
  a["H1"]={"panels":panels,"status":hs};a["status"]="PARTIAL" if any(r.get("completion_status")!="COMPLETE" for r in a["rows"]) else hs
  return a
+def finalize(a,out):
+ a=summarize(a);atomic(out,a);return a
 def run(out):
  fs=validate();ids={};transport=[];L.MAX_TOKENS=MAX_TOKENS
  for m,port in L.PORTS.items():
@@ -104,7 +106,7 @@ def run(out):
   row["status"]="PARTIAL" if r["completion_status"]!="COMPLETE" else ("VERIFIED" if r["observed"]==row["expected"] else "FALSIFIED")
   a["rows"].append(row);a["attempted_generations"]+=1;atomic(out,a)
  L.RULES=BASE;a["cpu_process_ms"]=round((time.process_time()-cpu)*1000);a["wall_ms"]=round((time.perf_counter()-wall)*1000)
- return summarize(a)
+ return finalize(a,out)
 if __name__=="__main__":
  q=argparse.ArgumentParser();q.add_argument("--mode",choices=("oracle-only","live"),required=True);q.add_argument("--output",default="R27.003-P25-live.json");x=q.parse_args()
  if x.mode=="oracle-only":print(json.dumps({"fixtures":len(validate()),"network_calls":0}))
