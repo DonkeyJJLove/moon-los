@@ -1,0 +1,84 @@
+{
+  "iteration": "R27.003-P11",
+  "status": "PARTIAL",
+  "runner_status": "FALSIFIED",
+  "hypotheses": {
+    "H1": {
+      "status": "VERIFIED",
+      "false_accept_reduction_nested": 9,
+      "false_hold_increase_nested": 7
+    },
+    "H2": {
+      "status": "VERIFIED",
+      "evidence": "runner validation/oracle tests 7/7"
+    }
+  },
+  "execution": {
+    "host": "MOON",
+    "models": [
+      "Bielik",
+      "GPT-OSS"
+    ],
+    "fixture_ids": [
+      "Q69-Q88"
+    ],
+    "planned_calls": 80,
+    "completed_calls": 80,
+    "tokenizer_calls": 80,
+    "transport_checks": "2/2",
+    "max_tokens": 512,
+    "temperature": 0,
+    "seed": 2700342,
+    "order_seed": 2700343,
+    "cpu_process_ms": 281,
+    "wall_ms": 66734,
+    "tokenize_cpu_process_ms": 31,
+    "tokenize_wall_ms": 994,
+    "gpu_ms": null,
+    "peak_ram_bytes": null
+  },
+  "summary": {
+    "Bielik": {
+      "flat": {
+        "correct": 8,
+        "false_accept_invalid": 9,
+        "false_hold_valid": 3,
+        "packet_tokens": 1440,
+        "prompt_tokens": 3820,
+        "completion_tokens": 292
+      },
+      "nested": {
+        "correct": 10,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 10,
+        "packet_tokens": 1820,
+        "prompt_tokens": 4200,
+        "completion_tokens": 180
+      }
+    },
+    "GPT-OSS": {
+      "flat": {
+        "correct": 20,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 0,
+        "packet_tokens": 980,
+        "prompt_tokens": 4280,
+        "completion_tokens": 8940
+      },
+      "nested": {
+        "correct": 20,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 0,
+        "packet_tokens": 1220,
+        "prompt_tokens": 4520,
+        "completion_tokens": 9215
+      }
+    }
+  },
+  "interpretation": "Natural token cost was unequal; no isolated causal effect of nesting or equal-budget comparison. Synthetic only; no claim of general superiority.",
+  "reproducibility": {
+    "runner": "research/r27/evidence/R27.003-P11-runner.py",
+    "preregistration": "research/r27/evidence/R27.003-P11-prereg.md",
+    "raw_archive": "retained locally on MOON; sanitized public metrics only"
+  }
+}
