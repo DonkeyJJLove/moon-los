@@ -34,7 +34,8 @@
     "transport_verified": 2,
     "runner_tests": "4/4",
     "ci_run": 294,
-    "ci_conclusion": "success"
+    "ci_conclusion": "success",
+    "full_regression_moon": "387/387"
   },
   "H1": {
     "comparison": "Bielik true vs sham",
