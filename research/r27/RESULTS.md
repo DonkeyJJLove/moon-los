@@ -180,3 +180,10 @@ Testy wykryły w trakcie inference błąd runnera w progu kompletności (50 zami
 Na 50 nowych fixture (25/25 klas) wykonano 100 wywołań GPT-OSS nested-middle, parując limit 512 i 1024. Oracle, serializacja i transport przeszły; testy 3/3. Przy 512: 44/50 odpowiedzi kompletnych, 6/50 niekompletnych, wszystkie kompletne zgodne z oracle. Przy 1024: 50/50 kompletnych i zgodnych. Wszystkie sześć niekompletnych przy 512 naprawiło się przy 1024; pogorszeń nie było. Redukcja niekompletności o 12 pp przekroczyła prerejestrowane 10 pp, a 1024 miało 0/50 incomplete. H1 VERIFIED dla tej próby i warunku. P16 15/15 incomplete w nested-middle zużyło dokładnie 512 completion tokens; P17 potwierdza w nowej próbie, że zwiększenie budżetu przyczynowo zmniejsza niekompletność w tym układzie.
 
 Koszt: 23 100 prompt, 43 745 completion tokens; CPU 125 ms, wall 143 426 ms; GPU/RAM i czas tokenizacji niezmierzone. Surowe archiwum 57 021 B, SHA-256 `34695d6256d145ac6c33cd1ec5048655f6fd06c94873ed5c2b2a3fc69f7ce360`. Zakres syntetyczny, jeden model i jeden format; nie dowodzi przewagi ani nie rozstrzyga jakości Bielika. P18 sprawdzi inne formaty i osobno jakość klasyfikacji. [Raport](evidence/R27.003-P17.md), [JSON](evidence/R27.003-P17.json).
+
+
+## R27.003-P18 — limit wyjścia w dwóch formatach
+
+P18 wykonała 200/200 generacji i 100 tokenizacji na 50 nowych fixture. GPT-OSS uzyskał 50/50 complete oraz 50/50 exact oracle correct dla flat-middle/512, flat-middle/1024, nested-boundary/512 i nested-boundary/1024. Niekompletności było 0 we wszystkich czterech komórkach; prerejestrowana poprawa limitu nie wystąpiła w żadnym formacie, więc H1 FALSIFIED. P17 wspiera efekt limitu tylko dla nested-middle, nie dla każdego układu.
+
+Koszt: 45 000 prompt + 84 185 completion tokens; CPU 406 ms, wall 280 754 ms; GPU/RAM i czas tokenizacji niezmierzone. Archiwum 124 563 B, SHA-256 `57c4072ecadcc93b2a9c98791c0ad09f1d37997895fe51179288c4f7b6f65361`. Próba syntetyczna, bez dowodu przewagi. E01/G1 HOLD. [Raport](evidence/R27.003-P18.md), [metryki](evidence/R27.003-P18.json).
