@@ -212,3 +212,6 @@ P21 prerejestrowała 50 nowych fixture Q419–Q468 i dwa niezależnie tasowane b
 Zakończono 800/800 generacji w dwóch losowych blokach. A: 400 complete; B: 397 complete, 3 incomplete w GPT-OSS/nested/jawna reguła. W 7 komórkach dostępne 50/50 par; Bielik/nested/jawna reguła 49/50 zgodności (98%). GPT-OSS/nested/jawna reguła: 47/50 complete pairs, 47/47 zgodnych. H1 UNKNOWN z powodu niepełnej komórki. Odchylenie: 400 tokenizacji zamiast 200; koszt i timeout/wznowienie zapisane w raporcie. Brak retry. MOON full regression 387/387; GitHub CI po retry 4/4. [Raport](evidence/R27.003-P21.md), [metryki](evidence/R27.003-P21.json), [prerejestracja](evidence/R27.003-P21-prereg.md).
 
 **Następne zadanie:** poprawić runner, aby tokenizował każdą unikalną paczkę tylko raz na model i fixture/grupowanie, a potem prerejestrować nową, niewidzianą próbę powtarzalności. Q419–Q468 bez strojenia. G1/E01 HOLD.
+
+
+Korekta procesu po P21: stary runner zachowano jako R27.003-P21-runner-executed.py; aktualny runner usuwa nadmiarową tokenizację i testy 3/3 zaliczyły na MOON. Nie zmienia to surowego wyniku ani statusu PARTIAL/H1 UNKNOWN. Kolejny krok: prerejestrować próbę na nowych fixture, używając poprawionego runnera i limitu narzędzia asynchronicznego, aby uniknąć ręcznego wznowienia.
