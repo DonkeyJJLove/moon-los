@@ -636,3 +636,10 @@ parent = "R27.003"
 stage = "E01"
 task = "Niezależna replikacja stabilności porządku na nowych fixture"
 status = "VERIFIED"
+
+[[subiteration]]
+id = "R27.003-P23"
+parent = "R27.003"
+stage = "E01"
+task = "Jawna krawędź relacji w pakiecie faktów"
+status = "UNKNOWN"
