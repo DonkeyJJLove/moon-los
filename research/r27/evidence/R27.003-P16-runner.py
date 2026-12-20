@@ -53,7 +53,7 @@ def metrics(rows):
    fa=sum(r["expected"]==HOLD and r.get("observed")!=HOLD for r in done)
    fh=sum(r["expected"]==VALID and r.get("observed")==HOLD for r in done)
    out[model][g+"_"+v]={"planned":100,"class_n":50,"complete":len(done),"incomplete":len(rr)-len(done),
-    "FA":fa,"FH":fh,"BER":((fa/50)+(fh/50))/2,
+    "FA":fa,"FH":fh,"BER":((fa/50)+(fh/50))/2 if len(done)==100 else None,
     "exact_oracle_correct":sum(r["status"]=="VERIFIED" for r in done),
     "prompt_tokens":sum((r.get("usage") or {}).get("prompt_tokens",0) for r in rr),
     "completion_tokens":sum((r.get("usage") or {}).get("completion_tokens",0) for r in rr),
