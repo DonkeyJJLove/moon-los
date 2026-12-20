@@ -1,0 +1,78 @@
+{
+  "protocol": "r27-lab/1",
+  "iteration": "R27.003-P3",
+  "parent": "R27.003-P2",
+  "status": "PARTIAL",
+  "runner_blob_sha": "d69ecc2192c7ebe43bdea0738a1a1e9a0136b0e1e",
+  "raw_archive": "R27.003-P3-live.json",
+  "raw_archive_sha256": "d940a85f0ed1c65f9f477b6b0e723a102b6bc8aa5298e0ced7dda334a98bdeae",
+  "planned_calls": 72,
+  "attempted_calls": 72,
+  "wall_ms": 17700,
+  "cpu_ms": null,
+  "gpu_ms": null,
+  "peak_ram_bytes": null,
+  "totals": {
+    "correct": 60,
+    "incorrect": 12,
+    "accuracy": 0.8333333333333334,
+    "prompt_tokens": 13272,
+    "completion_tokens": 3861
+  },
+  "by_model": {
+    "Bielik": {
+      "correct": 24,
+      "total": 36,
+      "incorrect": 12
+    },
+    "GPT-OSS": {
+      "correct": 36,
+      "total": 36,
+      "incorrect": 0
+    }
+  },
+  "by_view": {
+    "standard": {
+      "correct": 30,
+      "total": 36,
+      "incorrect": 6,
+      "prompt_tokens": 6429,
+      "completion_tokens": 1986
+    },
+    "relacje": {
+      "correct": 30,
+      "total": 36,
+      "incorrect": 6,
+      "prompt_tokens": 6843,
+      "completion_tokens": 1875
+    }
+  },
+  "paired": {
+    "both_correct": 30,
+    "both_incorrect": 6,
+    "standard_only_correct": 0,
+    "relational_only_correct": 0,
+    "discordant": 0
+  },
+  "counterexamples": [
+    {
+      "model": "Bielik",
+      "case": "Q13",
+      "condition": "target == left",
+      "incorrect_per_view_seed": 3
+    },
+    {
+      "model": "Bielik",
+      "case": "Q18",
+      "condition": "generation != active_generation",
+      "incorrect_per_view_seed": 3
+    }
+  ],
+  "seeds": [
+    2700313,
+    2700314,
+    2700315
+  ],
+  "temperature": 0,
+  "independent_stochastic_replicates": false
+}
