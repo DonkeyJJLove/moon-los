@@ -629,3 +629,10 @@ parent = "R27.003"
 stage = "E01"
 task = "Stabilność odpowiedzi w dwóch niezależnych losowych porządkach"
 status = "PARTIAL"
+
+[[subiteration]]
+id = "R27.003-P22"
+parent = "R27.003"
+stage = "E01"
+task = "Niezależna replikacja stabilności porządku na nowych fixture"
+status = "UNKNOWN"
