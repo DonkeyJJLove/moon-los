@@ -1,0 +1,46 @@
+{
+  "iteration": "R27.003-P8",
+  "parent": "R27.003-P7",
+  "date": "2026-12-20",
+  "status": "PARTIAL",
+  "hypothesis": {
+    "id": "H1",
+    "statement": "Bielik can falsely accept new neutral-nested cases when right > available_at.",
+    "status": "VERIFIED",
+    "scope": "This six-fixture synthetic diagnostic only."
+  },
+  "environment": "MOON local endpoints; Bielik and GPT-OSS; temperature=0; max_tokens=512; nested_neutral; no SaaS",
+  "planned_live_calls": 12,
+  "completed_live_calls": 12,
+  "completion": {"Bielik": "6/6", "GPT-OSS": "6/6"},
+  "classification": {
+    "Bielik": {"correct": "3/6", "false_accept_invalid": "3/3", "false_hold_valid": "0/3"},
+    "GPT-OSS": {"correct": "6/6", "false_accept_invalid": "0/3", "false_hold_valid": "0/3"}
+  },
+  "case_results": [
+    {"case":"Q43","oracle":"HOLD","Bielik":"RANKED_NOT_ATTRIBUTED","GPT-OSS":"HOLD"},
+    {"case":"Q44","oracle":"RANKED_NOT_ATTRIBUTED","Bielik":"RANKED_NOT_ATTRIBUTED","GPT-OSS":"RANKED_NOT_ATTRIBUTED"},
+    {"case":"Q45","oracle":"HOLD","Bielik":"RANKED_NOT_ATTRIBUTED","GPT-OSS":"HOLD"},
+    {"case":"Q46","oracle":"RANKED_NOT_ATTRIBUTED","Bielik":"RANKED_NOT_ATTRIBUTED","GPT-OSS":"RANKED_NOT_ATTRIBUTED"},
+    {"case":"Q47","oracle":"RANKED_NOT_ATTRIBUTED","Bielik":"RANKED_NOT_ATTRIBUTED","GPT-OSS":"RANKED_NOT_ATTRIBUTED"},
+    {"case":"Q48","oracle":"HOLD","Bielik":"RANKED_NOT_ATTRIBUTED","GPT-OSS":"HOLD"}
+  ],
+  "cost": {
+    "prompt_tokens": 2604,
+    "completion_tokens": 2183,
+    "total_tokens": 4787,
+    "cpu_process_ms": 31,
+    "wall_ms": 8167,
+    "gpu_ms": null,
+    "peak_ram_bytes": null
+  },
+  "local_archive_sha256": "5e1c4ae7cb971f7b53aabec935d90e3ab5a2a9f7b40aeed671b3a0c364fde634",
+  "transport_archive_sha256": "fc41db7a983d0172d238756dd6f0c9e80015d5fdc2368865ad9992ed6d15505f",
+  "limitations": [
+    "Synthetic six-fixture diagnostic; not a claim about broader model ability.",
+    "The three invalid inputs are distinct fixtures, not guaranteed independent model responses.",
+    "No A/B/C/D comparison, equalized total compute-cost study, or evidence-acquisition advantage was tested.",
+    "This result does not qualify E01 or G1 and does not establish MOON ŁOŚ superiority."
+  ],
+  "raw_reasoning_or_local_paths_published": false
+}
