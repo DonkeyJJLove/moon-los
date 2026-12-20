@@ -1,7 +1,7 @@
 protocol = "r27-research/1"
 version = 1
 current_stage = "E01"
-next_iteration = "R27.003-P25"
+next_iteration = "R27.003-P26"
 stage_status = "PARTIAL"
 gate_G1 = "HOLD"
 completed_stages = 0
@@ -656,4 +656,11 @@ id = "R27.003-P25"
 parent = "R27.003"
 stage = "E01"
 task = "Relacyjna reprezentacja przy dokładnie dopasowanych tokenach"
+status = "FALSIFIED"
+
+[[subiteration]]
+id = "R27.003-P26"
+parent = "R27.003"
+stage = "E01"
+task = "Rozdzielenie relacji właściwych, paddingu i adnotacji pozornych"
 status = "UNKNOWN"
