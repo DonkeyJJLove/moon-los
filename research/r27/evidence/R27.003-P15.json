@@ -1,0 +1,164 @@
+{
+  "iteration": "R27.003-P15",
+  "status": "PARTIAL",
+  "runner_status": "FALSIFIED",
+  "hypotheses": {
+    "H1": {
+      "status": "PARTIAL",
+      "flat_FA_reduction": 9,
+      "flat_FH_increase": 5,
+      "nested_FH_reduction": 3,
+      "nested_FA_absolute_change": 3,
+      "flat_BER_middle": 0.7,
+      "flat_BER_boundary": 0.5,
+      "nested_BER_middle": 0.95,
+      "nested_BER_boundary": 0.65
+    },
+    "H2": {
+      "status": "VERIFIED",
+      "oracle_kernel_match": true,
+      "semantic_equivalence": true
+    }
+  },
+  "execution": {
+    "host": "MOON",
+    "models": [
+      "Bielik",
+      "GPT-OSS"
+    ],
+    "fixture_ids": [
+      "Q149-Q168"
+    ],
+    "planned_calls": 160,
+    "attempted_calls": 160,
+    "complete": 160,
+    "incomplete": 0,
+    "tokenizer_calls": 160,
+    "transport_checks": "2/2",
+    "max_tokens": 512,
+    "temperature": 0,
+    "seed": 2700342,
+    "order_seed": 2700347,
+    "cpu_process_ms": 344,
+    "wall_ms": 102244,
+    "tokenize_cpu_process_ms": 312,
+    "tokenize_wall_ms": 2011,
+    "gpu_ms": null,
+    "peak_ram_bytes": null
+  },
+  "summary": {
+    "Bielik": {
+      "flat_middle": {
+        "complete": 20,
+        "correct": 6,
+        "false_accept_invalid": 9,
+        "false_hold_valid": 5,
+        "BER": 0.7,
+        "packet_tokens": 1480,
+        "prompt_tokens": 3860,
+        "completion_tokens": 278
+      },
+      "flat_boundary": {
+        "complete": 20,
+        "correct": 10,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 10,
+        "BER": 0.5,
+        "packet_tokens": 1480,
+        "prompt_tokens": 3860,
+        "completion_tokens": 180
+      },
+      "nested_middle": {
+        "complete": 20,
+        "correct": 1,
+        "false_accept_invalid": 9,
+        "false_hold_valid": 10,
+        "BER": 0.95,
+        "packet_tokens": 1860,
+        "prompt_tokens": 4240,
+        "completion_tokens": 243
+      },
+      "nested_boundary": {
+        "complete": 20,
+        "correct": 7,
+        "false_accept_invalid": 6,
+        "false_hold_valid": 7,
+        "BER": 0.65,
+        "packet_tokens": 1860,
+        "prompt_tokens": 4240,
+        "completion_tokens": 243
+      }
+    },
+    "GPT-OSS": {
+      "flat_middle": {
+        "complete": 20,
+        "correct": 20,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 0,
+        "BER": 0,
+        "packet_tokens": 980,
+        "prompt_tokens": 4280,
+        "completion_tokens": 8455
+      },
+      "flat_boundary": {
+        "complete": 20,
+        "correct": 20,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 0,
+        "BER": 0,
+        "packet_tokens": 980,
+        "prompt_tokens": 4280,
+        "completion_tokens": 3790
+      },
+      "nested_middle": {
+        "complete": 20,
+        "correct": 20,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 0,
+        "BER": 0,
+        "packet_tokens": 1220,
+        "prompt_tokens": 4520,
+        "completion_tokens": 9111
+      },
+      "nested_boundary": {
+        "complete": 20,
+        "correct": 20,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 0,
+        "BER": 0,
+        "packet_tokens": 1220,
+        "prompt_tokens": 4520,
+        "completion_tokens": 6112
+      }
+    }
+  },
+  "paired": {
+    "Bielik": {
+      "flat": {
+        "discordant": 14,
+        "middle_to_boundary_invalid_FA_corrections": 9,
+        "valid_boundary_to_false_HOLD": 5
+      },
+      "nested": {
+        "discordant": 8,
+        "middle_to_boundary_invalid_FA_corrections": 4,
+        "middle_to_boundary_FH_corrections": 3,
+        "FA_absolute_change": 3
+      }
+    }
+  },
+  "aggregate_cost": {
+    "prompt_tokens": 33800,
+    "completion_tokens": 28412,
+    "packet_tokens": 11080
+  },
+  "notes": {
+    "preregistration_amendment": "Initial fixture formula contexts=57+j failed pre-live validation at j=8,9. Corrected to contexts=37+j before any model calls; fixture IDs, decision rules and all other fields unchanged.",
+    "raw_archive": "retained on MOON; sanitized metrics published"
+  },
+  "reproduction": {
+    "runner": "research/r27/evidence/R27.003-P15-runner.py",
+    "test": "research/r27/evidence/test_r27_p15.py",
+    "preregistration": "research/r27/evidence/R27.003-P15-prereg.md"
+  }
+}
