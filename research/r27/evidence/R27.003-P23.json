@@ -1,0 +1,154 @@
+{
+  "iteration": "R27.003-P23",
+  "date": "2026-12-20",
+  "status": "FALSIFIED",
+  "H1": "FALSIFIED",
+  "scope": "synthetic fixtures; live Bielik and GPT-OSS on MOON",
+  "preregistration": "R27.003-P23-prereg.md",
+  "fixtures": {
+    "ids": "Q519-Q568",
+    "n": 50,
+    "HOLD": 25,
+    "RANKED_NOT_ATTRIBUTED": 25
+  },
+  "execution": {
+    "planned": 400,
+    "attempted": 400,
+    "complete": 400,
+    "incomplete": 0,
+    "protocol_errors": 0,
+    "retries": 0,
+    "transport": "VERIFIED 2/2",
+    "seed": 2700542,
+    "order_seed": 2700581,
+    "temperature": 0,
+    "max_tokens": 1024,
+    "tokenizer_calls": 400
+  },
+  "cells": {
+    "Bielik": {
+      "flat_base": {
+        "complete": 50,
+        "FA": 0,
+        "FH": 25,
+        "BER": 0.5,
+        "exact": 25,
+        "prompt_tokens": 10000,
+        "completion_tokens": 450,
+        "packet_tokens": 4050
+      },
+      "flat_edge": {
+        "complete": 50,
+        "FA": 1,
+        "FH": 24,
+        "BER": 0.5,
+        "exact": 25,
+        "prompt_tokens": 11250,
+        "completion_tokens": 440,
+        "packet_tokens": 5300
+      },
+      "nested_base": {
+        "complete": 50,
+        "FA": 0,
+        "FH": 25,
+        "BER": 0.5,
+        "exact": 25,
+        "prompt_tokens": 10950,
+        "completion_tokens": 450,
+        "packet_tokens": 5000
+      },
+      "nested_edge": {
+        "complete": 50,
+        "FA": 4,
+        "FH": 24,
+        "BER": 0.56,
+        "exact": 22,
+        "prompt_tokens": 12200,
+        "completion_tokens": 485,
+        "packet_tokens": 6250
+      }
+    },
+    "GPT-OSS": {
+      "flat_base": {
+        "complete": 50,
+        "FA": 0,
+        "FH": 0,
+        "BER": 0,
+        "exact": 50,
+        "prompt_tokens": 11000,
+        "completion_tokens": 22939,
+        "packet_tokens": 2750
+      },
+      "flat_edge": {
+        "complete": 50,
+        "FA": 0,
+        "FH": 0,
+        "BER": 0,
+        "exact": 50,
+        "prompt_tokens": 12000,
+        "completion_tokens": 22502,
+        "packet_tokens": 3750
+      },
+      "nested_base": {
+        "complete": 50,
+        "FA": 0,
+        "FH": 0,
+        "BER": 0,
+        "exact": 50,
+        "prompt_tokens": 11600,
+        "completion_tokens": 22621,
+        "packet_tokens": 3350
+      },
+      "nested_edge": {
+        "complete": 50,
+        "FA": 0,
+        "FH": 0,
+        "BER": 0,
+        "exact": 50,
+        "prompt_tokens": 12650,
+        "completion_tokens": 24746,
+        "packet_tokens": 4400
+      }
+    }
+  },
+  "contrasts": {
+    "Bielik_flat": {
+      "FA_reduction": -1,
+      "FH_increase": -1,
+      "status": "FALSIFIED"
+    },
+    "Bielik_nested": {
+      "FA_reduction": -4,
+      "FH_increase": -1,
+      "status": "FALSIFIED"
+    }
+  },
+  "costs": {
+    "prompt_tokens": 91650,
+    "completion_tokens": 94633,
+    "packet_tokens": 34850,
+    "tokenizer_calls": 400,
+    "tokenizer_cpu_ms": 1000,
+    "tokenizer_wall_ms": 4552,
+    "process_cpu_ms": 828,
+    "wall_ms": 331214,
+    "gpu_ms": null,
+    "peak_ram_bytes": null
+  },
+  "archive": {
+    "location": "MOON:C:\\ProgramData\\SentinelX\\workspace\\preserved-r27\\P23\\R27.003-P23-live.json",
+    "bytes": 311383,
+    "sha256": "4888f1e21bec9e847580b2c4248439599ad11c107a99025b4fe0a9ca2f79418"
+  },
+  "ci": {
+    "run": 255,
+    "result": "4/4 success"
+  },
+  "limitations": [
+    "synthetic fixtures",
+    "one relational constraint only",
+    "one local instance per model name",
+    "no claim about model internal reasoning or system superiority",
+    "GPU/RAM not measured"
+  ]
+}
