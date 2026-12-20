@@ -57,3 +57,10 @@ Prerejestrację zapisano przed wykonaniem. Próba zatrzymała się na pierwszej 
 ## Diagnostyka transportu po P1
 
 R27-TC.001 wykazał, że Bielik spełnia neutralny kontrakt przy limicie 16, a GPT-OSS kończy odpowiedź `length` i nie zwraca kompletnego JSON. R27-TC.002 przy limicie 256 przeszedł dla obu modeli: identyfikator zgodny, `stop`, ścisły JSON. Ponieważ P1 używała limitu 64, przyczyna jej błędu `response_binding` nie została ustalona; jej status pozostaje UNKNOWN i nie była ponawiana. [Raport](evidence/R27-TC.md), [dane maszynowe](evidence/R27-TC.json). Następne badanie wymaga nowej prerejestracji, nowego zestawu przypadków i limitu wyjścia uzasadnionego testem transportu; nie wolno wznawiać P1.
+
+
+## Próba R27.003-P2
+
+Po niezależnej prerejestracji wykonano 24/24 parowanych wywołań lokalnych na MOON (Q07–Q12; seed 2700303; limit 256). Wynik: 19/24 zgodnych; standard 10/12, relacje 9/12. Bielik 8/12, GPT-OSS 11/12. Błędy obejmują distance=0 oraz right>available_at; relacyjny widok nie poprawił wyniku w tej próbie. Status PARTIAL; pełne surowe metryki per wiersz nie zostały osobno utrwalone, co ogranicza audyt kosztów. [Raport](evidence/R27.003-P2.md), [zapis maszynowy](evidence/R27.003-P2.json), [prerejestracja](evidence/R27.003-P2-prereg.md), [runner](evidence/R27.003-P2.py).
+
+**Następne zadanie:** nowa prerejestrowana próba na niewidzianych przypadkach, skoncentrowana na kodowaniu warunków granicznych czasu i distance>0; większa liczba parowanych powtórzeń, zamrożony prompt, zapis pełnych surowych wierszy przed adjudykacją i analiza różnic sparowanych. Nie stroić na Q07–Q12. R27.003 i G1 pozostają niezakwalifikowane.
