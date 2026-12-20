@@ -1,7 +1,7 @@
 protocol = "r27-research/1"
 version = 1
 current_stage = "E01"
-next_iteration = "R27.003"
+next_iteration = "R27.003-P25"
 stage_status = "PARTIAL"
 gate_G1 = "HOLD"
 completed_stages = 0
@@ -642,4 +642,11 @@ id = "R27.003-P23"
 parent = "R27.003"
 stage = "E01"
 task = "Jawna krawędź relacji w pakiecie faktów"
+status = "FALSIFIED"
+
+[[subiteration]]
+id = "R27.003-P24"
+parent = "R27.003"
+stage = "E01"
+task = "Trzy krawędzie relacyjne w pakiecie faktów na nowych fixture"
 status = "FALSIFIED"
