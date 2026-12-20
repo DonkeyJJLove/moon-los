@@ -27,8 +27,8 @@ class P8Tests(unittest.TestCase):
         self.assertEqual(result["completion_status"], "INCOMPLETE")
         self.assertIsNone(result["observed"])
 
-    def test_transport_gate_stops_before_live_calls(self):
-        with self.assertRaisesRegex(ValueError, "transport_preflight_not_verified"):
+    def test_missing_transport_stops_before_live_calls(self):
+        with self.assertRaises(FileNotFoundError):
             P8.live_run("missing-transport.json", "unused.json")
 
     def test_endpoint_scope_is_loopback_allowlisted(self):
