@@ -1,0 +1,190 @@
+{
+  "iteration": "R27.003-P26",
+  "status": "FALSIFIED",
+  "date": "2026-12-20",
+  "environment": "MOON / Windows 11",
+  "data": {
+    "type": "synthetic",
+    "fixtures": "Q669-Q718",
+    "n": 50,
+    "labels": {
+      "HOLD": 25,
+      "RANKED_NOT_ATTRIBUTED": 25
+    }
+  },
+  "protocol": {
+    "arms": [
+      "padding",
+      "true",
+      "sham"
+    ],
+    "groupings": [
+      "flat",
+      "nested"
+    ],
+    "models": [
+      "Bielik",
+      "GPT-OSS"
+    ],
+    "planned_generations": 600,
+    "attempted_generations": 600,
+    "complete_generations": 600,
+    "exact_token_matched_triplets": 600,
+    "tokenization_rows": 600,
+    "transport_verified": 2,
+    "runner_tests": "4/4",
+    "ci_run": 294,
+    "ci_conclusion": "success"
+  },
+  "H1": {
+    "comparison": "Bielik true vs sham",
+    "status": "FALSIFIED",
+    "panels": [
+      {
+        "grouping": "flat",
+        "FA_reduction": -21,
+        "FH_increase": -20,
+        "BER_true": 0.5,
+        "BER_sham": 0.48
+      },
+      {
+        "grouping": "nested",
+        "FA_reduction": -8,
+        "FH_increase": -7,
+        "BER_true": 0.54,
+        "BER_sham": 0.52
+      }
+    ]
+  },
+  "metrics": {
+    "Bielik.flat.padding": {
+      "FA": 1,
+      "FH": 24,
+      "exact": 25,
+      "BER": 0.5,
+      "packet_tokens": 6850,
+      "prompt_tokens": 13550,
+      "completion_tokens": 464
+    },
+    "Bielik.flat.true": {
+      "FA": 25,
+      "FH": 0,
+      "exact": 25,
+      "BER": 0.5,
+      "packet_tokens": 6850,
+      "prompt_tokens": 13550,
+      "completion_tokens": 800
+    },
+    "Bielik.flat.sham": {
+      "FA": 4,
+      "FH": 20,
+      "exact": 26,
+      "BER": 0.48,
+      "packet_tokens": 6850,
+      "prompt_tokens": 13550,
+      "completion_tokens": 513
+    },
+    "Bielik.nested.padding": {
+      "FA": 3,
+      "FH": 24,
+      "exact": 23,
+      "BER": 0.54,
+      "packet_tokens": 7800,
+      "prompt_tokens": 14500,
+      "completion_tokens": 478
+    },
+    "Bielik.nested.true": {
+      "FA": 25,
+      "FH": 2,
+      "exact": 23,
+      "BER": 0.54,
+      "packet_tokens": 7800,
+      "prompt_tokens": 14500,
+      "completion_tokens": 786
+    },
+    "Bielik.nested.sham": {
+      "FA": 17,
+      "FH": 9,
+      "exact": 24,
+      "BER": 0.52,
+      "packet_tokens": 7800,
+      "prompt_tokens": 14500,
+      "completion_tokens": 681
+    },
+    "GPT-OSS.flat.padding": {
+      "FA": 0,
+      "FH": 2,
+      "exact": 48,
+      "BER": 0.04,
+      "packet_tokens": 5050,
+      "prompt_tokens": 14000,
+      "completion_tokens": 18620
+    },
+    "GPT-OSS.flat.true": {
+      "FA": 0,
+      "FH": 6,
+      "exact": 44,
+      "BER": 0.12,
+      "packet_tokens": 5050,
+      "prompt_tokens": 14000,
+      "completion_tokens": 19631
+    },
+    "GPT-OSS.flat.sham": {
+      "FA": 0,
+      "FH": 0,
+      "exact": 50,
+      "BER": 0,
+      "packet_tokens": 5050,
+      "prompt_tokens": 14000,
+      "completion_tokens": 23206
+    },
+    "GPT-OSS.nested.padding": {
+      "FA": 0,
+      "FH": 0,
+      "exact": 50,
+      "BER": 0,
+      "packet_tokens": 5700,
+      "prompt_tokens": 14650,
+      "completion_tokens": 20676
+    },
+    "GPT-OSS.nested.true": {
+      "FA": 0,
+      "FH": 0,
+      "exact": 50,
+      "BER": 0,
+      "packet_tokens": 5700,
+      "prompt_tokens": 14650,
+      "completion_tokens": 18474
+    },
+    "GPT-OSS.nested.sham": {
+      "FA": 0,
+      "FH": 0,
+      "exact": 50,
+      "BER": 0,
+      "packet_tokens": 5700,
+      "prompt_tokens": 14650,
+      "completion_tokens": 19482
+    }
+  },
+  "costs": {
+    "prompt_tokens": 170100,
+    "completion_tokens": 123811,
+    "packet_tokens": 76200,
+    "calibration_calls": 9400,
+    "tokenizer_calls": 10600,
+    "tokenization_cpu_process_ms": 9359,
+    "tokenization_wall_ms": 121061,
+    "inference_cpu_process_ms": 1781,
+    "inference_wall_ms": 448791,
+    "total_sentinel_job_s": 571.43,
+    "gpu": null,
+    "ram": null
+  },
+  "artifact": {
+    "moon_path": "C:\\ProgramData\\SentinelX\\workspace\\preserved-r27\\P26\\R27.003-P26-live.json",
+    "bytes": 478396,
+    "sha256": "544518d2910a66e29fa453cd619614026597dbe10f782d4f3b302e005be3ca0a"
+  },
+  "next_iteration": "R27.003-P27",
+  "gate_G1": "HOLD"
+}
