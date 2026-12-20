@@ -259,3 +259,11 @@ P26 wykonała 600/600 generacji na Q669–Q718; wszystkie odpowiedzi kompletne. 
 Tokeny łącznie: 170 100 prompt, 123 811 completion, 76 200 pakietów. Kalibracja: 9 400 wywołań; wszystkie tokenizacje 10 600; CPU/wall tokenizacji 9 359/121 061 ms. Inferencja: CPU procesu klienta 1 781 ms, wall 448 791 ms; całość 571,43 s. GPU/RAM null. Surowe archiwum MOON: 478 396 B, SHA-256 `544518d2910a66e29fa453cd619614026597dbe10f782d4f3b302e005be3ca0a`. [Raport](evidence/R27.003-P26.md), [JSON](evidence/R27.003-P26.json), [prerejestracja](evidence/R27.003-P26-prereg.md), [runner](evidence/R27.003-P26-runner.py), [testy](evidence/test_r27_p26.py).
 
 **Następne zadanie:** P27 — test wpływu kolejności i położenia informacji przy niezmienionych faktach i dokładnym dopasowaniu tokenów, na nowych fixture. Q669–Q718 wykluczyć ze strojenia. E01/G1 HOLD.
+
+## Aktualizacja 21.12.2026 — R27.003-P27, F1 i audyt E01
+
+**E01 PARTIAL, G1 HOLD, 0/10. Następne zadanie R27.008.** [Audyt E01](evidence/R27-E01-20261221.md) · [Dane i koszty](evidence/R27-E01-20261221.json) · [P27](evidence/R27.003-P27.md) · [Decyzje P27](evidence/R27.003-P27.json).
+
+Korekta P26. Nowe ID powtarzały fakty P25 we wszystkich 50 przypadkach. Kod P11 wskazuje na ziarno 2700342 w P25 i P26, inne niż metadane. [Korekta zakresu dowodu](evidence/R27.003-P26.md). Wyniki historyczne zachowano.
+
+P27 FALSIFIED. 400 kompletnych odpowiedzi, 200 par o równych długościach. Przesunięcie warunku dostępności poprawiło po jednej decyzji Bielika w każdym grupowaniu wobec wymaganych ośmiu. F1 VERIFIED w próbie 10 000 zapytań i 20 000 rankingów bez różnic. Odtworzenie historyczne wykazało osobno 0 różnic na 3360 zapytań. W R26.045 trzy metody zaakceptowały te same osiem decyzji, w tym jedną błędną. Odtworzono [R26.047](evidence/R27.001-replay-047.md). R26.048–071 nadal nieodzyskane. Dla .008 potrzebne są oryginalne prognozy R26.070–071, parametry, czasy zamrożenia i późniejsze niezależne rozstrzygnięcia. E02 pozostaje niezakwalifikowany.
