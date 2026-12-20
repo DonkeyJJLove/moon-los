@@ -237,3 +237,12 @@ P23 sprawdza wpływ krawędzi `right <= available_at` zapisanej jako operator i 
 P23: 400/400 complete, 400 tokenizacji. H1 FALSIFIED: jawna krawędź relacji nie zmniejszyła FA Bielika; flat 0→1/25, nested 0→4/25, FH 25→24/25 w obu. Nested BER wzrosło 0,50→0,56. GPT-OSS był 50/50 exact w każdej komórce. Koszt: 91 650 prompt +94 633 completion, 34 850 packet tokens, CPU 828 ms, wall 331 214 ms; GPU/RAM null. CI run 255 4/4 success. [Raport](evidence/R27.003-P23.md), [JSON](evidence/R27.003-P23.json).
 
 **Następne zadanie:** zaprojektować P24 na nowych fixture: krawędź kilku relacji wraz z sąsiedztwem obiektów, bez oracle leakage; jawnie ograniczyć pakiet tokenów i raportować FA/FH oraz koszt. Q519–Q568 wykluczyć ze strojenia. G1/E01 HOLD.
+
+
+## R27.003-P24 — sąsiedztwo trzech relacji
+
+P24 wykonała 400/400 generacji oraz 400/400 tokenizacji na nowych Q569–Q618. Oracle niezależny/kernel zgodne na wszystkich 50 fixture; testy runnera 3/3 i transport 2/2. Wszystkie odpowiedzi kompletne. H1 FALSIFIED: w Bieliku dodanie trzech krawędzi zwiększyło FA w flat 0→9/25 i nested 0→24/25; FH zmalało 25→21 oraz 25→9. BER wzrosło 0,50→0,60 i 0,50→0,66. GPT-OSS uzyskał 50/50 exact w każdej z czterech komórek.
+
+Runner zakończył inference i zapisał wszystkie wiersze, po czym błąd mapowania pola przerwał agregację. Metryki przeliczono offline z zachowanego archiwum, bez powtarzania inference; poprawka runnera jest zapisana. Koszt: 96 650 prompt, 80 423 completion i 39 850 packet tokens; całkowity wall 294,85 s; CPU procesu, GPU i RAM niezmierzone. Surowe archiwum MOON: 316 435 B, SHA-256 `75609d407656017ab9171624d921dba7edd4718f08479147b1d5b3848faa736a`. Wynik syntetyczny; nie dowodzi przewagi ani mechanizmu wewnętrznego. [Raport](evidence/R27.003-P24.md), [JSON](evidence/R27.003-P24.json), [prerejestracja](evidence/R27.003-P24-prereg.md), [runner](evidence/R27.003-P24-runner.py), [testy](evidence/test_r27_p24.py).
+
+**Następne zadanie:** P25 — prerejestrować test oddzielający informację strukturalną od kosztu i odmiennej interpretacji etykiet. Dodać test agregacji na zapisanych wierszach przed kolejnym LIVE; nie stroić na Q569–Q618. E01/G1 HOLD.
