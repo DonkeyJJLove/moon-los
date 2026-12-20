@@ -233,3 +233,12 @@ P23 prerejestrowała nowe Q519–Q568 i porównanie pakietu faktów z wersją za
 P23 wykonała 400/400 generacji, wszystkie complete, i 400 tokenizacji. Nowe Q519–Q568; oracle/kernel i transport 2/2 przeszły. Treatment dołączał operator i nazwy pól bez obliczania truth value; systemowe RULES niezmienione. Bielik: flat FA/FH 0/25,25/25 bez krawędzi i 1/25,24/25 z krawędzią; nested 0/25,25/25 i 4/25,24/25. Prerejestrowane FA reductions wyniosły −1 i −4, H1 FALSIFIED; nested BER pogorszyło się 0,50→0,56. GPT-OSS 50/50 exact w każdej komórce. Koszt: 91 650 prompt, 94 633 completion, 34 850 packet tokens, CPU 828 ms, wall 331 214 ms; tokenizacja 1000 ms CPU/4552 ms wall; GPU/RAM null. Archiwum 311 383 B, SHA-256 `4888f1e21bec9e847580b2c4248439599ad11c107a99025b4fe0a9ca2f79418`. CI run 255 4/4 success. [Raport](evidence/R27.003-P23.md), [JSON](evidence/R27.003-P23.json), [prerejestracja](evidence/R27.003-P23-prereg.md).
 
 Następny test: nowe fixture i reprezentacja kilku relacji wraz z lokalnym sąsiedztwem, bez ujawniania oracle; limitować i raportować dodatkowy koszt. Q519–Q568 nie używać do strojenia. E01/G1 HOLD.
+
+
+## R27.003-P24 — sąsiedztwo trzech relacji
+
+P24 wykonała 400/400 generacji oraz 400/400 tokenizacji na nowych Q569–Q618. Oracle niezależny/kernel zgodne na wszystkich 50 fixture; testy runnera 3/3 i transport 2/2. Wszystkie odpowiedzi kompletne. H1 FALSIFIED: w Bieliku dodanie trzech krawędzi zwiększyło FA w flat 0→9/25 i nested 0→24/25; FH zmalało 25→21 oraz 25→9. BER wzrosło 0,50→0,60 i 0,50→0,66. GPT-OSS uzyskał 50/50 exact w każdej z czterech komórek.
+
+Runner zakończył inference i zapisał wszystkie wiersze, po czym błąd mapowania pola przerwał agregację. Metryki przeliczono offline z zachowanego archiwum, bez powtarzania inference; poprawka runnera jest zapisana. Koszt: 96 650 prompt, 80 423 completion i 39 850 packet tokens; całkowity wall 294,85 s; CPU procesu, GPU i RAM niezmierzone. Surowe archiwum MOON: 316 435 B, SHA-256 `75609d407656017ab9171624d921dba7edd4718f08479147b1d5b3848faa736a`. Wynik syntetyczny; nie dowodzi przewagi ani mechanizmu wewnętrznego. [Raport](evidence/R27.003-P24.md), [JSON](evidence/R27.003-P24.json), [prerejestracja](evidence/R27.003-P24-prereg.md), [runner](evidence/R27.003-P24-runner.py), [testy](evidence/test_r27_p24.py).
+
+**Następne zadanie:** P25 — prerejestrować test oddzielający informację strukturalną od kosztu i odmiennej interpretacji etykiet. Dodać test agregacji na zapisanych wierszach przed kolejnym LIVE; nie stroić na Q569–Q618. E01/G1 HOLD.
