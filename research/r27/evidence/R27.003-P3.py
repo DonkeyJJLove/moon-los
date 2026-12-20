@@ -86,5 +86,10 @@ def main():
   "seeds":SEEDS,"max_tokens":256,"timeout_s":20,"planned_calls":72,"attempted_rows":len(rows),
   "models":{k:v[1] for k,v in models.items()},"wall_ms":round((time.monotonic()-started)*1000),
   "cpu_ms":None,"gpu_ms":None,"peak_ram_bytes":None,"stopped":stopped,"rows":rows}
- payload=json.dumps(out,ensure_ascii=True,indent=2)+"\\n"\n target=Path.cwd()/"R27.003-P3-live.json"\n tmp=target.with_suffix(".tmp")\n tmp.write_text(payload,encoding="utf-8")\n tmp.replace(target)\n print(json.dumps({"iteration":out["iteration"],"attempted_rows":len(rows),"stopped":stopped,"wall_ms":out["wall_ms"],"archive":str(target),"archive_sha256":hashlib.sha256(payload.encode()).hexdigest()},ensure_ascii=True))
+ payload=json.dumps(out,ensure_ascii=True,indent=2)
+ target=Path.cwd()/"R27.003-P3-live.json"
+ tmp=target.with_suffix(".tmp")
+ tmp.write_text(payload,encoding="utf-8")
+ tmp.replace(target)
+ print(json.dumps({"iteration":out["iteration"],"attempted_rows":len(rows),"stopped":stopped,"wall_ms":out["wall_ms"],"archive":str(target),"archive_sha256":hashlib.sha256(payload.encode()).hexdigest()},ensure_ascii=True))
 if __name__=="__main__":main()
