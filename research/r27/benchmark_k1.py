@@ -41,11 +41,11 @@ def measure(cls, work):
     return [wall_ms, cpu_ms, sorted(latency)[(99*len(latency)-1)//100]]
 
 
-def run(paths=()):
+def run(paths=(), candidate=StreamingKernel, source=workload):
     start = perf_counter_ns()
-    work = list(workload(paths))
+    work = list(source(paths))
     prep_ms = (perf_counter_ns()-start)/1e6
-    variants = [SparseKernel, StreamingKernel]
+    variants = [SparseKernel, candidate]
     runs = {cls:[] for cls in variants}
     for i in range(10):
         for cls in variants[::(-1 if i%2 else 1)]:
