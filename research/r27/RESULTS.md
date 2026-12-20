@@ -155,3 +155,11 @@ P12 zastosowała układ 2×2: flat/nested × kolejność canonical/reverse; 20 n
 ## R27.003-P13 — trzy kolejności pól
 
 P13 wykonała 240/240 wywołań i 240 tokenizacji. Testy 8/8, transport 2/2, oracle i semantyka zgodne. H1 PARTIAL: Bielik nested-canonical różnił się od reverse 3/20 oraz od middle 8/20, lecz flat canonical vs middle także różnił się 6/20, więc efekt nie ogranicza się do nested. FA/FH Bielika: flat-canonical 0/10,10/10; flat-reverse 0/10,10/10; flat-middle 5/10,9/10; nested-canonical 3/10,10/10; nested-reverse 0/10,10/10; nested-middle 8/10,9/10. GPT-OSS uzyskał 20/20 w pięciu wariantach; nested-middle Q123 niekompletne przy max_tokens 512. Bez retry. Koszt: 50 460 prompt i 47 135 completion tokens; CPU 625 ms, wall 168 788 ms, GPU/RAM null. Wynik PARTIAL, syntetyczny; brak podstaw do wdrożenia zależności od kolejności. [Raport](evidence/R27.003-P13.md), [metryki](evidence/R27.003-P13.json). P14: sprawdzić porządkowanie pól granicznych w sąsiednim bloku na nowych fixture.
+
+## R27.003-P14 — graniczne pola obok siebie
+
+P14 wykonała 320/320 prób, w tym 319 kompletnych decyzji; 320 tokenizacji, testy 8/8, transport 2/2. H1 FALSIFIED: nested-boundary nie obniżył FA względem nested-middle (8/10 w obu), ale ograniczył FH z 9/10 do 4/10. Flat-boundary w porównaniu z flat-middle obniżył FA z 7/10 do 2/10 i podniósł FH z 4/10 do 10/10. To kolejny kompromis zależny od grupowania, bez jednolitej poprawy. GPT-OSS poprawny 20/20 w siedmiu wariantach; nested-middle Q142 osiągnął limit 512, bez retry. Koszt: 67 408 prompt i 59 188 completion tokens, CPU 828 ms, wall 212 708 ms; tokenizacja CPU 922 ms/wall 4019 ms. GPU/RAM null. Cała iteracja PARTIAL, syntetyczna; brak dowodu przewagi ani wdrożeniowej naprawy. [Raport](evidence/R27.003-P14.md), [metryki](evidence/R27.003-P14.json).
+
+CI run 153: pierwszy Windows full regression miał fail w test_arena.Arena.test_service; retry przeszło testy 387/387, ale UI self-check zawiódł na Reference pause. Drugi retry jest w toku.
+
+P15: prerejestrowana replikacja na nowych fixture z BER, FA, FH; nie używać Q129–Q148 do strojenia.
