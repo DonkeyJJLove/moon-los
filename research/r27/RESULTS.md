@@ -250,4 +250,12 @@ P25 wykonała 400/400 kompletnych generacji na Q619–Q668. Dla każdej z 200 pa
 
 Pierwszy preflight zatrzymał się przed inference z powodu rozkładu prób kalibratora, a nie braku dokładnego dopasowania. Amendment zachował 64-próbny limit i kryteria, zmieniając kolejność przeszukiwania. Wszystkie 400 odpowiedzi właściwego przebiegu zapisano, a metryki odzyskano offline. Runner został poprawiony, aby atomowo utrwalać końcowe podsumowanie; testy obejmują finalizację. Archiwum MOON: 325 367 B, SHA-256 `b18479b3eb61339325e2d740940ed61fd00332becaba4258309dafc2c38fa3e6`; preflight UNKNOWN, SHA-256 `11234bbbf4908e0396644273bcdee07ef83024f286fbd81394b1a31a9ba17c44`. [Raport](evidence/R27.003-P25.md), [JSON](evidence/R27.003-P25.json), [prerejestracja](evidence/R27.003-P25-prereg.md), [amendment](evidence/R27.003-P25-amendment-01.md), [runner](evidence/R27.003-P25-runner.py), [testy](evidence/test_r27_p25.py).
 
-**Następne zadanie:** P26 — na nowych fixture rozdzielić efekt właściwych krawędzi od paddingu oraz pozornych adnotacji relacyjnych przy dokładnym dopasowaniu tokenów. Q619–Q668 bez strojenia. E01/G1 HOLD.
+**Następne zadanie:** P26 — wynik historyczny poniżej; nie używać Q669–Q718 do strojenia. E01/G1 HOLD.
+
+## R27.003-P26 — relacje prawdziwe, padding i sham
+
+P26 wykonała 600/600 generacji na Q669–Q718; wszystkie odpowiedzi kompletne. 600/600 tripletów pakietów tokenowo dopasowano dokładnie. Oracle/kernel i testy runnera 4/4 zaliczone; transport lokalny 2/2; GitHub Actions #294 success. H1 FALSIFIED: true względem sham zwiększyło FA Bielika o 21/25 (flat) i 8/25 (nested), przy FH mniejszym odpowiednio o 20/25 i 7/25. BER true/sham: flat 0,50/0,48; nested 0,54/0,52. Wzorzec wskazuje zmianę kompromisu FA/FH bez poprawy BER; wyniki nie spełniają progu H1 w żadnym grupowaniu. Prawdziwe relacje względem padding również nie zmieniły BER Bielika (flat 0,50, nested 0,54), mimo przesunięcia błędów ku większemu FA.
+
+Tokeny łącznie: 170 100 prompt, 123 811 completion, 76 200 pakietów. Kalibracja: 9 400 wywołań; wszystkie tokenizacje 10 600; CPU/wall tokenizacji 9 359/121 061 ms. Inferencja: CPU procesu klienta 1 781 ms, wall 448 791 ms; całość 571,43 s. GPU/RAM null. Surowe archiwum MOON: 478 396 B, SHA-256 `544518d2910a66e29fa453cd619614026597dbe10f782d4f3b302e005be3ca0a`. [Raport](evidence/R27.003-P26.md), [JSON](evidence/R27.003-P26.json), [prerejestracja](evidence/R27.003-P26-prereg.md), [runner](evidence/R27.003-P26-runner.py), [testy](evidence/test_r27_p26.py).
+
+**Następne zadanie:** P27 — test wpływu kolejności i położenia informacji przy niezmienionych faktach i dokładnym dopasowaniu tokenów, na nowych fixture. Q669–Q718 wykluczyć ze strojenia. E01/G1 HOLD.
