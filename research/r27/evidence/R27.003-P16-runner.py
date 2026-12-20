@@ -52,13 +52,12 @@ def metrics(rows):
    done=[r for r in rr if r["completion_status"]=="COMPLETE"]
    fa=sum(r["expected"]==HOLD and r.get("observed")!=HOLD for r in done)
    fh=sum(r["expected"]==VALID and r.get("observed")==HOLD for r in done)
-   out[model][g+"_"+v]={"planned":50,"complete":len(done),"incomplete":len(rr)-len(done),
+   out[model][g+"_"+v]={"planned":100,"class_n":50,"complete":len(done),"incomplete":len(rr)-len(done),
     "FA":fa,"FH":fh,"BER":((fa/50)+(fh/50))/2,
     "exact_oracle_correct":sum(r["status"]=="VERIFIED" for r in done),
     "prompt_tokens":sum((r.get("usage") or {}).get("prompt_tokens",0) for r in rr),
     "completion_tokens":sum((r.get("usage") or {}).get("completion_tokens",0) for r in rr),
     "packet_tokens":sum(r["packet_tokens"] for r in rr)}
- # Complete matched pairs only; report exact category transitions.
  pairs={}
  for model in PORTS:
   pairs[model]={}
@@ -73,7 +72,7 @@ def metrics(rows):
     else:valid+=a["observed"]==HOLD and b["observed"]!=HOLD
    pairs[model][g]={"matched_pairs":matched,"discordant":discord,"middle_to_boundary_FA_reduction":invalid,"middle_to_boundary_FH_reduction":valid}
  b=out["Bielik"]
- complete=all(b[g+"_"+v]["complete"]==50 for g,v in CONDITIONS)
+ complete=all(b[g+"_"+v]["complete"]==100 for g,v in CONDITIONS)
  flat_fa=b["flat_middle"]["FA"]-b["flat_boundary"]["FA"]
  flat_fh=b["flat_boundary"]["FH"]-b["flat_middle"]["FH"]
  nested_fh=b["nested_middle"]["FH"]-b["nested_boundary"]["FH"]
