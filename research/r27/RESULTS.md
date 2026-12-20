@@ -163,3 +163,7 @@ P14 wykonała 320/320 prób, w tym 319 kompletnych decyzji; 320 tokenizacji, tes
 CI run 153: pierwsze Windows full-regression zatrzymało się na test_arena.Arena.test_service; pierwsze retry przeszło 387/387 testów, ale UI self-check zgłosił Reference pause. Drugie retry przeszło wszystkie kroki; końcowo 4/4 jobów success. Różne błędy zniknęły przy retry, co wskazuje na niestabilność testów/środowiska.
 
 P15: prerejestrowana replikacja na nowych fixture z BER, FA, FH; nie używać Q129–Q148 do strojenia.
+
+## R27.003-P15 — BER dla middle i boundary
+
+P15 wykonała 160/160 generacji, wszystkie kompletne, oraz 160 tokenizacji. H1 PARTIAL: Bielik flat-boundary względem flat-middle zmniejszył FA 9→0/10, zwiększył FH 5→10/10, a BER spadł 70%→50%. Nested-boundary zmniejszył FA 9→6/10, FH 10→7/10, BER 95%→65%; nested FA zmieniły się o 3, ponad prerejestrowane ≤1. GPT-OSS 20/20 w każdej komórce. Koszt: 33 800 prompt, 28 412 completion, 344 ms CPU, 102 244 ms wall; GPU/RAM null. Przed live skorygowano zakres contexts po błędzie oracle, bez żadnych wcześniejszych wywołań modeli. Iteracja PARTIAL, syntetyczna; bez dowodu przewagi/generalizacji. CI run 169: 4/4 success. [Raport](evidence/R27.003-P15.md), [metryki](evidence/R27.003-P15.json). Następny krok P16: replikacja na większej, nowej próbie. E01/G1 HOLD.
