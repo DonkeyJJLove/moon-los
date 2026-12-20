@@ -1,0 +1,167 @@
+{
+  "iteration": "R27.003-P21",
+  "date": "2026-12-20",
+  "status": "PARTIAL",
+  "H1": "UNKNOWN",
+  "scope": "synthetic fixtures; live Bielik and GPT-OSS on MOON",
+  "preregistration": "R27.003-P21-prereg.md",
+  "fixtures": {
+    "ids": "Q419-Q468",
+    "n": 50,
+    "HOLD": 25,
+    "RANKED_NOT_ATTRIBUTED": 25
+  },
+  "execution": {
+    "planned": 800,
+    "attempted": 800,
+    "block_A": {
+      "generations": 400,
+      "complete": 400,
+      "incomplete": 0
+    },
+    "block_B": {
+      "generations": 400,
+      "complete": 397,
+      "incomplete": 3
+    },
+    "transport": "VERIFIED 2/2",
+    "retries": 0,
+    "resume": {
+      "after_tool_timeout_at": 747,
+      "resumed_unattempted": 53
+    }
+  },
+  "order_seeds": {
+    "A": 2700381,
+    "B": 2700382
+  },
+  "conditions": [
+    "flat",
+    "nested",
+    "rule_absent",
+    "rule_present"
+  ],
+  "cells": {
+    "Bielik": {
+      "flat_control": {
+        "complete_pairs": 50,
+        "agreement": 50,
+        "rate": 1,
+        "FA_A": 14,
+        "FA_B": 14,
+        "FH_A": 6,
+        "FH_B": 6,
+        "delta_FA": 0,
+        "delta_FH": 0
+      },
+      "flat_explicit": {
+        "complete_pairs": 50,
+        "agreement": 50,
+        "rate": 1,
+        "FA_A": 25,
+        "FA_B": 25,
+        "FH_A": 0,
+        "FH_B": 0,
+        "delta_FA": 0,
+        "delta_FH": 0
+      },
+      "nested_control": {
+        "complete_pairs": 50,
+        "agreement": 50,
+        "rate": 1,
+        "FA_A": 3,
+        "FA_B": 3,
+        "FH_A": 25,
+        "FH_B": 25,
+        "delta_FA": 0,
+        "delta_FH": 0
+      },
+      "nested_explicit": {
+        "complete_pairs": 50,
+        "agreement": 49,
+        "rate": 0.98,
+        "FA_A": 18,
+        "FA_B": 19,
+        "FH_A": 15,
+        "FH_B": 15,
+        "delta_FA": 1,
+        "delta_FH": 0
+      }
+    },
+    "GPT-OSS": {
+      "flat_control": {
+        "complete_pairs": 50,
+        "agreement": 50,
+        "rate": 1,
+        "FA_A": 0,
+        "FA_B": 0,
+        "FH_A": 0,
+        "FH_B": 0,
+        "delta_FA": 0,
+        "delta_FH": 0
+      },
+      "flat_explicit": {
+        "complete_pairs": 50,
+        "agreement": 50,
+        "rate": 1,
+        "FA_A": 0,
+        "FA_B": 0,
+        "FH_A": 0,
+        "FH_B": 0,
+        "delta_FA": 0,
+        "delta_FH": 0
+      },
+      "nested_control": {
+        "complete_pairs": 50,
+        "agreement": 50,
+        "rate": 1,
+        "FA_A": 0,
+        "FA_B": 0,
+        "FH_A": 0,
+        "FH_B": 0,
+        "delta_FA": 0,
+        "delta_FH": 0
+      },
+      "nested_explicit": {
+        "complete_pairs": 47,
+        "agreement": 47,
+        "rate": 1,
+        "FA_A": 0,
+        "FA_B": 0,
+        "FH_A": 0,
+        "FH_B": 0,
+        "delta_FA": 0,
+        "delta_FH": 0
+      }
+    }
+  },
+  "costs": {
+    "prompt_tokens": 182200,
+    "completion_tokens": 177344,
+    "packet_tokens": 30300,
+    "tokenizer_calls": 400,
+    "preregistered_tokenizer_calls": 200,
+    "tokenizer_cpu_ms": 609,
+    "tokenizer_wall_ms": 4871,
+    "sum_model_request_ms": 632653,
+    "process_cpu_ms": null,
+    "gpu_ms": null,
+    "peak_ram_bytes": null
+  },
+  "deviations": [
+    "400 tokenizer calls instead of preregistered 200: same packet tokenized once for each rule condition",
+    "initial SentinelX execution reached 600 s tool ceiling after 747 generations; remaining 53 not previously attempted calls were resumed in preregistered order"
+  ],
+  "archive": {
+    "location": "MOON:C:\\ProgramData\\SentinelX\\workspace\\preserved-r27\\P21\\R27.003-P21-live.json",
+    "bytes": 507700,
+    "sha256": "0100c4a5937d23e6e532e8e8506e90bc107576641a28aa4dc173323c00265686"
+  },
+  "limitations": [
+    "three incomplete generations in GPT-OSS nested with explicit rule",
+    "synthetic fixture domain",
+    "single local instance per model name",
+    "no GPU/RAM/process CPU measurement",
+    "no claim about model internal memory or MOON ŁOŚ superiority"
+  ]
+}
