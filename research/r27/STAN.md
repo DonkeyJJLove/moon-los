@@ -187,3 +187,10 @@ Na nowych Q319–Q368 (25 HOLD, 25 RANKED_NOT_ATTRIBUTED) sprawdzono GPT-OSS w f
 Koszt: 45 000 prompt, 84 185 completion, 12 000 packet tokens, CPU 406 ms, wall 280 754 ms; GPU/RAM i tokenizer timing niezmierzone. Surowe archiwum: 124 563 B, SHA-256 `57c4072ecadcc93b2a9c98791c0ad09f1d37997895fe51179288c4f7b6f65361`, zabezpieczone na MOON. Syntetyczny zakres; E01/G1 HOLD. [Raport](evidence/R27.003-P18.md), [JSON](evidence/R27.003-P18.json), [prerejestracja](evidence/R27.003-P18-prereg.md), [runner](evidence/R27.003-P18-runner.py), [testy](evidence/test_r27_p18.py).
 
 **Następne zadanie:** P19 — zrekonstruować błędy Bielika P16 według niezmienników relacji z zapisanych odpowiedzi; nie powtarzać P16–P18. Potem prerejestrować niezależny test nowych fixture oddzielający błąd granicy od zmiany formatu.
+
+
+## R27.003-P19 — offline audyt niezmienników błędów Bielika w P16
+
+Przeanalizowano wszystkie 400 zapisanych wierszy Bielika z P16, bez inference i retry. Odtworzone fixture sprawdzono względem P13 oracle i oracle kernelu laboratorium. Audyt: VERIFIED — wszystkie 50 invalid fixture naruszały wyłącznie `right <= available_at`; 50 valid nie naruszało żadnego niezmiennika. Fałszywe akceptacje Bielika: flat-middle 40/50, flat-boundary 39/50, nested-middle 5/50, nested-boundary 11/50. Fałszywe HOLD valid: odpowiednio 10/50, 48/50, 50/50, 48/50. Wyniki pokazują zmienność profilu decyzji po serializacji, ale nie dowodzą wewnętrznego rozpoznania relacji ani przyczynowości samego porządku. To rekonstrukcja historycznego syntetycznego archiwum, nie nowy test modelu. E01/G1 HOLD. [Raport](evidence/R27.003-P19-audit.md), [JSON](evidence/R27.003-P19-audit.json).
+
+**Następne zadanie:** P20 — na nowych fixture rozdzielić efekt jawnej semantyki warunku `right <= available_at` od efektu kolejności/grupowania, z równoważnymi faktami i prerejestrowanymi FA/FH.
