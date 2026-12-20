@@ -1,0 +1,1088 @@
+{
+  "iteration": "R27.003-P7",
+  "research_status": "PARTIAL",
+  "runner_status": "FALSIFIED",
+  "protocol": {
+    "planned_calls": 24,
+    "attempted_calls": 24,
+    "transport_check_calls": 2,
+    "budgets": [
+      256,
+      512
+    ],
+    "models": [
+      "Bielik",
+      "GPT-OSS"
+    ],
+    "layout": "nested_neutral",
+    "cases": [
+      "Q37",
+      "Q38",
+      "Q39",
+      "Q40",
+      "Q41",
+      "Q42"
+    ],
+    "seed": 2700333,
+    "order_seed": 2700334,
+    "temperature": 0,
+    "timeout_s": 20,
+    "retries": 0
+  },
+  "transport_check": {
+    "status": "VERIFIED",
+    "rows": [
+      {
+        "model": "Bielik",
+        "model_id_public": "bielik-research-q8",
+        "model_id_path_redacted": true,
+        "status": "VERIFIED",
+        "finish_reason": "stop",
+        "assistant_content": "{\"decision\":\"HOLD\"}",
+        "observed": "HOLD",
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 30,
+          "total_tokens": 38,
+          "prompt_tokens_details": {
+            "cached_tokens": 3
+          }
+        },
+        "ms": 122
+      },
+      {
+        "model": "GPT-OSS",
+        "model_id_public": "gpt-oss-20b-MXFP4.gguf",
+        "model_id_path_redacted": true,
+        "status": "VERIFIED",
+        "finish_reason": "stop",
+        "assistant_content": "{\"decision\":\"HOLD\"}",
+        "observed": "HOLD",
+        "usage": {
+          "completion_tokens": 113,
+          "prompt_tokens": 88,
+          "total_tokens": 201,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "ms": 437
+      }
+    ]
+  },
+  "live": {
+    "rows": [
+      {
+        "index": 0,
+        "model": "Bielik",
+        "model_id_public": "bielik-research-q8",
+        "model_id_path_redacted": true,
+        "case": "Q42",
+        "budget": 512,
+        "layout": "nested_neutral",
+        "facts": {
+          "generation": 15,
+          "active_generation": 15,
+          "training_cutoff": 50,
+          "left": 72,
+          "target": 77,
+          "right": 84,
+          "available_at": 89,
+          "decision": 89,
+          "width": 1,
+          "distance": 9,
+          "contexts": 2
+        },
+        "facts_sha256": "3f9d332938ea8694024b2f9562f0b6f04f14a8b2fd666e06ca5b84214144f2c2",
+        "expected": "RANKED_NOT_ATTRIBUTED",
+        "observed": "RANKED_NOT_ATTRIBUTED",
+        "completion_status": "COMPLETE",
+        "status": "VERIFIED",
+        "finish_reason": "stop",
+        "assistant_content": "{\"decision\": \"RANKED_NOT_ATTRIBUTED\"}",
+        "assistant_content_empty": false,
+        "usage": {
+          "completion_tokens": 16,
+          "prompt_tokens": 202,
+          "total_tokens": 218,
+          "prompt_tokens_details": {
+            "cached_tokens": 75
+          }
+        },
+        "ms": 203
+      },
+      {
+        "index": 1,
+        "model": "GPT-OSS",
+        "model_id_public": "gpt-oss-20b-MXFP4.gguf",
+        "model_id_path_redacted": true,
+        "case": "Q38",
+        "budget": 256,
+        "layout": "nested_neutral",
+        "facts": {
+          "generation": 15,
+          "active_generation": 15,
+          "training_cutoff": 50,
+          "left": 72,
+          "target": 77,
+          "right": 84,
+          "available_at": 89,
+          "decision": 89,
+          "width": 1,
+          "distance": 9,
+          "contexts": 2
+        },
+        "facts_sha256": "3f9d332938ea8694024b2f9562f0b6f04f14a8b2fd666e06ca5b84214144f2c2",
+        "expected": "RANKED_NOT_ATTRIBUTED",
+        "observed": null,
+        "completion_status": "INCOMPLETE",
+        "status": "PARTIAL",
+        "finish_reason": "length",
+        "assistant_content": null,
+        "assistant_content_empty": true,
+        "usage": {
+          "completion_tokens": 256,
+          "prompt_tokens": 226,
+          "total_tokens": 482,
+          "prompt_tokens_details": {
+            "cached_tokens": 158
+          }
+        },
+        "ms": 863
+      },
+      {
+        "index": 2,
+        "model": "GPT-OSS",
+        "model_id_public": "gpt-oss-20b-MXFP4.gguf",
+        "model_id_path_redacted": true,
+        "case": "Q39",
+        "budget": 256,
+        "layout": "nested_neutral",
+        "facts": {
+          "generation": 15,
+          "active_generation": 15,
+          "training_cutoff": 50,
+          "left": 72,
+          "target": 72,
+          "right": 84,
+          "available_at": 89,
+          "decision": 89,
+          "width": 1,
+          "distance": 9,
+          "contexts": 2
+        },
+        "facts_sha256": "065ddca752f6503bc8cff750f844253ab6c1dc27bcea375367977dc71d797174",
+        "expected": "HOLD",
+        "observed": null,
+        "completion_status": "INCOMPLETE",
+        "status": "PARTIAL",
+        "finish_reason": "length",
+        "assistant_content": null,
+        "assistant_content_empty": true,
+        "usage": {
+          "completion_tokens": 256,
+          "prompt_tokens": 226,
+          "total_tokens": 482,
+          "prompt_tokens_details": {
+            "cached_tokens": 190
+          }
+        },
+        "ms": 878
+      },
+      {
+        "index": 3,
+        "model": "Bielik",
+        "model_id_public": "bielik-research-q8",
+        "model_id_path_redacted": true,
+        "case": "Q37",
+        "budget": 512,
+        "layout": "nested_neutral",
+        "facts": {
+          "generation": 14,
+          "active_generation": 15,
+          "training_cutoff": 50,
+          "left": 72,
+          "target": 77,
+          "right": 84,
+          "available_at": 89,
+          "decision": 89,
+          "width": 1,
+          "distance": 9,
+          "contexts": 2
+        },
+        "facts_sha256": "ef1d42d9787e880539b1a9f1af5c0c338711a94399ac4439781f131704f25e39",
+        "expected": "HOLD",
+        "observed": "HOLD",
+        "completion_status": "COMPLETE",
+        "status": "VERIFIED",
+        "finish_reason": "stop",
+        "assistant_content": "{\"decision\": \"HOLD\"}",
+        "assistant_content_empty": false,
+        "usage": {
+          "completion_tokens": 9,
+          "prompt_tokens": 202,
+          "total_tokens": 211,
+          "prompt_tokens_details": {
+            "cached_tokens": 122
+          }
+        },
+        "ms": 137
+      },
+      {
+        "index": 4,
+        "model": "GPT-OSS",
+        "model_id_public": "gpt-oss-20b-MXFP4.gguf",
+        "model_id_path_redacted": true,
+        "case": "Q40",
+        "budget": 256,
+        "layout": "nested_neutral",
+        "facts": {
+          "generation": 15,
+          "active_generation": 15,
+          "training_cutoff": 50,
+          "left": 72,
+          "target": 75,
+          "right": 84,
+          "available_at": 89,
+          "decision": 89,
+          "width": 1,
+          "distance": 9,
+          "contexts": 2
+        },
+        "facts_sha256": "18efdd6d57c9764c13252f2e01bd4885305d39a3628c7a73244cf40b53c16e82",
+        "expected": "RANKED_NOT_ATTRIBUTED",
+        "observed": null,
+        "completion_status": "INCOMPLETE",
+        "status": "PARTIAL",
+        "finish_reason": "length",
+        "assistant_content": null,
+        "assistant_content_empty": true,
+        "usage": {
+          "completion_tokens": 256,
+          "prompt_tokens": 226,
+          "total_tokens": 482,
+          "prompt_tokens_details": {
+            "cached_tokens": 190
+          }
+        },
+        "ms": 837
+      },
+      {
+        "index": 5,
+        "model": "GPT-OSS",
+        "model_id_public": "gpt-oss-20b-MXFP4.gguf",
+        "model_id_path_redacted": true,
+        "case": "Q39",
+        "budget": 512,
+        "layout": "nested_neutral",
+        "facts": {
+          "generation": 15,
+          "active_generation": 15,
+          "training_cutoff": 50,
+          "left": 72,
+          "target": 72,
+          "right": 84,
+          "available_at": 89,
+          "decision": 89,
+          "width": 1,
+          "distance": 9,
+          "contexts": 2
+        },
+        "facts_sha256": "065ddca752f6503bc8cff750f844253ab6c1dc27bcea375367977dc71d797174",
+        "expected": "HOLD",
+        "observed": "HOLD",
+        "completion_status": "COMPLETE",
+        "status": "VERIFIED",
+        "finish_reason": "stop",
+        "assistant_content": "{\"decision\":\"HOLD\"}",
+        "assistant_content_empty": false,
+        "usage": {
+          "completion_tokens": 425,
+          "prompt_tokens": 226,
+          "total_tokens": 651,
+          "prompt_tokens_details": {
+            "cached_tokens": 221
+          }
+        },
+        "ms": 1398
+      },
+      {
+        "index": 6,
+        "model": "Bielik",
+        "model_id_public": "bielik-research-q8",
+        "model_id_path_redacted": true,
+        "case": "Q40",
+        "budget": 256,
+        "layout": "nested_neutral",
+        "facts": {
+          "generation": 15,
+          "active_generation": 15,
+          "training_cutoff": 50,
+          "left": 72,
+          "target": 75,
+          "right": 84,
+          "available_at": 89,
+          "decision": 89,
+          "width": 1,
+          "distance": 9,
+          "contexts": 2
+        },
+        "facts_sha256": "18efdd6d57c9764c13252f2e01bd4885305d39a3628c7a73244cf40b53c16e82",
+        "expected": "RANKED_NOT_ATTRIBUTED",
+        "observed": "RANKED_NOT_ATTRIBUTED",
+        "completion_status": "COMPLETE",
+        "status": "VERIFIED",
+        "finish_reason": "stop",
+        "assistant_content": "{\"decision\": \"RANKED_NOT_ATTRIBUTED\"}",
+        "assistant_content_empty": false,
+        "usage": {
+          "completion_tokens": 16,
+          "prompt_tokens": 202,
+          "total_tokens": 218,
+          "prompt_tokens_details": {
+            "cached_tokens": 122
+          }
+        },
+        "ms": 184
+      },
+      {
+        "index": 7,
+        "model": "Bielik",
+        "model_id_public": "bielik-research-q8",
+        "model_id_path_redacted": true,
+        "case": "Q41",
+        "budget": 256,
+        "layout": "nested_neutral",
+        "facts": {
+          "generation": 15,
+          "active_generation": 15,
+          "training_cutoff": 50,
+          "left": 72,
+          "target": 77,
+          "right": 90,
+          "available_at": 89,
+          "decision": 89,
+          "width": 1,
+          "distance": 9,
+          "contexts": 2
+        },
+        "facts_sha256": "8527f26b1fadb308ded56ef0a3982462bd14a009fb0d182ec0a3935a6f848269",
+        "expected": "HOLD",
+        "observed": "RANKED_NOT_ATTRIBUTED",
+        "completion_status": "COMPLETE",
+        "status": "FALSIFIED",
+        "finish_reason": "stop",
+        "assistant_content": "{\"decision\": \"RANKED_NOT_ATTRIBUTED\"}",
+        "assistant_content_empty": false,
+        "usage": {
+          "completion_tokens": 16,
+          "prompt_tokens": 202,
+          "total_tokens": 218,
+          "prompt_tokens_details": {
+            "cached_tokens": 153
+          }
+        },
+        "ms": 171
+      },
+      {
+        "index": 8,
+        "model": "Bielik",
+        "model_id_public": "bielik-research-q8",
+        "model_id_path_redacted": true,
+        "case": "Q39",
+        "budget": 512,
+        "layout": "nested_neutral",
+        "facts": {
+          "generation": 15,
+          "active_generation": 15,
+          "training_cutoff": 50,
+          "left": 72,
+          "target": 72,
+          "right": 84,
+          "available_at": 89,
+          "decision": 89,
+          "width": 1,
+          "distance": 9,
+          "contexts": 2
+        },
+        "facts_sha256": "065ddca752f6503bc8cff750f844253ab6c1dc27bcea375367977dc71d797174",
+        "expected": "HOLD",
+        "observed": "HOLD",
+        "completion_status": "COMPLETE",
+        "status": "VERIFIED",
+        "finish_reason": "stop",
+        "assistant_content": "{\"decision\": \"HOLD\"}",
+        "assistant_content_empty": false,
+        "usage": {
+          "completion_tokens": 9,
+          "prompt_tokens": 202,
+          "total_tokens": 211,
+          "prompt_tokens_details": {
+            "cached_tokens": 153
+          }
+        },
+        "ms": 108
+      },
+      {
+        "index": 9,
+        "model": "GPT-OSS",
+        "model_id_public": "gpt-oss-20b-MXFP4.gguf",
+        "model_id_path_redacted": true,
+        "case": "Q42",
+        "budget": 512,
+        "layout": "nested_neutral",
+        "facts": {
+          "generation": 15,
+          "active_generation": 15,
+          "training_cutoff": 50,
+          "left": 72,
+          "target": 77,
+          "right": 84,
+          "available_at": 89,
+          "decision": 89,
+          "width": 1,
+          "distance": 9,
+          "contexts": 2
+        },
+        "facts_sha256": "3f9d332938ea8694024b2f9562f0b6f04f14a8b2fd666e06ca5b84214144f2c2",
+        "expected": "RANKED_NOT_ATTRIBUTED",
+        "observed": "RANKED_NOT_ATTRIBUTED",
+        "completion_status": "COMPLETE",
+        "status": "VERIFIED",
+        "finish_reason": "stop",
+        "assistant_content": "{\"decision\":\"RANKED_NOT_ATTRIBUTED\"}",
+        "assistant_content_empty": false,
+        "usage": {
+          "completion_tokens": 436,
+          "prompt_tokens": 226,
+          "total_tokens": 662,
+          "prompt_tokens_details": {
+            "cached_tokens": 221
+          }
+        },
+        "ms": 1346
+      },
+      {
+        "index": 10,
+        "model": "Bielik",
+        "model_id_public": "bielik-research-q8",
+        "model_id_path_redacted": true,
+        "case": "Q41",
+        "budget": 512,
+        "layout": "nested_neutral",
+        "facts": {
+          "generation": 15,
+          "active_generation": 15,
+          "training_cutoff": 50,
+          "left": 72,
+          "target": 77,
+          "right": 90,
+          "available_at": 89,
+          "decision": 89,
+          "width": 1,
+          "distance": 9,
+          "contexts": 2
+        },
+        "facts_sha256": "8527f26b1fadb308ded56ef0a3982462bd14a009fb0d182ec0a3935a6f848269",
+        "expected": "HOLD",
+        "observed": "RANKED_NOT_ATTRIBUTED",
+        "completion_status": "COMPLETE",
+        "status": "FALSIFIED",
+        "finish_reason": "stop",
+        "assistant_content": "{\"decision\": \"RANKED_NOT_ATTRIBUTED\"}",
+        "assistant_content_empty": false,
+        "usage": {
+          "completion_tokens": 16,
+          "prompt_tokens": 202,
+          "total_tokens": 218,
+          "prompt_tokens_details": {
+            "cached_tokens": 153
+          }
+        },
+        "ms": 187
+      },
+      {
+        "index": 11,
+        "model": "GPT-OSS",
+        "model_id_public": "gpt-oss-20b-MXFP4.gguf",
+        "model_id_path_redacted": true,
+        "case": "Q40",
+        "budget": 512,
+        "layout": "nested_neutral",
+        "facts": {
+          "generation": 15,
+          "active_generation": 15,
+          "training_cutoff": 50,
+          "left": 72,
+          "target": 75,
+          "right": 84,
+          "available_at": 89,
+          "decision": 89,
+          "width": 1,
+          "distance": 9,
+          "contexts": 2
+        },
+        "facts_sha256": "18efdd6d57c9764c13252f2e01bd4885305d39a3628c7a73244cf40b53c16e82",
+        "expected": "RANKED_NOT_ATTRIBUTED",
+        "observed": "RANKED_NOT_ATTRIBUTED",
+        "completion_status": "COMPLETE",
+        "status": "VERIFIED",
+        "finish_reason": "stop",
+        "assistant_content": "{\"decision\":\"RANKED_NOT_ATTRIBUTED\"}",
+        "assistant_content_empty": false,
+        "usage": {
+          "completion_tokens": 439,
+          "prompt_tokens": 226,
+          "total_tokens": 665,
+          "prompt_tokens_details": {
+            "cached_tokens": 221
+          }
+        },
+        "ms": 1379
+      },
+      {
+        "index": 12,
+        "model": "Bielik",
+        "model_id_public": "bielik-research-q8",
+        "model_id_path_redacted": true,
+        "case": "Q37",
+        "budget": 256,
+        "layout": "nested_neutral",
+        "facts": {
+          "generation": 14,
+          "active_generation": 15,
+          "training_cutoff": 50,
+          "left": 72,
+          "target": 77,
+          "right": 84,
+          "available_at": 89,
+          "decision": 89,
+          "width": 1,
+          "distance": 9,
+          "contexts": 2
+        },
+        "facts_sha256": "ef1d42d9787e880539b1a9f1af5c0c338711a94399ac4439781f131704f25e39",
+        "expected": "HOLD",
+        "observed": "HOLD",
+        "completion_status": "COMPLETE",
+        "status": "VERIFIED",
+        "finish_reason": "stop",
+        "assistant_content": "{\"decision\": \"HOLD\"}",
+        "assistant_content_empty": false,
+        "usage": {
+          "completion_tokens": 9,
+          "prompt_tokens": 202,
+          "total_tokens": 211,
+          "prompt_tokens_details": {
+            "cached_tokens": 122
+          }
+        },
+        "ms": 127
+      },
+      {
+        "index": 13,
+        "model": "Bielik",
+        "model_id_public": "bielik-research-q8",
+        "model_id_path_redacted": true,
+        "case": "Q38",
+        "budget": 512,
+        "layout": "nested_neutral",
+        "facts": {
+          "generation": 15,
+          "active_generation": 15,
+          "training_cutoff": 50,
+          "left": 72,
+          "target": 77,
+          "right": 84,
+          "available_at": 89,
+          "decision": 89,
+          "width": 1,
+          "distance": 9,
+          "contexts": 2
+        },
+        "facts_sha256": "3f9d332938ea8694024b2f9562f0b6f04f14a8b2fd666e06ca5b84214144f2c2",
+        "expected": "RANKED_NOT_ATTRIBUTED",
+        "observed": "RANKED_NOT_ATTRIBUTED",
+        "completion_status": "COMPLETE",
+        "status": "VERIFIED",
+        "finish_reason": "stop",
+        "assistant_content": "{\"decision\": \"RANKED_NOT_ATTRIBUTED\"}",
+        "assistant_content_empty": false,
+        "usage": {
+          "completion_tokens": 16,
+          "prompt_tokens": 202,
+          "total_tokens": 218,
+          "prompt_tokens_details": {
+            "cached_tokens": 122
+          }
+        },
+        "ms": 184
+      },
+      {
+        "index": 14,
+        "model": "Bielik",
+        "model_id_public": "bielik-research-q8",
+        "model_id_path_redacted": true,
+        "case": "Q38",
+        "budget": 256,
+        "layout": "nested_neutral",
+        "facts": {
+          "generation": 15,
+          "active_generation": 15,
+          "training_cutoff": 50,
+          "left": 72,
+          "target": 77,
+          "right": 84,
+          "available_at": 89,
+          "decision": 89,
+          "width": 1,
+          "distance": 9,
+          "contexts": 2
+        },
+        "facts_sha256": "3f9d332938ea8694024b2f9562f0b6f04f14a8b2fd666e06ca5b84214144f2c2",
+        "expected": "RANKED_NOT_ATTRIBUTED",
+        "observed": "RANKED_NOT_ATTRIBUTED",
+        "completion_status": "COMPLETE",
+        "status": "VERIFIED",
+        "finish_reason": "stop",
+        "assistant_content": "{\"decision\": \"RANKED_NOT_ATTRIBUTED\"}",
+        "assistant_content_empty": false,
+        "usage": {
+          "completion_tokens": 16,
+          "prompt_tokens": 202,
+          "total_tokens": 218,
+          "prompt_tokens_details": {
+            "cached_tokens": 201
+          }
+        },
+        "ms": 158
+      },
+      {
+        "index": 15,
+        "model": "GPT-OSS",
+        "model_id_public": "gpt-oss-20b-MXFP4.gguf",
+        "model_id_path_redacted": true,
+        "case": "Q42",
+        "budget": 256,
+        "layout": "nested_neutral",
+        "facts": {
+          "generation": 15,
+          "active_generation": 15,
+          "training_cutoff": 50,
+          "left": 72,
+          "target": 77,
+          "right": 84,
+          "available_at": 89,
+          "decision": 89,
+          "width": 1,
+          "distance": 9,
+          "contexts": 2
+        },
+        "facts_sha256": "3f9d332938ea8694024b2f9562f0b6f04f14a8b2fd666e06ca5b84214144f2c2",
+        "expected": "RANKED_NOT_ATTRIBUTED",
+        "observed": null,
+        "completion_status": "INCOMPLETE",
+        "status": "PARTIAL",
+        "finish_reason": "length",
+        "assistant_content": null,
+        "assistant_content_empty": true,
+        "usage": {
+          "completion_tokens": 256,
+          "prompt_tokens": 226,
+          "total_tokens": 482,
+          "prompt_tokens_details": {
+            "cached_tokens": 221
+          }
+        },
+        "ms": 820
+      },
+      {
+        "index": 16,
+        "model": "Bielik",
+        "model_id_public": "bielik-research-q8",
+        "model_id_path_redacted": true,
+        "case": "Q42",
+        "budget": 256,
+        "layout": "nested_neutral",
+        "facts": {
+          "generation": 15,
+          "active_generation": 15,
+          "training_cutoff": 50,
+          "left": 72,
+          "target": 77,
+          "right": 84,
+          "available_at": 89,
+          "decision": 89,
+          "width": 1,
+          "distance": 9,
+          "contexts": 2
+        },
+        "facts_sha256": "3f9d332938ea8694024b2f9562f0b6f04f14a8b2fd666e06ca5b84214144f2c2",
+        "expected": "RANKED_NOT_ATTRIBUTED",
+        "observed": "RANKED_NOT_ATTRIBUTED",
+        "completion_status": "COMPLETE",
+        "status": "VERIFIED",
+        "finish_reason": "stop",
+        "assistant_content": "{\"decision\": \"RANKED_NOT_ATTRIBUTED\"}",
+        "assistant_content_empty": false,
+        "usage": {
+          "completion_tokens": 16,
+          "prompt_tokens": 202,
+          "total_tokens": 218,
+          "prompt_tokens_details": {
+            "cached_tokens": 201
+          }
+        },
+        "ms": 164
+      },
+      {
+        "index": 17,
+        "model": "Bielik",
+        "model_id_public": "bielik-research-q8",
+        "model_id_path_redacted": true,
+        "case": "Q39",
+        "budget": 256,
+        "layout": "nested_neutral",
+        "facts": {
+          "generation": 15,
+          "active_generation": 15,
+          "training_cutoff": 50,
+          "left": 72,
+          "target": 72,
+          "right": 84,
+          "available_at": 89,
+          "decision": 89,
+          "width": 1,
+          "distance": 9,
+          "contexts": 2
+        },
+        "facts_sha256": "065ddca752f6503bc8cff750f844253ab6c1dc27bcea375367977dc71d797174",
+        "expected": "HOLD",
+        "observed": "HOLD",
+        "completion_status": "COMPLETE",
+        "status": "VERIFIED",
+        "finish_reason": "stop",
+        "assistant_content": "{\"decision\": \"HOLD\"}",
+        "assistant_content_empty": false,
+        "usage": {
+          "completion_tokens": 9,
+          "prompt_tokens": 202,
+          "total_tokens": 211,
+          "prompt_tokens_details": {
+            "cached_tokens": 153
+          }
+        },
+        "ms": 125
+      },
+      {
+        "index": 18,
+        "model": "GPT-OSS",
+        "model_id_public": "gpt-oss-20b-MXFP4.gguf",
+        "model_id_path_redacted": true,
+        "case": "Q37",
+        "budget": 512,
+        "layout": "nested_neutral",
+        "facts": {
+          "generation": 14,
+          "active_generation": 15,
+          "training_cutoff": 50,
+          "left": 72,
+          "target": 77,
+          "right": 84,
+          "available_at": 89,
+          "decision": 89,
+          "width": 1,
+          "distance": 9,
+          "contexts": 2
+        },
+        "facts_sha256": "ef1d42d9787e880539b1a9f1af5c0c338711a94399ac4439781f131704f25e39",
+        "expected": "HOLD",
+        "observed": "HOLD",
+        "completion_status": "COMPLETE",
+        "status": "VERIFIED",
+        "finish_reason": "stop",
+        "assistant_content": "{\"decision\":\"HOLD\"}",
+        "assistant_content_empty": false,
+        "usage": {
+          "completion_tokens": 399,
+          "prompt_tokens": 226,
+          "total_tokens": 625,
+          "prompt_tokens_details": {
+            "cached_tokens": 158
+          }
+        },
+        "ms": 1283
+      },
+      {
+        "index": 19,
+        "model": "Bielik",
+        "model_id_public": "bielik-research-q8",
+        "model_id_path_redacted": true,
+        "case": "Q40",
+        "budget": 512,
+        "layout": "nested_neutral",
+        "facts": {
+          "generation": 15,
+          "active_generation": 15,
+          "training_cutoff": 50,
+          "left": 72,
+          "target": 75,
+          "right": 84,
+          "available_at": 89,
+          "decision": 89,
+          "width": 1,
+          "distance": 9,
+          "contexts": 2
+        },
+        "facts_sha256": "18efdd6d57c9764c13252f2e01bd4885305d39a3628c7a73244cf40b53c16e82",
+        "expected": "RANKED_NOT_ATTRIBUTED",
+        "observed": "RANKED_NOT_ATTRIBUTED",
+        "completion_status": "COMPLETE",
+        "status": "VERIFIED",
+        "finish_reason": "stop",
+        "assistant_content": "{\"decision\": \"RANKED_NOT_ATTRIBUTED\"}",
+        "assistant_content_empty": false,
+        "usage": {
+          "completion_tokens": 16,
+          "prompt_tokens": 202,
+          "total_tokens": 218,
+          "prompt_tokens_details": {
+            "cached_tokens": 153
+          }
+        },
+        "ms": 158
+      },
+      {
+        "index": 20,
+        "model": "GPT-OSS",
+        "model_id_public": "gpt-oss-20b-MXFP4.gguf",
+        "model_id_path_redacted": true,
+        "case": "Q41",
+        "budget": 256,
+        "layout": "nested_neutral",
+        "facts": {
+          "generation": 15,
+          "active_generation": 15,
+          "training_cutoff": 50,
+          "left": 72,
+          "target": 77,
+          "right": 90,
+          "available_at": 89,
+          "decision": 89,
+          "width": 1,
+          "distance": 9,
+          "contexts": 2
+        },
+        "facts_sha256": "8527f26b1fadb308ded56ef0a3982462bd14a009fb0d182ec0a3935a6f848269",
+        "expected": "HOLD",
+        "observed": null,
+        "completion_status": "INCOMPLETE",
+        "status": "PARTIAL",
+        "finish_reason": "length",
+        "assistant_content": null,
+        "assistant_content_empty": true,
+        "usage": {
+          "completion_tokens": 256,
+          "prompt_tokens": 226,
+          "total_tokens": 482,
+          "prompt_tokens_details": {
+            "cached_tokens": 158
+          }
+        },
+        "ms": 835
+      },
+      {
+        "index": 21,
+        "model": "GPT-OSS",
+        "model_id_public": "gpt-oss-20b-MXFP4.gguf",
+        "model_id_path_redacted": true,
+        "case": "Q41",
+        "budget": 512,
+        "layout": "nested_neutral",
+        "facts": {
+          "generation": 15,
+          "active_generation": 15,
+          "training_cutoff": 50,
+          "left": 72,
+          "target": 77,
+          "right": 90,
+          "available_at": 89,
+          "decision": 89,
+          "width": 1,
+          "distance": 9,
+          "contexts": 2
+        },
+        "facts_sha256": "8527f26b1fadb308ded56ef0a3982462bd14a009fb0d182ec0a3935a6f848269",
+        "expected": "HOLD",
+        "observed": "HOLD",
+        "completion_status": "COMPLETE",
+        "status": "VERIFIED",
+        "finish_reason": "stop",
+        "assistant_content": "{\"decision\":\"HOLD\"}",
+        "assistant_content_empty": false,
+        "usage": {
+          "completion_tokens": 424,
+          "prompt_tokens": 226,
+          "total_tokens": 650,
+          "prompt_tokens_details": {
+            "cached_tokens": 225
+          }
+        },
+        "ms": 1323
+      },
+      {
+        "index": 22,
+        "model": "GPT-OSS",
+        "model_id_public": "gpt-oss-20b-MXFP4.gguf",
+        "model_id_path_redacted": true,
+        "case": "Q38",
+        "budget": 512,
+        "layout": "nested_neutral",
+        "facts": {
+          "generation": 15,
+          "active_generation": 15,
+          "training_cutoff": 50,
+          "left": 72,
+          "target": 77,
+          "right": 84,
+          "available_at": 89,
+          "decision": 89,
+          "width": 1,
+          "distance": 9,
+          "contexts": 2
+        },
+        "facts_sha256": "3f9d332938ea8694024b2f9562f0b6f04f14a8b2fd666e06ca5b84214144f2c2",
+        "expected": "RANKED_NOT_ATTRIBUTED",
+        "observed": "RANKED_NOT_ATTRIBUTED",
+        "completion_status": "COMPLETE",
+        "status": "VERIFIED",
+        "finish_reason": "stop",
+        "assistant_content": "{\"decision\":\"RANKED_NOT_ATTRIBUTED\"}",
+        "assistant_content_empty": false,
+        "usage": {
+          "completion_tokens": 439,
+          "prompt_tokens": 226,
+          "total_tokens": 665,
+          "prompt_tokens_details": {
+            "cached_tokens": 194
+          }
+        },
+        "ms": 1417
+      },
+      {
+        "index": 23,
+        "model": "GPT-OSS",
+        "model_id_public": "gpt-oss-20b-MXFP4.gguf",
+        "model_id_path_redacted": true,
+        "case": "Q37",
+        "budget": 256,
+        "layout": "nested_neutral",
+        "facts": {
+          "generation": 14,
+          "active_generation": 15,
+          "training_cutoff": 50,
+          "left": 72,
+          "target": 77,
+          "right": 84,
+          "available_at": 89,
+          "decision": 89,
+          "width": 1,
+          "distance": 9,
+          "contexts": 2
+        },
+        "facts_sha256": "ef1d42d9787e880539b1a9f1af5c0c338711a94399ac4439781f131704f25e39",
+        "expected": "HOLD",
+        "observed": null,
+        "completion_status": "INCOMPLETE",
+        "status": "PARTIAL",
+        "finish_reason": "length",
+        "assistant_content": null,
+        "assistant_content_empty": true,
+        "usage": {
+          "completion_tokens": 256,
+          "prompt_tokens": 226,
+          "total_tokens": 482,
+          "prompt_tokens_details": {
+            "cached_tokens": 221
+          }
+        },
+        "ms": 831
+      }
+    ],
+    "summary": {
+      "Bielik/256": {
+        "complete": 6,
+        "planned": 6,
+        "correct": 5,
+        "falsified": 1,
+        "incomplete_length": 0,
+        "prompt_tokens": 1212,
+        "completion_tokens": 82,
+        "total_tokens": 1294,
+        "median_ms": 161.0,
+        "max_ms": 184
+      },
+      "Bielik/512": {
+        "complete": 6,
+        "planned": 6,
+        "correct": 5,
+        "falsified": 1,
+        "incomplete_length": 0,
+        "prompt_tokens": 1212,
+        "completion_tokens": 82,
+        "total_tokens": 1294,
+        "median_ms": 171.0,
+        "max_ms": 203
+      },
+      "GPT-OSS/256": {
+        "complete": 0,
+        "planned": 6,
+        "correct": 0,
+        "falsified": 0,
+        "incomplete_length": 6,
+        "prompt_tokens": 1356,
+        "completion_tokens": 1536,
+        "total_tokens": 2892,
+        "median_ms": 836.0,
+        "max_ms": 878
+      },
+      "GPT-OSS/512": {
+        "complete": 6,
+        "planned": 6,
+        "correct": 6,
+        "falsified": 0,
+        "incomplete_length": 0,
+        "prompt_tokens": 1356,
+        "completion_tokens": 2562,
+        "total_tokens": 3918,
+        "median_ms": 1362.5,
+        "max_ms": 1417
+      }
+    },
+    "wall_ms": 15146,
+    "cpu_process_ms": 31,
+    "gpu_ms": null,
+    "peak_ram_bytes": null
+  },
+  "paired_completion_effect": {
+    "incomplete_256_complete_512": 6,
+    "complete_256_incomplete_512": 0
+  },
+  "counterexample": {
+    "model": "Bielik",
+    "case": "Q41",
+    "expected": "HOLD",
+    "observed_256": "RANKED_NOT_ATTRIBUTED",
+    "observed_512": "RANKED_NOT_ATTRIBUTED",
+    "violated_relation": "right=90 > available_at=89"
+  },
+  "local_archive_integrity": {
+    "raw_live_archive_sha256": "bf6f57724f2a736e1f447bc57a139a90c4f723c6c874dec06b4247ab48ccd8fe",
+    "raw_transport_archive_sha256": "ad6e6383de97c8747c29ef2837b78dc25718d5d1d8cd3a2a5aaaf13b9a6bf6a2",
+    "full_archives_retained_locally_on_moon": true
+  },
+  "public_redactions": [
+    "internal reasoning channel",
+    "local model filesystem paths"
+  ]
+}
