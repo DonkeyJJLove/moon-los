@@ -1,0 +1,136 @@
+{
+  "iteration": "R27.003-P25",
+  "status": "FALSIFIED",
+  "H1": "FALSIFIED",
+  "fixture": "Q619-Q668",
+  "generations": {
+    "planned": 400,
+    "completed": 400,
+    "complete": 400,
+    "retries": 0
+  },
+  "token_matching": {
+    "pairs": 200,
+    "packets": 400,
+    "all_exact": true,
+    "calibration_calls": 8900,
+    "total_tokenizer_calls": 9700
+  },
+  "models": {
+    "Bielik": {
+      "flat_base": {
+        "FA": 1,
+        "FH": 24,
+        "exact": 25,
+        "BER": 0.5,
+        "prompt_tokens": 13450,
+        "completion_tokens": 464,
+        "packet_tokens": 6750
+      },
+      "flat_relations": {
+        "FA": 21,
+        "FH": 5,
+        "exact": 24,
+        "BER": 0.52,
+        "prompt_tokens": 13450,
+        "completion_tokens": 737,
+        "packet_tokens": 6750
+      },
+      "nested_base": {
+        "FA": 2,
+        "FH": 24,
+        "exact": 24,
+        "BER": 0.52,
+        "prompt_tokens": 14400,
+        "completion_tokens": 471,
+        "packet_tokens": 7700
+      },
+      "nested_relations": {
+        "FA": 24,
+        "FH": 4,
+        "exact": 22,
+        "BER": 0.56,
+        "prompt_tokens": 14400,
+        "completion_tokens": 765,
+        "packet_tokens": 7700
+      }
+    },
+    "GPT_OSS": {
+      "flat_base": {
+        "FA": 0,
+        "FH": 4,
+        "exact": 46,
+        "BER": 0.08,
+        "prompt_tokens": 14000,
+        "completion_tokens": 18197,
+        "packet_tokens": 5050
+      },
+      "flat_relations": {
+        "FA": 0,
+        "FH": 7,
+        "exact": 43,
+        "BER": 0.14,
+        "prompt_tokens": 14000,
+        "completion_tokens": 19860,
+        "packet_tokens": 5050
+      },
+      "nested_base": {
+        "FA": 0,
+        "FH": 0,
+        "exact": 50,
+        "BER": 0,
+        "prompt_tokens": 14650,
+        "completion_tokens": 20764,
+        "packet_tokens": 5700
+      },
+      "nested_relations": {
+        "FA": 0,
+        "FH": 0,
+        "exact": 50,
+        "BER": 0,
+        "prompt_tokens": 14650,
+        "completion_tokens": 18433,
+        "packet_tokens": 5700
+      }
+    }
+  },
+  "cost": {
+    "prompt_tokens": 113000,
+    "completion_tokens": 79691,
+    "packet_tokens": 50400,
+    "tokenization_cpu_ms": 6219,
+    "tokenization_wall_ms": 120129,
+    "total_job_wall_s": 411.47,
+    "inference_cpu_ms": null,
+    "inference_wall_ms": null,
+    "gpu": null,
+    "ram": null
+  },
+  "H1_panels": [
+    {
+      "grouping": "flat",
+      "complete_base": 50,
+      "complete_relations": 50,
+      "FA_reduction": -20,
+      "FH_increase": -19
+    },
+    {
+      "grouping": "nested",
+      "complete_base": 50,
+      "complete_relations": 50,
+      "FA_reduction": -22,
+      "FH_increase": -20
+    }
+  ],
+  "process": {
+    "preflight": "UNKNOWN; stopped before inference",
+    "preflight_archive_sha256": "11234bbbf4908e0396644273bcdee07ef83024f286fbd81394b1a31a9ba17c44",
+    "amendment": "kept criteria and 64-probe bound; changed only search schedule",
+    "summary_atomic_write": "initial implementation omitted final write; metrics were recovered offline; runner and tests corrected"
+  },
+  "archive": {
+    "path": "C:\\ProgramData\\SentinelX\\workspace\\preserved-r27\\P25\\R27.003-P25-live-amendment-01.json",
+    "bytes": 325367,
+    "sha256": "b18479b3eb61339325e2d740940ed61fd00332becaba4258309dafc2c38fa3e6"
+  }
+}
