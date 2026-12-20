@@ -78,3 +78,10 @@ Prerejestrowano sześć nowych fixture, trzy seedy, dwa modele i dwa widoki; wyk
 Wykonano 48/48 wywołań na sześciu nowych przypadkach, w macierzy 2×2: układ faktów standard/relacje × kontrakt opisowy/formalny. Pełne odpowiedzi są w [archiwum](evidence/R27.003-P4-live.json), wyniki w [raporcie](evidence/R27.003-P4.md), podsumowanie w [JSON](evidence/R27.003-P4.json), projekt w [prerejestracji](evidence/R27.003-P4-prereg.md) i kodzie [runnera](evidence/R27.003-P4.py). Wynik: Bielik standard 10/12, relacje 5/12; GPT-OSS 12/12 w obu. Bielik w widoku relacyjnym błędnie wstrzymał trzy poprawne przypadki Q20/Q22/Q24 pod obiema formami kontraktu. Dla tej reprezentacji i domeny wynik jest ujemnym kontrprzykładem korzyści struktury relacyjnej. P4: PARTIAL; skala za mała do generalizacji. G1 nadal HOLD.
 
 **Następny kierunek:** odizolować, czy fałszywy HOLD dla Q20/Q22/Q24 wynika z zagnieżdżenia, czy z konkretnej semantyki/serializacji pól. Prerejestrować nowe wartości i osobny test reprezentacji, zanim zmieni się format; nie stroić na Q20/Q22/Q24.
+
+
+## Próba reprezentacji R27.003-P5 — UNKNOWN
+
+Prerejestracja P5 dotyczyła rozdzielenia efektu zagnieżdżenia JSON od nazw semantycznych grup na nowych Q25–Q30. Wykonanie zatrzymało się po jednym wywołaniu modelu: runner uruchomiono błędnie w trybie kontroli oracle, bez guardu wejścia; pierwsza odpowiedź nie przeszła parsowania JSON. Nie ma 36 wierszy ani archiwum odpowiedzi. Wynik nie dostarcza dowodu o modelach ani reprezentacji. Status P5: UNKNOWN; G1 pozostaje HOLD. [Raport](evidence/R27.003-P5.md), [zapis maszynowy](evidence/R27.003-P5.json), [prerejestracja](evidence/R27.003-P5-prereg.md), [runner](evidence/R27.003-P5-runner.py).
+
+**Następne zadanie:** nowa, odrębna prerejestracja i runner z rozdzielonym trybem oracle-only, guardem `__main__`, walidacją endpointu/odpowiedzi niezwiązanej z fixture i fail-stop z zachowaniem surowego błędu. Nie ponawiać P5 ani nie używać Q25–Q30 jako niewidzianych danych.
