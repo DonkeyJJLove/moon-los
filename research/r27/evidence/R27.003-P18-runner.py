@@ -23,7 +23,7 @@ def validate():
  for _,f in fs:
   if P.oracle(f)!=P11.kernel_oracle(f):raise ValueError("kernel_oracle_mismatch")
   for g,v in FORMATS:
-   if P.P14.flatten(json.loads(P.P.packet(f,g,v)))!=f:raise ValueError("semantic_equivalence")
+   if P.P.P14.flatten(json.loads(P.P.packet(f,g,v)))!=f:raise ValueError("semantic_equivalence")
  return fs
 def transport():
  d=P11.request(PORT,"/v1/models");data=d.get("data")
