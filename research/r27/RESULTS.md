@@ -217,3 +217,9 @@ Archiwalny kod wykonany w P21 zachowano w [R27.003-P21-runner-executed.py](evide
 ## R27.003-P22 — niezależna replikacja na nowych fixture, w toku
 
 P22 prerejestrowała Q469–Q518 (25 HOLD, 25 valid), z dwoma losowymi blokami i nowymi ziarnami. Używa poprawionego runnera tokenizującego 200 unikalnych pakietów, a nie 400 powtórzeń. Oracle/kernel i offline testy planu 3/3 zaliczone. Live: 800 generacji asynchronicznie na MOON; wynik UNKNOWN do zakończenia. [Prerejestracja](evidence/R27.003-P22-prereg.md), [runner](evidence/R27.003-P22-runner.py), [testy](evidence/test_r27_p22.py).
+
+## R27.003-P22 — niezależna replikacja stabilności porządku, VERIFIED
+
+P22 wykonała 800/800 generacji i 200/200 unikalnych tokenizacji na Q469–Q518; oracle/kernel i transport 2/2 zaliczone. Wszystkie 800 odpowiedzi complete. Agreement A/B: 50/50 w 8/8 komórkach, delta FA/FH=0 każda; H1 VERIFIED w wąskim zakresie odtwarzalności. GPT-OSS był 50/50 exact w każdej komórce. Bielik był stabilny, lecz nie zawsze poprawny: flat-control FA/FH 13/7; flat-explicit 25/0; nested-control 6/24; nested-explicit 21/9. Jawna reguła nie poprawiła FA Bielika na tym zbiorze. Koszt: 182 200 prompt +177 304 completion, 15 150 packet tokens, CPU 2578 ms, wall 628 704 ms; tokenizacja CPU 219 ms/wall 2369 ms; GPU/RAM null. Archiwum 465 772 B, SHA-256 `b2f9c315abb693b1d37e6636408517484515f8774a0eb0168b0b1043fa25da23`. [Raport](evidence/R27.003-P22.md), [JSON](evidence/R27.003-P22.json), [prerejestracja](evidence/R27.003-P22-prereg.md), [runner](evidence/R27.003-P22-runner.py).
+
+Wniosek nie jest przewagą algorytmiczną: potwierdza stabilność odpowiedzi lokalnych instancji przy badanych warunkach, podczas gdy Bielik powtarza część błędów. Następny test: nowa prerejestracja jakości informacji dla Bielika, z kosztami i nowymi fixture; Q469–Q518 nie służą do strojenia. E01/G1 HOLD.
