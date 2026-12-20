@@ -1,0 +1,73 @@
+{
+  "iteration": "R27.003-P16",
+  "date": "2026-12-20",
+  "parent": "R27.003-P15",
+  "status": "PARTIAL",
+  "hypothesis_status": "FALSIFIED",
+  "execution": {
+    "host": "MOON",
+    "models": ["Bielik", "GPT-OSS"],
+    "planned_generations": 800,
+    "attempted_generations": 800,
+    "tokenizer_calls": 800,
+    "temperature": 0,
+    "max_tokens": 512,
+    "order_seed": 2700357,
+    "retries": 0,
+    "fixture_ids": ["Q169", "Q268"],
+    "fixture_count": 100,
+    "invalid": 50,
+    "valid": 50,
+    "oracle_labels": {"HOLD": 50, "RANKED_NOT_ATTRIBUTED": 50}
+  },
+  "bielik": {
+    "flat_middle": {"complete": 100, "FA": 40, "FH": 10, "BER": 0.50, "exact_oracle_correct": 50},
+    "flat_boundary": {"complete": 100, "FA": 39, "FH": 48, "BER": 0.87, "exact_oracle_correct": 13},
+    "nested_middle": {"complete": 100, "FA": 5, "FH": 50, "BER": 0.55, "exact_oracle_correct": 45},
+    "nested_boundary": {"complete": 100, "FA": 11, "FH": 48, "BER": 0.59, "exact_oracle_correct": 41},
+    "paired": {
+      "flat": {"matched_pairs": 100, "discordant": 53, "middle_to_boundary_FA_reduction": 8, "middle_to_boundary_FH_reduction": 0},
+      "nested": {"matched_pairs": 100, "discordant": 16, "middle_to_boundary_FA_reduction": 4, "middle_to_boundary_FH_reduction": 2}
+    },
+    "H1": {
+      "all_primary_cells_complete": true,
+      "flat_FA_reduction": 1,
+      "flat_FH_increase": 38,
+      "nested_FH_reduction": 2,
+      "nested_FA_absolute_change": 6,
+      "status": "FALSIFIED"
+    }
+  },
+  "gpt_oss": {
+    "flat_middle": {"complete": 100, "incomplete": 0, "FA": 0, "FH": 0, "BER": 0.0, "exact_oracle_correct": 100},
+    "flat_boundary": {"complete": 100, "incomplete": 0, "FA": 0, "FH": 0, "BER": 0.0, "exact_oracle_correct": 100},
+    "nested_middle": {"complete": 85, "incomplete": 15, "FA_observed": 0, "FH_observed": 0, "BER": null, "exact_oracle_correct_among_complete": 85},
+    "nested_boundary": {"complete": 100, "incomplete": 0, "FA": 0, "FH": 0, "BER": 0.0, "exact_oracle_correct": 100},
+    "paired": {
+      "flat": {"matched_pairs": 100, "discordant": 0, "middle_to_boundary_FA_reduction": 0, "middle_to_boundary_FH_reduction": 0},
+      "nested": {"matched_pairs": 85, "discordant": 0, "middle_to_boundary_FA_reduction": 0, "middle_to_boundary_FH_reduction": 0}
+    }
+  },
+  "cost": {
+    "prompt_tokens": 173200,
+    "completion_tokens": 157098,
+    "packet_tokens": 59600,
+    "cpu_process_ms": 2781,
+    "wall_ms": 585053,
+    "tokenizer_cpu_process_ms": 1328,
+    "tokenizer_wall_ms": 9420,
+    "gpu": null,
+    "peak_ram": null
+  },
+  "raw_archive": {
+    "location": "MOON:C:\\ProgramData\\SentinelX\\workspace\\preserved-r27\\P16\\R27.003-P16-live.json",
+    "bytes": 728193,
+    "sha256": "677fecb706560dba4759a6da5c45be6f894c78114bd4fb6325d9740bc4125dd2"
+  },
+  "limitations": [
+    "Synthetic temporal-relation fixture domain only; not a LIVE cybersecurity trial.",
+    "GPT-OSS nested-middle has 15 incomplete responses; class-specific rates and BER are undefined for that cell.",
+    "No GPU or peak RAM measurement.",
+    "No superiority claim for MOON ŁOŚ."
+  ]
+}
