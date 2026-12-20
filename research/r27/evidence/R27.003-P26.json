@@ -29,7 +29,7 @@
     "planned_generations": 600,
     "attempted_generations": 600,
     "complete_generations": 600,
-    "exact_token_matched_triplets": 600,
+    "exact_token_matched_triplets": 200,
     "tokenization_rows": 600,
     "transport_verified": 2,
     "runner_tests": "4/4",
