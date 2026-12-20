@@ -615,3 +615,9 @@ id = "R27.100"
 stage = "E10"
 task = "Końcowy audyt głównej tezy"
 status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.003-P20"
+stage = "E01"
+task = "Test jawnego warunku right <= available_at w flat/nested"
+status = "FALSIFIED"
