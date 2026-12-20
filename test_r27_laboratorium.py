@@ -20,7 +20,7 @@ class Laboratorium(unittest.TestCase):
         with source.open("rb") as f: plan=tomllib.load(f)
         self.assertEqual([x["id"] for x in plan["iteration"]],[f"R27.{i:03d}" for i in range(1,101)])
         self.assertEqual(list(plan["gates"].values()),[f"R27.{i:03d}" for i in (10,30,50,60,70,80,90,100)])
-        self.assertEqual(plan["next_iteration"],"R27.003-P25")
+        self.assertEqual(plan["next_iteration"],"R27.003-P26")
     def test_equal_facts(self):
         for _, f in lab.cases():
             flat = json.loads(lab.render(f, "standard"))
