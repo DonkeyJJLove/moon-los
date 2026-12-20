@@ -1,6 +1,7 @@
 import importlib.util,unittest,json
 from pathlib import Path
-from unittest.mock import patch\nimport tempfile
+from unittest.mock import patch
+import tempfile
 HERE=Path(__file__).resolve().parent
 S=importlib.util.spec_from_file_location("p25",HERE/"R27.003-P25-runner.py")
 P=importlib.util.module_from_spec(S);S.loader.exec_module(P)
