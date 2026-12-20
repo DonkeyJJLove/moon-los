@@ -220,3 +220,9 @@ Korekta procesu po P21: stary runner zachowano jako R27.003-P21-runner-executed.
 ## R27.003-P22 — próba LIVE w toku
 
 P22 prerejestrowała niezależną replikację P21 na Q469–Q518. Poprawiony runner planuje dokładnie 200 unikalnych tokenizacji; oracle/kernel, bilans fixture i kompletność bloków A/B przeszły 3/3 testy offline. Uruchomiono asynchronicznie 800 generacji na MOON; wynik pozostaje UNKNOWN do zakończenia. [Prerejestracja](evidence/R27.003-P22-prereg.md), [runner](evidence/R27.003-P22-runner.py), [testy](evidence/test_r27_p22.py).
+
+## R27.003-P22 — VERIFIED w zakresie stabilności porządku
+
+800/800 generacji, 800 complete, 200 unikalnych tokenizacji. W 8/8 komórkach agreement A/B 50/50 i delta FA/FH=0; H1 VERIFIED. GPT-OSS exact 50/50 we wszystkich komórkach. Bielik stabilny, ale wciąż błędny w części warunków: FA flat-control 13/25, flat-explicit 25/25, nested-control 6/25, nested-explicit 21/25. To nie jest poprawa jakości ani dowód przewagi. Koszt: 182 200 prompt +177 304 completion, 15 150 packet tokens; CPU 2578 ms, wall 628 704 ms; GPU/RAM null. Archiwum hash `b2f9c315abb693b1d37e6636408517484515f8774a0eb0168b0b1043fa25da23`. Raport [P22](evidence/R27.003-P22.md), metryki [JSON](evidence/R27.003-P22.json).
+
+**Następne zadanie:** zaprojektować nowy test jakości informacji, który zmierzy zmianę FA/FH Bielika przy zachowaniu niezależnego wzorca, równej semantyki wejścia i kosztu tokenowego; nie stroić na Q469–Q518. E01/G1 HOLD.
