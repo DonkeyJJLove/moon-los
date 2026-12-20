@@ -208,3 +208,8 @@ Na MOON wykonano 800/800 generacji w dwóch niezależnie tasowanych blokach dla 
 Runner wykonał 400 tokenizacji zamiast 200 prerejestrowanych: pakiety tokenizowano ponownie dla obecności/nieobecności reguły. Pierwsze wywołanie narzędzia osiągnęło 600 s po 747 generacjach; dokończono tylko 53 nigdy wcześniej niepróbowane komórki, bez retry. Koszt: 182 200 prompt + 177 344 completion tokens, 30 300 packet tokens, tokenizacja 609 ms CPU / 4871 ms wall; suma czasów żądań modeli 632 653 ms; CPU procesu/GPU/RAM niezmierzone. Archiwum 507 700 B, SHA-256 `0100c4a5937d23e6e532e8e8506e90bc107576641a28aa4dc173323c00265686`. H1 UNKNOWN, status iteracji PARTIAL. Test offline oracle 50 fixture, pełna regresja MOON 387/387, GitHub CI po retry 4/4. [Raport](evidence/R27.003-P21.md), [JSON](evidence/R27.003-P21.json), [prerejestracja](evidence/R27.003-P21-prereg.md), [runner](evidence/R27.003-P21-runner.py).
 
 Następny krok: poprawić nadmiarową tokenizację i zaprojektować nową próbę odtwarzalności na nowych fixture; nie używać Q419–Q468 do strojenia. E01/G1 HOLD.
+
+
+## P21 runner — korekta pomiaru kosztu
+
+Archiwalny kod wykonany w P21 zachowano w [R27.003-P21-runner-executed.py](evidence/R27.003-P21-runner-executed.py). Zmieniono aktualny [runner](evidence/R27.003-P21-runner.py), aby tokenizował tylko 200 unikalnych kombinacji model/fixture/grupowanie, a nie powtarzał wywołania dla obu reguł. Dodano [test_r27_p21.py](evidence/test_r27_p21.py): 3/3 zaliczone na MOON (bilans oracle, 200 unikalnych pakietów, zgodność zbioru komórek bloków). Ta korekta nie zmienia pomiaru P21 ani jego statusu; służy przyszłym eksperymentom.
