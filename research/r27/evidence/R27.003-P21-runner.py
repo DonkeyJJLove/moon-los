@@ -64,7 +64,7 @@ def run(out):
  a["summary"]=stats
  vals=[v for m in stats.values() for v in m.values()]
  a["H1"]={"status":"UNKNOWN" if any(v["complete_pairs"]<50 for v in vals) else ("VERIFIED" if all(v["agreement_rate"]>=.95 and v["delta_FA"]<=2 and v["delta_FH"]<=2 for v in vals) else ("FALSIFIED" if any(v["agreement_rate"]<.90 or v["delta_FA"]>5 or v["delta_FH"]>5 for v in vals) else "PARTIAL"))}
- a["status"]="PARTIAL" if any(r["completion_status"]!="COMPLETE" for r in a["rows"]) else "VERIFIED"
+ a["status"]="PARTIAL" if any(r.get("completion_status")!="COMPLETE" for r in a["rows"]) else "VERIFIED"
  atomic(out,a);return a
 if __name__=="__main__":
  q=argparse.ArgumentParser();q.add_argument("--mode",choices=("oracle-only","live"),required=True);q.add_argument("--output",default="R27.003-P21-live.json");x=q.parse_args()
