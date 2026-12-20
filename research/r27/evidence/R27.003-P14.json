@@ -1,0 +1,262 @@
+{
+  "iteration": "R27.003-P14",
+  "status": "PARTIAL",
+  "runner_status": "PARTIAL",
+  "hypotheses": {
+    "H1": {
+      "status": "FALSIFIED",
+      "FA_reduction_boundary_vs_middle_nested": 0,
+      "FH_change_boundary_vs_middle_nested": -5,
+      "interpretation": "boundary grouping reduced nested false HOLDs by five but did not reduce false accepts"
+    },
+    "H2": {
+      "status": "VERIFIED",
+      "oracle_kernel_match": true,
+      "semantic_equivalence": true
+    }
+  },
+  "execution": {
+    "host": "MOON",
+    "models": [
+      "Bielik",
+      "GPT-OSS"
+    ],
+    "fixture_ids": [
+      "Q129-Q148"
+    ],
+    "planned_calls": 320,
+    "attempted_calls": 320,
+    "complete": 319,
+    "incomplete": 1,
+    "tokenizer_calls": 320,
+    "transport_checks": "2/2",
+    "max_tokens": 512,
+    "temperature": 0,
+    "seed": 2700342,
+    "order_seed": 2700346,
+    "cpu_process_ms": 828,
+    "wall_ms": 212708,
+    "tokenize_cpu_process_ms": 922,
+    "tokenize_wall_ms": 4019,
+    "gpu_ms": null,
+    "peak_ram_bytes": null,
+    "incomplete_cell": {
+      "model": "GPT-OSS",
+      "case": "Q142",
+      "grouping": "nested",
+      "order": "middle",
+      "expected": "RANKED_NOT_ATTRIBUTED",
+      "completion_tokens": 512
+    }
+  },
+  "summary": {
+    "Bielik": {
+      "flat_canonical": {
+        "complete": 20,
+        "correct": 9,
+        "false_accept_invalid": 2,
+        "false_hold_valid": 9,
+        "packet_tokens": 1456,
+        "prompt_tokens": 3836,
+        "completion_tokens": 201
+      },
+      "flat_reverse": {
+        "complete": 20,
+        "correct": 10,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 10,
+        "packet_tokens": 1456,
+        "prompt_tokens": 3836,
+        "completion_tokens": 180
+      },
+      "flat_middle": {
+        "complete": 20,
+        "correct": 9,
+        "false_accept_invalid": 7,
+        "false_hold_valid": 4,
+        "packet_tokens": 1456,
+        "prompt_tokens": 3836,
+        "completion_tokens": 271
+      },
+      "flat_boundary": {
+        "complete": 20,
+        "correct": 8,
+        "false_accept_invalid": 2,
+        "false_hold_valid": 10,
+        "packet_tokens": 1456,
+        "prompt_tokens": 3836,
+        "completion_tokens": 194
+      },
+      "nested_canonical": {
+        "complete": 20,
+        "correct": 10,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 10,
+        "packet_tokens": 1836,
+        "prompt_tokens": 4216,
+        "completion_tokens": 180
+      },
+      "nested_reverse": {
+        "complete": 20,
+        "correct": 10,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 10,
+        "packet_tokens": 1836,
+        "prompt_tokens": 4216,
+        "completion_tokens": 180
+      },
+      "nested_middle": {
+        "complete": 20,
+        "correct": 3,
+        "false_accept_invalid": 8,
+        "false_hold_valid": 9,
+        "packet_tokens": 1836,
+        "prompt_tokens": 4216,
+        "completion_tokens": 243
+      },
+      "nested_boundary": {
+        "complete": 20,
+        "correct": 8,
+        "false_accept_invalid": 8,
+        "false_hold_valid": 4,
+        "packet_tokens": 1836,
+        "prompt_tokens": 4216,
+        "completion_tokens": 278
+      }
+    },
+    "GPT-OSS": {
+      "flat_canonical": {
+        "complete": 20,
+        "correct": 20,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 0,
+        "packet_tokens": 980,
+        "prompt_tokens": 4280,
+        "completion_tokens": 3813
+      },
+      "flat_reverse": {
+        "complete": 20,
+        "correct": 20,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 0,
+        "packet_tokens": 980,
+        "prompt_tokens": 4280,
+        "completion_tokens": 8578
+      },
+      "flat_middle": {
+        "complete": 20,
+        "correct": 20,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 0,
+        "packet_tokens": 980,
+        "prompt_tokens": 4280,
+        "completion_tokens": 8616
+      },
+      "flat_boundary": {
+        "complete": 20,
+        "correct": 20,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 0,
+        "packet_tokens": 980,
+        "prompt_tokens": 4280,
+        "completion_tokens": 4104
+      },
+      "nested_canonical": {
+        "complete": 20,
+        "correct": 20,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 0,
+        "packet_tokens": 1220,
+        "prompt_tokens": 4520,
+        "completion_tokens": 7702
+      },
+      "nested_reverse": {
+        "complete": 20,
+        "correct": 20,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 0,
+        "packet_tokens": 1220,
+        "prompt_tokens": 4520,
+        "completion_tokens": 8555
+      },
+      "nested_middle": {
+        "complete": 19,
+        "correct": 19,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 0,
+        "packet_tokens": 1220,
+        "prompt_tokens": 4520,
+        "completion_tokens": 8925
+      },
+      "nested_boundary": {
+        "complete": 20,
+        "correct": 20,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 0,
+        "packet_tokens": 1220,
+        "prompt_tokens": 4520,
+        "completion_tokens": 7168
+      }
+    }
+  },
+  "paired_discordance": {
+    "Bielik": {
+      "flat_vs_nested_by_order": {
+        "canonical": 3,
+        "reverse": 0,
+        "middle": 8,
+        "boundary": 12
+      },
+      "canonical_vs_boundary": {
+        "flat": 1,
+        "nested": 14
+      },
+      "reverse_vs_boundary": {
+        "flat": 2,
+        "nested": 14
+      },
+      "middle_vs_boundary": {
+        "flat": 11,
+        "nested": 7
+      }
+    },
+    "GPT-OSS": {
+      "flat_vs_nested_by_order": {
+        "canonical": 0,
+        "reverse": 0,
+        "middle": 1,
+        "boundary": 0
+      },
+      "canonical_vs_boundary": {
+        "flat": 0,
+        "nested": 0
+      },
+      "reverse_vs_boundary": {
+        "flat": 0,
+        "nested": 0
+      },
+      "middle_vs_boundary": {
+        "flat": 0,
+        "nested": 1
+      }
+    }
+  },
+  "interpretation": "Boundary adjacency changes error balance differently by grouping. Nested boundary has same FA as nested-middle (8/10) and five fewer FH (4 vs 9). Flat boundary has five fewer FA than flat-middle (2 vs 7) but six more FH (10 vs 4). No uniformly better representation. Token counts are invariant across order within each grouping, but flat/nested costs differ.",
+  "limitations": [
+    "synthetic fixtures",
+    "one incomplete GPT-OSS response at max_tokens",
+    "GPU/RAM not measured",
+    "no generalization or overall MOON ŁOŚ superiority claim"
+  ],
+  "reproduction": {
+    "runner": "research/r27/evidence/R27.003-P14-runner.py",
+    "test": "research/r27/evidence/test_r27_p14.py",
+    "preregistration": "research/r27/evidence/R27.003-P14-prereg.md",
+    "raw_archive": "retained on MOON; sanitized metrics published"
+  },
+  "ci": {
+    "run": 153,
+    "first_attempt": "failure in Windows full regression test_arena.Arena.test_service (alerts 2 != 1)",
+    "rerun": "unittest 387/387 passed; Windows isolated UI self-check failed with Reference pause; second failed-job retry in progress at report preparation"
+  }
+}
