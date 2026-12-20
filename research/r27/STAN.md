@@ -71,3 +71,10 @@ Po niezależnej prerejestracji wykonano 24/24 parowanych wywołań lokalnych na 
 Prerejestrowano sześć nowych fixture, trzy seedy, dwa modele i dwa widoki; wykonano 72/72 wywołania. Pełne odpowiedzi i metryki zachowano w [archiwum](evidence/R27.003-P3-live.json), analizę w [raporcie](evidence/R27.003-P3.md), dane zbiorcze w [JSON](evidence/R27.003-P3.json), procedurę w [prerejestracji](evidence/R27.003-P3-prereg.md) i [runnerze](evidence/R27.003-P3.py). Wynik: Bielik 24/36, GPT-OSS 36/36; standard 30/36, relacje 30/36. Zero rozbieżnych par; 30 par poprawnych w obu widokach, 6 błędnych w obu. Wszystkie błędy dotyczą Bielika na Q13 (target=left) i Q18 (generation mismatch), stabilnie przez trzy seedy przy temperature=0. Widok relacyjny nie poprawił skuteczności w tej próbie. P3: PARTIAL; G1 pozostaje HOLD.
 
 **Następne zadanie:** minimalna analiza kontrprzykładów Q13/Q18 i nowa prerejestracja na niewidzianych kombinacjach; rozdzielić generation binding od relacji czasowych, utrzymać identyczną semantykę promptów i pełne archiwum. Zmiana seedów przy temperature=0 nie jest traktowana jako niezależna replikacja. Nie stroić na Q13/Q18.
+
+
+## Próba czynnikowa R27.003-P4
+
+Wykonano 48/48 wywołań na sześciu nowych przypadkach, w macierzy 2×2: układ faktów standard/relacje × kontrakt opisowy/formalny. Pełne odpowiedzi są w [archiwum](evidence/R27.003-P4-live.json), wyniki w [raporcie](evidence/R27.003-P4.md), podsumowanie w [JSON](evidence/R27.003-P4.json), projekt w [prerejestracji](evidence/R27.003-P4-prereg.md) i kodzie [runnera](evidence/R27.003-P4.py). Wynik: Bielik standard 10/12, relacje 5/12; GPT-OSS 12/12 w obu. Bielik w widoku relacyjnym błędnie wstrzymał trzy poprawne przypadki Q20/Q22/Q24 pod obiema formami kontraktu. Dla tej reprezentacji i domeny wynik jest ujemnym kontrprzykładem korzyści struktury relacyjnej. P4: PARTIAL; skala za mała do generalizacji. G1 nadal HOLD.
+
+**Następny kierunek:** odizolować, czy fałszywy HOLD dla Q20/Q22/Q24 wynika z zagnieżdżenia, czy z konkretnej semantyki/serializacji pól. Prerejestrować nowe wartości i osobny test reprezentacji, zanim zmieni się format; nie stroić na Q20/Q22/Q24.
