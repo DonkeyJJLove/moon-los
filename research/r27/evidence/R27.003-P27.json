@@ -1,0 +1,186 @@
+{
+  "iteration": "R27.003-P27",
+  "parent": "R27.003-P26",
+  "revision": "ab08daa1550f8ec97cedb0633cd1e983699b2f01",
+  "protocol": "r27-research/1",
+  "date": "2026-12-21",
+  "mode": "syntetyczne dane, lokalne modele LIVE",
+  "fixture_ids": "Q719-Q768",
+  "seed": 2700942,
+  "order_seed": 2700981,
+  "planned": 400,
+  "complete": 400,
+  "matched_pairs": 200,
+  "decision_encoding": "Q719..Q768, 0 HOLD, 1 RANKED_NOT_ATTRIBUTED",
+  "criteria": "FA(last) − FA(first) ≥ 8 i FH(first) − FH(last) ≤ 5 osobno dla obu grupowań Bielika",
+  "status": "FALSIFIED",
+  "metrics": {
+    "Bielik.flat": {
+      "last": {
+        "FA": 25,
+        "FH": 0,
+        "exact": 25,
+        "BER": 0.5,
+        "HOLD": 0,
+        "p99_ms": 242,
+        "prompt_tokens": 13450,
+        "completion_tokens": 800
+      },
+      "first": {
+        "FA": 24,
+        "FH": 0,
+        "exact": 26,
+        "BER": 0.48,
+        "HOLD": 1,
+        "p99_ms": 236,
+        "prompt_tokens": 13450,
+        "completion_tokens": 793
+      },
+      "bits": {
+        "last": "11111111111111111111111111111111111111111111111111",
+        "first": "11111101111111111111111111111111111111111111111111"
+      },
+      "changes": 1
+    },
+    "Bielik.nested": {
+      "last": {
+        "FA": 23,
+        "FH": 6,
+        "exact": 21,
+        "BER": 0.58,
+        "HOLD": 8,
+        "p99_ms": 271,
+        "prompt_tokens": 14400,
+        "completion_tokens": 744
+      },
+      "first": {
+        "FA": 22,
+        "FH": 6,
+        "exact": 22,
+        "BER": 0.56,
+        "HOLD": 9,
+        "p99_ms": 240,
+        "prompt_tokens": 14400,
+        "completion_tokens": 737
+      },
+      "bits": {
+        "last": "11001100101111111111111111111010111111101111111111",
+        "first": "11001100101111111111111111110010111111101111111111"
+      },
+      "changes": 1
+    },
+    "GPT-OSS.flat": {
+      "last": {
+        "FA": 0,
+        "FH": 3,
+        "exact": 47,
+        "BER": 0.06,
+        "HOLD": 28,
+        "p99_ms": 2700,
+        "prompt_tokens": 14000,
+        "completion_tokens": 20194
+      },
+      "first": {
+        "FA": 0,
+        "FH": 0,
+        "exact": 50,
+        "BER": 0,
+        "HOLD": 25,
+        "p99_ms": 1821,
+        "prompt_tokens": 14000,
+        "completion_tokens": 22302
+      },
+      "bits": {
+        "last": "00010101010101010100010101010101010101010101000101",
+        "first": "01010101010101010101010101010101010101010101010101"
+      },
+      "changes": 3
+    },
+    "GPT-OSS.nested": {
+      "last": {
+        "FA": 0,
+        "FH": 0,
+        "exact": 50,
+        "BER": 0,
+        "HOLD": 25,
+        "p99_ms": 1392,
+        "prompt_tokens": 14650,
+        "completion_tokens": 18723
+      },
+      "first": {
+        "FA": 0,
+        "FH": 0,
+        "exact": 50,
+        "BER": 0,
+        "HOLD": 25,
+        "p99_ms": 1910,
+        "prompt_tokens": 14650,
+        "completion_tokens": 21282
+      },
+      "bits": {
+        "last": "01010101010101010101010101010101010101010101010101",
+        "first": "01010101010101010101010101010101010101010101010101"
+      },
+      "changes": 0
+    }
+  },
+  "totals": {
+    "packet_tokens": 50400,
+    "prompt_tokens": 113000,
+    "completion_tokens": 85575
+  },
+  "receipt": {
+    "sha256": "103b57bc65941a651d4388f8d8fa1491b85caf8efae45d88f7347e0c9d463f20",
+    "rows": 400
+  },
+  "bytes": 272018,
+  "manifest_sha256": "fdf30ef6ebc09786a376d6af7baff1984c58a2c2833936c59df4b79166052d85",
+  "runner_sha256": "4b2e411eb4b0e27cd908f4cb193921157eb3aa7c9371611b9e2d97b5bd6d4148",
+  "transport": {
+    "Bielik": {
+      "name": "bielik-research-q8",
+      "observed": "HOLD",
+      "completion_status": "COMPLETE",
+      "usage": {
+        "completion_tokens": 8,
+        "prompt_tokens": 139,
+        "total_tokens": 147,
+        "prompt_tokens_details": {
+          "cached_tokens": 129
+        }
+      },
+      "ms": 153
+    },
+    "GPT-OSS": {
+      "name": "gpt-oss-20b-MXFP4.gguf",
+      "observed": "HOLD",
+      "completion_status": "COMPLETE",
+      "usage": {
+        "completion_tokens": 309,
+        "prompt_tokens": 184,
+        "total_tokens": 493,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "ms": 1017
+    }
+  },
+  "validation": {
+    "cpu_ms": 15.625,
+    "wall_ms": 12.061
+  },
+  "preparation": {
+    "cpu_ms": 375,
+    "wall_ms": 4766.385
+  },
+  "inference": {
+    "cpu_ms": 1109.375,
+    "wall_ms": 307702.318
+  },
+  "job_wall_s": 314.16,
+  "gpu": null,
+  "ram": null,
+  "gate_G1": "HOLD",
+  "next": "R27.003-F1"
+}
