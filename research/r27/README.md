@@ -93,3 +93,7 @@ operacyjnych.
 - [Protokół prowadzenia badań przez systemy agentowe](PROTOKOL-AGENTOW.md)
 - [Stan dowodów i kolejna iteracja](STAN.md) · [rejestr maszynowy TOML](porzadek.toml)
 - [Wykonywalna próba lokalna Bielik/GPT-OSS](laboratorium.py) · [testy kontraktu](../../test_r27_laboratorium.py)
+
+## Publikacje naukowo-techniczne
+
+- [MOON ŁOŚ — rekurencyjna inteligencja obserwacyjna: wyniki programu R27](publikacje/2026-12-20/README.md) (20.12.2026) · [pełny raport PDF](publikacje/2026-12-20/MOON-LOS-R27-WRITEUP-2026-12-20.pdf) · [źródło Markdown](publikacje/2026-12-20/MOON-LOS-R27-WRITEUP-2026-12-20.md). Synteza badań, nie nowa kwalifikacja.
