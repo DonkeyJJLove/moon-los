@@ -206,3 +206,9 @@ P20: **FALSIFIED**; H1 **FALSIFIED**. Na 50 nowych fixture wykonano 400/400 gene
 ## R27.003-P21 — prerejestracja i próba w toku
 
 P21 prerejestrowała 50 nowych fixture Q419–Q468 i dwa niezależnie tasowane bloki 2×2 warunków dla Bielika/GPT-OSS. Test oracle/kernel i semantyki offline zaliczył 50 fixture, bez wywołań sieciowych. Pełna lokalna regresja na MOON po korekcie rejestru: 387/387. Live: 800 generacji, 200 tokenizacji; proces na MOON jest w toku, wynik pozostaje UNKNOWN do jego zakończenia. [Prerejestracja](evidence/R27.003-P21-prereg.md), [runner](evidence/R27.003-P21-runner.py).
+
+## R27.003-P21 — status PARTIAL / H1 UNKNOWN
+
+Zakończono 800/800 generacji w dwóch losowych blokach. A: 400 complete; B: 397 complete, 3 incomplete w GPT-OSS/nested/jawna reguła. W 7 komórkach dostępne 50/50 par; Bielik/nested/jawna reguła 49/50 zgodności (98%). GPT-OSS/nested/jawna reguła: 47/50 complete pairs, 47/47 zgodnych. H1 UNKNOWN z powodu niepełnej komórki. Odchylenie: 400 tokenizacji zamiast 200; koszt i timeout/wznowienie zapisane w raporcie. Brak retry. MOON full regression 387/387; GitHub CI po retry 4/4. [Raport](evidence/R27.003-P21.md), [metryki](evidence/R27.003-P21.json), [prerejestracja](evidence/R27.003-P21-prereg.md).
+
+**Następne zadanie:** poprawić runner, aby tokenizował każdą unikalną paczkę tylko raz na model i fixture/grupowanie, a potem prerejestrować nową, niewidzianą próbę powtarzalności. Q419–Q468 bez strojenia. G1/E01 HOLD.
