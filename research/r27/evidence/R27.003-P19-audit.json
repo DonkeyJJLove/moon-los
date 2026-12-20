@@ -1,0 +1,18 @@
+{
+ "iteration":"R27.003-P19",
+ "type":"forensic_archive_analysis",
+ "date":"2026-12-20",
+ "status":"VERIFIED",
+ "hypothesis_status":"VERIFIED",
+ "source_archive":{"iteration":"R27.003-P16","rows_analyzed":400,"sha256":"677fecb706560dba4759a6da5c45be6f894c78114bd4fb6325d9740bc4125dd2"},
+ "method":{"new_model_calls":0,"retries":0,"oracle_sources":["P16 inherited P13 oracle","research/r27/laboratorium.py"],"comparison":"reconstructed fixture fields against each declared oracle invariant and archived Bielik decision"},
+ "fixture_invariant_audit":{"invalid_count":50,"invalid_patterns":{"right_gt_available_at_only":50},"all_other_invariants_satisfied":true,"valid_count":50,"valid_invariant_violations":0},
+ "bielik_by_condition":{
+  "flat_middle":{"invalid_accept":40,"invalid_hold":10,"valid_hold":10,"valid_accept":40,"exact_correct":50,"n":100},
+  "flat_boundary":{"invalid_accept":39,"invalid_hold":11,"valid_hold":48,"valid_accept":2,"exact_correct":13,"n":100},
+  "nested_middle":{"invalid_accept":5,"invalid_hold":45,"valid_hold":50,"valid_accept":0,"exact_correct":45,"n":100},
+  "nested_boundary":{"invalid_accept":11,"invalid_hold":39,"valid_hold":48,"valid_accept":2,"exact_correct":41,"n":100}
+ },
+ "interpretation":{"verified":"All invalid examples shared one and only one violated invariant: right <= available_at.","not_established":["That the model internally noticed or reasoned about this invariant.","That representation/order alone caused each response change.","That any tested representation is generally superior."]},
+ "limitations":["Offline reconstruction of a synthetic fixture archive, not a new inference experiment.","One narrow temporal-relation domain and one local Bielik configuration.","No internal model reasoning used; no causal claims about hidden computation."]
+}
