@@ -1,0 +1,21 @@
+{
+ "iteration":"R27.003-P18",
+ "date":"2026-12-20",
+ "parent":"R27.003-P17",
+ "status":"FALSIFIED",
+ "hypothesis_status":"FALSIFIED",
+ "execution":{"host":"MOON","model":"GPT-OSS","fixture_count":50,"invalid":25,"valid":25,"formats":["flat-middle","nested-boundary"],"limits":[512,1024],"planned_generations":200,"attempted_generations":200,"tokenizer_calls":100,"seed":2700342,"order_seed":2700361,"temperature":0,"retries":0},
+ "oracle":{"kernel_match":true,"labels":{"HOLD":25,"RANKED_NOT_ATTRIBUTED":25},"semantic_equivalence":true},
+ "summary":{
+  "flat_middle":{"512":{"complete":50,"incomplete":0,"exact_correct":50,"prompt_tokens":10950,"completion_tokens":19771},"1024":{"complete":50,"incomplete":0,"exact_correct":50,"prompt_tokens":10950,"completion_tokens":20319}},
+  "nested_boundary":{"512":{"complete":50,"incomplete":0,"exact_correct":50,"prompt_tokens":11550,"completion_tokens":21912},"1024":{"complete":50,"incomplete":0,"exact_correct":50,"prompt_tokens":11550,"completion_tokens":22183}}
+ },
+ "paired":{
+  "flat_middle":{"both_complete":50,"incomplete_512_to_complete_1024":0,"complete_512_to_incomplete_1024":0},
+  "nested_boundary":{"both_complete":50,"incomplete_512_to_complete_1024":0,"complete_512_to_incomplete_1024":0}
+ },
+ "H1":{"flat_middle_rate_reduction":0.0,"nested_boundary_rate_reduction":0.0,"required_reduction":0.10,"max_incomplete_at_1024":3,"status":"FALSIFIED"},
+ "cost":{"prompt_tokens":45000,"completion_tokens":84185,"packet_tokens":12000,"cpu_process_ms":406,"wall_ms":280754,"tokenizer_cpu_ms":null,"tokenizer_wall_ms":null,"gpu":null,"peak_ram":null},
+ "raw_archive":{"location":"MOON:C:\\ProgramData\\SentinelX\\workspace\\preserved-r27\\P18\\R27.003-P18-live.json","bytes":124563,"sha256":"57c4072ecadcc93b2a9c98791c0ad09f1d37997895fe51179288c4f7b6f65361"},
+ "limitations":["Synthetic temporal-relation fixtures; one model and two formats.","No incompleteness occurred at either limit; P17 effect did not replicate in these formats.","No GPU, RAM or tokenizer timing measurement.","No model superiority claim."]
+}
