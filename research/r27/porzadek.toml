@@ -650,3 +650,10 @@ parent = "R27.003"
 stage = "E01"
 task = "Trzy krawędzie relacyjne w pakiecie faktów na nowych fixture"
 status = "FALSIFIED"
+
+[[subiteration]]
+id = "R27.003-P25"
+parent = "R27.003"
+stage = "E01"
+task = "Relacyjna reprezentacja przy dokładnie dopasowanych tokenach"
+status = "UNKNOWN"
