@@ -1,4 +1,14 @@
-# Stan programu R27 — 20 grudnia 2026 r.
+# Stan programu R27 — 21 grudnia 2026 r.
+
+## Aktualizacja 21.12.2026 — R27.003-P27, F1 i audyt E01
+
+**E01 PARTIAL, G1 HOLD, 0/10. Następne zadanie R27.008.** [Audyt E01](evidence/R27-E01-20261221.md) · [Dane i koszty](evidence/R27-E01-20261221.json) · [P27](evidence/R27.003-P27.md) · [Decyzje P27](evidence/R27.003-P27.json).
+
+Korekta P26. Nowe ID powtarzały fakty P25 we wszystkich 50 przypadkach. Kod P11 wskazuje na ziarno 2700342 w P25 i P26, inne niż metadane. [Korekta zakresu dowodu](evidence/R27.003-P26.md). Wyniki historyczne zachowano.
+
+P27 FALSIFIED. 400 kompletnych odpowiedzi, 200 par o równych długościach. Przesunięcie warunku dostępności poprawiło po jednej decyzji Bielika w każdym grupowaniu wobec wymaganych ośmiu. F1 VERIFIED w próbie 10 000 zapytań i 20 000 rankingów bez różnic. Odtworzenie historyczne wykazało osobno 0 różnic na 3360 zapytań. W R26.045 trzy metody zaakceptowały te same osiem decyzji, w tym jedną błędną. Odtworzono [R26.047](evidence/R27.001-replay-047.md). R26.048–071 nadal nieodzyskane. Dla .008 potrzebne są oryginalne prognozy R26.070–071, parametry, czasy zamrożenia i późniejsze niezależne rozstrzygnięcia. E02 pozostaje niezakwalifikowany.
+
+## Historia stanu z 20 grudnia 2026 r.
 
 **E01: PARTIAL. Etapy zakończone: 0/10. Bramka G1: HOLD.**
 Zadanie następne: **R27.003 — reprodukcja dokładnej faktoryzacji**; najpierw
