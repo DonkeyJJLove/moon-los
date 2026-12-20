@@ -77,10 +77,14 @@ def paired(rows):
     fh_inc_flat=fb["false_hold_valid"]-fmid["false_hold_valid"]
     fh_red_nested=nmid["false_hold_valid"]-nb["false_hold_valid"]
     fa_delta_nested=abs(nb["false_accept_invalid"]-nmid["false_accept_invalid"])
+    complete=all(x["complete"]==20 for x in (fmid,fb,nmid,nb))
+    flat_pass=fa_red_flat>=3 and fh_inc_flat>=3
+    nested_pass=fh_red_nested>=3 and fa_delta_nested<=1
     out["Bielik"]["H1"]={"flat_FA_reduction":fa_red_flat,"flat_FH_increase":fh_inc_flat,
         "nested_FH_reduction":fh_red_nested,"nested_FA_absolute_change":fa_delta_nested,
-        "status":"VERIFIED" if fa_red_flat>=3 and fh_inc_flat>=3 and fh_red_nested>=3 and fa_delta_nested<=1 else
-                 "PARTIAL" if (fa_red_flat>=3 and fh_inc_flat>=3) or (fh_red_nested>=3 and fa_delta_nested<=1) else "FALSIFIED"}
+        "all_primary_cells_complete":complete,
+        "status":"VERIFIED" if complete and flat_pass and nested_pass else
+                 "PARTIAL" if not complete or flat_pass or nested_pass else "FALSIFIED"}
     return out
 
 def live(transport_path,out_path):
