@@ -622,3 +622,10 @@ parent = "R27.003"
 stage = "E01"
 task = "Test jawnego warunku right <= available_at w flat/nested"
 status = "FALSIFIED"
+
+[[subiteration]]
+id = "R27.003-P21"
+parent = "R27.003"
+stage = "E01"
+task = "Stabilność odpowiedzi w dwóch niezależnych losowych porządkach"
+status = "UNKNOWN"
