@@ -187,3 +187,8 @@ Koszt: 23 100 prompt, 43 745 completion tokens; CPU 125 ms, wall 143 426 ms; GPU
 P18 wykonała 200/200 generacji i 100 tokenizacji na 50 nowych fixture. GPT-OSS uzyskał 50/50 complete oraz 50/50 exact oracle correct dla flat-middle/512, flat-middle/1024, nested-boundary/512 i nested-boundary/1024. Niekompletności było 0 we wszystkich czterech komórkach; prerejestrowana poprawa limitu nie wystąpiła w żadnym formacie, więc H1 FALSIFIED. P17 wspiera efekt limitu tylko dla nested-middle, nie dla każdego układu.
 
 Koszt: 45 000 prompt + 84 185 completion tokens; CPU 406 ms, wall 280 754 ms; GPU/RAM i czas tokenizacji niezmierzone. Archiwum 124 563 B, SHA-256 `57c4072ecadcc93b2a9c98791c0ad09f1d37997895fe51179288c4f7b6f65361`. Próba syntetyczna, bez dowodu przewagi. E01/G1 HOLD. [Raport](evidence/R27.003-P18.md), [metryki](evidence/R27.003-P18.json).
+
+
+## R27.003-P19 — offline rekonstrukcja kontrprzykładu P16
+
+Audyt 400 odpowiedzi Bielika z P16, bez nowych wywołań modelu. Wszystkie 50 invalid fixture naruszały tylko `right <= available_at`; wszystkie inne niezmienniki były spełnione, a 50 valid fixture nie naruszało żadnego. FA: flat-middle 40/50, flat-boundary 39/50, nested-middle 5/50, nested-boundary 11/50. FH valid: 10/50, 48/50, 50/50 i 48/50. To VERIFIED jako rekonstrukcja archiwum/inwariantów, nie jako dowód mechanizmu wewnętrznego modelu lub przewagi formatu. Syntetyczny zakres; E01/G1 HOLD. [Raport](evidence/R27.003-P19-audit.md), [dane](evidence/R27.003-P19-audit.json).
