@@ -47,7 +47,9 @@
       "order": "middle",
       "expected": "RANKED_NOT_ATTRIBUTED",
       "completion_tokens": 512
-    }
+    },
+    "prompt_tokens_total": 67408,
+    "completion_tokens_total": 59188
   },
   "summary": {
     "Bielik": {
