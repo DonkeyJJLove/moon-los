@@ -34,7 +34,7 @@ try {
  $engineName='engine'+$versionInfo.FileMajorPart+'.'+$versionInfo.FileMinorPart+'.'+$versionInfo.FileBuildPart
  $engine=Join-Path $bin $engineName
  New-Item $engine -ItemType Directory -Force | Out-Null
- Copy-Item -Path causal22_candidate.py,causal22_marker.py,causal22_recovery.py,causal22_report.py,causal22_twopass.py,monitor3.py,causal21.py,causal_integrity21.py,causal_plan21.py,causal_adapter21.py,causal_report21.py,causal_source21.py,causal_producer21.py,causal_journal21.py,causal_reader21.py,causal_config21.py,evidence.py,semantics.py,scope3.py,advice3.py,gate3.py,alarm12.py,health10.py,observe5.py,window_analysis.py,layer_evidence.py,hypotheses_v2.py,window_analysis.schema.json -Destination $engine -Force
+ Copy-Item -Path reconstruction27.py,reconstruction_report27.py,causal22_candidate.py,causal22_marker.py,causal22_recovery.py,causal22_report.py,causal22_twopass.py,monitor3.py,causal21.py,causal_integrity21.py,causal_plan21.py,causal_adapter21.py,causal_report21.py,causal_source21.py,causal_producer21.py,causal_journal21.py,causal_reader21.py,causal_config21.py,evidence.py,semantics.py,scope3.py,advice3.py,gate3.py,alarm12.py,health10.py,observe5.py,window_analysis.py,layer_evidence.py,hypotheses_v2.py,window_analysis.schema.json -Destination $engine -Force
  Copy-Item -Path Los.ico,events.ps1,PODRECZNIK.txt -Destination $bin -Force
  $engineHashes=[ordered]@{}
  Get-ChildItem -LiteralPath $engine -File | Sort-Object Name | ForEach-Object {$engineHashes[$_.Name]=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash}

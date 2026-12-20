@@ -2,7 +2,7 @@
 
 # MOON ŁOŚ · Łowca Odchyleń Systemowych
 
-**Windows x64 · Wariant rozwojowy 16.0.8 DEV · Próba ciągła do ręcznej pauzy operatora**
+**Windows x64 · Wariant rozwojowy 16.0.9 DEV · Próba ciągła do ręcznej pauzy operatora**
 
 **17 grudnia 2026 · 16.0.6 DEV (kod rozwojowy).** Wdrożono bezstratną faktoryzację S2-G: współdzielenie obliczeń między identycznymi profilami przy zachowaniu tożsamości grup, progów, remisów i wyników. Odrębne badania D25–D27 dokumentują nowe klasy dowodów przyczynowych. [Program dalszych badań](research/r21/ROADMAP-16.0.6.md). Nie deklarujemy przełomu R21 ani przewagi całego systemu.
 
@@ -22,6 +22,13 @@ Czy w dzienniku Windows rzeczywiście panowała cisza, czy przez kilka minut zab
 [Badanie rozwojowe R21: faktoryzacja kosztu S2-G](research/r21/README.md) — potwierdzona równoważność projekcji w replay; faktoryzacja włączona do 16.0.6 DEV, nie jest kwalifikacją R21.
 
 [Aktualny program badań R22–R25](research/r21/ROADMAP-16.0.7.md) · [Architektura dowodowa R21](docs/r21-architecture.md)
+
+## Zmiany w 16.0.9 DEV — R27
+
+- Retrospektywny ranking TOP-2: naprawiono remisy kwantyzacji i kolejność wierszy; współdzielenie indeksu środkowej krawędzi w generacji, ograniczony LRU i kontrola ramki dowodowej.
+- R27 jest ścieżką doradczą, bez automatycznej akwizycji, domyślnie HOLD. Zachowano R21/R22, operacyjną kadencję, dane i uprawnienia.
+- Testy syntetyczne: 1800 zapytań w benchmarku, zero rozbieżności, 9,9% mniej mediany CPU niż poprawiony R27.002 i 8,28× szybciej niż badany pełny wzorzec z cache. Nie jest to przewaga nad całym OpenTelemetry.
+- [Karta zmiany i gotowość](R27-RELEASE-16.0.9-DEV.md) · [Kontrakt i kierunki badań](research/r27/README.md) · [Wyniki](research/r27/RESULTS.md).
 
 ## Zmiany w 16.0.8 DEV — R22
 
@@ -125,7 +132,7 @@ python -B -m unittest test7 test8 tests test_rows test_guard test_scope test_evo
 
 W odrębnym, czystym drzewie testowym całego pakietu użyj `python -B -m unittest discover`. Obejmuje również testy osobnego modułu uruchamiające chwilowy nasłuch lokalny. Raportuj je oddzielnie. W świeżo zbudowanym katalogu bez danych scenariusz `python -B demo_fixture.py` tworzy wyłącznie syntetyczną historię i znacznik pauzy. Zobacz [procedurę testową](docs/architektura.md#walidacja-w-izolacji). Nie instaluj katalogu z próbkami.
 
-Skrypt tworzy katalog dist. Zachowaj podkatalog engine16.0.8 ze skryptami oraz poprzednie wersjonowane silniki i uruchamiaj aplikację z katalogu dist. Uruchamiaj go w katalogu z prawem zapisu. Zachowaj razem pliki aplikacji i jej zasoby. Do uruchamiania całego interfejsu używaj tylko MOON-LOS.exe. Pierwsze uruchomienie rozpoczyna lokalną próbę ciągłą. Działa do jawnej pauzy operatora, zamknięcia procesu lub błędu. Wznowienie zachowuje historię i zapisuje zdarzenie; przerwy nie są uzupełniane wstecz. Security UAC ma osobną, ograniczoną zgodę czytnika. Do pracy z istniejącą próbą zachowaj katalogi runs, diagnostics oraz model-local w katalogu instalacji.
+Skrypt tworzy katalog dist. Zachowaj podkatalog engine16.0.9 ze skryptami oraz poprzednie wersjonowane silniki i uruchamiaj aplikację z katalogu dist. Uruchamiaj go w katalogu z prawem zapisu. Zachowaj razem pliki aplikacji i jej zasoby. Do uruchamiania całego interfejsu używaj tylko MOON-LOS.exe. Pierwsze uruchomienie rozpoczyna lokalną próbę ciągłą. Działa do jawnej pauzy operatora, zamknięcia procesu lub błędu. Wznowienie zachowuje historię i zapisuje zdarzenie; przerwy nie są uzupełniane wstecz. Security UAC ma osobną, ograniczoną zgodę czytnika. Do pracy z istniejącą próbą zachowaj katalogi runs, diagnostics oraz model-local w katalogu instalacji.
 
 Opcjonalny czytnik SecurityCounts.exe jest składnikiem technicznym do odczytu liczników Security z UAC. Nie ma własnego interfejsu, skrótu ani usługi. Administrator może zainstalować zbudowany plik w `C:\Program Files\MOON-LOS\`. Program sprawdza jego SHA-256 przed użyciem. Przy aktualizacji z wcześniej zweryfikowanym czytnikiem parametr -InstalledReaderHash pozwala zachować przypisany skrót. W takim przypadku użyj istniejącego czytnika zgodnego z podanym skrótem. Decyzję o włączeniu odczytu podejmuje operator w interfejsie.
 

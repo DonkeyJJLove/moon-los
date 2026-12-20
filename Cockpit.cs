@@ -177,12 +177,26 @@ partial class Tray {
   if(counts.Sum()>4096)return hold;
   return hold+"\r\nNiezaufana próbka eksperymentalna: BOUND "+counts[0]+" / RECOVERED "+counts[1]+" / HOLD "+counts[2];
  }
+ internal static string ReconstructionAdvice(D report){
+  const string hold="R27 • EKSPERYMENTALNY — HOLD: brak kwalifikowanego źródła rekonstrukcji.";
+  object raw;D v;
+  if(report==null||!report.TryGetValue("reconstruction_r27",out raw)||(v=raw as D)==null)return hold;
+  object schema,authority,origin,status,receipt;
+  if(!v.TryGetValue("schema",out schema)||!Equals(schema,"moon-reconstruction-r27/1")||
+     !v.TryGetValue("authority",out authority)||!Equals(authority,"advisory_only")||
+     !v.TryGetValue("origin",out origin)||!Equals(origin,"experimental_unverified")||
+     !v.TryGetValue("status",out status)||!Equals(status,"RANKED_NOT_ATTRIBUTED")||
+     !v.TryGetValue("frame_digest",out receipt)||!(receipt is string)||
+     !System.Text.RegularExpressions.Regex.IsMatch((string)receipt,"^[a-f0-9]{64}$"))return hold;
+  return hold+"\r\nZapisano ranking retrospektywny R27; kandydaci nie są potwierdzonym dowodem ani atrybucją AI.";
+ }
  void ReadAdvice(){
   try{
    var d=new JavaScriptSerializer().Deserialize<D>(State());D ag=d.ContainsKey("agents")?d["agents"] as D:null;
    var b=new StringBuilder();b.AppendLine("Aktualizacja   "+DateTime.Parse((string)d["updated"]).ToLocalTime()+"   •   "+d["status"]);
    b.AppendLine().AppendLine(CausalAdvice(d));
    b.AppendLine(ObservationAdvice(d,DateTimeOffset.UtcNow));
+   b.AppendLine(ReconstructionAdvice(d));
    b.AppendLine("BOUND: zgodność metamarkerów; RECOVERED: odzyskany dowód; HOLD: brak rozstrzygnięcia.");
    b.AppendLine("Wyniki R22 nie stanowią atrybucji AI ani upoważnienia do działania.");
    A issues=ag!=null&&ag.ContainsKey("issues")?ag["issues"] as A:null;

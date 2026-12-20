@@ -7,8 +7,9 @@ from contextlib import closing,ExitStack
 if sys.flags.isolated:sys.path.insert(0,str(Path(__file__).resolve().parent))
 import gate3 as gate
 from causal_config21 import configured_report
+from reconstruction_report27 import reconstruction_report
 ROOT=Path(__file__).resolve().parent
-if ROOT.name in ("engine14","engine15","engine16","engine16.0.3","engine16.0.4","engine16.0.5","engine16.0.6","engine16.0.7","engine16.0.8"):ROOT=ROOT.parent
+if ROOT.name in ("engine14","engine15","engine16","engine16.0.3","engine16.0.4","engine16.0.5","engine16.0.6","engine16.0.7","engine16.0.8","engine16.0.9"):ROOT=ROOT.parent
 
 NAMES=['System','Application','Defender','Security']
 MODELS={'Bielik':18772,'GPT-OSS':8772}
@@ -187,7 +188,7 @@ def cycle(db,observer=None,on_collected=None):
         lab['ai_copy']=bool(db.execute('select 1 from reviewed where i=?',(i,)).fetchone())
         db.execute('update cycles set lab=? where i=?',(encode(lab),i))
     return any(s['more'] for s in batch)
-def summary(db, causal_config=None):
+def summary(db, causal_config=None, *, reconstruction_kernel=None, reconstruction_frame=None):
     config=db.execute('select start,deadline from config').fetchone()
     rows=db.execute('select * from cycles order by i desc').fetchall()
     stats={m:dict(answered=0,match=0,lab=0) for m in MODELS}
@@ -224,6 +225,7 @@ def summary(db, causal_config=None):
             out['alerts']+=1
             if len(out['attention'])<12:out['attention'].append(item)
     out['causal_r21']=configured_report(causal_config)
+    out['reconstruction_r27']=reconstruction_report(reconstruction_kernel,reconstruction_frame)
     return out
 def control_signal(report,run_status='running'):
     """Deterministic operator-facing explanation; it never attributes an actor or cause."""
