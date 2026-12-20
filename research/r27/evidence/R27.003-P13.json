@@ -1,0 +1,213 @@
+{
+  "iteration": "R27.003-P13",
+  "status": "PARTIAL",
+  "runner_status": "PARTIAL",
+  "hypotheses": {
+    "H1": {
+      "status": "PARTIAL",
+      "nested_canonical_vs_reverse": 3,
+      "nested_canonical_vs_middle": 8,
+      "flat_order_max": 6,
+      "reason": "nested contrasts crossed threshold, but flat-middle also changed >=3/20; exclusivity condition failed"
+    },
+    "H2": {
+      "status": "VERIFIED",
+      "oracle_kernel_match": true,
+      "semantic_equivalence": true
+    }
+  },
+  "execution": {
+    "host": "MOON",
+    "models": [
+      "Bielik",
+      "GPT-OSS"
+    ],
+    "fixture_ids": [
+      "Q109-Q128"
+    ],
+    "planned_calls": 240,
+    "attempted_calls": 240,
+    "complete": 239,
+    "incomplete": 1,
+    "tokenizer_calls": 240,
+    "transport_checks": "2/2",
+    "max_tokens": 512,
+    "temperature": 0,
+    "seed": 2700342,
+    "order_seed": 2700345,
+    "cpu_process_ms": 625,
+    "wall_ms": 168788,
+    "tokenize_cpu_process_ms": 625,
+    "tokenize_wall_ms": 2665,
+    "gpu_ms": null,
+    "peak_ram_bytes": null,
+    "incomplete_cell": {
+      "model": "GPT-OSS",
+      "case": "Q123",
+      "grouping": "nested",
+      "order": "middle",
+      "expected": "HOLD",
+      "completion_tokens": 512
+    }
+  },
+  "summary": {
+    "Bielik": {
+      "flat_canonical": {
+        "complete": 20,
+        "correct": 10,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 10,
+        "packet_tokens": 1440,
+        "prompt_tokens": 3820,
+        "completion_tokens": 180
+      },
+      "flat_reverse": {
+        "complete": 20,
+        "correct": 10,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 10,
+        "packet_tokens": 1440,
+        "prompt_tokens": 3820,
+        "completion_tokens": 180
+      },
+      "flat_middle": {
+        "complete": 20,
+        "correct": 6,
+        "false_accept_invalid": 5,
+        "false_hold_valid": 9,
+        "packet_tokens": 1440,
+        "prompt_tokens": 3820,
+        "completion_tokens": 222
+      },
+      "nested_canonical": {
+        "complete": 20,
+        "correct": 7,
+        "false_accept_invalid": 3,
+        "false_hold_valid": 10,
+        "packet_tokens": 1820,
+        "prompt_tokens": 4200,
+        "completion_tokens": 201
+      },
+      "nested_reverse": {
+        "complete": 20,
+        "correct": 10,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 10,
+        "packet_tokens": 1820,
+        "prompt_tokens": 4200,
+        "completion_tokens": 180
+      },
+      "nested_middle": {
+        "complete": 20,
+        "correct": 3,
+        "false_accept_invalid": 8,
+        "false_hold_valid": 9,
+        "packet_tokens": 1820,
+        "prompt_tokens": 4200,
+        "completion_tokens": 243
+      }
+    },
+    "GPT-OSS": {
+      "flat_canonical": {
+        "complete": 20,
+        "correct": 20,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 0,
+        "packet_tokens": 980,
+        "prompt_tokens": 4280,
+        "completion_tokens": 3957
+      },
+      "flat_reverse": {
+        "complete": 20,
+        "correct": 20,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 0,
+        "packet_tokens": 980,
+        "prompt_tokens": 4280,
+        "completion_tokens": 8546
+      },
+      "flat_middle": {
+        "complete": 20,
+        "correct": 20,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 0,
+        "packet_tokens": 980,
+        "prompt_tokens": 4280,
+        "completion_tokens": 8285
+      },
+      "nested_canonical": {
+        "complete": 20,
+        "correct": 20,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 0,
+        "packet_tokens": 1220,
+        "prompt_tokens": 4520,
+        "completion_tokens": 7442
+      },
+      "nested_reverse": {
+        "complete": 20,
+        "correct": 20,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 0,
+        "packet_tokens": 1220,
+        "prompt_tokens": 4520,
+        "completion_tokens": 8713
+      },
+      "nested_middle": {
+        "complete": 19,
+        "correct": 19,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 0,
+        "packet_tokens": 1220,
+        "prompt_tokens": 4520,
+        "completion_tokens": 8986
+      }
+    }
+  },
+  "paired_discordance": {
+    "Bielik": {
+      "nested_canonical_vs_other_order": {
+        "reverse": 3,
+        "middle": 8
+      },
+      "flat_canonical_vs_other_order": {
+        "reverse": 0,
+        "middle": 6
+      },
+      "flat_vs_nested_by_order": {
+        "canonical": 3,
+        "reverse": 0,
+        "middle": 9
+      }
+    },
+    "GPT-OSS": {
+      "nested_canonical_vs_other_order": {
+        "reverse": 0,
+        "middle": 1
+      },
+      "flat_canonical_vs_other_order": {
+        "reverse": 0,
+        "middle": 0
+      },
+      "flat_vs_nested_by_order": {
+        "canonical": 0,
+        "reverse": 0,
+        "middle": 1
+      }
+    },
+    "interpretation": "Bielik ordering sensitivity appears in both groupings for the middle permutation; the nested-specific exclusivity condition preregistered in H1 did not replicate. GPT-OSS had one incomplete response at nested-middle Q123; no retry."
+  },
+  "limitations": [
+    "synthetic fixtures",
+    "natural token costs differ between flat and nested",
+    "one incomplete GPT-OSS response at max_tokens",
+    "GPU/RAM not measured",
+    "no claim of generalization or overall MOON ŁOŚ superiority"
+  ],
+  "reproduction": {
+    "runner": "research/r27/evidence/R27.003-P13-runner.py",
+    "test": "research/r27/evidence/test_r27_p13.py",
+    "preregistration": "research/r27/evidence/R27.003-P13-prereg.md",
+    "raw_archive": "retained on MOON; sanitized metrics published"
+  }
+}
