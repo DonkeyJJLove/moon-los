@@ -231,3 +231,9 @@ P22 prerejestrowała niezależną replikację P21 na Q469–Q518. Poprawiony run
 ## R27.003-P23 — próba LIVE w toku
 
 P23 sprawdza wpływ krawędzi `right <= available_at` zapisanej jako operator i nazwy pól wewnątrz pakietu, bez podawania wyniku relacji. Nowe Q519–Q568; oracle/kernel i semantyka przeszły 3/3 testy offline. Uruchomiono 400 generacji i 400 tokenizacji asynchronicznie na MOON; wynik UNKNOWN do zakończenia. [Prerejestracja](evidence/R27.003-P23-prereg.md), [runner](evidence/R27.003-P23-runner.py), [testy](evidence/test_r27_p23.py).
+
+## R27.003-P23 — FALSIFIED
+
+P23: 400/400 complete, 400 tokenizacji. H1 FALSIFIED: jawna krawędź relacji nie zmniejszyła FA Bielika; flat 0→1/25, nested 0→4/25, FH 25→24/25 w obu. Nested BER wzrosło 0,50→0,56. GPT-OSS był 50/50 exact w każdej komórce. Koszt: 91 650 prompt +94 633 completion, 34 850 packet tokens, CPU 828 ms, wall 331 214 ms; GPU/RAM null. CI run 255 4/4 success. [Raport](evidence/R27.003-P23.md), [JSON](evidence/R27.003-P23.json).
+
+**Następne zadanie:** zaprojektować P24 na nowych fixture: krawędź kilku relacji wraz z sąsiedztwem obiektów, bez oracle leakage; jawnie ograniczyć pakiet tokenów i raportować FA/FH oraz koszt. Q519–Q568 wykluczyć ze strojenia. G1/E01 HOLD.
