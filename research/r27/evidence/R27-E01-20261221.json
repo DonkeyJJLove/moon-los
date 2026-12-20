@@ -1,0 +1,270 @@
+{
+  "protocol": "r27-research/1",
+  "stage": "E01",
+  "date": "2026-12-21",
+  "status": "PARTIAL",
+  "gate_G1": "HOLD",
+  "C_gt_B": "UNKNOWN",
+  "reference_commit": "9ee7ba16457340714f6399f400070c5a750f9532",
+  "R27001": {
+    "R26044": {
+      "sha256": "b57c3d88be6089ba8b749d8cf3d5e33bdca6db7a850c8f3f9d1d2562465f6e02",
+      "program": "verify.py",
+      "wall_s": 0.103,
+      "exit_code": 0
+    },
+    "R26045": {
+      "sha256": "63d2217d982ab8feefc6e790598ff4e855e39763cf3a312f75d06db001e0d8a8",
+      "program": "verify45.py",
+      "wall_s": 0.429,
+      "exit_code": 0,
+      "domains": 14,
+      "trace_rows": [
+        268,
+        355
+      ],
+      "windows": [
+        720,
+        960
+      ],
+      "base_exact": [
+        56,
+        262
+      ],
+      "base_selected": [
+        57,
+        266
+      ],
+      "Dsel_exact": [
+        5,
+        2
+      ],
+      "Dsel": [
+        6,
+        2
+      ]
+    },
+    "R26047": {
+      "sha256": "bb75809d4dc2fc1e402b6564afd7c43b372a47235321928847a0a0c8dc3eb382",
+      "scope": "odtworzenie historyczne",
+      "episodes": 6,
+      "boundaries": 12,
+      "hits": {
+        "clock": 8,
+        "single": 10,
+        "pair": 8,
+        "combined": 7
+      },
+      "forward": [
+        6,
+        8
+      ],
+      "unlabelled": 244,
+      "source_coverage": "PARTIAL"
+    }
+  },
+  "R27002": {
+    "labels": 500,
+    "fragments": 10,
+    "formal_complete": 0
+  },
+  "R27003": {
+    "F1": {
+      "revision": "515a3613619f3ef3fe8925a5d5395ead4c2fa274",
+      "moon": {
+        "status": "VERIFIED",
+        "seed": 2703101,
+        "queries": 10000,
+        "rankings": 20000,
+        "milestones": [
+          100,
+          1000,
+          10000
+        ],
+        "epochs": 100,
+        "mismatches": 0,
+        "p99_ns": 229300,
+        "peak_python_bytes": 46268,
+        "costs": {
+          "prepare": {
+            "cpu_ms": 15.625,
+            "wall_ms": 16.5857
+          },
+          "build": {
+            "cpu_ms": 0,
+            "wall_ms": 2.304
+          },
+          "reverse_build": {
+            "cpu_ms": 0,
+            "wall_ms": 1.9638
+          },
+          "query": {
+            "cpu_ms": 250,
+            "wall_ms": 284.7269
+          },
+          "reverse_query": {
+            "cpu_ms": 296.875,
+            "wall_ms": 286.1845
+          },
+          "oracle": {
+            "cpu_ms": 2265.625,
+            "wall_ms": 2241.8783
+          },
+          "revalidate": {
+            "cpu_ms": 15.625,
+            "wall_ms": 21.1475
+          },
+          "memory_replay": {
+            "cpu_ms": 1593.75,
+            "wall_ms": 1594.7989
+          }
+        }
+      },
+      "linux": {
+        "status": "VERIFIED",
+        "seed": 2703101,
+        "queries": 10000,
+        "rankings": 20000,
+        "milestones": [
+          100,
+          1000,
+          10000
+        ],
+        "epochs": 100,
+        "mismatches": 0,
+        "p99_ns": 403283,
+        "peak_python_bytes": 46252,
+        "costs": {
+          "prepare": {
+            "cpu_ms": 30.428245,
+            "wall_ms": 30.42471
+          },
+          "build": {
+            "cpu_ms": 2.888141,
+            "wall_ms": 2.831378
+          },
+          "reverse_build": {
+            "cpu_ms": 2.350856,
+            "wall_ms": 2.293442
+          },
+          "query": {
+            "cpu_ms": 480.126107,
+            "wall_ms": 480.041402
+          },
+          "reverse_query": {
+            "cpu_ms": 462.270422,
+            "wall_ms": 462.263622
+          },
+          "oracle": {
+            "cpu_ms": 2802.725397,
+            "wall_ms": 2804.058039
+          },
+          "revalidate": {
+            "cpu_ms": 25.826328,
+            "wall_ms": 25.716376
+          },
+          "memory_replay": {
+            "cpu_ms": 2738.119052,
+            "wall_ms": 2738.665504
+          }
+        }
+      }
+    },
+    "historical": {
+      "domains": 14,
+      "queries": 3360,
+      "rankings": 6720,
+      "empty": 615,
+      "manifest_entries": 24,
+      "mismatches": 0,
+      "wall_s": 1.1683861870001238,
+      "cpu_s": 1.168302665
+    },
+    "legacy_kernel_lf_sha256": "08489dcea5ac6b8eb02c35b48f13180ad913ae9613dd53b1ee42444268adccdf"
+  },
+  "R27004_007": {
+    "type": "history",
+    "replay": {
+      "panels": {
+        "six": {
+          "domains": 6,
+          "proposals": 268,
+          "shared_errors": 1,
+          "P": 98,
+          "P_ok": 9,
+          "P_types": 94,
+          "type_only": 214,
+          "F": 100,
+          "F_ok": 11,
+          "F_types": 94,
+          "T": 62,
+          "T_ok": 11,
+          "T_types": 57,
+          "Fsel": 6,
+          "Fsel_ok": 5,
+          "Tsel": 6,
+          "Tsel_ok": 5,
+          "D": 8,
+          "D_ok": 7,
+          "D_types": 7,
+          "Dsel": 6,
+          "Dsel_ok": 5
+        },
+        "eight": {
+          "domains": 8,
+          "proposals": 355,
+          "shared_errors": 0,
+          "P": 124,
+          "P_ok": 28,
+          "P_types": 108,
+          "type_only": 159,
+          "F": 93,
+          "F_ok": 40,
+          "F_types": 79,
+          "T": 94,
+          "T_ok": 41,
+          "T_types": 80,
+          "Fsel": 2,
+          "Fsel_ok": 2,
+          "Tsel": 2,
+          "Tsel_ok": 2,
+          "D": 44,
+          "D_ok": 39,
+          "D_types": 40,
+          "Dsel": 2,
+          "Dsel_ok": 2
+        }
+      },
+      "source": "63d2217d982ab8feefc6e790598ff4e855e39763cf3a312f75d06db001e0d8a8",
+      "peak_python_bytes": 3549376,
+      "wall_ms": 100.18169499994656,
+      "cpu_ms": 100.16875800000001
+    },
+    "reference_consistency": "VERIFIED",
+    "types_suffice": "FALSIFIED",
+    "disjoint_accepted_errors": "FALSIFIED",
+    "error_free_selection": "FALSIFIED",
+    "shared_accepted": 8,
+    "shared_wrong": 1,
+    "correct_types_wrong_trajectory": 373
+  },
+  "R27008": {
+    "status": "UNKNOWN",
+    "required": [
+      "R26.070",
+      "R26.071"
+    ],
+    "reason": "Brak źródeł predykcji, parametrów i rozstrzygnięć."
+  },
+  "R27009": {
+    "status": "PARTIAL",
+    "gpu": null,
+    "server_cpu": null
+  },
+  "R27010": {
+    "status": "PARTIAL",
+    "frozen": false,
+    "missing_source_range": "R26.048–071",
+    "next_iteration": "R27.008"
+  }
+}
