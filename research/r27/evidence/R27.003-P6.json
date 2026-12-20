@@ -1,0 +1,102 @@
+{
+  "iteration": "R27.003-P6",
+  "status": "UNKNOWN",
+  "parent": "R27.003-P5",
+  "preregistration": "R27.003-P6-prereg.md",
+  "domain": "synthetic retrospective frame admissibility; not detection or actor attribution",
+  "protocol": {
+    "planned_live_calls": 36,
+    "attempted_live_calls": 1,
+    "transport_check_calls": 2,
+    "models": ["Bielik", "GPT-OSS"],
+    "layouts": ["standard", "nested_semantic", "nested_neutral"],
+    "cases": ["Q31", "Q32", "Q33", "Q34", "Q35", "Q36"],
+    "seed": 2700332,
+    "order_seed": 2700333,
+    "temperature": 0,
+    "max_tokens": 256,
+    "timeout_s": 20,
+    "stop_on_first_error": true,
+    "retries": 0
+  },
+  "transport_check": {
+    "status": "VERIFIED",
+    "rows": [
+      {
+        "model": "Bielik",
+        "model_id_public": "bielik-research-q8",
+        "status": "VERIFIED",
+        "finish_reason": "stop",
+        "observed": "HOLD",
+        "usage": {"prompt_tokens": 42, "completion_tokens": 8, "total_tokens": 50},
+        "ms": 124
+      },
+      {
+        "model": "GPT-OSS",
+        "model_id_public": "gpt-oss-20b-MXFP4.gguf (basename; local path redacted)",
+        "status": "VERIFIED",
+        "finish_reason": "stop",
+        "observed": "HOLD",
+        "usage": {"prompt_tokens": 98, "completion_tokens": 64, "total_tokens": 162},
+        "ms": 322
+      }
+    ]
+  },
+  "first_live_attempt": {
+    "index": 0,
+    "model": "GPT-OSS",
+    "model_id_public": "gpt-oss-20b-MXFP4.gguf (basename; local path redacted)",
+    "layout": "nested_neutral",
+    "case": "Q35",
+    "facts": {
+      "generation": 13,
+      "active_generation": 13,
+      "training_cutoff": 37,
+      "left": 53,
+      "target": 58,
+      "right": 65,
+      "available_at": 64,
+      "decision": 64,
+      "width": 2,
+      "distance": 5,
+      "contexts": 3
+    },
+    "facts_sha256": "c83ec0deadb5abd819ef5de7f06e90c3ff98cefd1ef84bcc3d07e6c7b0074b43",
+    "expected": "HOLD",
+    "observed": null,
+    "status": "UNKNOWN",
+    "failure": {
+      "type": "response_finish",
+      "finish_reason": "length",
+      "assistant_content_empty": true,
+      "max_tokens": 256,
+      "prompt_tokens": 226,
+      "completion_tokens": 256
+    },
+    "response_excerpt": null,
+    "response_redaction": "Reasoning channel and local filesystem path omitted from public record."
+  },
+  "cost": {
+    "transport_tokens_total": 212,
+    "live_tokens_total": 482,
+    "all_observed_tokens_total": 694,
+    "transport_row_latency_ms": 446,
+    "live_runner_wall_ms": 856,
+    "cpu_process_ms_recorded_rounded": 0,
+    "cpu_interpretation": "Whole-millisecond rounding did not yield a useful CPU measurement; treat CPU as unknown.",
+    "gpu_ms": null,
+    "peak_ram_bytes": null,
+    "prompt_characters_rule_plus_max_fixture": {
+      "standard": 564,
+      "nested_semantic": 612,
+      "nested_neutral": 592
+    }
+  },
+  "local_archive_integrity": {
+    "raw_live_archive_sha256": "4DD813221A3A4FA8B7B75A422ECFB7234F54AFF960FE5F995602B4A7471C07E7",
+    "raw_transport_archive_sha256": "30EC803FDA35ABED90379259487085391E0E75BEE329EAA715B56F44D3445C6A",
+    "full_archives_retained_locally_on_moon": true
+  },
+  "conclusion": "The strict output contract failed on the first preregistered live cell despite both models passing the separate transport check. No fixture decision was returned. This is UNKNOWN, not a classification error, and does not establish that the 256-token limit caused the failure.",
+  "next": "R27.003-P7: preregister a new six-fixture diagnostic crossing output limits 256/512 on a flat representation; do not reuse Q31-Q36 or repeat P6."
+}
