@@ -9,7 +9,7 @@ GROUPS=R.GROUPS;HOLD,VALID=R.HOLD,R.VALID
 BASE=R.BASE+" Ignore the padding field completely; it only equalizes packet token counts."
 SEED=2700742;ORDER_SEED=2700781;MAX_TOKENS=1024
 EDGES=[{"source":"left","operator":"<","target":"target"},{"source":"target","operator":"<","target":"right"},{"source":"right","operator":"<=","target":"available_at"}]
-FILLERS=("x","q","z","a","note","neutral","filler","item")
+FILLERS=("x",)
 MAX_CALIBRATION_PROBES=64
 def fixtures():
  out=[]
@@ -42,7 +42,7 @@ def fit_packet(port,f,group,edge,target):
  if L.token_count(port,json.dumps(base,separators=(",",":"),sort_keys=True))==target:return packet(f,group,edge),1
  probes+=1
  for word in FILLERS:
-  for n in range(1,9):
+  for n in range(1,MAX_CALIBRATION_PROBES):
    if probes>=MAX_CALIBRATION_PROBES:return None,probes
    pad=" ".join([word]*n);p=packet(f,group,edge,pad)
    probes+=1
