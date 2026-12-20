@@ -1,0 +1,49 @@
+# Stan programu R27 — 20 grudnia 2026 r.
+
+**E01: PARTIAL. Etapy zakończone: 0/10. Bramka G1: HOLD.**
+Zadanie następne: **R27.003 — reprodukcja dokładnej faktoryzacji**; najpierw
+przypięty wzorzec i niezależna reprodukcja, następnie pomiar kosztu.
+Próba pomocnicza R27.003-P0 dotyczy organizacji lokalnego laboratorium.
+
+| Dowód | Zakres | Stan |
+|---|---|---|
+| R27.001 | Odzyskane R26.043–046, 24/24 kroków odtworzenia; późniejszych pakietów R26.047–071 nie odzyskano | PARTIAL |
+| R27.002 | 500/500 par numer–nazwa MI; fragmenty warunków 10 MI; 0 pełnych formalnych definicji | PARTIAL |
+| R27.002 | Naprawione dwa kontrprzykłady (remisy po kwantyzacji i kolejność wierszy); 62 336 zapytań / 124 672 rankingów bez różnic w zadeklarowanej arytmetyce | VERIFIED w tym zakresie |
+| 16.0.9 DEV | 1800 zapytań, 3600 rankingów, zero różnic; benchmark CPU 9,91% mniej względem poprawionego R27.002, 8,28× względem badanego wzorca | VERIFIED w tym zakresie |
+| R27.003 | Pełna reprodukcja faktoryzacji i pomiar rzeczywistego kosztu | PARTIAL; wymaga audytu zakresu źródeł |
+| E02–E10 | Zdefiniowane w planie, niezakwalifikowane przez niniejszą publikację | UNKNOWN |
+
+Wyniki .001–.002 są zapisem wcześniejszych audytów, nie nowym pomiarem
+wykonanym podczas tej publikacji. Publiczne podstawy: [kontrakt R27](README.md),
+[wyniki 16.0.9](RESULTS.md), [karta wydania](../../R27-RELEASE-16.0.9-DEV.md),
+[testy](../../test_reconstruction27.py), [wzorzec](exhaustive.py),
+[kernel historyczny](legacy_r26043.py), [benchmark](benchmark.py).
+Wcześniejsza metodologia: [R21](../r21/README.md), [R22](../r22/PROTOCOL.md),
+[kwalifikacja R22](../r22/QUALIFICATION.md). Brakujące pierwotne dowody
+należy odzyskać, nie generować retrospektywnie na podstawie nazw.
+Publiczny rejestr nie zawiera prywatnego eksportu rozmów, archiwów
+operatora ani rzeczywistych logów środowiska. W ten sposób odróżnia
+zaobserwowane wyniki od materiałów, które nadal wymagają replikacji.
+
+## Decyzja dla kolejnej iteracji
+
+Wykonać dokładne porównania na MOON bez modyfikacji aktywnej instancji.
+Przygotować odłożone, niezależne przypadki remisów, szerokości 1–2,
+pustych rzędów, nieznanych końców, permutacji słownika i zmian generacji.
+Zmierzyć łącznie przygotowanie, zapytania, pamięć i rewalidację.
+Nie rozszerzać certyfikowanej dziedziny bez dowodu.
+Kolejne kierunki z wcześniejszego README (dynamiczna równoważność,
+koszt i certyfikacja) należą do programu E02–E10; nie zastępują .003
+z planu autora. Procedura badawcza może ewoluować, plan i dowody zachowują
+wersje, a zmiana bramki wymaga osobnego uzasadnienia i zgody.
+
+Wykonanie bieżącego eksperymentu nie oznacza nowego wydania aplikacji.
+
+## Dowód wykonania pętli R27.003-P0
+
+[Raport](evidence/R27.003-P0.md) · [dane maszynowe i kontrprzykład](evidence/R27.003-P0.json).
+Dwa modele lokalne, 8/8 odpowiedzi; 7/8 poprawnych. Bielik P02 w widoku
+relacyjnym sfalsyfikował bezwarunkową korzyść tej reprezentacji.
+Status PARTIAL, następny krok: replikacja na odłożonych przypadkach i
+poprawa informacji o relacjach czasowych. G1 nadal HOLD.

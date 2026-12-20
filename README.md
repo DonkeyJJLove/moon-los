@@ -31,6 +31,7 @@ Czy w dzienniku Windows rzeczywiście panowała cisza, czy przez kilka minut zab
 - Odbiór techniczny po scaleniu: 361/361 testów na MOON, 32 przypięcia SHA-256, odizolowane sprawdzenie interfejsu z kodem 0; [CI 4/4](https://github.com/DonkeyJJLove/moon-los/actions/runs/50606076038). Aktywacja pozostawała wstrzymana ze względu na trwającą próbę 16.0.8.
 - Włączono lokalną poprawkę ARENY potrzebną ARTEX-owi: zgodność nagłówka adresu Docker przy zachowanym nasłuchu lokalnym i ponawianie zapisu przy blokadzie pliku. Zaktualizowano przypięcie GUI oraz kontrolowaną migrację lokalnej 16.0.8.
 - [Karta zmiany i gotowość](R27-RELEASE-16.0.9-DEV.md) · [Kontrakt i kierunki badań](research/r27/README.md) · [Wyniki](research/r27/RESULTS.md).
+- [Rekurencyjny program badawczy R27](research/r27/PROGRAM.md) · [Protokół systemów agentowych](research/r27/PROTOKOL-AGENTOW.md) · [Stan i następna iteracja](research/r27/STAN.md).
 
 ## Zmiany w 16.0.8 DEV — R22
 

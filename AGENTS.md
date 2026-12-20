@@ -95,3 +95,17 @@ Zachowaj R21/R22, 18 sekcji, 6 kart, STOP, kadencję i historię. TOP-2 dotyczy 
 Materiały opisowe, karty wydań, wyniki i kierunki badań publikuj po polsku.
 Zachowuj oryginalne identyfikatory kodu, kontraktów, statusów i surowych danych.
 Nie twórz dodatkowej angielskiej wersji dokumentacji bez wyraźnego polecenia.
+
+## Rekurencyjny proces badawczy R27
+
+Przed nowym eksperymentem odczytaj [plan R27](research/r27/PROGRAM.md),
+[protokół agentów](research/r27/PROTOKOL-AGENTOW.md),
+[stan](research/r27/STAN.md) i [porządek maszynowy](research/r27/porzadek.toml).
+Przypnij rewizję, ustal hipotezę, niezależny wzorzec i budżet, zapisz także
+wyniki ujemne. Preferuj deterministyczny test i modele lokalne na MOON;
+silniejszy model tylko przy uzasadnionej potrzebie. Odpowiedź modelu nie
+nadaje uprawnień, a brak modelu nie uruchamia SaaS. Uruchom
+`python -B -m unittest -v test_reconstruction27 test_r27_laboratorium`
+i pełną regresję; modelowe próby są jawnie włączane, poza domyślnym CI.
+Nie naruszaj pracy operatora. Nie ogłaszaj zakończenia etapu na podstawie
+pojedynczej próby ani liczby iteracji.

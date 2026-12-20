@@ -15,3 +15,5 @@ validation/
 STOP
 check*.txt
 arena-local/
+# Jedyny publiczny syntetyczny zapis próby R27.003-P0.
+!research/r27/evidence/R27.003-P0.json

@@ -86,3 +86,10 @@ operacyjnych.
    niego, ślepa próba operatorska, rzeczywista próba 72 h, dryf, precyzja,
    czułość, FPR/FNR/BER i opóźnienie p99. Wstrzymane rozstrzygnięcia liczyć
    oddzielnie. Obecne dowody nie kwalifikują systemu do produkcji.
+
+## Rekurencyjny program badawczy
+
+- [Cały program R27 — 100 iteracji i osiem bramek](PROGRAM.md)
+- [Protokół prowadzenia badań przez systemy agentowe](PROTOKOL-AGENTOW.md)
+- [Stan dowodów i kolejna iteracja](STAN.md) · [rejestr maszynowy TOML](porzadek.toml)
+- [Wykonywalna próba lokalna Bielik/GPT-OSS](laboratorium.py) · [testy kontraktu](../../test_r27_laboratorium.py)

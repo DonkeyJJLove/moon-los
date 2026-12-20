@@ -1,0 +1,617 @@
+protocol = "r27-research/1"
+version = 1
+current_stage = "E01"
+next_iteration = "R27.003"
+stage_status = "PARTIAL"
+gate_G1 = "HOLD"
+completed_stages = 0
+
+[gates]
+G1 = "R27.010"
+G2 = "R27.030"
+G3 = "R27.050"
+G4 = "R27.060"
+G5 = "R27.070"
+G6 = "R27.080"
+G7 = "R27.090"
+G8 = "R27.100"
+
+[[iteration]]
+id = "R27.001"
+stage = "E01"
+task = "Inwentaryzacja kodu, dowodów, eksperymentów i MI001–MI500"
+status = "PARTIAL"
+
+[[iteration]]
+id = "R27.002"
+stage = "E01"
+task = "Konsolidacja definicji matematycznych"
+status = "PARTIAL"
+
+[[iteration]]
+id = "R27.003"
+stage = "E01"
+task = "Reprodukcja dokładnej faktoryzacji"
+status = "PARTIAL"
+
+[[iteration]]
+id = "R27.004"
+stage = "E01"
+task = "Reprodukcja rekonstrukcji trajektorii"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.005"
+stage = "E01"
+task = "Reprodukcja zależności wielorzędowych"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.006"
+stage = "E01"
+task = "Reprodukcja rekonstrukcji niezależności luster"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.007"
+stage = "E01"
+task = "Reprodukcja sekwencyjnej certyfikacji"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.008"
+stage = "E01"
+task = "Reprodukcja metawarstwy predykcyjnej"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.009"
+stage = "E01"
+task = "Ujednolicenie pomiarów i testów regresji"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.010"
+stage = "E01"
+task = "Audyt kompletności i zamrożenie podstawy referencyjnej"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.011"
+stage = "E02"
+task = "Formalizacja równoważności funkcjonalnej"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.012"
+stage = "E02"
+task = "Konstrukcja klas równoważności reprezentacji"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.013"
+stage = "E02"
+task = "Identyfikacja wspólnych podproblemów"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.014"
+stage = "E02"
+task = "Faktoryzacja trajektorii obiektów"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.015"
+stage = "E02"
+task = "Faktoryzacja zależności wielorzędowych"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.016"
+stage = "E02"
+task = "Faktoryzacja konkurencyjnych geometrii"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.017"
+stage = "E02"
+task = "Dynamiczne indeksowanie klas"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.018"
+stage = "E02"
+task = "Pomiar kosztu pamięci i utrzymania indeksów"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.019"
+stage = "E02"
+task = "Falsyfikacja równoważności na kontrprzykładach"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.020"
+stage = "E02"
+task = "Integracja silnika faktoryzacji"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.021"
+stage = "E03"
+task = "Formalizacja certyfikatu równoważności"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.022"
+stage = "E03"
+task = "Powiązanie certyfikatu z generacją"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.023"
+stage = "E03"
+task = "Określenie warunków utraty ważności"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.024"
+stage = "E03"
+task = "Wykrywanie rozpadu klas"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.025"
+stage = "E03"
+task = "Automatyczne rozdzielanie klas"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.026"
+stage = "E03"
+task = "Ponowna konsolidacja klas"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.027"
+stage = "E03"
+task = "Sekwencyjna kwalifikacja statystyczna"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.028"
+stage = "E03"
+task = "Predykcja utraty ważności certyfikatu"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.029"
+stage = "E03"
+task = "Falsyfikacja podczas zmian środowiska"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.030"
+stage = "E03"
+task = "Integracja dynamicznej rewalidacji"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.031"
+stage = "E04"
+task = "Dryf rozkładów obserwacji"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.032"
+stage = "E04"
+task = "Dryf relacji semantycznych"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.033"
+stage = "E04"
+task = "Dryf warunkowy i ukryty"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.034"
+stage = "E04"
+task = "Zmiana dynamiki przed rozstrzygnięciem"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.035"
+stage = "E04"
+task = "Dryf wielokanałowy"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.036"
+stage = "E04"
+task = "Dryf stopniowy i skokowy"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.037"
+stage = "E04"
+task = "Rekurencyjna adaptacja parametrów"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.038"
+stage = "E04"
+task = "Adaptacyjna zmiana geometrii"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.039"
+stage = "E04"
+task = "Testy granic identyfikowalności"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.040"
+stage = "E04"
+task = "Integracja mechanizmu odporności"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.041"
+stage = "E05"
+task = "Formalizacja zależności pomiędzy lustrami"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.042"
+stage = "E05"
+task = "Rekonstrukcja wspólnych błędów"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.043"
+stage = "E05"
+task = "Wykrywanie pozornej niezależności"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.044"
+stage = "E05"
+task = "Rekonstrukcja grup obserwatorów"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.045"
+stage = "E05"
+task = "Kwalifikacja słabych zależności"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.046"
+stage = "E05"
+task = "Dynamiczny wybór niezależnych luster"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.047"
+stage = "E05"
+task = "Falsyfikacja obserwatora przez inne lustra"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.048"
+stage = "E05"
+task = "Rekurencyjna kwalifikacja certyfikatora"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.049"
+stage = "E05"
+task = "Testy nieidentyfikowalności globalnej"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.050"
+stage = "E05"
+task = "Integracja zarządzania obserwatorami"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.051"
+stage = "E06"
+task = "Reprodukcja predykcji R26.070–071"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.052"
+stage = "E06"
+task = "Ujednolicenie horyzontów porównawczych"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.053"
+stage = "E06"
+task = "Samodzielne uczenie struktur przejść"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.054"
+stage = "E06"
+task = "Adaptacyjny wybór rzędu zależności"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.055"
+stage = "E06"
+task = "Predykcja wartości informacyjnej"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.056"
+stage = "E06"
+task = "Predykcja zbędności obserwacji"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.057"
+stage = "E06"
+task = "Kalibracja ryzyka utraty dowodu"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.058"
+stage = "E06"
+task = "Predykcja własnej zdolności predykcyjnej"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.059"
+stage = "E06"
+task = "Rekurencyjna alokacja budżetu poznawczego"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.060"
+stage = "E06"
+task = "Integracja metawarstwy predykcyjnej"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.061"
+stage = "E07"
+task = "Integracja faktoryzacji i certyfikacji"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.062"
+stage = "E07"
+task = "Integracja odporności na dryf"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.063"
+stage = "E07"
+task = "Integracja kwalifikacji obserwatorów"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.064"
+stage = "E07"
+task = "Integracja metawarstwy predykcyjnej"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.065"
+stage = "E07"
+task = "Wspólny zarządca budżetu"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.066"
+stage = "E07"
+task = "Wspólna przestrzeń nierozstrzygnięta"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.067"
+stage = "E07"
+task = "Testy ablacyjne wszystkich komponentów"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.068"
+stage = "E07"
+task = "Testy skalowalności"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.069"
+stage = "E07"
+task = "Profilowanie CPU, GPU, RAM i opóźnień"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.070"
+stage = "E07"
+task = "Kompleksowa kwalifikacja silnika"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.071"
+stage = "E08"
+task = "Przygotowanie niezależnych zbiorów rzeczywistych logów"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.072"
+stage = "E08"
+task = "Walidacja wielodomenowa"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.073"
+stage = "E08"
+task = "Rekonstrukcja brakującej telemetrii"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.074"
+stage = "E08"
+task = "Rekonstrukcja konkurencyjnych trajektorii"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.075"
+stage = "E08"
+task = "Porównanie ze standardowymi metodami korelacji"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.076"
+stage = "E08"
+task = "Porównanie z rzeczywistym pipeline OpenTelemetry"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.077"
+stage = "E08"
+task = "Walidacja w środowisku offline"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.078"
+stage = "E08"
+task = "Pomiary kosztów operacyjnych"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.079"
+stage = "E08"
+task = "Długotrwały test stabilności"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.080"
+stage = "E08"
+task = "Audyt generalizacji"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.081"
+stage = "E09"
+task = "Ustanowienie niezależnego źródła prawdy referencyjnej"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.082"
+stage = "E09"
+task = "Synchronizacja i kontrola dostępności dowodów"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.083"
+stage = "E09"
+task = "Rekonstrukcja ukrytych stanów aktora"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.084"
+stage = "E09"
+task = "Falsyfikacja alternatywnych przyczyn"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.085"
+stage = "E09"
+task = "Kontrole negatywne bez aktywności ARTEX"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.086"
+stage = "E09"
+task = "Prospektywna predykcja stanów"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.087"
+stage = "E09"
+task = "Rekonstrukcja wcześniej nieznanych zachowań"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.088"
+stage = "E09"
+task = "Pomiar kosztu pozyskania dowodu"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.089"
+stage = "E09"
+task = "Niezależna replikacja eksperymentu"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.090"
+stage = "E09"
+task = "Audyt przyczynowości i atrybucji"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.091"
+stage = "E10"
+task = "Kwalifikacja porównywanych modeli AI"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.092"
+stage = "E10"
+task = "Pomiar bazowych zdolności modeli"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.093"
+stage = "E10"
+task = "Wyrównanie warunków dostępu do informacji"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.094"
+stage = "E10"
+task = "Wyrównanie budżetów obliczeniowych"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.095"
+stage = "E10"
+task = "Eksperyment czynnikowy 2 × 2"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.096"
+stage = "E10"
+task = "Testy przy ograniczonym budżecie"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.097"
+stage = "E10"
+task = "Testy podczas zmiany dynamiki"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.098"
+stage = "E10"
+task = "Ślepe próby generalizacji"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.099"
+stage = "E10"
+task = "Niezależna replikacja"
+status = "UNKNOWN"
+
+[[iteration]]
+id = "R27.100"
+stage = "E10"
+task = "Końcowy audyt głównej tezy"
+status = "UNKNOWN"
