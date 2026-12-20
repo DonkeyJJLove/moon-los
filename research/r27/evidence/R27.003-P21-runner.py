@@ -19,6 +19,8 @@ def validate():
   assert P.oracle(f)==L.kernel_oracle(f)
   for g in GROUPS: assert P.P.P14.flatten(json.loads(P.packet(f,g,"middle")))==f
  return fs
+def tokenization_cases(fs):
+ return [(m,k,f,g) for k,f in fs for g in GROUPS for m in L.PORTS]
 def atomic(path,obj):
  p=Path(path);p.parent.mkdir(parents=True,exist_ok=True);q=p.with_suffix(p.suffix+".tmp");q.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+"\n",encoding="utf-8");os.replace(q,p)
 def run(out):
@@ -31,7 +33,7 @@ def run(out):
  cells=[(m,k,f,g,t) for k,f in fs for g in GROUPS for t in (False,True) for m in L.PORTS]
  a={"iteration":"R27.003-P21","mode":"live","seed":2700342,"order_seeds":{"A":2700381,"B":2700382},"temperature":0,"max_tokens":1024,"planned_generations":800,"attempted_generations":0,"tokenizer_calls":0,"transport":transport,"rows":[],"tokenization_rows":[],"status":"RUNNING","gpu_ms":None,"peak_ram_bytes":None}
  atomic(out,a);tc=time.process_time();tw=time.perf_counter()
- for m,k,f,g,t in cells:
+ for m,k,f,g in tokenization_cases(fs):
   p=packets[m,k,g];n=L.token_count(L.PORTS[m],p);a["tokenizer_calls"]+=1;a["tokenization_rows"].append({"model":m,"case":k,"grouping":g,"packet_sha256":hashlib.sha256(p.encode()).hexdigest(),"packet_tokens":n})
   atomic(out,a)
  a["tokenize_cpu_process_ms"]=round((time.process_time()-tc)*1000);a["tokenize_wall_ms"]=round((time.perf_counter()-tw)*1000)
