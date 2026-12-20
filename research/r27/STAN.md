@@ -178,3 +178,12 @@ Na nowych Q269–Q318 (25 HOLD, 25 RANKED_NOT_ATTRIBUTED), GPT-OSS/nested-middle
 Koszt: 23 100 prompt, 43 745 completion, 3 300 packet tokens, CPU 125 ms, wall 143 426 ms; tokenizer timing/GPU/RAM niezmierzone. Surowe archiwum: 57 021 B, SHA-256 `34695d6256d145ac6c33cd1ec5048655f6fd06c94873ed5c2b2a3fc69f7ce360`, kopia na MOON. Wynik dotyczy wyłącznie kompletności w syntetycznym nested-middle; nie rozstrzyga klasyfikacji Bielika ani przewagi MOON ŁOŚ. E01/G1 HOLD. [Raport](evidence/R27.003-P17.md), [JSON](evidence/R27.003-P17.json), [prerejestracja](evidence/R27.003-P17-prereg.md), [runner](evidence/R27.003-P17-runner.py), [testy](evidence/test_r27_p17.py).
 
 **Następne zadanie:** P18 — nowe fixture, flat-middle i nested-boundary, porównać limity 512/1024 w GPT-OSS, mierząc kompletność i dokładność osobno. Bez strojenia ani ponawiania P16/P17.
+
+
+## R27.003-P18 — test transferu limitu między formatami, H1 FALSIFIED
+
+Na nowych Q319–Q368 (25 HOLD, 25 RANKED_NOT_ATTRIBUTED) sprawdzono GPT-OSS w flat-middle i nested-boundary, przy limitach 512/1024; wykonano 200/200 generacji i 100 tokenizacji. Oracle/kernel i semantyka VERIFIED; testy P18 2/2; transport VERIFIED. Każda komórka miała 50/50 kompletnych odpowiedzi i 50/50 zgodnych z oracle; w żadnej nie wystąpiła niekompletność przy żadnym limicie. Oba prerejestrowane efekty obniżenia niekompletności o 10 pp nie zaszły; H1 FALSIFIED. To ogranicza uogólnienie P17 do nested-middle.
+
+Koszt: 45 000 prompt, 84 185 completion, 12 000 packet tokens, CPU 406 ms, wall 280 754 ms; GPU/RAM i tokenizer timing niezmierzone. Surowe archiwum: 124 563 B, SHA-256 `57c4072ecadcc93b2a9c98791c0ad09f1d37997895fe51179288c4f7b6f65361`, zabezpieczone na MOON. Syntetyczny zakres; E01/G1 HOLD. [Raport](evidence/R27.003-P18.md), [JSON](evidence/R27.003-P18.json), [prerejestracja](evidence/R27.003-P18-prereg.md), [runner](evidence/R27.003-P18-runner.py), [testy](evidence/test_r27_p18.py).
+
+**Następne zadanie:** P19 — zrekonstruować błędy Bielika P16 według niezmienników relacji z zapisanych odpowiedzi; nie powtarzać P16–P18. Potem prerejestrować niezależny test nowych fixture oddzielający błąd granicy od zmiany formatu.
