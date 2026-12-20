@@ -4,7 +4,7 @@ from pathlib import Path
 HERE=Path(__file__).resolve().parent
 S=importlib.util.spec_from_file_location("p16",HERE/"R27.003-P16-runner.py")
 P=importlib.util.module_from_spec(S);S.loader.exec_module(P)
-P11=P.P11; PORT=8772; MODEL="GPT-OSS"; SEED=2700342; ORDER_SEED=2700361
+P11=P.P.P11; PORT=8772; MODEL="GPT-OSS"; SEED=2700342; ORDER_SEED=2700361
 FORMATS=(("flat","middle"),("nested","boundary"));LIMITS=(512,1024)
 def fixtures():
  out=[]
