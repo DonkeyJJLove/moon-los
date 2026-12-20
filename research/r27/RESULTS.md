@@ -160,6 +160,6 @@ P13 wykonała 240/240 wywołań i 240 tokenizacji. Testy 8/8, transport 2/2, ora
 
 P14 wykonała 320/320 prób, w tym 319 kompletnych decyzji; 320 tokenizacji, testy 8/8, transport 2/2. H1 FALSIFIED: nested-boundary nie obniżył FA względem nested-middle (8/10 w obu), ale ograniczył FH z 9/10 do 4/10. Flat-boundary w porównaniu z flat-middle obniżył FA z 7/10 do 2/10 i podniósł FH z 4/10 do 10/10. To kolejny kompromis zależny od grupowania, bez jednolitej poprawy. GPT-OSS poprawny 20/20 w siedmiu wariantach; nested-middle Q142 osiągnął limit 512, bez retry. Koszt: 67 408 prompt i 59 188 completion tokens, CPU 828 ms, wall 212 708 ms; tokenizacja CPU 922 ms/wall 4019 ms. GPU/RAM null. Cała iteracja PARTIAL, syntetyczna; brak dowodu przewagi ani wdrożeniowej naprawy. [Raport](evidence/R27.003-P14.md), [metryki](evidence/R27.003-P14.json).
 
-CI run 153: pierwszy Windows full regression miał fail w test_arena.Arena.test_service; retry przeszło testy 387/387, ale UI self-check zawiódł na Reference pause. Drugi retry jest w toku.
+CI run 153: pierwsze Windows full-regression zatrzymało się na test_arena.Arena.test_service; pierwsze retry przeszło 387/387 testów, ale UI self-check zgłosił Reference pause. Drugie retry przeszło wszystkie kroki; końcowo 4/4 jobów success. Różne błędy zniknęły przy retry, co wskazuje na niestabilność testów/środowiska.
 
 P15: prerejestrowana replikacja na nowych fixture z BER, FA, FH; nie używać Q129–Q148 do strojenia.
