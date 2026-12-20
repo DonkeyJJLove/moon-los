@@ -63,9 +63,9 @@ def run(out):
   summary[m]={}
   for g in GROUPS:
    for edge in (False,True):
-    rr=[r for r in a["rows"] if r["model"]==m and r["grouping"]==g and r["relational_neighborhood"]==edge];cc=[r for r in rr if r.get("completion_status")=="COMPLETE"]
+    rr=[r for r in a["rows"] if r["model"]==m and r["grouping"]==g and r["relation_edge"]==edge];cc=[r for r in rr if r.get("completion_status")=="COMPLETE"]
     fa=sum(r["expected"]==HOLD and r["observed"]!=HOLD for r in cc);fh=sum(r["expected"]==VALID and r["observed"]==HOLD for r in cc)
-    summary[m][g+("_edge" if edge else "_base")]={"planned":50,"complete":len(cc),"incomplete":len(rr)-len(cc),"FA":fa,"FH":fh,"exact":sum(r["status"]=="VERIFIED" for r in cc),"BER":None if len(cc)!=50 else (fa/25+fh/25)/2,"prompt_tokens":sum((r.get("usage") or {}).get("prompt_tokens",0) for r in rr),"completion_tokens":sum((r.get("usage") or {}).get("completion_tokens",0) for r in rr),"packet_tokens":sum(r["packet_tokens"] for r in a["tokenization_rows"] if r["model"]==m and r["grouping"]==g and r["relation_edge"]==edge)}
+    summary[m][g+("_edge" if edge else "_base")]={"planned":50,"complete":len(cc),"incomplete":len(rr)-len(cc),"FA":fa,"FH":fh,"exact":sum(r["status"]=="VERIFIED" for r in cc),"BER":None if len(cc)!=50 else (fa/25+fh/25)/2,"prompt_tokens":sum((r.get("usage") or {}).get("prompt_tokens",0) for r in rr),"completion_tokens":sum((r.get("usage") or {}).get("completion_tokens",0) for r in rr),"packet_tokens":sum(r["packet_tokens"] for r in a["tokenization_rows"] if r["model"]==m and r["grouping"]==g and r["relational_neighborhood"]==edge)}
  a["summary"]=summary;b=summary["Bielik"];panels=[]
  for g in GROUPS:
   c=b[g+"_base"];t=b[g+"_edge"];panels.append({"grouping":g,"complete_base":c["complete"],"complete_edge":t["complete"],"FA_reduction":c["FA"]-t["FA"],"FH_increase":t["FH"]-c["FH"]})
