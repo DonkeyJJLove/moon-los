@@ -102,3 +102,64 @@ class Upgrade(unittest.TestCase):
         (self.next/up.ENGINE_BY_VERSION[up.NEW]/'alarm12.py').write_bytes(b'other')
         with self.assertRaises(ValueError):self.switch()
         self.assertFalse(self.backup.exists())
+
+    def set_arena(self, folder, data, *, dirty=False, source=None):
+        path=folder/up.ARENA_WEB
+        path.write_bytes(data)
+        meta=json.loads((folder/up.MANIFEST).read_text())
+        meta['arena']['arena_web.py']=up.fingerprint(path)
+        meta['dirty']=dirty
+        if source:meta['source_commit']=source
+        (folder/up.MANIFEST).write_text(json.dumps(meta))
+        return up.fingerprint(folder/up.MANIFEST)
+
+    def test_exact_arena_transition_and_rollback(self):
+        old_hash=up.fingerprint(self.current/up.ARENA_WEB)
+        self.new=self.set_arena(self.next,b'new arena')
+        new_hash=up.fingerprint(self.next/up.ARENA_WEB)
+        with patch.object(up,'ARENA_ORIGINAL',old_hash),patch.object(up,'ARENA_ARTEX',new_hash):
+            self.assertEqual(self.switch(False)['changed_shared'],[up.ARENA_WEB])
+            self.switch()
+            self.assertEqual(up.fingerprint(self.current/up.ARENA_WEB),new_hash)
+            up.switch(self.current,self.backup,self.root/'later',self.new,self.old,self.reader,True)
+            self.assertEqual(up.fingerprint(self.current/up.ARENA_WEB),old_hash)
+            self.assertEqual(self.history.read_bytes(),b'earlier')
+
+    def test_arbitrary_arena_change_rejected(self):
+        self.new=self.set_arena(self.next,b'unsupported')
+        with self.assertRaises(ValueError):self.switch()
+        self.assertFalse(self.backup.exists())
+
+    def test_known_local_recovery_explicit_only(self):
+        self.old=self.set_arena(self.current,b'local arena',dirty=True,source=up.R22_PUBLIC_SOURCE)
+        self.new=self.set_arena(self.next,b'local arena')
+        hotfix_hash=up.fingerprint(self.current/up.ARENA_WEB)
+        with patch.object(up,'ARENA_ARTEX',hotfix_hash):
+            with self.assertRaises(ValueError):self.switch()
+            opts=(self.current,self.next,self.backup,self.old,self.new,self.reader)
+            self.assertTrue(up.switch(*opts,recover_local_arena=True)['recovered_local_arena'])
+            self.assertTrue(up.switch(*opts,apply=True,recover_local_arena=True)['applied'])
+            self.assertEqual(up.package(self.current,self.new,self.reader)[0],up.NEW)
+            self.assertEqual(up.package(self.backup,self.old,self.reader,recover_local_arena=True)[0],up.PREVIOUS)
+            self.assertEqual(self.history.read_bytes(),b'earlier')
+
+    def test_local_recovery_rejects_other_dirty_source(self):
+        self.old=self.set_arena(self.current,b'local arena',dirty=True,source='unknown')
+        self.new=self.set_arena(self.next,b'local arena')
+        with patch.object(up,'ARENA_ARTEX',up.fingerprint(self.current/up.ARENA_WEB)):
+            with self.assertRaises(ValueError):up.switch(self.current,self.next,self.backup,self.old,self.new,self.reader,recover_local_arena=True)
+        self.assertFalse(self.backup.exists())
+
+    def test_exact_arena_rollback_on_locked_exe(self):
+        old_hash=up.fingerprint(self.current/up.ARENA_WEB)
+        self.new=self.set_arena(self.next,b'new arena')
+        new_hash=up.fingerprint(self.next/up.ARENA_WEB)
+        old_rename=Path.rename
+        def lock(path,dest):
+            if path==self.current/up.EXE:raise PermissionError('synthetic')
+            return old_rename(path,dest)
+        with patch.object(up,'ARENA_ORIGINAL',old_hash),patch.object(up,'ARENA_ARTEX',new_hash),patch.object(Path,'rename',lock):
+            with self.assertRaises(PermissionError):self.switch()
+        self.assertEqual(up.fingerprint(self.current/up.ARENA_WEB),old_hash)
+        self.assertEqual(up.package(self.current,self.old,self.reader)[0],up.PREVIOUS)
+        self.assertEqual(self.history.read_bytes(),b'earlier')

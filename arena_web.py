@@ -16,7 +16,13 @@ def now():
 def publish(path,data):
     tmp=path.with_suffix('.tmp')
     tmp.write_text(json.dumps(data,ensure_ascii=False),encoding='utf8')
-    tmp.replace(path)
+    for attempt in range(10):
+        try:
+            tmp.replace(path)
+            return
+        except PermissionError:
+            if attempt == 9: raise
+            time.sleep(.025*(attempt+1))
 
 def open_store(folder):
     folder.mkdir(exist_ok=True,parents=True)
@@ -94,7 +100,7 @@ class Desk(BaseHTTPRequestHandler):
         code,body=200,'OK'
         path=urlsplit(self.path)
         try:
-            if self.headers.get('Host')!=srv.address:
+            if self.headers.get_all('Host') not in ([srv.address], ['host.docker.internal:'+str(srv.server_port)]):
                 raise ValueError()
             if self.command=='POST':
                 size=int(self.headers.get('Content-Length','0'))

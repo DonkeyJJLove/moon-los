@@ -32,3 +32,16 @@ Dla przejść 16.0.2 ↔ 16.0.3 ↔ 16.0.4 ↔ 16.0.5 ↔ 16.0.6 użyj sprawdzon
 Program tworzy i weryfikuje pełną kopię kodu i zasobów. Stary silnik pozostaje w engine16. Nowy interfejs 16.0.6 korzysta z engine16.0.6; zachowaj engine16.0.5, engine16.0.4 i starsze silniki do odczytu oraz wycofania, a przy świeżej instalacji z engine16. Weryfikuj przez check_package.py --retained --installed z katalogiem instalacji. Aktywny monitor zachowuje swój numer i zgodę. Po zabezpieczeniu szkiców użyj przy ikonie polecenia **Zamknij tylko ikonę** i tego samego skrótu. Potwierdź wersję procesu i nowy pomiar. Samo X chowa okno.
 
 Powrót do 16.0.2 wymaga zgodności schematów. Użyj zweryfikowanej kopii jako --incoming, zamień odciski i wskaż nowy katalog kopii. Zachowaj wszystkie późniejsze sprawy i porównania. Narzędzie nie podmienia runs, diagnostics, model-local, arena-local, STOP ani systemowego czytnika. Nie używaj tej ścieżki do obniżenia wersji do 15. Dla arkusza testowego 16.0.6 wymagaj odrębnie przypisanego zgodnego obserwatora i świeżo przypiętego manifestu. Starsza sesja z innym skrótem monitora nie spełnia tego warunku.
+
+
+### Odzysk lokalnego pakietu 16.0.8 z poprawką ARENY
+
+Jeżeli stary manifest ma dirty=true, zwykła aktualizacja nadal odmawia.
+Wyłącznie dla udokumentowanej lokalnej poprawki ARTEX z wcześniejszej
+publicznej rewizji R22 użyj jawnej opcji `--recover-local-arena` po
+zweryfikowaniu niezależnej kopii poprzedniego pakietu i obu sum manifestów.
+Procedura domaga się dokładnej sumy modułu ARENY oraz czystej 16.0.9
+z identycznym modułem. Wstrzymaj pomiar i zamknij interfejs po zabezpieczeniu
+szkiców, wykonaj próbę bez `--apply`, sprawdź plan i dopiero przełącz.
+Kopia zachowuje lokalną kompilację bez fałszywego oznaczania jej jako czystej.
+Nie modyfikuj historii, modeli, STOP ani czytnika systemowego.

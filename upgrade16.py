@@ -42,15 +42,25 @@ def engine_files(version):
 
 MANIFEST = 'build-manifest.json'
 EXE = 'MOON-LOS.exe'
+ARENA_WEB = 'arena152/arena_web.py'
+ARENA_ORIGINAL = '4148823004A9EEAA0009C47C0DDEBD4FD100A00B7CBFD5E47E73686C6FCC4701'
+ARENA_ARTEX = 'B64A0D43E34BE10E3552F36A2B1B28705DCC98400676BD3B94554B7847A8ED22'
+R22_PUBLIC_SOURCE = '7509300a9b597f6f0f1b78853f705af506b3abf6'
 
 
-def package(folder, pin, reader):
+def package(folder, pin, reader, *, recover_local_arena=False):
     require(folder.is_dir() and folder.resolve(strict=True) == folder.absolute())
     file = folder / MANIFEST
     require(fingerprint(file) == pin.upper())
     meta = json.loads(file.read_text('utf-8-sig'))
     ver = meta['ui_version']
-    require(meta['schema'] == 2 and meta['dirty'] is False and ver in VERSIONS)
+    require(meta['schema'] == 2 and ver in VERSIONS)
+    if meta['dirty'] is not False:
+        # Explicit recovery of the known previous local Arena build only.
+        # The supplied manifest pin attests bytes, not a clean source revision.
+        require(recover_local_arena is True and meta['dirty'] is True
+                and ver == PREVIOUS and meta.get('source_commit') == R22_PUBLIC_SOURCE
+                and meta.get('arena',{}).get('arena_web.py') == ARENA_ARTEX)
     require(meta['release'] == 16 and meta['reader_mode'] == 'retain-installed')
     require(fingerprint(reader) == meta['reader_sha256'])
     require(meta['manual_sha256'] == meta['assets']['PODRECZNIK.txt'])
@@ -83,14 +93,14 @@ def copy_set(src, dst, files):
         require(fingerprint(target) == value)
 
 
-def switch(target, incoming, backup, current_pin, incoming_pin, reader, apply=False):
+def switch(target, incoming, backup, current_pin, incoming_pin, reader, apply=False, recover_local_arena=False):
     for p in (target, incoming, backup):
         require(p.is_absolute() and p.resolve() == p)
     for p in (target, incoming):
         require(not backup.is_relative_to(p) and not p.is_relative_to(backup))
     require(not incoming.is_relative_to(target) and not target.is_relative_to(incoming))
     require(not backup.exists() and not reader.resolve().is_relative_to(target))
-    version, old, engine = package(target, current_pin, reader)
+    version, old, engine = package(target, current_pin, reader, recover_local_arena=recover_local_arena)
     wanted, new, source = package(incoming, incoming_pin, reader)
     require(wanted != version)
     dest = ENGINE_BY_VERSION[wanted]
@@ -102,28 +112,34 @@ def switch(target, incoming, backup, current_pin, incoming_pin, reader, apply=Fa
     else:
         require(source == dest)
     shared = [k for k in new if k.startswith('arena152/') or k in ('events.ps1','Los.ico','ReaderPin.cs')]
-    require(all(new[n] == old[n] for n in shared))
-    plan = dict(previous=version, installed=wanted, engine=dest, backup=str(backup), applied=False)
+    changed_shared = [n for n in shared if new[n] != old[n]]
+    # Only the two reviewed Arena byte sequences may replace one another.
+    require(all(n == ARENA_WEB and {old[n],new[n]} == {ARENA_ORIGINAL,ARENA_ARTEX}
+                for n in changed_shared))
+    if recover_local_arena:
+        require(version == PREVIOUS and wanted == NEW and old[ARENA_WEB] == new[ARENA_WEB] == ARENA_ARTEX)
+    plan = dict(previous=version, installed=wanted, engine=dest, backup=str(backup), applied=False, changed_shared=changed_shared, recovered_local_arena=recover_local_arena)
     if not apply:
         return plan
     stage = target/('.package-'+uuid.uuid4().hex)
     replaced = []
     installed_engine = False
     copy_set(target, backup, old)
-    package(backup, current_pin, reader)
+    package(backup, current_pin, reader, recover_local_arena=recover_local_arena)
     copy_set(incoming, stage, new)
     package(stage, incoming_pin, reader)
-    require(package(target, current_pin, reader)[1] == old)
+    require(package(target, current_pin, reader, recover_local_arena=recover_local_arena)[1] == old)
     try:
         if not (target/dest).exists():
             (stage/source).rename(target/dest)
             installed_engine = True
-        for n in ('SecurityCounts.exe','PODRECZNIK.txt',MANIFEST,EXE):
+        for n in ('SecurityCounts.exe','PODRECZNIK.txt',*changed_shared,MANIFEST,EXE):
             if new[n] == old[n]:
                 continue
             require(fingerprint(target/n) == old[n])
             require(fingerprint(stage/n) == new[n])
-            previous = stage/('old-'+n)
+            previous = stage/'previous'/n
+            previous.parent.mkdir(parents=True,exist_ok=True)
             (target/n).rename(previous)
             replaced.append((n, previous))
             (stage/n).rename(target/n)
@@ -136,7 +152,7 @@ def switch(target, incoming, backup, current_pin, incoming_pin, reader, apply=Fa
             previous.rename(target/n)
         if installed_engine:
             (target/dest).rename(stage/source)
-        package(target, current_pin, reader)
+        package(target, current_pin, reader, recover_local_arena=recover_local_arena)
         raise
     plan['applied'] = True
     try:
@@ -152,6 +168,7 @@ if __name__ == '__main__':
         args.add_argument('--'+name, type=Path, required=True)
     for name in ('current-pin','incoming-pin'):
         args.add_argument('--'+name, required=True)
+    args.add_argument('--recover-local-arena', action='store_true', help='jawny odzysk zweryfikowanego lokalnego pakietu 16.0.8 z poprawką ARTEX; nie kwalifikuje starego źródła')
     args.add_argument('--apply', action='store_true', help='default is verification only')
     options = vars(args.parse_args())
     print(json.dumps(switch(reader=Path(r'C:\Program Files\MOON-LOS\SecurityCounts.exe'), **options)))
