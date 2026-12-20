@@ -201,3 +201,8 @@ Przeanalizowano wszystkie 400 zapisanych wierszy Bielika z P16, bez inference i 
 P20: **FALSIFIED**; H1 **FALSIFIED**. Na 50 nowych fixture wykonano 400/400 generacji, 400 tokenizacji, kompletność 100%, transport 2/2. U Bielika jawna reguła pogorszyła FA w flat (20→25) i nested (0→3); FH spadło 1→0 oraz 24→16. GPT-OSS był 50/50 poprawny w każdej komórce. Wynik syntetyczny, bez dowodu przewagi ani mechanizmu wewnętrznego. Koszt: 91 100 prompt + 87 323 completion tokens, CPU 1078 ms, wall 318 029 ms; tokenizacja 30 300 packet tokens / 516 ms CPU / 4576 ms wall; GPU/RAM null. Archiwum MOON SHA-256 `822d5a94645546a39fc83d98a6ad95c35750a5e4c62510ef4407819a73d6f705`.
 
 **Następne zadanie:** zaprojektować P21 na niewidzianych fixture, z randomizacją kolejności warunków per fixture i warstwa-po-warstwie; koszt jawnej reguły pozostaje częścią treatment. Nie używać Q369–Q418 do strojenia. G1/E01 nadal HOLD.
+
+
+## R27.003-P21 — prerejestracja i próba w toku
+
+P21 prerejestrowała 50 nowych fixture Q419–Q468 i dwa niezależnie tasowane bloki 2×2 warunków dla Bielika/GPT-OSS. Test oracle/kernel i semantyki offline zaliczył 50 fixture, bez wywołań sieciowych. Pełna lokalna regresja na MOON po korekcie rejestru: 387/387. Live: 800 generacji, 200 tokenizacji; proces na MOON jest w toku, wynik pozostaje UNKNOWN do jego zakończenia. [Prerejestracja](evidence/R27.003-P21-prereg.md), [runner](evidence/R27.003-P21-runner.py).
