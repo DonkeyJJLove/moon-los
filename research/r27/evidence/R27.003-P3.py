@@ -1,5 +1,6 @@
 """R27.003-P3 frozen paired runner. Full per-call response archive is stdout JSON."""
-import hashlib,http.client,json,random,time\nfrom pathlib import Path
+import hashlib,http.client,json,random,time
+from pathlib import Path
 from contextlib import closing
 PORTS={"Bielik":18772,"GPT-OSS":8772};SEEDS=[2700313,2700314,2700315];ORDER_SEED=2700312
 VALID="RANKED_NOT_ATTRIBUTED";HOLD="HOLD"
