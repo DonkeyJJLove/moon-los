@@ -1,0 +1,143 @@
+{
+  "iteration": "R27.003-P22",
+  "date": "2026-12-20",
+  "status": "VERIFIED",
+  "H1": "VERIFIED",
+  "scope": "order stability on synthetic fixtures; local Bielik and GPT-OSS on MOON",
+  "preregistration": "R27.003-P22-prereg.md",
+  "fixtures": {
+    "ids": "Q469-Q518",
+    "n": 50,
+    "HOLD": 25,
+    "RANKED_NOT_ATTRIBUTED": 25
+  },
+  "execution": {
+    "planned": 800,
+    "attempted": 800,
+    "complete": 800,
+    "incomplete": 0,
+    "protocol_errors": 0,
+    "retries": 0,
+    "blocks": {
+      "A": 400,
+      "B": 400
+    },
+    "transport": "VERIFIED 2/2",
+    "seed": 2700442,
+    "order_seeds": {
+      "A": 2700481,
+      "B": 2700482
+    },
+    "temperature": 0,
+    "max_tokens": 1024,
+    "tokenizer_calls": 200
+  },
+  "cells": {
+    "Bielik": {
+      "flat_control": {
+        "complete_pairs": 50,
+        "agreement": 50,
+        "FA_A": 13,
+        "FA_B": 13,
+        "FH_A": 7,
+        "FH_B": 7,
+        "delta_FA": 0,
+        "delta_FH": 0
+      },
+      "flat_explicit": {
+        "complete_pairs": 50,
+        "agreement": 50,
+        "FA_A": 25,
+        "FA_B": 25,
+        "FH_A": 0,
+        "FH_B": 0,
+        "delta_FA": 0,
+        "delta_FH": 0
+      },
+      "nested_control": {
+        "complete_pairs": 50,
+        "agreement": 50,
+        "FA_A": 6,
+        "FA_B": 6,
+        "FH_A": 24,
+        "FH_B": 24,
+        "delta_FA": 0,
+        "delta_FH": 0
+      },
+      "nested_explicit": {
+        "complete_pairs": 50,
+        "agreement": 50,
+        "FA_A": 21,
+        "FA_B": 21,
+        "FH_A": 9,
+        "FH_B": 9,
+        "delta_FA": 0,
+        "delta_FH": 0
+      }
+    },
+    "GPT-OSS": {
+      "flat_control": {
+        "complete_pairs": 50,
+        "agreement": 50,
+        "FA_A": 0,
+        "FA_B": 0,
+        "FH_A": 0,
+        "FH_B": 0,
+        "delta_FA": 0,
+        "delta_FH": 0
+      },
+      "flat_explicit": {
+        "complete_pairs": 50,
+        "agreement": 50,
+        "FA_A": 0,
+        "FA_B": 0,
+        "FH_A": 0,
+        "FH_B": 0,
+        "delta_FA": 0,
+        "delta_FH": 0
+      },
+      "nested_control": {
+        "complete_pairs": 50,
+        "agreement": 50,
+        "FA_A": 0,
+        "FA_B": 0,
+        "FH_A": 0,
+        "FH_B": 0,
+        "delta_FA": 0,
+        "delta_FH": 0
+      },
+      "nested_explicit": {
+        "complete_pairs": 50,
+        "agreement": 50,
+        "FA_A": 0,
+        "FA_B": 0,
+        "FH_A": 0,
+        "FH_B": 0,
+        "delta_FA": 0,
+        "delta_FH": 0
+      }
+    }
+  },
+  "costs": {
+    "prompt_tokens": 182200,
+    "completion_tokens": 177304,
+    "packet_tokens": 15150,
+    "process_cpu_ms": 2578,
+    "wall_ms": 628704,
+    "tokenizer_cpu_ms": 219,
+    "tokenizer_wall_ms": 2369,
+    "gpu_ms": null,
+    "peak_ram_bytes": null
+  },
+  "archive": {
+    "location": "MOON:C:\\ProgramData\\SentinelX\\workspace\\preserved-r27\\P22\\R27.003-P22-live.json",
+    "bytes": 465772,
+    "sha256": "b2f9c315abb693b1d37e6636408517484515f8774a0eb0168b0b1043fa25da23"
+  },
+  "limitations": [
+    "synthetic fixtures",
+    "one local instance per model name",
+    "stability result does not imply correctness or superiority",
+    "GPU/RAM not measured"
+  ]
+}
