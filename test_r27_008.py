@@ -4,6 +4,8 @@ import unittest
 
 from reconstruction27 import SparseKernel
 from research.r27.factorization_f1 import enumerate_all
+from research.r27.local_top2 import LocalTop2
+from research.r27.benchmark_k2 import qualify
 from research.r27.predictive import ChangeRisk, ReplayRanker
 from research.r27.replay_008 import Certificate, adjudicate, chronology
 from research.r27.scale_008 import Scores
@@ -136,8 +138,29 @@ class Predictive(unittest.TestCase):
                 self.assertEqual(k.query(unknown,width), SparseKernel(counts).query(unknown,width))
 
     def test_streaming_contract(self):
-        for cls in (SparseKernel, StreamingKernel):
+        for cls in (SparseKernel, StreamingKernel, LocalTop2):
             for q,w in ((KEY,True), (KEY,3), (KEY*65,1), (((0,0,0,0),),2),
                         (((0,True,0,1),),1), (((0,-1,0,1),),1)):
                 with self.assertRaises(ValueError):
                     cls(COUNTS).query(q,w)
+
+    def test_exact_local_cache_and_operations(self):
+        for limit in (0, 1, 2, 8, 4096):
+            for counts in ({0:{}}, COUNTS, {0:{1:1,2:1},1:{1:1},2:{0:7}}):
+                ref, new = SparseKernel(counts, limit), LocalTop2(counts, limit)
+                for w, a, b in itertools.product((1,2), range(5), range(5)):
+                    q = [(0,a,b,1), (1,b,a,2), (2,a,b,3)]
+                    self.assertEqual(new.query(q,w), ref.query(q,w))
+                    self.assertEqual(new.ops, ref.ops)
+                    self.assertEqual(list(new.cache.items()), list(ref.cache.items()))
+                    self.assertEqual(new.query(q,w), ref.query(q,w))
+
+    def test_k2_threshold(self):
+        sample = dict(n=8000, mismatches=0, paired_savings=[.1,.1],
+                      measurements={"LocalTop2":{"runs":[[100,100,5000000]]*10}})
+        self.assertTrue(qualify(sample,8000))
+        self.assertFalse(qualify(sample,20000))
+        self.assertFalse(qualify(dict(sample,mismatches=1),8000))
+        self.assertFalse(qualify(dict(sample,paired_savings=[.20,.0999]),8000))
+        sample["measurements"]["LocalTop2"]["runs"][5] = [100,100,5000001]
+        self.assertFalse(qualify(sample,8000))
