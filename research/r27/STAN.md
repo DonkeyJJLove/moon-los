@@ -226,3 +226,8 @@ P22 prerejestrowała niezależną replikację P21 na Q469–Q518. Poprawiony run
 800/800 generacji, 800 complete, 200 unikalnych tokenizacji. W 8/8 komórkach agreement A/B 50/50 i delta FA/FH=0; H1 VERIFIED. GPT-OSS exact 50/50 we wszystkich komórkach. Bielik stabilny, ale wciąż błędny w części warunków: FA flat-control 13/25, flat-explicit 25/25, nested-control 6/25, nested-explicit 21/25. To nie jest poprawa jakości ani dowód przewagi. Koszt: 182 200 prompt +177 304 completion, 15 150 packet tokens; CPU 2578 ms, wall 628 704 ms; GPU/RAM null. Archiwum hash `b2f9c315abb693b1d37e6636408517484515f8774a0eb0168b0b1043fa25da23`. Raport [P22](evidence/R27.003-P22.md), metryki [JSON](evidence/R27.003-P22.json).
 
 **Następne zadanie:** zaprojektować nowy test jakości informacji, który zmierzy zmianę FA/FH Bielika przy zachowaniu niezależnego wzorca, równej semantyki wejścia i kosztu tokenowego; nie stroić na Q469–Q518. E01/G1 HOLD.
+
+
+## R27.003-P23 — próba LIVE w toku
+
+P23 sprawdza wpływ krawędzi `right <= available_at` zapisanej jako operator i nazwy pól wewnątrz pakietu, bez podawania wyniku relacji. Nowe Q519–Q568; oracle/kernel i semantyka przeszły 3/3 testy offline. Uruchomiono 400 generacji i 400 tokenizacji asynchronicznie na MOON; wynik UNKNOWN do zakończenia. [Prerejestracja](evidence/R27.003-P23-prereg.md), [runner](evidence/R27.003-P23-runner.py), [testy](evidence/test_r27_p23.py).
