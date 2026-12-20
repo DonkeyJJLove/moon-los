@@ -28,6 +28,7 @@ Czy w dzienniku Windows rzeczywiście panowała cisza, czy przez kilka minut zab
 - Retrospektywny ranking TOP-2: naprawiono remisy kwantyzacji i kolejność wierszy; współdzielenie indeksu środkowej krawędzi w generacji, ograniczony LRU i kontrola ramki dowodowej.
 - R27 jest ścieżką doradczą, bez automatycznej akwizycji, domyślnie HOLD. Zachowano R21/R22, operacyjną kadencję, dane i uprawnienia.
 - Testy syntetyczne: 1800 zapytań w benchmarku, zero rozbieżności, 9,9% mniej mediany CPU niż poprawiony R27.002 i 8,28× szybciej niż badany pełny wzorzec z cache. Nie jest to przewaga nad całym OpenTelemetry.
+- Odbiór techniczny po scaleniu: 361/361 testów na MOON, 32 przypięcia SHA-256, odizolowane sprawdzenie interfejsu z kodem 0; [CI 4/4](https://github.com/DonkeyJJLove/moon-los/actions/runs/50606076038). Aktywacja pozostawała wstrzymana ze względu na trwającą próbę 16.0.8.
 - [Karta zmiany i gotowość](R27-RELEASE-16.0.9-DEV.md) · [Kontrakt i kierunki badań](research/r27/README.md) · [Wyniki](research/r27/RESULTS.md).
 
 ## Zmiany w 16.0.8 DEV — R22

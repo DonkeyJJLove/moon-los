@@ -1,10 +1,46 @@
-# R27 — results of integrated 16.0.9 DEV candidate
+# R27 — wyniki zintegrowanego wydania 16.0.9 DEV
 
-Linux / Python 3.12.16; locally measured, synthetic unless stated otherwise. Baseline 16.0.8: 351 discovered, 350 passed, one skipped. Updated candidate: 361 discovered, 360 passed, one skipped (Windows-only). Ten dedicated reconstruction tests passed. 530 binary matrices (33,376 queries), 100 seeded randomized matrices (10,000 queries), 729 width-2 checks with one-slot cache; no ranking discrepancies. Historical replay: 14 domains, 3,360 queries / 6,720 rankings, zero mismatches; same prior datasets, not independent data or new measured live acquisition. Both original R26.043 counterexamples reproduced and corrected. 56 synthetic version-switch directions 16.0.2–16.0.9, with history preserved.
+## Regresja i odtwarzalność
 
-Benchmark: nine synthetic model epochs, 1,800 paired queries / 3,600 rankings, no mismatches; seven sequential CPU measurement rounds per implementation, median includes model build + query. No guard cost included. Prior corrected kernel is R27.002 sparse algorithm (same score, canonical rows, quantized tie order); exhaustive reference caches exhaustive local enumerations. Middle edge visits 173376 → 2520. Median CPU 195.157 ms → 175.813 ms; exhaustive cached 1455.078 ms. Only this fixture, not whole system or wall-time, not OpenTelemetry.
+Pomiary lokalne w środowisku Linux / Python 3.12.16; materiał syntetyczny,
+o ile nie wskazano inaczej. Wydanie bazowe 16.0.8: 351 wykrytych testów,
+350 zaliczonych, jeden pominięty. Wydanie 16.0.9: 361 wykrytych testów,
+360 zaliczonych i jeden pominięty, przeznaczony wyłącznie dla Windows.
+Zaliczono wszystkie 10 dedykowanych testów rekonstrukcji. Sprawdzono 530
+macierzy binarnych (33 376 zapytań), 100 losowych macierzy z ustalonym ziarnem
+(10 000 zapytań) i 729 przypadków luki szerokości 2 przy jednoelementowej
+pamięci podręcznej. Nie stwierdzono rozbieżności rankingu.
 
-Raw benchmark record:
+Historyczne odtworzenie: 14 domen, 3360 zapytań, 6720 rankingów, zero
+rozbieżności. Są to wcześniejsze zbiory danych, a nie niezależne nowe dane
+lub rzeczywisty pomiar akwizycji. Odtworzono i skorygowano oba kontrprzykłady
+R26.043. Sprawdzono 56 kierunków syntetycznych zmian wersji 16.0.2–16.0.9,
+z zachowaniem historii.
+
+## Porównanie kosztu obliczeniowego
+
+Dziewięć syntetycznych epok modelu, 1800 sparowanych zapytań i 3600 rankingów,
+zero rozbieżności. Siedem sekwencyjnych rund pomiaru czasu CPU dla każdej
+implementacji. Mediana obejmuje budowę modelu i zapytania. Nie obejmuje kosztu
+kontroli integralności ramki. Poprzednia poprawiona implementacja R27.002
+stosuje rzadki algorytm z tą samą funkcją wyniku, kanonicznymi wierszami
+i kolejnością remisów po kwantyzacji. Wzorzec wyczerpujący wykorzystuje
+pamięć podręczną pełnych lokalnych enumeracji.
+
+| Metryka | R27.002 poprawiony | 16.0.9 DEV | Wzorzec wyczerpujący z pamięcią podręczną |
+| --- | ---: | ---: | ---: |
+| Mediana czasu CPU | 195,157 ms | 175,813 ms | 1455,078 ms |
+| Odwiedziny środkowych krawędzi | 173 376 | 2520 | — |
+| Rozbieżności względem wzorca | 0 | 0 | referencja |
+
+Redukcja czasu CPU względem poprawionego R27.002 wyniosła około 9,91%.
+Względem badanej implementacji wzorca uzyskano przyspieszenie około 8,28×.
+Redukcja odwiedzin środkowych krawędzi wyniosła 98,55%, co nie oznacza takiej
+samej redukcji czasu CPU. Wnioski dotyczą wyłącznie tego zadania, nie całego
+systemu, czasu ściennego ani OpenTelemetry.
+
+Surowy zapis pomiarów (oryginalne identyfikatory pól zachowano ze względu
+na odtwarzalność):
 
 ```json
 {
@@ -55,4 +91,21 @@ Raw benchmark record:
 }
 ```
 
-Windows build and UI verification, deployment and real trial are distinct gates; local Linux execution does not pass them. No host configuration or process modified.
+## Weryfikacja wydania po scaleniu
+
+20 grudnia 2026 r. — rewizja kodu 084cec44e889c3dcfb4e59dd6e8a8797c1228b47.
+Na MOON w odizolowanym środowisku Windows / Python 3.12.10 zaliczono 361/361
+testów. Kompilacja 16.0.9.0, kontrola 30 plików silnika, 32 przypięć SHA-256,
+7 osobnych modułów areny oraz kontrola czystej kopii pakietu zakończyły się
+pomyślnie. Zachowano przypięcie zainstalowanego czytnika SecurityCounts.
+Odizolowany test `MOON-LOS.exe --check` zwrócił kod 0: jedno okno, 18 sekcji,
+6 kart diagnostyki, poprawna kontrola spraw, inspektora, Huntera i pokrycia.
+Testy sieciowe nie były częścią tego sprawdzenia.
+
+GitHub CI: 4/4 zadań na Linux i Windows; [PR #4](https://github.com/DonkeyJJLove/moon-los/pull/4),
+[przebieg po scaleniu](https://github.com/DonkeyJJLove/moon-los/actions/runs/50606076038).
+Czysty pakiet nie zawiera historii syntetycznej ani danych operatora. W chwili
+weryfikacji aktywna instancja 16.0.8 nadal prowadziła próbę, dlatego aktywacja
+nowego pakietu nie została wykonana. Kwalifikacja produkcyjna, rzeczywista
+próba 72 h i niezależne porównanie z OpenTelemetry pozostają oddzielnymi
+bramkami.

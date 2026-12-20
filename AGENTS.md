@@ -90,3 +90,8 @@ Przeczytaj [architekturę dowodową](docs/r21-architecture.md) i [kwalifikację]
 
 ## Kontrakt 16.0.9 DEV — R27
 Zachowaj R21/R22, 18 sekcji, 6 kart, STOP, kadencję i historię. TOP-2 dotyczy tylko zdefiniowanego celu i szerokości 1–2; nowe generacje unieważniają ramki, cache ma limit, brak uwierzytelnionego źródła jest HOLD. Nie utożsamiaj rankingu z atrybucją. Uruchom test_reconstruction27 i pełną regresję oraz build/check_package/izolowany --check Windows.
+
+## Język dokumentacji projektu
+Materiały opisowe, karty wydań, wyniki i kierunki badań publikuj po polsku.
+Zachowuj oryginalne identyfikatory kodu, kontraktów, statusów i surowych danych.
+Nie twórz dodatkowej angielskiej wersji dokumentacji bez wyraźnego polecenia.

@@ -1,65 +1,88 @@
-# R27 — Evidence Recovery and Algorithmic Consolidation
+# R27 — Odzyskiwanie dowodów i konsolidacja algorytmiczna
 
-Base release: 16.0.8 DEV, main 3cc44822c6b94fef6b1c661c63a024c20c3b7289.
-R27.001–002 recovered source archives R26.043–046 and the number–name pairs
-MI001–MI500 from indexed research summaries. Ten fragments of conditions were
-reported; zero complete formal definitions qualified. No name was merged or
-declared equivalent. The R26.047–071 packages were not recovered in that
-audit. These are provenance limitations, not missing-event observations.
+Wydanie bazowe: 16.0.8 DEV, gałąź main 3cc44822c6b94fef6b1c661c63a024c20c3b7289.
+W iteracjach R27.001–002 odzyskano archiwa źródłowe R26.043–046 oraz pary
+numer–nazwa MI001–MI500 z indeksowanych podsumowań badań. Odzyskano fragmenty
+warunków dotyczących dziesięciu metaniezmienników; nie zakwalifikowano żadnej
+pełnej definicji formalnej. Nie scalono żadnych metaniezmienników na podstawie
+nazwy ani nie stwierdzono ich równoważności. W tym audycie nie odzyskano
+pakietów R26.047–071. Są to ograniczenia pochodzenia materiału badawczego,
+a nie obserwacje brakujących zdarzeń.
 
-## Contract
-Reconstruction only; target precedes observed right endpoint and decision.
-Every context supplies the object identifier, left/right event IDs, distance,
-left/right times and time of availability. The caller must establish the real
-meaning and provenance of these fields. The module checks structure,
-generation, model digest, observer, session and a process-local random epoch,
-not origin authenticity, same-object continuity, global time or durable replay
-protection. Unsupported width, incomplete or stale context => HOLD. A rank
-never authorizes execution or certifies AI use.
+## Kontrakt algorytmiczny
 
-For n contiguous event IDs, score each edge by rounding 10^12 times the
-natural log of (count+0.5)/(row sum+0.5(n+1)); unknown endpoints use n.
-The two objectives subtract the direct transition score and optionally the
-quantized log distance. Candidate order is a meaningful tie-break.
+Wyłącznie rekonstrukcja retrospektywna: chwila badanego zdarzenia poprzedza
+obserwowany prawy koniec przedziału i chwilę decyzji. Każdy kontekst zawiera
+identyfikator obiektu, identyfikatory lewego i prawego zdarzenia, odległość,
+czasy obu zdarzeń oraz chwilę dostępności danych. Ich znaczenie i pochodzenie
+muszą zostać ustalone przez podmiot przekazujący kontekst. Moduł weryfikuje
+strukturę, generację, skrót modelu, obserwatora, sesję i losowy identyfikator
+epoki procesu. Nie uwierzytelnia źródła, ciągłości obiektu ani czasu globalnego
+i nie zapewnia trwałej ochrony przed ponownym użyciem danych. Nieobsługiwana
+szerokość luki, niekompletny lub nieaktualny kontekst oznacza HOLD. Ranking
+nie daje uprawnień do wykonania działania i nie dowodzi wykorzystania AI.
 
-For width 1 the union of observed outgoing neighbors and observed predecessors
-of the endpoint, augmented with two best remaining default candidates in
-quantized order, contains TOP-2. For width 2 the candidate tails include two
-best default rows, two best observed middle-edge candidates under default
-first/final transitions, successors of observed first edges, and observed
-predecessors of the right endpoint. All omitted paths are dominated by two
-admitted paths under the same ordered integer objective (observed edge
-increments are nonnegative); within each tail only the top two prefixes are
-needed. The default first-edge contribution is constant even when its value
-differs between starting events, hence its middle-edge ordering can be
-computed once per generation. No equivalence to unquantized floating point
-or arbitrary trajectory length is asserted. LRU eviction only recomputes.
-The vocabulary cap (512), per-row total (10^15), context cap (64) and
-cache limit (4096 default, max 8192) are engineering limits, not empirical
-security thresholds. Limits fail closed at the guarded boundary.
+Dla n kolejnych identyfikatorów zdarzeń wartość krawędzi stanowi zaokrąglony
+iloczyn 10^12 i logarytmu naturalnego z (liczność+0,5)/(suma wiersza+0,5(n+1)).
+Nieznane końce przedziału przyjmują indeks n. Oba warianty funkcji celu
+odejmują wartość przejścia bezpośredniego, a drugi wariant dodatkowo
+uwzględnia skwantowany logarytm odległości. Kolejność kandydatów ma znaczenie
+przy rozstrzyganiu remisów.
 
-## Reproduce
-From repository root: `python -B -m unittest -v test_reconstruction27`;
-`python -B research/r27/benchmark.py`; standard full discovery.
-The independent exhaustive reference and original historical kernel are
-synthetic-comparison code, not installed in the engine. Prior corrected
-baseline uses canonical rows and quantized tie order. No customer data,
-private context extracts, model keys or operational records included.
+Dla szerokości 1 suma zbiorów obserwowanych sąsiadów wychodzących i
+obserwowanych poprzedników końca przedziału, uzupełniona o dwóch najlepszych
+pozostałych kandydatów domyślnych w kolejności po kwantyzacji, zawiera dwie
+najwyżej oceniane ścieżki (TOP-2). Dla szerokości 2 zbiór możliwych ostatnich
+elementów ścieżki obejmuje dwa najlepsze wiersze domyślne, dwa najlepsze
+kandydaty krawędzi środkowej przy domyślnych przejściach pierwszym i ostatnim,
+następniki obserwowanych pierwszych krawędzi oraz obserwowane poprzedniki
+prawego końca przedziału. Każda pominięta ścieżka jest zdominowana przez dwie
+dopuszczone ścieżki w tym samym porządku całkowitoliczbowej funkcji celu
+(przyrost wartości obserwowanej krawędzi jest nieujemny). Dla każdego
+ostatniego elementu wystarczą dwa najlepsze prefiksy. Domyślna wartość
+pierwszej krawędzi jest wspólna dla porównywanych kandydatów, nawet jeśli
+różni się między zdarzeniami początkowymi. Porządek krawędzi środkowych można
+więc obliczyć raz na generację. Nie stwierdzono równoważności z nieskwantowaną
+arytmetyką zmiennoprzecinkową ani dla dowolnej długości trajektorii.
+Usunięcie wpisu z pamięci podręcznej LRU powoduje wyłącznie ponowne obliczenie.
 
-## New research directions — R27.003+
-1. Dynamic quotient equivalence under drift: partition refinement, stale
-   certificate rejection, split/merge cost and full-model comparison.
-2. Actual cost calibration: independent instrumentation of acquisition,
-   certificate maintenance, latency, memory and opportunity costs, with
-   preregistered budgets and paired held-out streams.
-3. Temporal/causal evidence: independent consumption witness, persistent
-   monotonic epoch, object identity attestation, publication atomicity, and
-   observer falsification; do not infer missing data from silence.
-4. Mapping to Windows semantics: versioned vocabulary, real adapter and
-   read-only shadow evaluation; hold all incomplete sources.
-5. Equal-task OpenTelemetry comparison: same raw source/time/budget, actual
-   OpenTelemetry Collector plus an explicitly defined reconstruction layer.
-   Keep collection throughput separate from inference and evidence cost.
-6. Independent live actor/non-actor labels, blind operator evaluation,
-   72 h actual run, drift, precision/recall, FPR/FNR/BER, p99 latency;
-   treat abstentions separately. No current evidence qualifies production.
+Limit słownika (512), sumy wiersza (10^15), liczby kontekstów (64) i pamięci
+podręcznej (domyślnie 4096, maksymalnie 8192) to ograniczenia inżynierskie,
+nie empiryczne progi bezpieczeństwa. Przekroczenie limitów na granicy
+kontrolowanego interfejsu skutkuje odrzuceniem danych.
+
+## Odtworzenie badań
+
+W katalogu głównym repozytorium wykonaj:
+- `python -B -m unittest -v test_reconstruction27`;
+- `python -B research/r27/benchmark.py`;
+- pełną regresję: `python -B -m unittest discover`.
+
+Niezależny wzorzec wyczerpujący i pierwotny historyczny kernel służą do
+porównań syntetycznych; nie wchodzą w skład zainstalowanego silnika.
+Poprzednia poprawiona implementacja bazowa stosuje kanoniczne wiersze
+i rozstrzyganie remisów po kwantyzacji. W repozytorium nie umieszczono
+danych klientów, prywatnych fragmentów kontekstu, kluczy ani zapisów
+operacyjnych.
+
+## Nowe kierunki badań — R27.003 i kolejne
+
+1. Dynamiczna równoważność ilorazowa podczas dryfu: rozdrobnienie podziału,
+   odrzucanie nieaktualnych certyfikatów, koszt rozdzielania i scalania klas
+   oraz porównanie z pełnym modelem.
+2. Kalibracja rzeczywistego kosztu: niezależny pomiar akwizycji, utrzymania
+   certyfikatów, opóźnień, zużycia pamięci i kosztu alternatywnego przy
+   prerejestrowanych budżetach oraz sparowanych zbiorach odłożonych.
+3. Dowody czasowe i przyczynowe: niezależny świadek konsumpcji odpowiedzi,
+   trwała monotoniczna epoka, poświadczenie tożsamości obiektu, atomowość
+   publikacji i falsyfikacja obserwatora. Cisza nie dowodzi braku zdarzenia.
+4. Odwzorowanie semantyki Windows: wersjonowany słownik, rzeczywisty adapter
+   i równoległa obserwacja tylko do odczytu. Niepełne źródła pozostają HOLD.
+5. Porównanie z OpenTelemetry na równoważnym zadaniu: to samo źródło surowych
+   danych, czas i budżet, rzeczywisty OpenTelemetry Collector oraz jawnie
+   zdefiniowana warstwa rekonstrukcji. Oddzielić przepustowość zbierania
+   danych od kosztu wnioskowania i pozyskiwania dowodów.
+6. Niezależne etykiety rzeczywistych przypadków z udziałem aktora AI i bez
+   niego, ślepa próba operatorska, rzeczywista próba 72 h, dryf, precyzja,
+   czułość, FPR/FNR/BER i opóźnienie p99. Wstrzymane rozstrzygnięcia liczyć
+   oddzielnie. Obecne dowody nie kwalifikują systemu do produkcji.

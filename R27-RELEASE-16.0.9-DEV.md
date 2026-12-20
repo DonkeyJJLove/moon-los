@@ -61,3 +61,14 @@ definicji nie pozwala kwalifikować całej bazy. Nie instalować historii
 demonstracyjnej. Nie zatrzymywać aktywnego operatora ani zmieniać uprawnień.
 Procedura upgrade16 rozszerza wersjonowane zestawy 16.0.2–16.0.9; weryfikacja
 prawdziwych manifestów i przypiętego czytnika jest obowiązkowa.
+
+## Potwierdzony odbiór techniczny
+
+Scalona rewizja kodu: `084cec44e889c3dcfb4e59dd6e8a8797c1228b47`.
+Windows na MOON: 361/361 testów, 30 plików silnika, 32 przypięcia SHA-256,
+kompilacja i ponowna kontrola czystego pakietu — zaliczone. Odizolowany
+`--check` zakończony kodem 0; nie obejmował testów sieciowych.
+[Regresja GitHub po scaleniu](https://github.com/DonkeyJJLove/moon-los/actions/runs/50606076038)
+zakończyła wszystkie 4 zadania powodzeniem. Aktywacja pozostaje HOLD z uwagi
+na trwającą próbę 16.0.8 na MOON w chwili odbioru. Szczegóły i surowe pomiary:
+[wyniki R27](research/r27/RESULTS.md).
