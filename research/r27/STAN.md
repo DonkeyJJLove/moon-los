@@ -100,3 +100,10 @@ P6 wprowadziła osobne tryby oracle-only, transport-check i live, guard `__main_
 ## R27.003-P7 — PARTIAL
 
 P7 porównała limity 256/512 na nowych Q37–Q42 w stałym `nested_neutral`. Wykonano 24/24 live i 2/2 transportu. Kompletność: Bielik 6/6 przy obu limitach; GPT-OSS 0/6 przy 256 i 6/6 przy 512, ze wszystkimi sześcioma sparowanymi poprawami kompletności. Spośród 18 kompletnych odpowiedzi 16 zgadzało się z oracle; Bielik błędnie zaakceptował Q41 przy obu budżetach (`right=90 > available_at=89`). Efekt budżetu jest VERIFIED w tej syntetycznej próbie; cała iteracja PARTIAL z uwagi na kontrprzykład klasyfikacji i małą skalę. Raport: [P7](evidence/R27.003-P7.md), dane: [P7 JSON](evidence/R27.003-P7.json), protokół i runner pod tym samym prefiksem. Następna prerejestracja: P8 — nowe warianty granicy `right <= available_at`, limit 512, bez Q37–Q42 i bez powtórki Q41. G1 pozostaje HOLD.
+
+
+## Rewalidacja po P7 na skonsolidowanym main
+
+Na odłączonym worktree, rewizja `224978db102dd8d9797cc1d1fff6ff95aacfaaa3`: testy R27 `test_reconstruction27`, `test_r27_laboratorium`, `test_r27_p6`, `test_r27_p7` — 29/29; pełne `unittest discover` — 387/387. Build 16.0.9.0 zachował hash zainstalowanego SecurityCounts; `check_package.py --retained` potwierdził 30 plików silnika, 32 przypięcia i 7 modułów areny. Izolowany `MOON-LOS.exe --check` zakończył się kodem 0 (270 przypadków GUI, 96 DPI). Dla tego SHA GitHub CI: 4/4 zadań sukces. Nie aktywowano nowego pakietu i nie naruszono działających procesów operatora.
+
+Publiczne archiwa P6/P7 sprawdzono pod kątem lokalnych ścieżek, pól reasoning i surowych envelopów; elementy te nie występują w opublikowanych plikach. Pełne surowe archiwa pozostają zabezpieczone lokalnie na MOON.
