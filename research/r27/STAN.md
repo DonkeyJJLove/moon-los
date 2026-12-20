@@ -155,3 +155,9 @@ Na MOON wykonano 320/320 wywołań i 320/320 tokenizacji, Q129–Q148, flat/nest
 CI run 153: pierwsza pełna regresja Windows zatrzymała się na test_arena.Arena.test_service (alerts 2 != 1); pierwsze ponowienie przeszło 387/387 testów, lecz UI self-check zgłosił Reference pause (exit 12); drugie ponowienie przeszło full-regression i UI self-check. Końcowo wszystkie 4 joby workflow są sukcesem; dwa błędy zniknęły przy retry i wskazują na niestabilność testów/środowiska.
 
 **Następne zadanie:** P15 — na nowych fixture prerejestrować replikację przesunięcia błędów boundary vs middle, oddzielnie mierząc BER, FA i FH dla flat/nested. Nie stroić na Q129–Q148.
+
+## R27.003-P15 — PARTIAL, BER spadł w obu grupowaniach
+
+P15 wykonała 160/160 generacji i 160/160 tokenizacji na Q149–Q168; testy 8/8, transport 2/2, oracle i cztery serializacje zgodne. Przed live poprawiono prerejestrację: contexts=57+j naruszało limit dla j=8,9; zmieniono na 37+j, bez wywołań modelu przed korektą i bez zmian kryteriów. H1 PARTIAL: Bielik flat boundary vs middle: FA 9/10→0/10, FH 5/10→10/10, BER 70%→50% (flat progi H1 spełnione). Nested: FA 9/10→6/10, FH 10/10→7/10, BER 95%→65%; nested FA zmieniły się o 3, przekraczając prerejestrowany limit ≤1. GPT-OSS 20/20 w każdej komórce. Wszystkie 160 decyzji kompletne. Koszt: 33 800 prompt, 28 412 completion, 11 080 tokenów pakietów, CPU 344 ms, wall 102 244 ms; tokenizacja CPU 312 ms/wall 2011 ms; GPU/RAM null. Syntetyczna próba; spadek BER nie dowodzi generalizacji ani przewagi. E01/G1 HOLD. CI run 169 full regression 4/4 success. [Raport](evidence/R27.003-P15.md), [JSON](evidence/R27.003-P15.json), [prerejestracja i korekta](evidence/R27.003-P15-prereg.md), [runner](evidence/R27.003-P15-runner.py), [testy](evidence/test_r27_p15.py).
+
+**Następne zadanie:** P16 — na większej, nowej próbie replikować spadek BER middle→boundary, osobno mierząc FA/FH dla flat/nested i koszt; nie używać Q149–Q168 do strojenia.
