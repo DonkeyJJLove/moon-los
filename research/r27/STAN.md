@@ -47,3 +47,41 @@ Dwa modele lokalne, 8/8 odpowiedzi; 7/8 poprawnych. Bielik P02 w widoku
 relacyjnym sfalsyfikował bezwarunkową korzyść tej reprezentacji.
 Status PARTIAL, następny krok: replikacja na odłożonych przypadkach i
 poprawa informacji o relacjach czasowych. G1 nadal HOLD.
+
+
+## Próba odłożona R27.003-P1
+
+Prerejestrację zapisano przed wykonaniem. Próba zatrzymała się na pierwszej odpowiedzi z błędem `response_binding`; odpowiedź modelu nie została zwrócona, więc przyczyną może być identyfikator modelu albo `finish_reason`. Nie ma zaakceptowanych wierszy ani porównania z oracle. Status P1: UNKNOWN; bez ponowień. Szczegóły: [raport](evidence/R27.003-P1.md), [dane maszynowe](evidence/R27.003-P1.json), [prerejestracja](evidence/R27.003-P1-prereg.md). Następny krok: osobny test zgodności transportu na danych niezwiązanych z Q01–Q06 i nowa prerejestracja dla kolejnej próby. P0 pozostaje nienaruszone; R27.003/G1 nie awansuje.
+
+
+## Diagnostyka transportu po P1
+
+R27-TC.001 wykazał, że Bielik spełnia neutralny kontrakt przy limicie 16, a GPT-OSS kończy odpowiedź `length` i nie zwraca kompletnego JSON. R27-TC.002 przy limicie 256 przeszedł dla obu modeli: identyfikator zgodny, `stop`, ścisły JSON. Ponieważ P1 używała limitu 64, przyczyna jej błędu `response_binding` nie została ustalona; jej status pozostaje UNKNOWN i nie była ponawiana. [Raport](evidence/R27-TC.md), [dane maszynowe](evidence/R27-TC.json). Następne badanie wymaga nowej prerejestracji, nowego zestawu przypadków i limitu wyjścia uzasadnionego testem transportu; nie wolno wznawiać P1.
+
+
+## Próba R27.003-P2
+
+Po niezależnej prerejestracji wykonano 24/24 parowanych wywołań lokalnych na MOON (Q07–Q12; seed 2700303; limit 256). Wynik: 19/24 zgodnych; standard 10/12, relacje 9/12. Bielik 8/12, GPT-OSS 11/12. Błędy obejmują distance=0 oraz right>available_at; relacyjny widok nie poprawił wyniku w tej próbie. Status PARTIAL; pełne surowe metryki per wiersz nie zostały osobno utrwalone, co ogranicza audyt kosztów. [Raport](evidence/R27.003-P2.md), [zapis maszynowy](evidence/R27.003-P2.json), [prerejestracja](evidence/R27.003-P2-prereg.md), [runner](evidence/R27.003-P2.py).
+
+**Następne zadanie:** nowa prerejestrowana próba na niewidzianych przypadkach, skoncentrowana na kodowaniu warunków granicznych czasu i distance>0; większa liczba parowanych powtórzeń, zamrożony prompt, zapis pełnych surowych wierszy przed adjudykacją i analiza różnic sparowanych. Nie stroić na Q07–Q12. R27.003 i G1 pozostają niezakwalifikowane.
+
+
+## Próba R27.003-P3
+
+Prerejestrowano sześć nowych fixture, trzy seedy, dwa modele i dwa widoki; wykonano 72/72 wywołania. Pełne odpowiedzi i metryki zachowano w [archiwum](evidence/R27.003-P3-live.json), analizę w [raporcie](evidence/R27.003-P3.md), dane zbiorcze w [JSON](evidence/R27.003-P3.json), procedurę w [prerejestracji](evidence/R27.003-P3-prereg.md) i [runnerze](evidence/R27.003-P3.py). Wynik: Bielik 24/36, GPT-OSS 36/36; standard 30/36, relacje 30/36. Zero rozbieżnych par; 30 par poprawnych w obu widokach, 6 błędnych w obu. Wszystkie błędy dotyczą Bielika na Q13 (target=left) i Q18 (generation mismatch), stabilnie przez trzy seedy przy temperature=0. Widok relacyjny nie poprawił skuteczności w tej próbie. P3: PARTIAL; G1 pozostaje HOLD.
+
+**Następne zadanie:** minimalna analiza kontrprzykładów Q13/Q18 i nowa prerejestracja na niewidzianych kombinacjach; rozdzielić generation binding od relacji czasowych, utrzymać identyczną semantykę promptów i pełne archiwum. Zmiana seedów przy temperature=0 nie jest traktowana jako niezależna replikacja. Nie stroić na Q13/Q18.
+
+
+## Próba czynnikowa R27.003-P4
+
+Wykonano 48/48 wywołań na sześciu nowych przypadkach, w macierzy 2×2: układ faktów standard/relacje × kontrakt opisowy/formalny. Pełne odpowiedzi są w [archiwum](evidence/R27.003-P4-live.json), wyniki w [raporcie](evidence/R27.003-P4.md), podsumowanie w [JSON](evidence/R27.003-P4.json), projekt w [prerejestracji](evidence/R27.003-P4-prereg.md) i kodzie [runnera](evidence/R27.003-P4.py). Wynik: Bielik standard 10/12, relacje 5/12; GPT-OSS 12/12 w obu. Bielik w widoku relacyjnym błędnie wstrzymał trzy poprawne przypadki Q20/Q22/Q24 pod obiema formami kontraktu. Dla tej reprezentacji i domeny wynik jest ujemnym kontrprzykładem korzyści struktury relacyjnej. P4: PARTIAL; skala za mała do generalizacji. G1 nadal HOLD.
+
+**Następny kierunek:** odizolować, czy fałszywy HOLD dla Q20/Q22/Q24 wynika z zagnieżdżenia, czy z konkretnej semantyki/serializacji pól. Prerejestrować nowe wartości i osobny test reprezentacji, zanim zmieni się format; nie stroić na Q20/Q22/Q24.
+
+
+## Próba reprezentacji R27.003-P5 — UNKNOWN
+
+Prerejestracja P5 dotyczyła rozdzielenia efektu zagnieżdżenia JSON od nazw semantycznych grup na nowych Q25–Q30. Wykonanie zatrzymało się po jednym wywołaniu modelu: runner uruchomiono błędnie w trybie kontroli oracle, bez guardu wejścia; pierwsza odpowiedź nie przeszła parsowania JSON. Nie ma 36 wierszy ani archiwum odpowiedzi. Wynik nie dostarcza dowodu o modelach ani reprezentacji. Status P5: UNKNOWN; G1 pozostaje HOLD. [Raport](evidence/R27.003-P5.md), [zapis maszynowy](evidence/R27.003-P5.json), [prerejestracja](evidence/R27.003-P5-prereg.md), [runner](evidence/R27.003-P5-runner.py).
+
+**Następne zadanie:** nowa, odrębna prerejestracja i runner z rozdzielonym trybem oracle-only, guardem `__main__`, walidacją endpointu/odpowiedzi niezwiązanej z fixture i fail-stop z zachowaniem surowego błędu. Nie ponawiać P5 ani nie używać Q25–Q30 jako niewidzianych danych.

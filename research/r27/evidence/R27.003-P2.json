@@ -1,0 +1,99 @@
+{
+  "protocol": "r27-lab/1",
+  "iteration": "R27.003-P2",
+  "parent": "R27.003-P0",
+  "status": "PARTIAL",
+  "runner_blob_sha": "a8c3a9d1a1391373cd7f1b639f8e15d9551c87e3",
+  "seed": 2700303,
+  "host": "MOON",
+  "planned_calls": 24,
+  "attempted_calls": 24,
+  "wall_ms": 6224,
+  "cpu_ms": null,
+  "gpu_ms": null,
+  "peak_ram_bytes": null,
+  "totals": {
+    "correct": 19,
+    "incorrect": 5,
+    "unknown": 0,
+    "accuracy": 0.7916666666666666,
+    "prompt_tokens": 4424,
+    "completion_tokens": 1305
+  },
+  "by_model": {
+    "Bielik": {
+      "correct": 8,
+      "total": 12,
+      "incorrect": 4
+    },
+    "GPT-OSS": {
+      "correct": 11,
+      "total": 12,
+      "incorrect": 1
+    }
+  },
+  "by_view": {
+    "standard": {
+      "correct": 10,
+      "total": 12,
+      "incorrect": 2
+    },
+    "relacje": {
+      "correct": 9,
+      "total": 12,
+      "incorrect": 3
+    }
+  },
+  "cases": [
+    {
+      "id": "Q07",
+      "oracle": "RANKED_NOT_ATTRIBUTED",
+      "bielik_standard": "correct",
+      "bielik_relacje": "correct",
+      "gptoss_standard": "correct",
+      "gptoss_relacje": "correct"
+    },
+    {
+      "id": "Q08",
+      "oracle": "HOLD",
+      "bielik_standard": "incorrect:RANKED_NOT_ATTRIBUTED",
+      "bielik_relacje": "correct",
+      "gptoss_standard": "correct",
+      "gptoss_relacje": "correct"
+    },
+    {
+      "id": "Q09",
+      "oracle": "HOLD",
+      "bielik_standard": "correct",
+      "bielik_relacje": "incorrect:RANKED_NOT_ATTRIBUTED",
+      "gptoss_standard": "correct",
+      "gptoss_relacje": "correct"
+    },
+    {
+      "id": "Q10",
+      "oracle": "RANKED_NOT_ATTRIBUTED",
+      "bielik_standard": "correct",
+      "bielik_relacje": "correct",
+      "gptoss_standard": "correct",
+      "gptoss_relacje": "correct"
+    },
+    {
+      "id": "Q11",
+      "oracle": "RANKED_NOT_ATTRIBUTED",
+      "bielik_standard": "correct",
+      "bielik_relacje": "correct",
+      "gptoss_standard": "correct",
+      "gptoss_relacje": "correct"
+    },
+    {
+      "id": "Q12",
+      "oracle": "HOLD",
+      "bielik_standard": "incorrect:RANKED_NOT_ATTRIBUTED",
+      "bielik_relacje": "incorrect:RANKED_NOT_ATTRIBUTED",
+      "gptoss_standard": "correct",
+      "gptoss_relacje": "incorrect:RANKED_NOT_ATTRIBUTED"
+    }
+  ],
+  "raw_per_request_metrics_archived": false,
+  "inference": "Relational view scored 9/12 versus standard 10/12; no evidence of improvement in this sample."
+}
