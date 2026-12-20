@@ -1,0 +1,62 @@
+{
+  "protocol": "r27-transport-check/1",
+  "date": "2026-12-20",
+  "tests": [
+    {
+      "id": "R27-TC.001",
+      "max_tokens": 16,
+      "rows": [
+        {
+          "endpoint": "Bielik",
+          "model_match": true,
+          "finish_reason": "stop",
+          "json_exact_ok": true,
+          "prompt_tokens": 30,
+          "completion_tokens": 8,
+          "ms": 128,
+          "error": null
+        },
+        {
+          "endpoint": "GPT-OSS",
+          "model_match": true,
+          "finish_reason": "length",
+          "json_exact_ok": false,
+          "prompt_tokens": 89,
+          "completion_tokens": 16,
+          "ms": 145,
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "R27-TC.002",
+      "max_tokens": 256,
+      "rows": [
+        {
+          "endpoint": "Bielik",
+          "model_match": true,
+          "finish_reason": "stop",
+          "json_exact_ok": true,
+          "prompt_tokens": 30,
+          "completion_tokens": 8,
+          "ms": 75,
+          "error": null
+        },
+        {
+          "endpoint": "GPT-OSS",
+          "model_match": true,
+          "finish_reason": "stop",
+          "json_exact_ok": true,
+          "prompt_tokens": 89,
+          "completion_tokens": 67,
+          "ms": 237,
+          "error": null
+        }
+      ]
+    }
+  ],
+  "cpu_ms": null,
+  "gpu_ms": null,
+  "peak_ram_bytes": null,
+  "conclusion": "Both endpoints satisfy the neutral contract at max_tokens=256. TC.001 shows 16 is insufficient for GPT-OSS. The P1 failure at 64 remains undiagnosed; P1 is not retried."
+}
