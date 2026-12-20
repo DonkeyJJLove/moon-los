@@ -194,3 +194,10 @@ Koszt: 45 000 prompt, 84 185 completion, 12 000 packet tokens, CPU 406 ms, wall 
 Przeanalizowano wszystkie 400 zapisanych wierszy Bielika z P16, bez inference i retry. Odtworzone fixture sprawdzono względem P13 oracle i oracle kernelu laboratorium. Audyt: VERIFIED — wszystkie 50 invalid fixture naruszały wyłącznie `right <= available_at`; 50 valid nie naruszało żadnego niezmiennika. Fałszywe akceptacje Bielika: flat-middle 40/50, flat-boundary 39/50, nested-middle 5/50, nested-boundary 11/50. Fałszywe HOLD valid: odpowiednio 10/50, 48/50, 50/50, 48/50. Wyniki pokazują zmienność profilu decyzji po serializacji, ale nie dowodzą wewnętrznego rozpoznania relacji ani przyczynowości samego porządku. To rekonstrukcja historycznego syntetycznego archiwum, nie nowy test modelu. E01/G1 HOLD. [Raport](evidence/R27.003-P19-audit.md), [JSON](evidence/R27.003-P19-audit.json).
 
 **Następne zadanie:** P20 — na nowych fixture rozdzielić efekt jawnej semantyki warunku `right <= available_at` od efektu kolejności/grupowania, z równoważnymi faktami i prerejestrowanymi FA/FH.
+
+
+## R27.003-P20 — status zamknięty
+
+P20: **FALSIFIED**; H1 **FALSIFIED**. Na 50 nowych fixture wykonano 400/400 generacji, 400 tokenizacji, kompletność 100%, transport 2/2. U Bielika jawna reguła pogorszyła FA w flat (20→25) i nested (0→3); FH spadło 1→0 oraz 24→16. GPT-OSS był 50/50 poprawny w każdej komórce. Wynik syntetyczny, bez dowodu przewagi ani mechanizmu wewnętrznego. Koszt: 91 100 prompt + 87 323 completion tokens, CPU 1078 ms, wall 318 029 ms; tokenizacja 30 300 packet tokens / 516 ms CPU / 4576 ms wall; GPU/RAM null. Archiwum MOON SHA-256 `822d5a94645546a39fc83d98a6ad95c35750a5e4c62510ef4407819a73d6f705`.
+
+**Następne zadanie:** zaprojektować P21 na niewidzianych fixture, z randomizacją kolejności warunków per fixture i warstwa-po-warstwie; koszt jawnej reguły pozostaje częścią treatment. Nie używać Q369–Q418 do strojenia. G1/E01 nadal HOLD.
