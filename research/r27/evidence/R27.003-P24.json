@@ -54,7 +54,7 @@
         "exact": 50,
         "BER": 0,
         "prompt_tokens": 49650,
-        "completion_tokens": 68252,
+        "completion_tokens": 78252,
         "packet_tokens": 16650
       }
     }
