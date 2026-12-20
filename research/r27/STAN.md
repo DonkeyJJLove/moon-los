@@ -85,3 +85,18 @@ Wykonano 48/48 wywołań na sześciu nowych przypadkach, w macierzy 2×2: układ
 Prerejestracja P5 dotyczyła rozdzielenia efektu zagnieżdżenia JSON od nazw semantycznych grup na nowych Q25–Q30. Wykonanie zatrzymało się po jednym wywołaniu modelu: runner uruchomiono błędnie w trybie kontroli oracle, bez guardu wejścia; pierwsza odpowiedź nie przeszła parsowania JSON. Nie ma 36 wierszy ani archiwum odpowiedzi. Wynik nie dostarcza dowodu o modelach ani reprezentacji. Status P5: UNKNOWN; G1 pozostaje HOLD. [Raport](evidence/R27.003-P5.md), [zapis maszynowy](evidence/R27.003-P5.json), [prerejestracja](evidence/R27.003-P5-prereg.md), [runner](evidence/R27.003-P5-runner.py).
 
 **Następne zadanie:** nowa, odrębna prerejestracja i runner z rozdzielonym trybem oracle-only, guardem `__main__`, walidacją endpointu/odpowiedzi niezwiązanej z fixture i fail-stop z zachowaniem surowego błędu. Nie ponawiać P5 ani nie używać Q25–Q30 jako niewidzianych danych.
+
+
+## Konsolidacja main i synchronizacja środowiska — 20.12.2026
+
+Potwierdzono, że repozytorium ma jedną gałąź `main`; PR #7 i #8 są scalone. HEAD przed uruchomieniem P6/P7: `6a8165359efc9a2ff43008be45e0dd1aa6712c94`. Wyniki i poprawiony runner są publikowane dalej bezpośrednio na `main`; gałęzi historycznych nie odtwarzano. Lokalny stary checkout pozostawiono nietknięty ze względu na działające procesy MOON. Utworzono odłączony worktree aktualnego `main` do walidacji. Procesów MOON ŁOŚ ani monitorowania ciągłego nie zatrzymywano.
+
+Audyt dodatkowych plików lokalnych: P0 JSON/raport są tekstowo identyczne z wersjami `main`. Nieśledzony runner P5 został zabezpieczony poza checkoutem; jego tekst jest identyczny z już scalonym runnerem P5 (różnią się wyłącznie zakończenia linii Windows). Surowe archiwa P6 i P7 pozostają lokalnie na MOON; do repozytorium trafiły publiczne zapisy z usuniętymi kanałami reasoning i lokalnymi ścieżkami modeli. Jedyny wpis z nazwą usuniętej gałęzi pozostaje w historycznym opisie P1 jako pochodzenie wykonania.
+
+## R27.003-P6 — UNKNOWN
+
+P6 wprowadziła osobne tryby oracle-only, transport-check i live, guard `__main__` oraz atomowe zapisy. Oracle-only: 6 fixture, 0 wywołań sieciowych; testy P6 5/5; transport 2/2. Próba zatrzymała się po 1/36, GPT-OSS/Q35/nested_neutral: 256 completion tokens, `finish_reason=length`, pusta treść decyzji. Bez ponowień. Brak wyniku klasyfikacji; status P6 UNKNOWN. Raport: [P6](evidence/R27.003-P6.md), dane publiczne i hashe lokalnych archiwów: [P6 JSON](evidence/R27.003-P6.json), prerejestracja i runner pod tym samym prefiksem.
+
+## R27.003-P7 — PARTIAL
+
+P7 porównała limity 256/512 na nowych Q37–Q42 w stałym `nested_neutral`. Wykonano 24/24 live i 2/2 transportu. Kompletność: Bielik 6/6 przy obu limitach; GPT-OSS 0/6 przy 256 i 6/6 przy 512, ze wszystkimi sześcioma sparowanymi poprawami kompletności. Spośród 18 kompletnych odpowiedzi 16 zgadzało się z oracle; Bielik błędnie zaakceptował Q41 przy obu budżetach (`right=90 > available_at=89`). Efekt budżetu jest VERIFIED w tej syntetycznej próbie; cała iteracja PARTIAL z uwagi na kontrprzykład klasyfikacji i małą skalę. Raport: [P7](evidence/R27.003-P7.md), dane: [P7 JSON](evidence/R27.003-P7.json), protokół i runner pod tym samym prefiksem. Następna prerejestracja: P8 — nowe warianty granicy `right <= available_at`, limit 512, bez Q37–Q42 i bez powtórki Q41. G1 pozostaje HOLD.
