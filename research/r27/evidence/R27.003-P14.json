@@ -258,7 +258,11 @@
   },
   "ci": {
     "run": 153,
-    "first_attempt": "failure in Windows full regression test_arena.Arena.test_service (alerts 2 != 1)",
-    "rerun": "unittest 387/387 passed; Windows isolated UI self-check failed with Reference pause; second failed-job retry in progress at report preparation"
+    "final": "success",
+    "attempts": [
+      "initial Windows test_arena.Arena.test_service failed (alerts 2 != 1)",
+      "first failed-job rerun: unittest 387/387 passed, Windows UI self-check Reference pause exit 12",
+      "second failed-job rerun: Windows full-regression and isolated UI self-check passed; all 4 jobs success"
+    ]
   }
 }
