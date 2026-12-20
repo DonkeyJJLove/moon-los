@@ -72,3 +72,23 @@ kompilacja i ponowna kontrola czystego pakietu — zaliczone. Odizolowany
 zakończyła wszystkie 4 zadania powodzeniem. Aktywacja pozostaje HOLD z uwagi
 na trwającą próbę 16.0.8 na MOON w chwili odbioru. Szczegóły i surowe pomiary:
 [wyniki R27](research/r27/RESULTS.md).
+
+## Zrównanie MOON i repozytorium — poprawka ARENY
+
+Użytkownik potwierdził konieczność zachowania dotychczasowej lokalnej
+poprawki ARENY dla współpracy z ARTEX-em. Włączono jej identyczny kod do
+repozytorium: dokładny nagłówek Host dla adresu host.docker.internal z
+bieżącym portem oraz ponawianie atomowej podmiany pliku stanu przy
+chwilowej blokadzie Windows (najwyżej 10 prób). Nasłuch nadal pozostaje
+na 127.0.0.1; błędne i powielone nagłówki Host są odrzucane, nie zmieniono
+tokenu zapisu ani zasad uprawnień. Zaktualizowano przypięcie SHA-256 w GUI.
+
+Rozszerzono aktualizator o jawnie wskazywany odzysk znanej lokalnej
+wersji 16.0.8 z poprawką ARENY: wymaga przypiętego manifestu i pełnej
+zgodności jego plików, identyfikatora wcześniejszej publicznej rewizji
+R22 i dokładnej sumy poprawionego modułu. Nie oznacza to uznania starej
+lokalnej kompilacji za czystą. Pakiet docelowy musi być czysty.
+Dla czystych pakietów jedyna dopuszczona różnica we wspólnych zasobach
+to wymiana dwóch udokumentowanych wersji arena_web.py. Kopia zapasowa,
+wycofanie przy błędzie i zachowanie danych pozostają obowiązkowe.
+Testy: test_arena_hotfix i test_upgrade16.
