@@ -64,3 +64,10 @@ R27-TC.001 wykazał, że Bielik spełnia neutralny kontrakt przy limicie 16, a G
 Po niezależnej prerejestracji wykonano 24/24 parowanych wywołań lokalnych na MOON (Q07–Q12; seed 2700303; limit 256). Wynik: 19/24 zgodnych; standard 10/12, relacje 9/12. Bielik 8/12, GPT-OSS 11/12. Błędy obejmują distance=0 oraz right>available_at; relacyjny widok nie poprawił wyniku w tej próbie. Status PARTIAL; pełne surowe metryki per wiersz nie zostały osobno utrwalone, co ogranicza audyt kosztów. [Raport](evidence/R27.003-P2.md), [zapis maszynowy](evidence/R27.003-P2.json), [prerejestracja](evidence/R27.003-P2-prereg.md), [runner](evidence/R27.003-P2.py).
 
 **Następne zadanie:** nowa prerejestrowana próba na niewidzianych przypadkach, skoncentrowana na kodowaniu warunków granicznych czasu i distance>0; większa liczba parowanych powtórzeń, zamrożony prompt, zapis pełnych surowych wierszy przed adjudykacją i analiza różnic sparowanych. Nie stroić na Q07–Q12. R27.003 i G1 pozostają niezakwalifikowane.
+
+
+## Próba R27.003-P3
+
+Prerejestrowano sześć nowych fixture, trzy seedy, dwa modele i dwa widoki; wykonano 72/72 wywołania. Pełne odpowiedzi i metryki zachowano w [archiwum](evidence/R27.003-P3-live.json), analizę w [raporcie](evidence/R27.003-P3.md), dane zbiorcze w [JSON](evidence/R27.003-P3.json), procedurę w [prerejestracji](evidence/R27.003-P3-prereg.md) i [runnerze](evidence/R27.003-P3.py). Wynik: Bielik 24/36, GPT-OSS 36/36; standard 30/36, relacje 30/36. Zero rozbieżnych par; 30 par poprawnych w obu widokach, 6 błędnych w obu. Wszystkie błędy dotyczą Bielika na Q13 (target=left) i Q18 (generation mismatch), stabilnie przez trzy seedy przy temperature=0. Widok relacyjny nie poprawił skuteczności w tej próbie. P3: PARTIAL; G1 pozostaje HOLD.
+
+**Następne zadanie:** minimalna analiza kontrprzykładów Q13/Q18 i nowa prerejestracja na niewidzianych kombinacjach; rozdzielić generation binding od relacji czasowych, utrzymać identyczną semantykę promptów i pełne archiwum. Zmiana seedów przy temperature=0 nie jest traktowana jako niezależna replikacja. Nie stroić na Q13/Q18.
