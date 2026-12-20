@@ -1,0 +1,146 @@
+{
+  "iteration": "R27.003-P12",
+  "status": "PARTIAL",
+  "runner_status": "FALSIFIED",
+  "hypotheses": {
+    "H1": {
+      "status": "VERIFIED",
+      "definition": "both grouping and ordering reach preregistered >=3/20 discordance threshold in at least one paired contrast",
+      "interpretation": "effects are conditional and form a grouping-by-order interaction; not independent universal main effects"
+    },
+    "H2": {
+      "status": "VERIFIED",
+      "oracle_kernel_match": true,
+      "semantic_equivalence": true
+    }
+  },
+  "execution": {
+    "host": "MOON",
+    "models": [
+      "Bielik",
+      "GPT-OSS"
+    ],
+    "fixture_ids": [
+      "Q89-Q108"
+    ],
+    "planned_calls": 160,
+    "completed_calls": 160,
+    "tokenizer_calls": 160,
+    "transport_checks": "2/2",
+    "max_tokens": 512,
+    "temperature": 0,
+    "seed": 2700342,
+    "order_seed": 2700344,
+    "cpu_process_ms": 266,
+    "wall_ms": 118904,
+    "tokenize_cpu_process_ms": 172,
+    "tokenize_wall_ms": 1921,
+    "gpu_ms": null,
+    "peak_ram_bytes": null
+  },
+  "summary": {
+    "Bielik": {
+      "flat_canonical": {
+        "correct": 10,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 10,
+        "packet_tokens": 1440,
+        "prompt_tokens": 3820,
+        "completion_tokens": 180
+      },
+      "flat_reverse": {
+        "correct": 10,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 10,
+        "packet_tokens": 1440,
+        "prompt_tokens": 3820,
+        "completion_tokens": 180
+      },
+      "nested_canonical": {
+        "correct": 6,
+        "false_accept_invalid": 4,
+        "false_hold_valid": 10,
+        "packet_tokens": 1820,
+        "prompt_tokens": 4200,
+        "completion_tokens": 208
+      },
+      "nested_reverse": {
+        "correct": 10,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 10,
+        "packet_tokens": 1820,
+        "prompt_tokens": 4200,
+        "completion_tokens": 180
+      }
+    },
+    "GPT-OSS": {
+      "flat_canonical": {
+        "correct": 20,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 0,
+        "packet_tokens": 980,
+        "prompt_tokens": 4280,
+        "completion_tokens": 4079
+      },
+      "flat_reverse": {
+        "correct": 20,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 0,
+        "packet_tokens": 980,
+        "prompt_tokens": 4280,
+        "completion_tokens": 8769
+      },
+      "nested_canonical": {
+        "correct": 20,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 0,
+        "packet_tokens": 1220,
+        "prompt_tokens": 4520,
+        "completion_tokens": 8007
+      },
+      "nested_reverse": {
+        "correct": 20,
+        "false_accept_invalid": 0,
+        "false_hold_valid": 0,
+        "packet_tokens": 1220,
+        "prompt_tokens": 4520,
+        "completion_tokens": 8648
+      }
+    }
+  },
+  "paired_discordance": {
+    "Bielik": {
+      "grouping_flat_vs_nested": {
+        "canonical": 4,
+        "reverse": 0
+      },
+      "order_canonical_vs_reverse": {
+        "flat": 0,
+        "nested": 4
+      }
+    },
+    "GPT-OSS": {
+      "grouping_flat_vs_nested": {
+        "canonical": 0,
+        "reverse": 0
+      },
+      "order_canonical_vs_reverse": {
+        "flat": 0,
+        "nested": 0
+      }
+    },
+    "interpretation": "Bielik's four changes were invalid cases incorrectly accepted only in nested-canonical; reversing key/group order in nested removed all four. All four conditions still yielded 10/10 false HOLD on valid cases. GPT-OSS stayed correct in all 80 cells."
+  },
+  "limitations": [
+    "synthetic fixtures",
+    "natural token costs differ between flat and nested",
+    "no inference of generalization or overall MOON ŁOŚ superiority",
+    "GPU/RAM not measured"
+  ],
+  "reproduction": {
+    "runner": "research/r27/evidence/R27.003-P12-runner.py",
+    "test": "research/r27/evidence/test_r27_p12.py",
+    "preregistration": "research/r27/evidence/R27.003-P12-prereg.md",
+    "raw_archive": "retained on MOON; sanitized metrics published"
+  }
+}
