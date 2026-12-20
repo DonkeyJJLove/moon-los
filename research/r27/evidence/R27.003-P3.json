@@ -74,5 +74,51 @@
     2700315
   ],
   "temperature": 0,
-  "independent_stochastic_replicates": false
+  "independent_stochastic_replicates": false,
+  "by_cell": {
+    "Bielik_standard": {
+      "correct": 12,
+      "total": 18,
+      "incorrect": 6,
+      "prompt_tokens": 2919,
+      "completion_tokens": 288,
+      "latency_ms": [
+        142,
+        183
+      ]
+    },
+    "Bielik_relacje": {
+      "correct": 12,
+      "total": 18,
+      "incorrect": 6,
+      "prompt_tokens": 3189,
+      "completion_tokens": 288,
+      "latency_ms": [
+        143,
+        207
+      ]
+    },
+    "GPT-OSS_standard": {
+      "correct": 18,
+      "total": 18,
+      "incorrect": 0,
+      "prompt_tokens": 3510,
+      "completion_tokens": 1698,
+      "latency_ms": [
+        132,
+        422
+      ]
+    },
+    "GPT-OSS_relacje": {
+      "correct": 18,
+      "total": 18,
+      "incorrect": 0,
+      "prompt_tokens": 3654,
+      "completion_tokens": 1587,
+      "latency_ms": [
+        137,
+        407
+      ]
+    }
+  }
 }
