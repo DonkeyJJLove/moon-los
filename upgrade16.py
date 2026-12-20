@@ -1,4 +1,4 @@
-"""Install or roll back a 16.0.2/3/4/5/6 UI without opening, moving or restoring user data.
+"""Install or roll back a 16.0.2–16.0.9 UI without opening, moving or restoring user data.
 
 Inputs are separately authenticated SHA256 fingerprints of complete manifests.
 No process control, online downloads, setup of readers, or changes to permissions.
@@ -11,20 +11,35 @@ import shutil
 import uuid
 from check_package import ENGINE, ASSETS, EXPERIMENT, require, fingerprint
 
-NEW = '16.0.6.0'
-PREVIOUS = '16.0.5.0'
+NEW = '16.0.9.0'
+PREVIOUS = '16.0.8.0'
+R21 = '16.0.7.0'
+S2G = '16.0.6.0'
+V1605 = '16.0.5.0'
 EARLIER = '16.0.4.0'
 OLDER = '16.0.3.0'
 LEGACY = '16.0.2.0'
-VERSIONS = (LEGACY, OLDER, EARLIER, PREVIOUS, NEW)
+VERSIONS = (LEGACY, OLDER, EARLIER, V1605, S2G, R21, PREVIOUS, NEW)
 ENGINE_BY_VERSION = {
     LEGACY: 'engine16',
     OLDER: 'engine16.0.3',
     EARLIER: 'engine16.0.4',
-    PREVIOUS: 'engine16.0.5',
-    NEW: 'engine16.0.6',
+    V1605: 'engine16.0.5',
+    S2G: 'engine16.0.6',
+    R21: 'engine16.0.7',
+    PREVIOUS: 'engine16.0.8',
+    NEW: 'engine16.0.9',
 }
 ADDED = {'window_analysis.py', 'layer_evidence.py', 'hypotheses_v2.py', 'window_analysis.schema.json'}
+def engine_files(version):
+    require(version in VERSIONS)
+    files=set(ENGINE)
+    if version!=NEW:files-={'reconstruction27.py','reconstruction_report27.py'}
+    if version not in (NEW,PREVIOUS):files={f for f in files if not f.startswith('causal22_')}
+    if version not in (NEW,PREVIOUS,R21):files={f for f in files if not (f=='causal21.py' or f.startswith('causal_'))}
+    if version==LEGACY:files-=ADDED
+    return files
+
 MANIFEST = 'build-manifest.json'
 EXE = 'MOON-LOS.exe'
 
@@ -43,7 +58,7 @@ def package(folder, pin, reader):
     files = {EXE:meta['exe_sha256'], MANIFEST:pin.upper(), 'SecurityCounts.exe':meta['reader_binary_sha256'],
              'ReaderPin.cs':sha256(pin_code.encode('ascii')).hexdigest().upper()}
     engine = ENGINE_BY_VERSION[ver]
-    expected_engine = ENGINE-ADDED if ver == LEGACY else ENGINE
+    expected_engine = engine_files(ver)
     if not (folder/engine).is_dir() and ver == LEGACY:
         engine = 'engine16'
     for key, sub, expected in [('assets', '', ASSETS), ('arena', 'arena152', EXPERIMENT),
@@ -79,7 +94,7 @@ def switch(target, incoming, backup, current_pin, incoming_pin, reader, apply=Fa
     wanted, new, source = package(incoming, incoming_pin, reader)
     require(wanted != version)
     dest = ENGINE_BY_VERSION[wanted]
-    expected_engine = ENGINE-ADDED if wanted == LEGACY else ENGINE
+    expected_engine = engine_files(wanted)
     if (target/dest).exists():
         require({p.name for p in (target/dest).iterdir()} == expected_engine)
         for n in expected_engine:

@@ -31,7 +31,7 @@ class Upgrade(unittest.TestCase):
         pin=up.fingerprint(self.reader)
         assets={k:put(k,k+(v if k=='PODRECZNIK.txt' else '')) for k in up.ASSETS}
         arena={k:put('arena152/'+k,k) for k in up.EXPERIMENT}
-        engine_files=up.ENGINE if v != up.LEGACY else up.ENGINE-up.ADDED
+        engine_files=up.engine_files(v)
         engine_dir=up.ENGINE_BY_VERSION[v]
         engine={k:put(engine_dir+'/'+k,k+v) for k in engine_files}
         put('ReaderPin.cs','static class ReaderPin { public const string Sha256="'+pin+'"; }')
@@ -47,8 +47,8 @@ class Upgrade(unittest.TestCase):
         self.assertFalse(self.switch(False)['applied'])
         self.assertFalse(self.backup.exists())
         self.switch()
-        self.assertEqual((self.current/'engine16.0.5'/'monitor3.py').read_text(),'monitor3.py'+up.PREVIOUS)
-        self.assertEqual((self.current/'engine16.0.6'/'monitor3.py').read_text(),'monitor3.py'+up.NEW)
+        self.assertEqual((self.current/up.ENGINE_BY_VERSION[up.PREVIOUS]/'monitor3.py').read_text(),'monitor3.py'+up.PREVIOUS)
+        self.assertEqual((self.current/up.ENGINE_BY_VERSION[up.NEW]/'monitor3.py').read_text(),'monitor3.py'+up.NEW)
         self.history.write_bytes(b'earlier+later')
         up.switch(self.current,self.backup,self.root/'later',self.new,self.old,self.reader,True)
         up.switch(self.current,self.root/'later',self.root/'again',self.old,self.new,self.reader,True)
@@ -62,7 +62,7 @@ class Upgrade(unittest.TestCase):
         plan=up.switch(legacy,self.next,self.root/'legacy-backup',pin,self.new,self.reader,True)
         self.assertTrue(plan['applied'])
         self.assertEqual((legacy/'engine16'/'monitor3.py').read_bytes(),before)
-        self.assertEqual((legacy/'engine16.0.6'/'monitor3.py').read_text(),'monitor3.py'+up.NEW)
+        self.assertEqual((legacy/up.ENGINE_BY_VERSION[up.NEW]/'monitor3.py').read_text(),'monitor3.py'+up.NEW)
 
     def test_direct_upgrade_from_16_0_3_preserves_its_engine(self):
         older=self.root/'older'
@@ -71,7 +71,7 @@ class Upgrade(unittest.TestCase):
         plan=up.switch(older,self.next,self.root/'older-backup',pin,self.new,self.reader,True)
         self.assertTrue(plan['applied'])
         self.assertEqual((older/'engine16.0.3'/'monitor3.py').read_bytes(),before)
-        self.assertEqual((older/'engine16.0.6'/'monitor3.py').read_text(),'monitor3.py'+up.NEW)
+        self.assertEqual((older/up.ENGINE_BY_VERSION[up.NEW]/'monitor3.py').read_text(),'monitor3.py'+up.NEW)
 
     def test_all_supported_direction_pairs_preserve_history(self):
         for old in up.VERSIONS:

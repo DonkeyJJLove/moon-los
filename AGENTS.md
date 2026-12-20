@@ -87,3 +87,6 @@ Przy zmianach analizy utrzymaj WindowAnalysis/1 i rozdzielenie pierwotnego wynik
 ## Kontrakt rozwojowy 16.0.7 DEV — R21
 
 Przeczytaj [architekturę dowodową](docs/r21-architecture.md) i [kwalifikację](R21-RELEASE-16.0.7-DEV.md). Nie utożsamiaj LIVE/NONLIVE/HOLD z ALLOW/HOLD bramki notatek. Nie omijaj integralności, kompletności, generacji, wiązania konsumpcji i czasu. Nie ustawiaj integrity_verified=True na podstawie deklaracji modelu. Domyślne źródło pozostaje HOLD; klucz i generacja muszą pochodzić z zaufanej integracji. Nie zmieniaj kadencji 60 s ani uprawnień. Zachowaj engine16.0.7 i starsze silniki, 18 sekcji i 6 kart. Publikuj migawki GUI wyłącznie na wątku właściciela kontrolki, odrzucaj stare żądania. Uruchom pełną regresję, dedykowane testy R21, build, check_package i izolowany --check. Nie instaluj syntetycznej historii. Nie deklaruj kwalifikacji produkcyjnej bez niezależnej próby.
+
+## Kontrakt 16.0.9 DEV — R27
+Zachowaj R21/R22, 18 sekcji, 6 kart, STOP, kadencję i historię. TOP-2 dotyczy tylko zdefiniowanego celu i szerokości 1–2; nowe generacje unieważniają ramki, cache ma limit, brak uwierzytelnionego źródła jest HOLD. Nie utożsamiaj rankingu z atrybucją. Uruchom test_reconstruction27 i pełną regresję oraz build/check_package/izolowany --check Windows.

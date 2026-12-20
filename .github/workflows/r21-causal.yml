@@ -1,4 +1,4 @@
-name: R21 causal regression
+name: R21–R27 causal and reconstruction regression
 on:
   push:
     branches: [main, 'r21/causal-classifier-integration']
@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -B -m unittest -v test_causal21 test_causal_plan21 test_causal_adapter21 test_causal_source21 test_causal_producer21 test_causal_journal21 test_causal_reader21 test_causal_config21
+      - run: python -B -m unittest -v test_causal21 test_causal_plan21 test_causal_adapter21 test_causal_source21 test_causal_producer21 test_causal_journal21 test_causal_reader21 test_causal_config21 test_reconstruction27
   full-regression:
     strategy:
       matrix:

@@ -174,3 +174,5 @@ Próba 100 tworzy oddzielny zestaw syntetyczny. Eksperymenty pokazują skróty d
 Sprawdź, czy serwis jest uruchomiony i czy katalog arena-local jest zapisywalny. Gdy oczekujące operacje nie znikają, porównaj liczbę zapisów i najnowsze ID w desk.sqlite oraz proof.sqlite. Oczekujące dotyczą tylko widocznego zakresu. Przy błędzie sumy przywróć razem zgodny plik EXE i cały katalog arena152. Nie kasuj historii, aby usunąć ostrzeżenie. Przywracaj komplet obu baz z tej samej kopii offline. Zachowaj nowsze dane przed przywróceniem.
 
 Pełne pokrycie wymaga potwierdzenia odczytu każdego wymaganego źródła i związku z decyzją. Ten wariant pokazuje częściowe pokrycie, ponieważ zasoby i kontekst Windows pozostają pomocnicze. Wynik zamrożony opisuje zakończenie zapisu, bez oceny skuteczności ochrony.
+
+R27 / 16.0.9 DEV — panel zaleceń pokazuje domyślne HOLD dla rekonstrukcji. Ranking retrospektywny eksperymentu nie oznacza potwierdzenia zdarzenia, jego przyczyny ani zgody na działanie.
