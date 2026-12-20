@@ -15,7 +15,7 @@ def fixtures():
         g=114+j;left=950+2*j;avail=left+12
         common={"generation":g,"active_generation":g,"training_cutoff":500+j,
                 "left":left,"target":left+5,"available_at":avail,"decision":avail+1,
-                "width":1 if j%2==0 else 2,"distance":65+j,"contexts":57+j}
+                "width":1 if j%2==0 else 2,"distance":65+j,"contexts":37+j}
         out.append((f"Q{149+2*j}",dict(common,right=avail+1)))
         out.append((f"Q{150+2*j}",dict(common,right=avail)))
     return out
