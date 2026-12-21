@@ -706,3 +706,10 @@ parent = "R27.008"
 stage = "E01"
 task = "Odtworzenie R26.070–071 z oryginalnym czasem zamrożenia i referencją"
 status = "UNKNOWN"
+
+[[subiteration]]
+id = "R27.009-GK"
+parent = "R27.009"
+stage = "E01"
+task = "Koszt K2 z walidacją i potwierdzeniem GuardedKernel w syntetyce"
+status = "VERIFIED"
