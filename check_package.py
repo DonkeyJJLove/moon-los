@@ -116,7 +116,7 @@ def verify(root,source_head,*,installed_reader=None,location=None):
     meta=json.loads(path.read_text(encoding='utf-8-sig'))
     require(meta['schema']==2 and meta['dirty'] is False
             and meta['source_commit']==source_head and re.fullmatch('[a-f0-9]{40}',source_head))
-    require(meta['ui_version']=='16.0.9.0' and meta['release']==16)
+    require(meta['ui_version']=='16.0.10.0' and meta['release']==16)
     require(fingerprint(dest/'MOON-LOS.exe')==meta['exe_sha256'])
     verify_reader(dest,meta,installed_reader)
     require(fingerprint(dest/'PODRECZNIK.txt')==meta['manual_sha256'])

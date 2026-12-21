@@ -1,4 +1,4 @@
-"""Install or roll back a 16.0.2–16.0.9 UI without opening, moving or restoring user data.
+"""Install or roll back a 16.0.2–16.0.10 UI without opening, moving or restoring user data.
 
 Inputs are separately authenticated SHA256 fingerprints of complete manifests.
 No process control, online downloads, setup of readers, or changes to permissions.
@@ -11,15 +11,16 @@ import shutil
 import uuid
 from check_package import ENGINE, ASSETS, EXPERIMENT, require, fingerprint
 
-NEW = '16.0.9.0'
-PREVIOUS = '16.0.8.0'
+NEW = '16.0.10.0'
+PREVIOUS = '16.0.9.0'
+R22 = '16.0.8.0'
 R21 = '16.0.7.0'
 S2G = '16.0.6.0'
 V1605 = '16.0.5.0'
 EARLIER = '16.0.4.0'
 OLDER = '16.0.3.0'
 LEGACY = '16.0.2.0'
-VERSIONS = (LEGACY, OLDER, EARLIER, V1605, S2G, R21, PREVIOUS, NEW)
+VERSIONS = (LEGACY, OLDER, EARLIER, V1605, S2G, R21, R22, PREVIOUS, NEW)
 ENGINE_BY_VERSION = {
     LEGACY: 'engine16',
     OLDER: 'engine16.0.3',
@@ -27,16 +28,17 @@ ENGINE_BY_VERSION = {
     V1605: 'engine16.0.5',
     S2G: 'engine16.0.6',
     R21: 'engine16.0.7',
-    PREVIOUS: 'engine16.0.8',
-    NEW: 'engine16.0.9',
+    R22: 'engine16.0.8',
+    PREVIOUS: 'engine16.0.9',
+    NEW: 'engine16.0.10',
 }
 ADDED = {'window_analysis.py', 'layer_evidence.py', 'hypotheses_v2.py', 'window_analysis.schema.json'}
 def engine_files(version):
     require(version in VERSIONS)
     files=set(ENGINE)
-    if version!=NEW:files-={'reconstruction27.py','reconstruction_report27.py'}
-    if version not in (NEW,PREVIOUS):files={f for f in files if not f.startswith('causal22_')}
-    if version not in (NEW,PREVIOUS,R21):files={f for f in files if not (f=='causal21.py' or f.startswith('causal_'))}
+    if version not in (NEW,PREVIOUS):files-={'reconstruction27.py','reconstruction_report27.py'}
+    if version not in (NEW,PREVIOUS,R22):files={f for f in files if not f.startswith('causal22_')}
+    if version not in (NEW,PREVIOUS,R22,R21):files={f for f in files if not (f=='causal21.py' or f.startswith('causal_'))}
     if version==LEGACY:files-=ADDED
     return files
 
@@ -59,7 +61,7 @@ def package(folder, pin, reader, *, recover_local_arena=False):
         # Explicit recovery of the known previous local Arena build only.
         # The supplied manifest pin attests bytes, not a clean source revision.
         require(recover_local_arena is True and meta['dirty'] is True
-                and ver == PREVIOUS and meta.get('source_commit') == R22_PUBLIC_SOURCE
+                and ver == R22 and meta.get('source_commit') == R22_PUBLIC_SOURCE
                 and meta.get('arena',{}).get('arena_web.py') == ARENA_ARTEX)
     require(meta['release'] == 16 and meta['reader_mode'] == 'retain-installed')
     require(fingerprint(reader) == meta['reader_sha256'])
@@ -117,7 +119,7 @@ def switch(target, incoming, backup, current_pin, incoming_pin, reader, apply=Fa
     require(all(n == ARENA_WEB and {old[n],new[n]} == {ARENA_ORIGINAL,ARENA_ARTEX}
                 for n in changed_shared))
     if recover_local_arena:
-        require(version == PREVIOUS and wanted == NEW and old[ARENA_WEB] == new[ARENA_WEB] == ARENA_ARTEX)
+        require(version == R22 and wanted == PREVIOUS and old[ARENA_WEB] == new[ARENA_WEB] == ARENA_ARTEX)
     plan = dict(previous=version, installed=wanted, engine=dest, backup=str(backup), applied=False, changed_shared=changed_shared, recovered_local_arena=recover_local_arena)
     if not apply:
         return plan

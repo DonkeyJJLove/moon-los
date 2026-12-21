@@ -176,3 +176,6 @@ Sprawdź, czy serwis jest uruchomiony i czy katalog arena-local jest zapisywalny
 Pełne pokrycie wymaga potwierdzenia odczytu każdego wymaganego źródła i związku z decyzją. Ten wariant pokazuje częściowe pokrycie, ponieważ zasoby i kontekst Windows pozostają pomocnicze. Wynik zamrożony opisuje zakończenie zapisu, bez oceny skuteczności ochrony.
 
 R27 / 16.0.9 DEV — panel zaleceń pokazuje domyślne HOLD dla rekonstrukcji. Ranking retrospektywny eksperymentu nie oznacza potwierdzenia zdarzenia, jego przyczyny ani zgody na działanie.
+
+16.0.10 DEV — K2
+Przy jawnie dostarczonych danych K2 przyspiesza wybór dwóch najlepszych rekonstrukcji. HOLD nadal oznacza wstrzymanie rozstrzygnięcia. Ranking nie potwierdza incydentu ani tożsamości sprawcy. Wersja nie pomija odczytów i zachowuje pauzę operatora.

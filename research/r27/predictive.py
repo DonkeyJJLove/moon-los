@@ -3,7 +3,8 @@
 Jeden strumień na instancję. Bez uprawnień, atrybucji ani pomijania odczytów.
 Na granicy z systemem nadal obowiązuje GuardedKernel.
 """
-from reconstruction27 import SparseKernel, integer, MAX_CONTEXTS
+from reconstruction27 import integer, MAX_CONTEXTS
+from research.r27.kernel_1609 import SparseKernel
 
 
 class ChangeRisk:

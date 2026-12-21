@@ -18,6 +18,7 @@ from unittest.mock import patch
 from uuid import UUID
 
 import reconstruction27 as r
+from research.r27.kernel_1609 import SparseKernel
 from research.r27.factorization_f1 import generate, enumerate_all
 from research.r27.local_top2 import LocalTop2
 from research.r27.replay_008 import check
@@ -60,7 +61,7 @@ def run():
     t = perf_counter_ns()
     work = list(prepare())
     prep = (perf_counter_ns()-t)/1e6
-    variants = [r.SparseKernel, LocalTop2]
+    variants = [SparseKernel, LocalTop2]
     runs = {c.__name__:[] for c in variants}
     for i in range(5):
         pair = []

@@ -1,5 +1,7 @@
 # R27 — Odzyskiwanie dowodów i konsolidacja algorytmiczna
 
+[16.0.10 DEV](../../R27-RELEASE-16.0.10-DEV.md) zawiera K2. Porównania K1, K2 i GK korzystają z odrębnej implementacji rdzenia 16.0.9. [Stan kwalifikacji](STAN.md).
+
 Wydanie bazowe: 16.0.8 DEV, gałąź main 3cc44822c6b94fef6b1c661c63a024c20c3b7289.
 W iteracjach R27.001–002 odzyskano archiwa źródłowe R26.043–046 oraz pary
 numer–nazwa MI001–MI500 z indeksowanych podsumowań badań. Odzyskano fragmenty

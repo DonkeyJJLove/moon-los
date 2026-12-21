@@ -109,3 +109,6 @@ nadaje uprawnień, a brak modelu nie uruchamia SaaS. Uruchom
 i pełną regresję; modelowe próby są jawnie włączane, poza domyślnym CI.
 Nie naruszaj pracy operatora. Nie ogłaszaj zakończenia etapu na podstawie
 pojedynczej próby ani liczby iteracji.
+
+## 16.0.10 DEV — K2
+Zachowaj odrębność domyślnego K2 i porównawczego research/r27/kernel_1609.py. Weryfikuj test_r27_k2, test_r27_008, test_upgrade16 i pełny kontrakt R27 powyżej. [Procedura wydania](R27-RELEASE-16.0.10-DEV.md).

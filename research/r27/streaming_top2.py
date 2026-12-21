@@ -1,6 +1,7 @@
 """K1. Dokładna agregacja TOP-2 na migawce SparseKernel, wyłącznie badawczo."""
 from math import log
-from reconstruction27 import MAX_CONTEXTS, SCALE, SparseKernel, integer
+from reconstruction27 import MAX_CONTEXTS, SCALE, integer
+from research.r27.kernel_1609 import SparseKernel
 
 
 class StreamingKernel(SparseKernel):

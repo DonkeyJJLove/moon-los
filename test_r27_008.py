@@ -2,7 +2,7 @@ import itertools
 from random import Random
 import unittest
 
-from reconstruction27 import SparseKernel
+from research.r27.kernel_1609 import SparseKernel
 from research.r27.factorization_f1 import enumerate_all
 from research.r27.local_top2 import LocalTop2
 from research.r27.benchmark_k2 import qualify

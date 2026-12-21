@@ -2,7 +2,7 @@
 
 ## Uruchomienie
 
-Otwórz wersję 16.0.6 DEV w sesji operatora. Sprawdź tytuł. Jeżeli odzywa się inne wydanie, zapisz jego szkice i zamknij tylko ikonę poprzedniego interfejsu. Aplikacje korzystają z jednego punktu aktywacji na sesję. Starsza instalacja zachowuje własną historię.
+Otwórz wersję 16.0.10 DEV w sesji operatora. Sprawdź tytuł. Jeżeli odzywa się inne wydanie, zapisz jego szkice i zamknij tylko ikonę poprzedniego interfejsu. Aplikacje korzystają z jednego punktu aktywacji na sesję. Starsza instalacja zachowuje własną historię.
 
 Przed pierwszym uruchomieniem w pustym katalogu leży plik STOP. „Więcej → Uruchom wszystko” rozpoczyna nową próbę ciągłą. Jeżeli istnieje zatrzymana, nieukończona próba, wznowienie zachowuje jej historię; wersja 16.0.5 zapisuje przejście na tryb ciągły i nie uzupełnia luk. Ukończona próba pozostaje archiwum, a start tworzy nową. Pierwszy odczyt może obejmować wcześniejsze 30 minut; oznacz go jako rozgrzewkę. Zaczekaj na pierwszy pełny odczyt Application i zakończenie oceny.
 
@@ -45,3 +45,7 @@ z identycznym modułem. Wstrzymaj pomiar i zamknij interfejs po zabezpieczeniu
 szkiców, wykonaj próbę bez `--apply`, sprawdź plan i dopiero przełącz.
 Kopia zachowuje lokalną kompilację bez fałszywego oznaczania jej jako czystej.
 Nie modyfikuj historii, modeli, STOP ani czytnika systemowego.
+
+## Aktualizacja 16.0.9 → 16.0.10 DEV
+
+Użyj czystych pakietów z tym samym czytnikiem. Weryfikacja dotyczy obu katalogów engine16.0.9 i engine16.0.10. Zachowaj stan STOP. Przed aktywacją zamknij interfejs po zapisaniu szkiców. Starszy silnik pozostaje na dysku. [Karta i testy K2](../R27-RELEASE-16.0.10-DEV.md).

@@ -183,4 +183,4 @@ Weryfikuj dwa kierunki instalacji przez upgrade16.py oraz check_package.py. Wers
 [Architektura, kontrakty i mapa przepływu](../docs/r21-architecture.md) · [Mapa dziesięciu modułów](../R21-RELEASE-16.0.7-DEV.md). Rozdziel planowanie obserwacji, certyfikację epizodu i autoryzację wykonania. Plan CANDIDATE nie jest werdyktem LIVE. Raport causal_r21 ma authority=advisory_only. Brak skonfigurowanego źródła oznacza HOLD. Przed zmianą modułu sprawdź jego testy, przypięcia i granice zaufania; nie modyfikuj historycznego protokołu badawczego.
 
 ## R27 — rekonstrukcja
-Moduły reconstruction27.py oraz reconstruction_report27.py. Problem, źródło, identyfikator, błędy i testy: [karta wydania](../R27-RELEASE-16.0.9-DEV.md). Nie łączyć z R21/R22 ani zapisem spraw; brak źródła daje HOLD.
+Moduły reconstruction27.py oraz reconstruction_report27.py. Problem, źródło, identyfikator, błędy i testy: [karta wydania](../R27-RELEASE-16.0.10-DEV.md). Nie łączyć z R21/R22 ani zapisem spraw; brak źródła daje HOLD.

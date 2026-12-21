@@ -1,12 +1,8 @@
 # Stan programu R27 — 21 grudnia 2026 r.
 
-## Aktualizacja 21.12.2026 — R27.008 i rewalidacja zaległości E01
+## Integracja 16.0.10 DEV
 
-**R27.008 PARTIAL. E01 PARTIAL, G1 HOLD, 0/10. Następne R27.008-H0.** [Raport](evidence/R27.008.md) · [Dane](evidence/R27.008.json) · [Kontrola za GuardedKernel](evidence/R27.009-GK.json).
-
-Próg przełomu niespełniony. Na 2604 historycznych prognozach zmiany TOP-2 M1 osiągnął czułość 97,405% i FPR 25,167%. Zachować pełny odczyt. M1 i K1 FALSIFIED w zakresach prerejestracji. K2 VERIFIED w pięciu panelach obliczeniowych bez błędów rankingu. Na MOON oszczędność czasu rdzenia 36,13% i 38,64%, pod Linuxem na archiwum 32,55%. Po doliczeniu walidacji i potwierdzenia na MOON czas spadł o 28,90%, CPU o 32,14%. Regresja MOON 419 OK oraz osobno 85 testów wcześniejszych prób. Wariant laboratoryjny, aktywna instalacja bez zmian.
-
-Nadal brakuje pakietów R26.048–071 i 500 kompletnych definicji MI. H0 wymaga oryginalnych prognoz R26.070–071 wraz z kodem, parametrami, wejściami, generacjami, czasem zamrożenia i późniejszymi niezależnymi rozstrzygnięciami. W nowej próbie sekwencyjnej kalibracja nie dopuściła żadnej z 28 serii. Bez awansu do E02, wydania ani deklaracji C > B.
+[K2 włączono do wersjonowanego silnika](../../R27-RELEASE-16.0.10-DEV.md). M1 pozostaje wyłączony. E01 PARTIAL, G1 HOLD. Następne R27.008-H0. Wcześniejsze zapisy dotyczą czasu wykonywania pomiarów.
 
 ## Aktualizacja 21.12.2026 — R27.003-P27, F1 i audyt E01
 

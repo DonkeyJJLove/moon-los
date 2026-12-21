@@ -5,7 +5,7 @@ import tracemalloc
 from statistics import median
 from time import perf_counter_ns, process_time_ns
 
-from reconstruction27 import SparseKernel
+from research.r27.kernel_1609 import SparseKernel
 from research.r27.factorization_f1 import generate, enumerate_all
 from research.r27.replay_008 import check, sources, Exhaustive, fit, stream, masked
 from research.r27.streaming_top2 import StreamingKernel

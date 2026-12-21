@@ -147,3 +147,6 @@ Oddziel test Windows, próbę operatora, odtworzenie archiwum, próbę modeli na
 
 ## Walidacja 16.0.9 DEV
 [Wyniki R27](../research/r27/RESULTS.md) · [Karta gotowości](../R27-RELEASE-16.0.9-DEV.md). Próba laboratoryjna i kwalifikacja LIVE pozostają odrębnymi bramkami.
+
+## Walidacja 16.0.10 DEV
+[Porównanie K2 z bazą 16.0.9](../R27-RELEASE-16.0.10-DEV.md). Wymagaj zerowej różnicy obu rankingów i potwierdzeń oraz HOLD po wymianie generacji. Sprawdź aktualizację i powrót z zachowaniem STOP, wcześniejszych silników oraz danych.

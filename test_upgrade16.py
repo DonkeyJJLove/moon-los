@@ -43,6 +43,12 @@ class Upgrade(unittest.TestCase):
     def switch(self,apply=True):
         return up.switch(self.current,self.next,self.backup,self.old,self.new,self.reader,apply)
 
+    def test_r27_engines_are_separate_and_keep_both_modules(self):
+        for version in (up.PREVIOUS,up.NEW):
+            self.assertEqual(up.ENGINE_BY_VERSION[version], 'engine'+version.rsplit('.',1)[0])
+            self.assertTrue({'reconstruction27.py','reconstruction_report27.py'} <= up.engine_files(version))
+        self.assertNotIn('reconstruction27.py',up.engine_files(up.R22))
+
     def test_forward_back_and_again(self):
         self.assertFalse(self.switch(False)['applied'])
         self.assertFalse(self.backup.exists())
@@ -131,6 +137,13 @@ class Upgrade(unittest.TestCase):
         self.assertFalse(self.backup.exists())
 
     def test_known_local_recovery_explicit_only(self):
+        self.current = self.root/'known-r22'
+        self.next = self.root/'known-r27'
+        self.make(self.current, up.R22)
+        self.make(self.next, up.PREVIOUS)
+        self.history = self.current/'runs'/'sample'
+        self.history.parent.mkdir()
+        self.history.write_bytes(b'earlier')
         self.old=self.set_arena(self.current,b'local arena',dirty=True,source=up.R22_PUBLIC_SOURCE)
         self.new=self.set_arena(self.next,b'local arena')
         hotfix_hash=up.fingerprint(self.current/up.ARENA_WEB)
@@ -139,11 +152,13 @@ class Upgrade(unittest.TestCase):
             opts=(self.current,self.next,self.backup,self.old,self.new,self.reader)
             self.assertTrue(up.switch(*opts,recover_local_arena=True)['recovered_local_arena'])
             self.assertTrue(up.switch(*opts,apply=True,recover_local_arena=True)['applied'])
-            self.assertEqual(up.package(self.current,self.new,self.reader)[0],up.NEW)
-            self.assertEqual(up.package(self.backup,self.old,self.reader,recover_local_arena=True)[0],up.PREVIOUS)
+            self.assertEqual(up.package(self.current,self.new,self.reader)[0],up.PREVIOUS)
+            self.assertEqual(up.package(self.backup,self.old,self.reader,recover_local_arena=True)[0],up.R22)
             self.assertEqual(self.history.read_bytes(),b'earlier')
 
     def test_local_recovery_rejects_other_dirty_source(self):
+        self.current = self.root/'unknown-r22'
+        self.make(self.current, up.R22)
         self.old=self.set_arena(self.current,b'local arena',dirty=True,source='unknown')
         self.new=self.set_arena(self.next,b'local arena')
         with patch.object(up,'ARENA_ARTEX',up.fingerprint(self.current/up.ARENA_WEB)):
