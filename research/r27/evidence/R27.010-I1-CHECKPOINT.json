@@ -3,13 +3,34 @@
   "baseline": "e90e8668a12e1a519bb071f69aa41924b5029ff0",
   "version": "16.0.12",
   "completed": [
-    "I1.01"
+    "I1.01",
+    "I1.02"
   ],
-  "next": "I1.02",
-  "last_result": "PASS: preregistration path confirmed in baseline commit",
+  "next": "I1.03",
+  "last_result": "PASS: local source, dist binaries and self-test entry point identified by read-only SentinelX commands",
   "preregistration": "research/r27/evidence/R27.010-I1-prereg.md",
   "evidence": [
-    "e90e8668a12e1a519bb071f69aa41924b5029ff0"
+    "e90e8668a12e1a519bb071f69aa41924b5029ff0",
+    {
+      "host": "host_e185126f14c7fd69",
+      "workspace": "C:\\ProgramData\\SentinelX\\workspace\\moon-los-fix-16012",
+      "source": [
+        "hypotheses_v2.py",
+        "evidence_graph_fix.py",
+        "test_condition_change_fix.py",
+        "ReplayCheck.cs"
+      ],
+      "binaries": [
+        "dist\\MOON-LOS.exe",
+        "dist\\SecurityCounts.exe"
+      ],
+      "engine": "dist\\engine16.0.12",
+      "manifest": "dist\\build-manifest.json",
+      "runner": "dist\\MOON-LOS.exe --check",
+      "entry": "Los.cs:385-401",
+      "build": "build.ps1",
+      "read_exit_code": 0
+    }
   ],
   "blockers": [],
   "live_qualification": "PENDING",
