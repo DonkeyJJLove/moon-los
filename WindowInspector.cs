@@ -217,6 +217,7 @@ partial class Tray {
    workLinks.Visible=enlarged;
    analysisInfo.Text="Rekonstrukcja  ·  "+analysis.hash.Substring(0,12)+"  ·  "+(route.Basis??"całe okno");
    if(v==0){
+    WorkButton(workLinks,"Dochodzenie AI",()=>{viewMode.SelectedIndex=4;Extra(true,true);});
     WorkButton(workLinks,"Pokaż dowody",()=>viewMode.SelectedIndex=2);
     WorkButton(workLinks,"Przejdź do sprawy",()=>CaseFromWork(false));
    }else if(v==2){
@@ -354,7 +355,7 @@ partial class Tray {
   var opts=new D{{"mode","variant"},{"number",(int)variantNumber.Value},{"channel",variantChannel.SelectedIndex},
     {"group",groupId.TextLength==0?null:groupId.Text.Trim()},{"count",(int)groupCount.Value},{"hash",data.hash}};
   bool blind=blindMode.Checked;
-  if(autonomous){aiText=null;analysisText.Text="Rekonstrukcja lokalna · dwie rundy · bez zmian w historii…";}
+  if(autonomous){aiText=null;analysisText.Text="Odczyt dzienników Windows · dwa modele · kontrola hipotez · bez zmian w historii…";}
   analysisInfo.Text=ai?"Dwa niezależne zapytania…":"SYMULACJA · puste ID zasłania kanał…";
   try{
    var result=await Task.Run(()=>ai?WindowHypotheses.Compare(root,next,rules,data.hash,blind,next.Origin==HunterPage,token,autonomous):

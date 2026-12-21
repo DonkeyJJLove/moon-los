@@ -1,4 +1,4 @@
-"""Install or roll back a 16.0.2–16.0.11 UI without opening, moving or restoring user data.
+"""Install or roll back a 16.0.2–16.0.12 UI without opening, moving or restoring user data.
 
 Inputs are separately authenticated SHA256 fingerprints of complete manifests.
 No process control, online downloads, setup of readers, or changes to permissions.
@@ -11,8 +11,9 @@ import shutil
 import uuid
 from check_package import ENGINE, ASSETS, EXPERIMENT, require, fingerprint
 
-NEW = '16.0.11.0'
-PREVIOUS = '16.0.10.0'
+NEW = '16.0.12.0'
+PREVIOUS = '16.0.11.0'
+V1610 = '16.0.10.0'
 R27_BASE = '16.0.9.0'
 R22 = '16.0.8.0'
 R21 = '16.0.7.0'
@@ -21,7 +22,7 @@ V1605 = '16.0.5.0'
 EARLIER = '16.0.4.0'
 OLDER = '16.0.3.0'
 LEGACY = '16.0.2.0'
-VERSIONS = (LEGACY, OLDER, EARLIER, V1605, S2G, R21, R22, R27_BASE, PREVIOUS, NEW)
+VERSIONS = (LEGACY, OLDER, EARLIER, V1605, S2G, R21, R22, R27_BASE, V1610, PREVIOUS, NEW)
 ENGINE_BY_VERSION = {
     LEGACY: 'engine16',
     OLDER: 'engine16.0.3',
@@ -31,16 +32,17 @@ ENGINE_BY_VERSION = {
     R21: 'engine16.0.7',
     R22: 'engine16.0.8',
     R27_BASE: 'engine16.0.9',
-    PREVIOUS: 'engine16.0.10',
-    NEW: 'engine16.0.11',
+    V1610: 'engine16.0.10',
+    PREVIOUS: 'engine16.0.11',
+    NEW: 'engine16.0.12',
 }
 ADDED = {'window_analysis.py', 'layer_evidence.py', 'hypotheses_v2.py', 'window_analysis.schema.json'}
 def engine_files(version):
     require(version in VERSIONS)
     files=set(ENGINE)
-    if version not in (NEW,PREVIOUS,R27_BASE):files-={'reconstruction27.py','reconstruction_report27.py'}
-    if version not in (NEW,PREVIOUS,R27_BASE,R22):files={f for f in files if not f.startswith('causal22_')}
-    if version not in (NEW,PREVIOUS,R27_BASE,R22,R21):files={f for f in files if not (f=='causal21.py' or f.startswith('causal_'))}
+    if version not in (NEW,PREVIOUS,V1610,R27_BASE):files-={'reconstruction27.py','reconstruction_report27.py'}
+    if version not in (NEW,PREVIOUS,V1610,R27_BASE,R22):files={f for f in files if not f.startswith('causal22_')}
+    if version not in (NEW,PREVIOUS,V1610,R27_BASE,R22,R21):files={f for f in files if not (f=='causal21.py' or f.startswith('causal_'))}
     if version==LEGACY:files-=ADDED
     return files
 

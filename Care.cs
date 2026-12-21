@@ -155,7 +155,7 @@ static class Journal {
  }
  public static D Collect(){
   var watch=Stopwatch.StartNew();
-  if(!Tray.Verified(root)||!Match(Path.Combine(Tray.EngineFolder(root),"health10.py"),"3D74122D4D7DD1579CA083EEA10FC9E95E2A6E686D990AABC32BEEC2722D9668"))throw new InvalidDataException();
+  if(!Tray.Verified(root)||!Match(Path.Combine(Tray.EngineFolder(root),"health10.py"),"B8628567BCDA2BAE89C8A8E85BDD88304E3C7D918D4172C11FC6EB7ED48AF14C"))throw new InvalidDataException();
   string python=Journal.Python();
   using(var p=Process.Start(new ProcessStartInfo(python,"-I -S -B health10.py"+(test?" --check":Tray.Running()?" --active":"")){UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=Tray.EngineFolder(root),RedirectStandardOutput=true})){
    var read=p.StandardOutput.ReadToEndAsync();if(!p.WaitForExit(25000))throw new TimeoutException();if(p.ExitCode!=0)throw new IOException();

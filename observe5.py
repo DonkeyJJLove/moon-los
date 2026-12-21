@@ -3,7 +3,7 @@ import json,sys,sqlite3,re
 from pathlib import Path
 from contextlib import closing
 ROOT=Path(__file__).resolve().parent
-if ROOT.name in ("engine14","engine15","engine16","engine16.0.3","engine16.0.4","engine16.0.5","engine16.0.6","engine16.0.7","engine16.0.8","engine16.0.9","engine16.0.10","engine16.0.11"):ROOT=ROOT.parent
+if ROOT.name in ("engine14","engine15","engine16","engine16.0.3","engine16.0.4","engine16.0.5","engine16.0.6","engine16.0.7","engine16.0.8","engine16.0.9","engine16.0.10","engine16.0.11","engine16.0.12"):ROOT=ROOT.parent
 if sys.flags.isolated:sys.path.insert(0,str(Path(__file__).resolve().parent))
 from evidence import interval,committed_rows,consecutive,uint
 

@@ -184,3 +184,6 @@ Pasek stanu pokazuje krótką, deterministyczną interpretację ostatniego okna.
 ## 16.0.11 DEV — autonomiczna rekonstrukcja okna
 
 Otwórz alert i powiększ analizę. W zakładce Hipotezy AI wybierz „Rekonstrukcja autonomiczna”. Ten oddzielny tryb korzysta z lokalnej migawki tylko do odczytu, również w trakcie monitorowania. Wysyła do lokalnych modeli wyłącznie maski aktywności i własną poprzednią ocenę. Nie zamyka sprawy. [Zakres i ograniczenia](../R27-RELEASE-16.0.11-DEV.md).
+
+
+16.0.12 DEV · Alerty → Analizuj okno → Rozwiń analizę → Dochodzenie AI. Na żądanie odczytuje do 24 wpisów na kanał z 60 i 300 sekund przed końcem wskazanego okna. System, Application, Defender, Security, Sysmon i BITS są czytane z uprawnieniami operatora. Wybrane pola, w tym nazwy plików i adresy, są przekazywane lokalnie Bielikowi i GPT-OSS. Bez wysyłki do chmury. Każdy model podaje hipotezę, alternatywę i test obalający. Numery E wskazują wpisy w chronologii. Osobno kontrolowane są PID, ścieżka, kolejność i zakończenie procesu. Brak danych, ograniczenie liczby wpisów lub rozbieżność powodują HOLD. Treść zdań modeli wymaga oceny operatora. Analiza nie zmienia spraw ani ustawień Windows.

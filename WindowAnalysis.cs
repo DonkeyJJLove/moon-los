@@ -58,7 +58,7 @@ sealed class WindowAnalysis {
   using(var p=Process.Start(start)){
    Action stop=()=>{try{if(!p.HasExited)p.Kill();}catch(InvalidOperationException){}catch(System.ComponentModel.Win32Exception){}};
    using(cancel.Register(stop))
-   using(var deadline=new Timer(s=>stop(),null,req.ContainsKey("mode")&&(Equals(req["mode"],"ai")||Equals(req["mode"],"reconstruct"))?65000:12000,Timeout.Infinite)){
+   using(var deadline=new Timer(s=>stop(),null,req.ContainsKey("mode")&&(Equals(req["mode"],"ai")||Equals(req["mode"],"reconstruct"))?125000:12000,Timeout.Infinite)){
     try{
      Send(p,req);
      string raw=ReadLine(p.StandardOutput);
