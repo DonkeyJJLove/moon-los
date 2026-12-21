@@ -1,0 +1,21 @@
+{
+  "stage": "R27.010-I1",
+  "baseline": "e90e8668a12e1a519bb071f69aa41924b5029ff0",
+  "version": "16.0.12",
+  "completed": [
+    "I1.01"
+  ],
+  "next": "I1.02",
+  "last_result": "PASS: preregistration path confirmed in baseline commit",
+  "preregistration": "research/r27/evidence/R27.010-I1-prereg.md",
+  "evidence": [
+    "e90e8668a12e1a519bb071f69aa41924b5029ff0"
+  ],
+  "blockers": [],
+  "live_qualification": "PENDING",
+  "selftest_recovery": "UNRESOLVED",
+  "monitor_restart": false,
+  "automatic_response": false,
+  "I1-G7": "PARTIAL",
+  "E01-G1": "HOLD"
+}
