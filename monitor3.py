@@ -9,7 +9,7 @@ import gate3 as gate
 from causal_config21 import configured_report
 from reconstruction_report27 import reconstruction_report
 ROOT=Path(__file__).resolve().parent
-if ROOT.name in ("engine14","engine15","engine16","engine16.0.3","engine16.0.4","engine16.0.5","engine16.0.6","engine16.0.7","engine16.0.8","engine16.0.9","engine16.0.10"):ROOT=ROOT.parent
+if ROOT.name in ("engine14","engine15","engine16","engine16.0.3","engine16.0.4","engine16.0.5","engine16.0.6","engine16.0.7","engine16.0.8","engine16.0.9","engine16.0.10","engine16.0.11"):ROOT=ROOT.parent
 
 NAMES=['System','Application','Defender','Security']
 MODELS={'Bielik':18772,'GPT-OSS':8772}

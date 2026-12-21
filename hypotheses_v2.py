@@ -1,4 +1,4 @@
-"""No tools. Only an explicit, stopped, local replay may call the two configured services."""
+"""No tools. Local comparison on stopped archives and opt-in read-only window reconstruction."""
 import http.client
 import json
 import secrets
@@ -141,3 +141,153 @@ def compare(doc,blind,question='window',basis=None):
         return result
     with ThreadPoolExecutor(2) as pool:
         return list(pool.map(ask,MODELS))
+
+
+# 16.0.11: analiza na życzenie, tylko na migawce, bez zapisu i narzędzi.
+LABELS = {'NEW':'nowy układ aktywności', 'SEEN':'układ wcześniej obserwowany',
+          'GAP':'niepełny odczyt', 'HOLD':'brak rozstrzygnięcia'}
+
+
+def activity(raw):
+    from window_analysis import decode
+    from alarm12 import complete
+    channels = decode(raw)
+    if len(channels) != 4 or any(not complete(x) or type(x.get('count')) is not int
+                                 or x['count'] < 0 for x in channels):
+        return None
+    return sum(1 << j for j,x in enumerate(channels) if x['count'])
+
+
+def classify(states):
+    if states[-1] is None:
+        return 'GAP'
+    if states[-1] in states[:-1]:
+        return 'SEEN'
+    return 'HOLD' if len(states)<2 or None in states[:-1] else 'NEW'
+
+
+def rank_gap(rows, pos, session):
+    from reconstruction27 import GuardedKernel, EdgeContext, Frame
+    if rows[pos][2] is not None:
+        return []
+    a = b = pos
+    while a and rows[a-1][2] is None:
+        a -= 1
+    while b+1<len(rows) and rows[b+1][2] is None:
+        b += 1
+    if a<3 or b+1>=len(rows) or b-a>=2:
+        return []
+    counts = {j:{} for j in range(16)}
+    for left,right in zip(rows[:a-1], rows[1:a]):
+        x,y = left[2],right[2]
+        if x is not None and y is not None:
+            counts[x][y] = counts[x].get(y,0)+1
+    if not any(counts.values()):
+        return []
+    l,_,x = rows[a-1]
+    r,_,y = rows[b+1]
+    g = GuardedKernel(counts,'channel-mask',session,l)
+    frame = Frame(g.binding,l+1,r,b-a+1,(EdgeContext(0,x,y,r-l,l,r,r),))
+    result = g.query(frame)
+    return [list(z[2:-1]) for z in result.ranks[0]] if result.ranks else []
+
+
+def local_vote(name, states, prior, timeout):
+    from window_analysis import decode
+    port = PORTS[name]
+    def match(identity):
+        return identity.replace(chr(92),'/').split('/')[-1] == MODELS[name]
+    candidates = [m['id'] for m in request(port,'GET','/v1/models',timeout)['data']
+                  if match(m['id'])]
+    if len(candidates)!=1:
+        raise ValueError('model')
+    model = candidates[0]
+    prompt = ('Oceń ostatnią maskę aktywności czterech kanałów. Liczby to pełne maski. '
+              'Jeśli ostatnia to null zwróć GAP. Jeśli ostatnia liczba powtarza się '
+              'wcześniej zwróć SEEN. Jeśli brak wcześniejszych danych lub występuje '
+              'wcześniejsze null bez powtórzenia zwróć HOLD. W pozostałych przypadkach NEW. '
+              'Spróbuj obalić poprzednią ocenę. Zwróć tylko JSON z polem label.')
+    schema = dict(type='object',properties=dict(label=dict(type='string',enum=list(LABELS))),
+                  required=['label'],additionalProperties=False)
+    body = dict(model=model,temperature=0,max_tokens=384,reasoning_effort='low',
+                messages=[dict(role='system',content=prompt),
+                          dict(role='user',content=json.dumps(dict(masks=states,previous=prior)))],
+                response_format=dict(type='json_schema',json_schema=dict(name='activity',strict=True,schema=schema)))
+    data=request(port,'POST','/v1/chat/completions',timeout,body)
+    if not match(data['model']):
+        raise ValueError('identity')
+    answer=decode(data['choices'][0]['message']['content'])
+    if type(answer) is not dict or set(answer)!={'label'} or answer['label'] not in LABELS:
+        raise ValueError('schema')
+    return answer['label']
+
+
+def reconstruct(db, after, i, run, ask=local_vote):
+    import datetime
+    started=time.monotonic()
+    from window_analysis import decode
+    from alarm12 import NAMES
+    raw_rows=list(db.execute(
+        'select i,utc,channels from cycles where i between ? and ? order by i',(i-20,i)))
+    rows=[(j,t,activity(raw)) for j,t,raw in raw_rows]
+    if not rows or rows[-1][0]!=i:
+        raise ValueError('window')
+    pos=len(rows)-1
+    if rows[-1][2] is None:
+        for j,t,raw in after[:2]:
+            if j>i:
+                raw_rows.append((j,t,raw))
+                rows.append((j,t,activity(raw)))
+                if rows[-1][2] is not None:
+                    break
+    decoded=[decode(x[2]) for x in raw_rows]
+    observers=[c[0].get('observer',{}) for c in decoded]
+    if any((o.get('session'),o.get('monitor_sha256')) !=
+           (observers[pos].get('session'),observers[pos].get('monitor_sha256')) for o in observers):
+        return dict(status='HOLD',text='HOLD · zmiana sesji lub generacji obserwatora.')
+    dt=datetime.datetime.fromisoformat
+    for a,b in zip(rows,rows[1:]):
+        if b[0]!=a[0]+1 or not 0<(dt(b[1])-dt(a[1])).total_seconds()<=90:
+            return dict(status='HOLD',text='HOLD · przerwa w chronologii lub zmiana kadencji.')
+    states=[x[2] for x in rows[:pos+1]]
+    witness=[j+1 for j,t,x in rows[:pos] if x is not None and x==states[-1]]
+    ranks=rank_gap(rows,pos,run)
+    def examine(name):
+        votes=[]
+        for prefix in (states[-3:],states):
+            left=started+48-time.monotonic()
+            if left<=0:
+                break
+            try:
+                votes.append(ask(name,prefix,votes[0] if votes else None,min(10,left/2)))
+            except (ValueError,TypeError,KeyError,AttributeError,IndexError,OSError,http.client.HTTPException):
+                break
+        return name,votes
+    with ThreadPoolExecutor(2) as pool:
+        votes=dict(pool.map(examine,MODELS))
+    ref=classify(states)
+    valid=ref in ('NEW','SEEN') and len(votes)==2 and all(
+        len(v)==2 and v[-1]==ref for v in votes.values())
+    status='ZGODNOŚĆ' if valid else 'HOLD'
+    lines=[status+' · okno #'+str(i+1)+' · '+rows[pos][1],
+           'Wzorzec z odczytów: '+LABELS[ref]+'. Zakres porównania: '+str(pos)+' poprzednich okien.',
+           'Faza 1 → weryfikacja na rozszerzonej historii']
+    for name,v in votes.items():
+        labels=[LABELS[x] for x in v]
+        lines.append(name+' · '+' → '.join((labels+['brak odpowiedzi']*2)[:2]))
+    for j,name in enumerate(NAMES):
+        def count(k):
+            from alarm12 import complete
+            ch=decoded[k][j]
+            return str(ch['count']) if complete(ch) else 'brak'
+        lines.append(name+' · '+(count(pos-1) if pos else 'brak')+' → '+count(pos))
+    if witness:
+        lines.append('Kontrprzykład dla nowości: identyczna maska w oknie #'+str(witness[-1]))
+    if ref=='GAP':
+        lines.append('K2 · możliwe maski w luce, bez potwierdzenia: '+str(ranks) if ranks
+                     else 'K2 · HOLD, brak dostatecznego kontekstu luki.')
+    lines.extend(['Chronologia UTC · maska aktywności (suma bitów 1, 2, 4, 8 według kolejności kanałów)'])
+    lines.extend('#%d  %s  %s'%(j+1,t,'luka' if x is None else str(x)) for j,t,x in rows)
+    lines.append('Alternatywa: taki sam układ mogą wywołać niezależne procesy. Przyczyna i wykonawca nieustalone. Bez reakcji.')
+    return dict(status=status,reference=ref,votes=votes,ranks=ranks,
+                ms=round(1000*(time.monotonic()-started)),text='\n'.join(lines))

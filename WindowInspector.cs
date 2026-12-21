@@ -226,6 +226,7 @@ partial class Tray {
     WorkButton(workLinks,"+",()=>TreeSize(1));WorkButton(workLinks,"−",()=>TreeSize(-1));WorkButton(workLinks,"Dopasuj",()=>TreeSize(0));
     BuildTree(true);
    }else if(v==4){
+    WorkButton(workLinks,"Rekonstrukcja autonomiczna",()=>Extra(true,true));
     workLinks.Controls.Add(blindMode);WorkButton(workLinks,"Porównaj hipotezy AI",()=>Extra(true));
    }else if(v==6){
     WorkButton(workLinks,"Otwórz sprawę",()=>CaseFromWork(false));WorkButton(workLinks,"Dołącz do szkicu",()=>CaseFromWork(true));
@@ -345,22 +346,23 @@ partial class Tray {
   noteInput.Focus();
  }
  void Variant(){Extra(false);}
- async void Extra(bool ai){
+ async void Extra(bool ai,bool autonomous=false){
   if(route==null||analysis==null)return;
-  if(ai&&(Running()||!File.Exists(FileAt("STOP")))){analysisInfo.Text="AI dostępne na zatrzymanym archiwum. Bez wywołań.";return;}
+  if(ai&&!autonomous&&(Running()||!File.Exists(FileAt("STOP")))){analysisInfo.Text="AI dostępne na zatrzymanym archiwum. Bez wywołań.";return;}
   CancelWork();job=new CancellationTokenSource();var token=job.Token;int gen=generation;
   var next=route;var data=analysis;var rules=activeRules;
   var opts=new D{{"mode","variant"},{"number",(int)variantNumber.Value},{"channel",variantChannel.SelectedIndex},
     {"group",groupId.TextLength==0?null:groupId.Text.Trim()},{"count",(int)groupCount.Value},{"hash",data.hash}};
   bool blind=blindMode.Checked;
+  if(autonomous){aiText=null;analysisText.Text="Rekonstrukcja lokalna · dwie rundy · bez zmian w historii…";}
   analysisInfo.Text=ai?"Dwa niezależne zapytania…":"SYMULACJA · puste ID zasłania kanał…";
   try{
-   var result=await Task.Run(()=>ai?WindowHypotheses.Compare(root,next,rules,data.hash,blind,next.Origin==HunterPage,token):
+   var result=await Task.Run(()=>ai?WindowHypotheses.Compare(root,next,rules,data.hash,blind,next.Origin==HunterPage,token,autonomous):
                                      WindowAnalysis.Read(root,next,rules,opts,token),token);
    if(!ActiveWindow(next,gen))return;
-   if(ai)aiText="Hipotezy · interpretacja wymaga weryfikacji\n"+result.text;else variantText=result.text;
+   if(autonomous)aiText=result.text;else if(ai)aiText="Hipotezy · interpretacja wymaga weryfikacji\n"+result.text;else variantText=result.text;
    RenderWork();
-  }catch(Exception e){if(!IsDisposed&&gen==generation)analysisInfo.Text=e.Message;}
+  }catch(Exception e){if(!IsDisposed&&gen==generation){analysisInfo.Text=e.Message;if(autonomous)analysisText.Text="HOLD · "+e.Message;}}
  }
 }
 

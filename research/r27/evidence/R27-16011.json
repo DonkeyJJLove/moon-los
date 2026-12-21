@@ -1,0 +1,120 @@
+{
+  "id": "R27-16011",
+  "source": "test_window_analysis.fixture",
+  "mode": "synthetic_local_models",
+  "status": "PARTIAL",
+  "fields": [
+    "kind",
+    "i",
+    "expected",
+    "reference",
+    "votes",
+    "K2",
+    "status",
+    "ms"
+  ],
+  "cases": [
+    [
+      "pair",
+      20,
+      "NEW",
+      "NEW",
+      {
+        "Bielik": [
+          "HOLD",
+          "NEW"
+        ],
+        "GPT-OSS": [
+          "HOLD",
+          "NEW"
+        ]
+      },
+      [],
+      "ZGODNOŚĆ",
+      803
+    ],
+    [
+      "new",
+      20,
+      "SEEN",
+      "SEEN",
+      {
+        "Bielik": [
+          "HOLD",
+          "SEEN"
+        ],
+        "GPT-OSS": [
+          "SEEN",
+          "SEEN"
+        ]
+      },
+      [],
+      "ZGODNOŚĆ",
+      797
+    ],
+    [
+      "pair",
+      18,
+      "SEEN",
+      "SEEN",
+      {
+        "Bielik": [
+          "HOLD",
+          "HOLD"
+        ],
+        "GPT-OSS": [
+          "SEEN",
+          "SEEN"
+        ]
+      },
+      [],
+      "HOLD",
+      892
+    ],
+    [
+      "gap",
+      13,
+      "GAP",
+      "GAP",
+      {
+        "Bielik": [
+          "HOLD",
+          "GAP"
+        ],
+        "GPT-OSS": [
+          "GAP",
+          "GAP"
+        ]
+      },
+      [
+        [
+          8
+        ],
+        [
+          0
+        ]
+      ],
+      "HOLD",
+      589
+    ],
+    [
+      "repeat",
+      20,
+      "SEEN",
+      "SEEN",
+      {
+        "Bielik": [
+          "HOLD",
+          "SEEN"
+        ],
+        "GPT-OSS": [
+          "NEW",
+          "SEEN"
+        ]
+      },
+      [],
+      "ZGODNOŚĆ",
+      795
+    ]
+  ]
+}

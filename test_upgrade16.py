@@ -140,7 +140,7 @@ class Upgrade(unittest.TestCase):
         self.current = self.root/'known-r22'
         self.next = self.root/'known-r27'
         self.make(self.current, up.R22)
-        self.make(self.next, up.PREVIOUS)
+        self.make(self.next, up.R27_BASE)
         self.history = self.current/'runs'/'sample'
         self.history.parent.mkdir()
         self.history.write_bytes(b'earlier')
@@ -152,7 +152,7 @@ class Upgrade(unittest.TestCase):
             opts=(self.current,self.next,self.backup,self.old,self.new,self.reader)
             self.assertTrue(up.switch(*opts,recover_local_arena=True)['recovered_local_arena'])
             self.assertTrue(up.switch(*opts,apply=True,recover_local_arena=True)['applied'])
-            self.assertEqual(up.package(self.current,self.new,self.reader)[0],up.PREVIOUS)
+            self.assertEqual(up.package(self.current,self.new,self.reader)[0],up.R27_BASE)
             self.assertEqual(up.package(self.backup,self.old,self.reader,recover_local_arena=True)[0],up.R22)
             self.assertEqual(self.history.read_bytes(),b'earlier')
 

@@ -462,6 +462,16 @@ def serve(req,exchange,root=ROOT):
         if req.get('hash') and req['hash']!=doc['core_sha256']:raise ValueError('snapshot changed')
         if req.get('case') and req['case'] not in [s['case_id'] for s in c['signals']]:raise ValueError('case not found')
         if req.get('basis') and not any(s['case_id']==req.get('case') and req['basis'] in s['bases'] for s in c['signals']):raise ValueError('basis')
+        if req.get('mode')=='reconstruct':
+            if req.get('hash')!=doc['core_sha256'] or c['results']['status']=='pending':
+                raise ValueError('incomplete snapshot')
+            from hypotheses_v2 import reconstruct
+            report=reconstruct(db,after,i,run)
+            if target(root,run,False).parent.name!=run:
+                raise ValueError('trial changed')
+            fired=[r['id']+' · '+r['formula'] for r in c['rules'] if r['value']=='T']
+            return dict(text=report['text']+'\nReguły aktywne w oknie\n'+'\n'.join(fired or ['brak'])+
+                        '\nMigawka '+doc['core_sha256']+' · '+str(report.get('ms',0))+' ms')
         if req.get('mode')=='ai':
             if not (root/'STOP').is_file():raise ValueError('active trial')
             from hypotheses_v2 import compare
