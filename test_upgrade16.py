@@ -61,6 +61,26 @@ class Upgrade(unittest.TestCase):
         self.assertEqual(self.history.read_bytes(),b'earlier+later')
         self.assertEqual(up.fingerprint(self.current/up.MANIFEST),self.new)
 
+    def test_same_version_hotfix_and_rollback(self):
+        incoming=self.root/'hotfix'
+        old_pin=self.old
+        self.make(incoming,up.PREVIOUS)
+        changed=incoming/up.ENGINE_BY_VERSION[up.PREVIOUS]/'hypotheses_v2.py'
+        changed.write_text('fixed')
+        meta=json.loads((incoming/up.MANIFEST).read_text())
+        meta['engine']['hypotheses_v2.py']=up.fingerprint(changed)
+        (incoming/up.MANIFEST).write_text(json.dumps(meta))
+        new_pin=up.fingerprint(incoming/up.MANIFEST)
+        backup=self.root/'hotfix-backup'
+        plan=up.switch(self.current,incoming,backup,old_pin,new_pin,self.reader,True)
+        self.assertTrue(plan['hotfix'])
+        self.assertEqual((self.current/up.ENGINE_BY_VERSION[up.PREVIOUS]/'hypotheses_v2.py').read_text(),'fixed')
+        self.assertEqual(self.history.read_bytes(),b'earlier')
+        rollback=self.root/'hotfix-rollback'
+        up.switch(self.current,backup,rollback,new_pin,old_pin,self.reader,True)
+        self.assertEqual(up.fingerprint(self.current/up.MANIFEST),old_pin)
+        self.assertEqual(self.history.read_bytes(),b'earlier')
+
     def test_direct_upgrade_from_16_0_2_preserves_its_engine(self):
         legacy=self.root/'legacy'
         pin=self.make(legacy,up.LEGACY)

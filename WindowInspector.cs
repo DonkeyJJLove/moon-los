@@ -27,12 +27,12 @@ partial class Tray {
  WindowRoute route;
  WindowAnalysis analysis;
  int generation,preferredWidth;
- string variantText,aiText,exportText,selectedNode;
+ string variantText,aiText,investigationText,exportText,selectedNode;
  bool openingSignal;
  bool enlarged,fullWork,buildingWork,layingOut;
  CancellationTokenSource job;
  List<Rule> activeRules;
- string[] viewNames={"Wniosek","Zdarzenia i czas","Relacje i warstwy","Reguły i porównanie","Hipotezy AI","Dowody i log","Sprawa i historia"};
+ string[] viewNames={"Wniosek","Zdarzenia i czas","Relacje i warstwy","Reguły i porównanie","Hipotezy AI","Dowody i log","Sprawa i historia","Dochodzenie autonomiczne"};
 
  void BuildAnalysis(){
   var host=pages[2];
@@ -72,7 +72,7 @@ partial class Tray {
   pickerSignal.SelectedIndexChanged+=(s,e)=>{
    if(buildingWork||route==null)return;
    CancelWork();var b=pickerSignal.SelectedItem as BasisChoice;
-   route.Case=b==null?null:b.key;route.Basis=b==null?null:b.basis;selectedNode=null;aiText=variantText=exportText=null;
+   route.Case=b==null?null:b.key;route.Basis=b==null?null:b.basis;selectedNode=null;investigationText=aiText=variantText=exportText=null;
    RenderWork();
   };
   dependencies.AfterSelect+=(s,e)=>{if(!buildingWork&&e.Node.Tag!=null){selectedNode=(string)e.Node.Tag;ShowNode();}};
@@ -167,7 +167,7 @@ partial class Tray {
   int gen=next.Generation=generation;
   analysis=null;buildingWork=true;
   try{
-   aiText=variantText=exportText=selectedNode=null;
+   investigationText=aiText=variantText=exportText=selectedNode=null;
    lookFor.Clear();groupId.Clear();variantNumber.Maximum=next.Number;variantNumber.Value=next.Number;
    pickerSignal.Items.Clear();viewMode.SelectedIndex=knowledge.SelectedIndex=0;
    analysisTitle.Text="Analiza okna #"+next.Number;
@@ -217,7 +217,7 @@ partial class Tray {
    workLinks.Visible=enlarged;
    analysisInfo.Text="Rekonstrukcja  ·  "+analysis.hash.Substring(0,12)+"  ·  "+(route.Basis??"całe okno");
    if(v==0){
-    WorkButton(workLinks,"Dochodzenie AI",()=>{viewMode.SelectedIndex=4;Extra(true,true);});
+    WorkButton(workLinks,"Dochodzenie AI",()=>{viewMode.SelectedIndex=7;Extra(true,true);});
     WorkButton(workLinks,"Pokaż dowody",()=>viewMode.SelectedIndex=2);
     WorkButton(workLinks,"Przejdź do sprawy",()=>CaseFromWork(false));
    }else if(v==2){
@@ -227,8 +227,11 @@ partial class Tray {
     WorkButton(workLinks,"+",()=>TreeSize(1));WorkButton(workLinks,"−",()=>TreeSize(-1));WorkButton(workLinks,"Dopasuj",()=>TreeSize(0));
     BuildTree(true);
    }else if(v==4){
-    WorkButton(workLinks,"Rekonstrukcja autonomiczna",()=>Extra(true,true));
+    WorkButton(workLinks,"Dochodzenie autonomiczne",()=>{viewMode.SelectedIndex=7;});
     workLinks.Controls.Add(blindMode);WorkButton(workLinks,"Porównaj hipotezy AI",()=>Extra(true));
+   }else if(v==7){
+    WorkButton(workLinks,"Uruchom dochodzenie",()=>Extra(true,true));
+    if(investigationText!=null)WorkButton(workLinks,"Kopiuj raport",()=>{try{Clipboard.SetText(investigationText);}catch(Exception e){analysisInfo.Text=e.Message;}});
    }else if(v==6){
     WorkButton(workLinks,"Otwórz sprawę",()=>CaseFromWork(false));WorkButton(workLinks,"Dołącz do szkicu",()=>CaseFromWork(true));
    }else{
@@ -293,7 +296,7 @@ partial class Tray {
  void ShowContent(){
   if(analysis==null||route==null)return;
   int v=enlarged?viewMode.SelectedIndex:0;
-  string body=enlarged?analysis.pages[v]:analysis.preview;
+  string body=v==7?(investigationText??"Uruchom dochodzenie dla wybranego okna."):enlarged?analysis.pages[v]:analysis.preview;
   if(v==0&&route.Case!=null){
    var selected=pickerSignal.SelectedItem as BasisChoice;
    if(selected!=null)body="Wybrana podstawa   ·   "+selected.title+"\n\nCałe okno\n"+body;
@@ -355,15 +358,15 @@ partial class Tray {
   var opts=new D{{"mode","variant"},{"number",(int)variantNumber.Value},{"channel",variantChannel.SelectedIndex},
     {"group",groupId.TextLength==0?null:groupId.Text.Trim()},{"count",(int)groupCount.Value},{"hash",data.hash}};
   bool blind=blindMode.Checked;
-  if(autonomous){aiText=null;analysisText.Text="Odczyt dzienników Windows · dwa modele · kontrola hipotez · bez zmian w historii…";}
+  if(autonomous){investigationText=null;analysisText.Text="Odczyt dzienników Windows · dwa modele · kontrola hipotez · bez zmian w historii…";}
   analysisInfo.Text=ai?"Dwa niezależne zapytania…":"SYMULACJA · puste ID zasłania kanał…";
   try{
    var result=await Task.Run(()=>ai?WindowHypotheses.Compare(root,next,rules,data.hash,blind,next.Origin==HunterPage,token,autonomous):
                                      WindowAnalysis.Read(root,next,rules,opts,token),token);
    if(!ActiveWindow(next,gen))return;
-   if(autonomous)aiText=result.text;else if(ai)aiText="Hipotezy · interpretacja wymaga weryfikacji\n"+result.text;else variantText=result.text;
+   if(autonomous)investigationText=result.text;else if(ai)aiText="Hipotezy · interpretacja wymaga weryfikacji\n"+result.text;else variantText=result.text;
    RenderWork();
-  }catch(Exception e){if(!IsDisposed&&gen==generation){analysisInfo.Text=e.Message;if(autonomous)analysisText.Text="HOLD · "+e.Message;}}
+  }catch(Exception e){if(!IsDisposed&&gen==generation){analysisInfo.Text=e.Message;if(autonomous){investigationText="HOLD · "+e.Message;RenderWork();}}}
  }
 }
 
@@ -387,6 +390,12 @@ partial class Tray {
   var next=WindowRoute.From(batch.run,first.number,first.time,key,14,period.SelectedIndex);
   WindowAnalysis result=WindowAnalysis.Read(root,next,studio.AnalysisRules(),new D(),CancellationToken.None);
   if(!next.Matches(result)||result.engine.Length<12||result.hash.Length!=64||!result.record.Contains("WindowAnalysis/1"))throw new Exception("Analiza • tożsamość");
+  if(Environment.GetEnvironmentVariable("MOON_CHECK_LIVE_RECONSTRUCTION")=="1"){
+   var opts=new D{{"mode","reconstruct"},{"hash",result.hash}};
+   var live=WindowAnalysis.Read(root,next,studio.AnalysisRules(),opts,CancellationToken.None);
+   if(String.IsNullOrWhiteSpace(live.text)||!live.text.Contains("Snapshot SHA256: "+result.hash))throw new Exception("F09 dochodzenie E2E");
+   File.WriteAllText(Path.Combine(root,"check-f09-live.txt"),"F09 C# / Python / modele lokalne / SHA: PASS");
+  }
   var other=WindowRoute.From("other",first.number,first.time,key,14,next.Range);
   if(other.Matches(result))throw new Exception("Analiza • próby");
   CaseFor(first.number,key);
@@ -396,7 +405,7 @@ partial class Tray {
   SizeAnalysis(false,false);
   if(work.Panel2Collapsed||!analysisText.Text.Contains("Priorytet hosta"))throw new Exception("Analiza • podgląd");
   SizeAnalysis(true,false);
-  for(int j=0;j<7;j++){
+  for(int j=0;j<8;j++){
    viewMode.SelectedIndex=j;
    if(analysisText.TextLength<5||!analysisText.Visible)throw new Exception("Analiza • karta "+j);
    if(j==2){
@@ -406,6 +415,16 @@ partial class Tray {
     selectedNode=null;
    }
   }
+  viewMode.SelectedIndex=7;
+  investigationText="F07-REPORT-A";aiText="F07-ARCHIVE-B";RenderWork();
+  if(analysisText.Text!="F07-REPORT-A")throw new Exception("F07 isolation");
+  viewMode.SelectedIndex=4;
+  if(analysisText.Text.Contains("F07-REPORT-A")||!analysisText.Text.Contains("F07-ARCHIVE-B"))throw new Exception("F07 archive");
+  viewMode.SelectedIndex=7;
+  if(analysisText.Text!="F07-REPORT-A")throw new Exception("F07 return");
+  investigationText=null;aiText=null;RenderWork();
+  if(analysisText.Text.Contains("F07-REPORT-A"))throw new Exception("F07 reset");
+  File.WriteAllText(FileAt("check-f07.txt"),"F07 isolation / archive / return / reset: 4/4 PASS");
   SizeAnalysis(true,true);if(!work.Panel1Collapsed)throw new Exception("Analiza • obszar");
   ReturnAnalysis();if(current!=14||route!=null||!work.Panel2Collapsed||activeId!=key||noteInput.Text!="Szkic ŁÓŚ")throw new Exception("Analiza • powrót");
   noteInput.Text=saved;Remember();

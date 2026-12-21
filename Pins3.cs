@@ -11,9 +11,9 @@ static class Pins { public static readonly Dictionary<string,string> Hashes=new 
 {"health10.py","b8628567bcda2bae89c8a8e85bdd88304e3c7d918d4172c11fc6eb7ed48af14c"},
 {"evidence.py","741795b00d6fb270020d3cf78a20210bdd3e3646a36caef4c63396dee56f9409"},
 {"observe5.py","d2d856622030461369fe4e181572f27598fe3b8c974f06a984e8b31cb187aac3"},
-{"window_analysis.py","99c13090355d1c122155f65976228fd4a93127641eac10275c64a26c0d726bfb"},
+{"window_analysis.py","b649b174f0e7e1a76cd0b8e843797538e49930c80077ef7739b6381fe264d472"},
 {"layer_evidence.py","0cc89f43327af92f16da0331fcf1f649c7d42488df1f682a6f1dec64096685de"},
-{"hypotheses_v2.py","f82d2e53b9547e75cbbfdd509caec2444c5bb3745e7b660888554fea08d03fd9"},
+{"hypotheses_v2.py","d1578a589c2aaa727db1ac8b993d61a33cbeb088e4017b2209e3eaffbe90998d"},
 {"window_analysis.schema.json","1f2eda2084f6650e8f515f46a793958b0ee726a05464bea5ca398e1fcf3d5bd2"},
 {"causal21.py","46bad87d9b3404871fb4dd172b1ee67238ebc26b9b3915845e76998064fedd36"},
 {"causal_integrity21.py","dffa2c8908c0f0e673ce23b078b1a69ec936d1d340d11a9ad9fa7b0df85f1ace"},
@@ -32,4 +32,6 @@ static class Pins { public static readonly Dictionary<string,string> Hashes=new 
 {"causal22_twopass.py","0c3610950ecf5d11028465976d21ef72cae902cf0a683bf7d54a909d010b1fd4"},
 {"reconstruction27.py","e01e4ffbb6b729f82e4e091ecbeaf42b0e7d56f5efdb381ff31822ecfc8baad3"},
 {"reconstruction_report27.py","372beaf335493fd4458baef9bd097ace6b60ed36789d532ebedb48482c0a2d49"},
+{"evidence_graph_fix.py","041ca6bc25ec08f9c167a1f8fa4884ccd08dcfe137127405141e704216815515"},
+{"observation_time_fix.py","b16d1283ddbeef53cd781795b03ad21bd8106bf7b098e4d826d76685ee3c8326"},
 };}

@@ -4,7 +4,9 @@
 
 **Windows x64 · Wariant rozwojowy 16.0.12 DEV · Próba ciągła do ręcznej pauzy operatora**
 
-16.0.12 DEV · Alerty → Analizuj okno → Rozwiń analizę → Dochodzenie AI. Na żądanie odczytuje do 24 wpisów na kanał z 60 i 300 sekund przed końcem wskazanego okna. System, Application, Defender, Security, Sysmon i BITS są czytane z uprawnieniami operatora. Wybrane pola, w tym nazwy plików i adresy, są przekazywane lokalnie Bielikowi i GPT-OSS. Bez wysyłki do chmury. Każdy model podaje hipotezę, alternatywę i test obalający. Numery E wskazują wpisy w chronologii. Osobno kontrolowane są PID, ścieżka, kolejność i zakończenie procesu. Brak danych, ograniczenie liczby wpisów lub rozbieżność powodują HOLD. Treść zdań modeli wymaga oceny operatora. Analiza nie zmienia spraw ani ustawień Windows.
+16.0.12 DEV FIX · Alerty → Analizuj okno → Rozwiń analizę → Dochodzenie autonomiczne. Na żądanie wykonuje odczyt tylko do odczytu w zakresach 60, 300 i 900 sekund, maksymalnie 512 wpisów na kanał. System, Application, Defender, Security, Sysmon i BITS są czytane z uprawnieniami operatora. Wybrane pola trafiają wyłącznie do lokalnych modeli Bielik i GPT-OSS. Silnik wiąże relacje po tożsamości obiektu, kolejności UTC i typie skutku, odrzuca znikające lub sprzeczne rekordy, wymaga zgodności modeli z niezależnym wzorcem i zachowuje HOLD przy brakach. Raport oddziela zweryfikowane relacje od niezweryfikowanej narracji modeli. Analiza nie zmienia spraw ani ustawień Windows i ma twardy budżet 110 sekund.
+
+**[16.0.12 DEV FIX — rekonstrukcja relacji ze śladem dowodowym](R27-RELEASE-16.0.12-FIX.md)**. Trzy rzeczywiste odtworzenia historyczne, zgodność 4/4 relacji BITS z niezależnym odczytem, pełna regresja 477/477 i kontrolowany rollback tej samej wersji.
 
 **[16.0.11 DEV — rekonstrukcja autonomiczna na żądanie](R27-RELEASE-16.0.11-DEV.md)**. W powiększonym oknie alertu wybierz Hipotezy AI → Rekonstrukcja autonomiczna. Dwa lokalne modele, kontrola na historii, K2 dla luk i raport bez zmiany stanu sprawy.
 

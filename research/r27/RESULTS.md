@@ -273,3 +273,8 @@ P27 FALSIFIED. 400 kompletnych odpowiedzi, 200 par o równych długościach. Prz
 **R27.008 PARTIAL. E01 PARTIAL, G1 HOLD, 0/10. Następne R27.008-H0.** [Raport](evidence/R27.008.md) · [Dane](evidence/R27.008.json) · [Kontrola za GuardedKernel](evidence/R27.009-GK.json).
 
 Próg przełomu niespełniony. Na 2604 historycznych prognozach zmiany TOP-2 M1 osiągnął czułość 97,405% i FPR 25,167%. Zachować pełny odczyt. M1 i K1 FALSIFIED w zakresach prerejestracji. K2 VERIFIED w pięciu panelach obliczeniowych bez błędów rankingu. Na MOON oszczędność czasu rdzenia 36,13% i 38,64%, pod Linuxem na archiwum 32,55%. Po doliczeniu walidacji i potwierdzenia na MOON czas spadł o 28,90%, CPU o 32,14%. Regresja MOON 419 OK oraz osobno 85 testów wcześniejszych prób. Wariant laboratoryjny, aktywna instalacja bez zmian.
+
+
+## 21.12.2026 — 16.0.12 DEV FIX
+
+Autonomiczne dochodzenie wybranego okna uzyskało status VERIFIED_SCOPED. Trzy historyczne odtworzenia na MOON, 4/4 relacji BITS zgodnych z niezależnym wzorcem, czasy backendu 1,17–11,65 s, pełna ścieżka GUI 17,6 s, regresja 477/477 i rollback tej samej wersji zakończone powodzeniem. Wynik potwierdza funkcję rekonstrukcji relacji w badanym zakresie. Nie potwierdza przyczyny, sprawcy, intencji ani hipotezy C>B. [Karta](../../R27-RELEASE-16.0.12-FIX.md) · [JSON](evidence/R27-160012-FIX.json).

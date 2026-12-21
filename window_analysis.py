@@ -465,14 +465,11 @@ def serve(req,exchange,root=ROOT):
         if req.get('mode')=='reconstruct':
             if req.get('hash')!=doc['core_sha256'] or c['results']['status']=='pending':
                 raise ValueError('incomplete snapshot')
-            from hypotheses_v2 import reconstruct, investigate
+            from hypotheses_v2 import investigate
             narrative=investigate(c)
-            report=reconstruct(db,after,i,run)
             if target(root,run,False).parent.name!=run:
                 raise ValueError('trial changed')
-            fired=[r['id']+' · '+r['formula'] for r in c['rules'] if r['value']=='T']
-            return dict(text=narrative+'\n\nKontrola masek i luk\n'+report['text']+'\nReguły aktywne w oknie\n'+'\n'.join(fired or ['brak'])+
-                        '\nMigawka '+doc['core_sha256']+' · '+str(report.get('ms',0))+' ms')
+            return dict(text=narrative+'\nSnapshot SHA256: '+doc['core_sha256'])
         if req.get('mode')=='ai':
             if not (root/'STOP').is_file():raise ValueError('active trial')
             from hypotheses_v2 import compare

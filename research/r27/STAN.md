@@ -1,5 +1,9 @@
 # Stan programu R27 — 21 grudnia 2026 r.
 
+## 16.0.12 DEV FIX — autonomiczne dochodzenie
+
+Moduł przeszedł kwalifikację w ograniczonym zakresie rekonstrukcji relacji. Trzy odtworzenia historyczne, 4/4 relacji BITS zgodnych z niezależnym odczytem Windows, pełna regresja 477/477, rzeczywista ścieżka GUI–modele lokalne i rollback tej samej wersji zakończone powodzeniem. Status funkcji: VERIFIED_SCOPED. Nie jest to dowód przyczyny, atrybucji ani przewagi C>B. [Karta wydania](../../R27-RELEASE-16.0.12-FIX.md) · [metryki](evidence/R27-160012-FIX.json).
+
 ## Integracja 16.0.10 DEV
 
 [K2 włączono do wersjonowanego silnika](../../R27-RELEASE-16.0.10-DEV.md). M1 pozostaje wyłączony. E01 PARTIAL, G1 HOLD. Następne R27.008-H0. Wcześniejsze zapisy dotyczą czasu wykonywania pomiarów.

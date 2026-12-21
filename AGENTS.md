@@ -112,3 +112,7 @@ pojedynczej próby ani liczby iteracji.
 
 ## 16.0.10 DEV — K2
 Zachowaj odrębność domyślnego K2 i porównawczego research/r27/kernel_1609.py. Weryfikuj test_r27_k2, test_r27_008, test_upgrade16 i pełny kontrakt R27 powyżej. [Procedura wydania](R27-RELEASE-16.0.10-DEV.md).
+
+
+## Kontrakt 16.0.12 DEV FIX
+Zachowaj osobną kartę Dochodzenie autonomiczne i rozdzielenie raportu od historycznych Hipotez AI. Odczyt 60/300/900 s jest tylko do odczytu, ma limit 512 wpisów na kanał i 110 s dla backendu. Relacje wymagają zgodności tożsamości, typu skutku i czasu obserwacyjnego; tekst modelu nie jest ustaleniem. Brak, konflikt, zniknięcie rekordu, przekroczenie budżetu lub rozbieżność modeli powodują HOLD. Testuj pełną regresję, rzeczywistą ścieżkę GUI, poprawność pakietu oraz hotfix i rollback tej samej wersji. Nie publikuj surowych rekordów Windows ani prywatnego śladu fix-trace.

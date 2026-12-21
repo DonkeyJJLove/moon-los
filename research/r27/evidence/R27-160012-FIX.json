@@ -1,0 +1,28 @@
+{
+  "schema": "R27-160012-FIX/1",
+  "date": "2026-12-21",
+  "status": "VERIFIED_SCOPED",
+  "cases": 3,
+  "quiet_cases": 1,
+  "relation_cases": 2,
+  "independent_relations_expected": 4,
+  "independent_relations_matched": 4,
+  "rejected_model_claims": 0,
+  "backend_ms": [1172, 9809, 11650],
+  "gui_e2e_ms": 17608,
+  "gui_e2e_admin": false,
+  "full_regression": {"passed": 477, "failed": 0},
+  "targeted_regression": {"passed": 49, "failed": 0},
+  "upgrade_rollback_tests": {"passed": 13, "failed": 0},
+  "backend_deadline_s": 110,
+  "ui_deadline_s": 125,
+  "local_models": ["Bielik", "GPT-OSS"],
+  "raw_windows_records_published": false,
+  "limitations": [
+    "Security and Sysmon use selected event IDs",
+    "Sysmon may be absent",
+    "relations do not prove cause, actor or intent",
+    "GPU, energy and complete RAM cost were not measured",
+    "does not establish C>B"
+  ]
+}

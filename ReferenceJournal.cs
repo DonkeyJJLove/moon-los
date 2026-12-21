@@ -141,8 +141,11 @@ partial class Tray {
    if(!ReferenceChange("Wstrzymano"))throw new Exception("Reference pause");
    ReloadReferences();
    if(!pausedReference||referenceVersion!=2||referenceTail==old)throw new Exception("Lost reference pause");
-   if(!ReferenceChange("Wznowiono")||!ReferenceChange("Przywrócono")||reference!=null||
-      !ReferenceChange("Przywrócono")||referenceVersion!=5||!CanUse(reference))throw new Exception("Reference restore");
+   if(!ReferenceChange("Wznowiono"))throw new Exception("Reference resume: "+referenceError);
+   if(!ReferenceChange("Przywr\u00f3cono"))throw new Exception("Reference undo: "+referenceError);
+   if(reference!=null)throw new Exception("Reference undo active");
+   if(!ReferenceChange("Przywr\u00f3cono"))throw new Exception("Reference redo: "+referenceError);
+   if(referenceVersion!=5||!CanUse(reference))throw new Exception("Reference redo validity: rev="+referenceVersion+" focus="+focusNumber+" run="+referenceRun+" batch="+batch.run);
    PreviewBase();
    referenceTestPath=Path.Combine(dir,"0000000001.json");
    if(ReferenceChange("Zatwierdzono")||preview==null||referenceVersion!=5||referenceError=="")throw new Exception("Reference fault");

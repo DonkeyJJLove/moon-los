@@ -15,14 +15,14 @@ def sample(other=False):
 
 core=dict(utc='2026-12-21T09:00:05+00:00',rules=[],sources=[])
 def stub(name,packet,prev,timeout):
-    return dict(start_E=1,skutek_E=2,wniosek='test',alternatywa='test',falsyfikacja='test',dowody=list(packet['E']))
+    return dict(claim="connection_allowed",start_E=1,skutek_E=2,wniosek='test',alternatywa='test',falsyfikacja='test',dowody=list(packet['E']))
 
 class Investigation(TestCase):
     def test_pid_reuse(self):
         for other,pair in [(False,'(1, 2)'),(True,'(4, 2)')]:
             report=h.investigate(core,lambda *a:sample(other),stub)
             self.assertIn(pair,report)
-            if other:self.assertNotIn('(1, 2)',report)
+            if other:self.assertNotIn('(1, 2)',next(x for x in report.splitlines() if x.startswith('Verified consensus:')))
     def test_no_data(self):
         self.assertIn('HOLD',h.investigate(core,lambda *a:[],stub))
     def test_offline(self):

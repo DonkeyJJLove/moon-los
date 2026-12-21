@@ -37,6 +37,7 @@ ENGINE_BY_VERSION = {
     NEW: 'engine16.0.12',
 }
 ADDED = {'window_analysis.py', 'layer_evidence.py', 'hypotheses_v2.py', 'window_analysis.schema.json'}
+FIX_16012 = {'evidence_graph_fix.py','observation_time_fix.py'}
 def engine_files(version):
     require(version in VERSIONS)
     files=set(ENGINE)
@@ -75,6 +76,8 @@ def package(folder, pin, reader, *, recover_local_arena=False):
              'ReaderPin.cs':sha256(pin_code.encode('ascii')).hexdigest().upper()}
     engine = ENGINE_BY_VERSION[ver]
     expected_engine = engine_files(ver)
+    if ver == NEW and set(meta['engine']) == expected_engine-FIX_16012:
+        expected_engine = expected_engine-FIX_16012
     if not (folder/engine).is_dir() and ver == LEGACY:
         engine = 'engine16'
     for key, sub, expected in [('assets', '', ASSETS), ('arena', 'arena152', EXPERIMENT),
@@ -108,15 +111,19 @@ def switch(target, incoming, backup, current_pin, incoming_pin, reader, apply=Fa
     require(not backup.exists() and not reader.resolve().is_relative_to(target))
     version, old, engine = package(target, current_pin, reader, recover_local_arena=recover_local_arena)
     wanted, new, source = package(incoming, incoming_pin, reader)
-    require(wanted != version)
+    same_version = wanted == version
+    require(not same_version or new != old)
     dest = ENGINE_BY_VERSION[wanted]
-    expected_engine = engine_files(wanted)
+    old_engine={k[len(engine)+1:]:v for k,v in old.items() if k.startswith(engine+'/')}
+    new_engine={k[len(source)+1:]:v for k,v in new.items() if k.startswith(source+'/')}
+    expected_engine=set(old_engine if same_version else new_engine)
     if (target/dest).exists():
         require({p.name for p in (target/dest).iterdir()} == expected_engine)
+        expected = old_engine if same_version else new_engine
         for n in expected_engine:
-            require(fingerprint(target/dest/n) == new[source+'/'+n])
+            require(fingerprint(target/dest/n) == expected[n])
     else:
-        require(source == dest)
+        require(not same_version and source == dest)
     shared = [k for k in new if k.startswith('arena152/') or k in ('events.ps1','Los.ico','ReaderPin.cs')]
     changed_shared = [n for n in shared if new[n] != old[n]]
     # Only the two reviewed Arena byte sequences may replace one another.
@@ -124,19 +131,25 @@ def switch(target, incoming, backup, current_pin, incoming_pin, reader, apply=Fa
                 for n in changed_shared))
     if recover_local_arena:
         require(version == R22 and wanted == R27_BASE and old[ARENA_WEB] == new[ARENA_WEB] == ARENA_ARTEX)
-    plan = dict(previous=version, installed=wanted, engine=dest, backup=str(backup), applied=False, changed_shared=changed_shared, recovered_local_arena=recover_local_arena)
+    plan = dict(previous=version, installed=wanted, engine=dest, backup=str(backup), applied=False, hotfix=same_version, changed_shared=changed_shared, recovered_local_arena=recover_local_arena)
     if not apply:
         return plan
     stage = target/('.package-'+uuid.uuid4().hex)
     replaced = []
     installed_engine = False
+    replaced_engine = None
     copy_set(target, backup, old)
     package(backup, current_pin, reader, recover_local_arena=recover_local_arena)
     copy_set(incoming, stage, new)
     package(stage, incoming_pin, reader)
     require(package(target, current_pin, reader, recover_local_arena=recover_local_arena)[1] == old)
     try:
-        if not (target/dest).exists():
+        if same_version:
+            replaced_engine=stage/'previous'/dest
+            replaced_engine.parent.mkdir(parents=True,exist_ok=True)
+            (target/dest).rename(replaced_engine)
+            (stage/source).rename(target/dest)
+        elif not (target/dest).exists():
             (stage/source).rename(target/dest)
             installed_engine = True
         for n in ('SecurityCounts.exe','PODRECZNIK.txt',*changed_shared,MANIFEST,EXE):
@@ -156,7 +169,11 @@ def switch(target, incoming, backup, current_pin, incoming_pin, reader, apply=Fa
                 require(fingerprint(target/n) == new[n])
                 (target/n).rename(stage/n)
             previous.rename(target/n)
-        if installed_engine:
+        if replaced_engine is not None:
+            if (target/dest).exists():
+                (target/dest).rename(stage/source)
+            replaced_engine.rename(target/dest)
+        elif installed_engine:
             (target/dest).rename(stage/source)
         package(target, current_pin, reader, recover_local_arena=recover_local_arena)
         raise
