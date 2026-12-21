@@ -672,6 +672,12 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110):
         graph=build(evidence.values())
         lookup={k:i for i,k in enumerate(evidence,1)}
         linked_now=connections(evidence)
+        from evidence_graph_fix import reference_connections
+        reference_now=reference_connections(list(evidence.values()))
+        if set(linked_now)!=set(reference_now):
+            gaps.add('deterministic oracle mismatch')
+        if not linked_now:
+            continue
         try:
             batches=list(pages(graph,6000))
         except ValueError:
@@ -720,78 +726,145 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110):
                     if not complete:
                         gaps.add('model page missing '+name)
     if budget_exhausted:
-        gaps.add('investigation time budget exhausted' if expired() else 'model request budget exhausted')
-    def scope_report():
-        parts=[]
+        gaps.add('przekroczono bud?et czasu dochodzenia' if expired() else 'przekroczono bud?et zapyta? modeli')
+
+    names={
+        'System':'System','Application':'Application',
+        'Microsoft-Windows-Windows Defender/Operational':'Defender',
+        'Security':'Security','Microsoft-Windows-Sysmon/Operational':'Sysmon',
+        'Microsoft-Windows-Bits-Client/Operational':'BITS'}
+    ordered_names=list(names)
+    def quality_summary():
+        counts,states=scopes.get(900,({},{}))
+        found=[names.get(k,k)+' '+str(v) for k,v in counts.items() if v]
+        empty=[names.get(k,k) for k,v in states.items() if v=={'empty'}]
+        unavailable=[names.get(k,k)+' ('+', '.join(sorted(v))+')' for k,v in states.items() if v!={'empty'}]
+        parts=['900 s: '+(', '.join(found) if found else '0 pasuj\u0105cych rekord\u00f3w')]
+        if empty:parts.append('bez pasuj\u0105cych rekord\u00f3w: '+', '.join(empty))
+        if unavailable:parts.append('niedost\u0119pne: '+', '.join(unavailable))
+        return '. '.join(parts)+'.'
+    def detailed_scope():
+        sections=[]
         for seconds in (60,300,900):
             counts,states=scopes.get(seconds,({},{}))
-            fields=[]
-            for name in sorted(set(counts)|set(states)):
-                state=(', '.join(sorted(states.get(name,()))))
-                fields.append(name+': '+str(counts.get(name,0))+' rekordow'+(' ('+state+')' if state else ''))
-            parts.append(str(seconds)+' s: '+(' / '.join(fields) or 'brak wyniku odczytu'))
-        return ' | '.join(parts)
+            channels=list(ordered_names)
+            for channel in sorted(set(counts)|set(states)):
+                if channel not in channels:channels.append(channel)
+            rows=[]
+            for channel in channels:
+                label=names.get(channel,channel)
+                if counts.get(channel,0):rows.append('%s: %d rekordow'%(label,counts[channel]))
+                elif channel in states:rows.append('%s: 0 rekordow (%s)'%(label,','.join(sorted(states[channel]))))
+            sections.append('%d s: '%seconds+(' / '.join(rows) if rows else 'brak wyniku odczytu'))
+        return ' | '.join(sections)
+    def source_types(records):
+        counts={}
+        for e in records:
+            key=(names.get(e['log'],e['log']),e['provider'],e['id'])
+            counts[key]=counts.get(key,0)+1
+        rows=sorted(counts.items(),key=lambda x:(-x[1],x[0]))[:10]
+        return ', '.join('%s | %s %s x%s'%(k[0],k[1],k[2],n) for k,n in rows)
+    def timeline(records,links):
+        ordered=sorted(enumerate(records,1),key=lambda p:observation_stamp(p[1]))
+        shown=ordered[:12]
+        out=['O\u015a CZASU I GRAF']
+        linked_nodes={x for pair in links for x in pair}
+        for i,e in shown:
+            utc=e['utc'].split('T')[-1].replace('+00:00','Z')
+            mark='*' if i in linked_nodes else '-'
+            out.append('%s E%d  %s  %s | %s %s'%(mark,i,utc,names.get(e['log'],e['log']),e['provider'],e['id']))
+        if len(ordered)>len(shown):out.append('... oraz %d dalszych rekord\u00f3w'%(len(ordered)-len(shown)))
+        if links:out.append('KRAW\u0118DZIE  '+', '.join('E%d -> E%d'%pair for pair in links))
+        else:out.append('KRAW\u0118DZIE  brak | %d w\u0119z\u0142\u00f3w / 0 kraw\u0119dzi'%len(records))
+        return out
+    def deterministic_digest(records):
+        import hashlib
+        normalized=sorted(records,key=lambda e:(observation_stamp(e),e['log'],e['record']))
+        return hashlib.sha256(json.dumps(normalized,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+
     if not evidence:
         mandatory={'System','Application','Microsoft-Windows-Windows Defender/Operational','Security','Microsoft-Windows-Bits-Client/Operational'}
         complete=all(mandatory <= {name for name,flags in scopes.get(seconds,({},{}))[1].items() if flags=={'empty'}} for seconds in (60,300,900))
-        return ('NO_EVENTS | Brak rekordow w badanym zakresie i filtrach' if complete and not gaps and all(x[1]=='ok' for x in sources) else 'HOLD | Niepelny odczyt')+'. '+scope_report()+'. Ograniczenia: '+', '.join(sorted(gaps))
-    if any(x[1]!='ok' for x in sources):
-        gaps.add('niepełny kanał obserwatora')
+        if complete and not gaps and all(x[1]=='ok' for x in sources):
+            return '\n'.join([
+                'BRAK ZDARZE\u0143 W BADANYM ZAKRESIE',
+                'Wniosek: w zakresach 60, 300 i 900 sekund nie znaleziono rekord\u00f3w pasuj\u0105cych do filtr\u00f3w dochodzenia.',
+                'Jako\u015b\u0107 odczytu: '+quality_summary(),
+                'Decyzja: brak podstaw do utworzenia incydentu lub reakcji.',
+                'Ograniczenie: brak pasuj\u0105cych rekord\u00f3w nie dowodzi bezpiecze\u0144stwa. Security i Sysmon obejmuj\u0105 tylko wybrane identyfikatory zdarze\u0144.',
+                'Modele lokalne: niewywo\u0142ane, poniewa\u017c nie by\u0142o pary zdarze\u0144 do weryfikacji.',
+                'Audyt: 0 wywo\u0142a\u0144 modeli / 0 \u017c\u0105da\u0144 HTTP.'])
+        return '\n'.join([
+            'HOLD | NIEPE\u0141NY ODCZYT',
+            'Wniosek: nie mo\u017cna rozstrzygn\u0105\u0107 badanego okna.',
+            'Jako\u015b\u0107 odczytu: '+quality_summary(),
+            'Braki: '+(', '.join(sorted(gaps)) or 'nie potwierdzono kompletno\u015bci \u017ar\u00f3de\u0142'),
+            'Decyzja: bez reakcji.'])
+
+    if any(x[1]!='ok' for x in sources):gaps.add('niepe\u0142ny kana\u0142 obserwatora')
     if any(any(str(r[k]).startswith('[MODEL NARRATIVE INVALID') for k in ('wniosek','alternatywa','falsyfikacja')) for replies in answers.values() for r in replies):
-        gaps.add('model narrative incomplete')
+        gaps.add('niepe\u0142na odpowied\u017a modelu')
+    records=list(evidence.values())
     linked=connections(evidence)
+    from evidence_graph_fix import reference_connections
+    reference=reference_connections(records)
+    oracle_ok=set(linked)==set(reference)
+    if not oracle_ok:gaps.add('niezgodno\u015b\u0107 niezale\u017cnego algorytmu referencyjnego')
     def verified(r):
         pair=(r['start_E'],r['skutek_E'])
-        return pair in linked and set(pair)<=set(r['dowody']) and validate_claim(r.get('claim'),pair,list(evidence.values()))
-    # Only independently cited, structurally verified pairs survive.
+        return pair in linked and set(pair)<=set(r['dowody']) and validate_claim(r.get('claim'),pair,records)
     supported={name:{(r['start_E'],r['skutek_E']) for r in replies if verified(r)}
                for name,replies in answers.items()}
     consensus=set.intersection(*supported.values()) if supported else set()
-    if rejected: gaps.add('model contradiction')
-    ok=not gaps and bool(linked) and consensus==set(linked) and all(set(linked)<=v for v in targeted.values())
-    lines=[('Korelacja PID i ścieżki' if ok else 'HOLD')+' · przyczyna i wykonawca niepotwierdzone',
-           'Reguły okna: '+', '.join(rules),'Ograniczenia: '+(', '.join(sorted(gaps)) or 'brak zgłoszonych')]
-    if ok and any(claim_kind(list(evidence.values())[j-1],list(evidence.values())[k-1]) in ('job_completion','transfer_completion') for j,k in consensus):
-        lines[0]='Korelacja obiektów BITS / zdarzeń | przyczyna i wykonawca niepotwierdzone'
-    lines.extend(['','1. USTALENIA DOWODOWE',
-        'Zweryfikowane relacje: '+str(len(consensus)),
-        'Relacje nie stanowią dowodu przyczynowości ani intencji.'])
-    if not consensus: lines.append('Brak uzgodnionych relacji.')
-    for j,k in sorted(consensus):
-        lines.append(verified_statement(list(evidence.values())[j-1],list(evidence.values())[k-1],j,k))
-    lines.extend(['','2. UZASADNIENIE DECYZJI',
-        'Warunki integralności i zgodności spełnione.' if ok else 'Brak podstaw do akceptacji całej rekonstrukcji.',
-        'Ograniczenia: '+(', '.join(sorted(gaps)) or 'brak zgłoszonych'),
-        'Rejected claims: '+str(sorted(rejected)),
+    if rejected:gaps.add('sprzeczne twierdzenie modelu')
+    relation_ok=not gaps and bool(linked) and consensus==set(linked) and all(set(linked)<=v for v in targeted.values())
+    no_relation_ok=not gaps and not linked and oracle_ok
+    if relation_ok:
+        title='POTWIERDZONE RELACJE | przyczyna i wykonawca nieustalone'
+        conclusion='Algorytm i oba modele potwierdzi\u0142y %d relacje strukturalne. Relacja nie dowodzi wsp\u00f3lnej przyczyny, intencji ani z\u0142o\u015bliwo\u015bci.'%len(consensus)
+        decision='Decyzja: zachowa\u0107 jako ustalenie dowodowe. Bez automatycznej reakcji.'
+    elif no_relation_ok:
+        title='BRAK POTWIERDZONEJ RELACJI | brak podstaw do reakcji'
+        conclusion='Znaleziono rekordy, lecz \u017caden obs\u0142ugiwany wsp\u00f3lny identyfikator i poprawna kolejno\u015b\u0107 czasu nie \u0142\u0105cz\u0105 ich w sekwencj\u0119 procesu, zadania BITS ani transferu.'
+        decision='Decyzja: nie \u0142\u0105czy\u0107 tych zdarze\u0144 w jeden incydent. Bez automatycznej reakcji.'
+    else:
+        title='HOLD | wynik nierozstrzygni\u0119ty'
+        conclusion='Nie mo\u017cna zaakceptowa\u0107 pe\u0142nej rekonstrukcji z powodu brak\u00f3w, sprzeczno\u015bci albo niezgodno\u015bci walidacji.'
+        decision='Decyzja: bez reakcji. Uzupe\u0142ni\u0107 wskazane \u017ar\u00f3d\u0142a lub powt\u00f3rzy\u0107 odczyt.'
+
+    lines=[title,'Wniosek: '+conclusion,'Jako\u015b\u0107 odczytu: '+quality_summary(),
+           'Typy zdarze\u0144: '+source_types(records),decision,'']
+    lines.extend(timeline(records,linked))
+    lines.extend(['','POTWIERDZENIE DETERMINISTYCZNE',
+        'Silnik produkcyjny: %d kraw\u0119dzi. Niezale\u017cny algorytm referencyjny: %d kraw\u0119dzi. Zgodno\u015b\u0107: %s.'%(
+            len(linked),len(reference),'TAK' if oracle_ok else 'NIE'),
+        'SHA-256 zestawu dowodowego: '+deterministic_digest(records),
+        'Regu\u0142y alarmu: '+(', '.join(rules) if rules else 'brak aktywnych regu\u0142')])
+    if relation_ok:
+        lines.extend(['','ZWERYFIKOWANE RELACJE'])
+        for j,k in sorted(consensus):lines.append(verified_statement(records[j-1],records[k-1],j,k))
+        lines.append('Modele lokalne: '+', '.join(name+' potwierdzi\u0142 '+str(len(supported[name]))+'/'+str(len(linked)) for name in MODELS)+'.')
+    else:
+        lines.append('Modele lokalne: niewywo\u0142ane, poniewa\u017c algorytm nie wyznaczy\u0142 pary kandydackiej do weryfikacji.' if not linked else
+                     'Modele lokalne: brak pe\u0142nej zgodno\u015bci z relacjami deterministycznymi.')
+    lines.extend(['','AUDYT TECHNICZNY',
+        'Pokrycie \u017ar\u00f3de\u0142: '+detailed_scope(),
+        'Ograniczenia: '+(', '.join(sorted(gaps)) or 'brak brak\u00f3w technicznych'),
+        'Odrzucone twierdzenia modeli: '+str(sorted(rejected)),
         'Verified consensus: '+str(sorted(consensus)),
-        'Verified facts only; model prose is not a verified finding.',
-        'Source coverage: '+scope_report(),
-        'Security i Sysmon: tylko wybrane identyfikatory zdarzen. Zakresy 60/300/900 s koncza sie w czasie badanego okna.',
-        '','3. OBIEKTY I CHRONOLOGIA'])
-    entities={}
-    for k,e in enumerate(evidence.values(),1):
-        for key,value in e['data'].items():
-            field=key.lower()
-            if e['provider']=='Service Control Manager' and field=='param1':
-                field='servicename'
-            if field in ('jobid','transferid','processguid','servicename','clientprocessstartkey') and value not in ('','0','-'):
-                entities.setdefault((field,value),[]).append(k)
-    for (field,value),ids in entities.items():
-        if len(ids)>1:
-            lines.append(field+' '+str(value)+' · '+str(ids))
-    lines.append('Relacje strukturalne · '+str(linked))
-    for k,e in sorted(enumerate(evidence.values(),1),key=lambda p:observation_stamp(p[1])):
-        lines.append('E%d · %s · %s #%s · %s %s · %s'%(k,e['utc'],e['log'],e['record'],e['provider'],e['id'],json.dumps(e['data'],ensure_ascii=False)))
-    lines.extend(['','4. HIPOTEZY MODELI - NIEZWERYFIKOWANE','--- UNVERIFIED MODEL HYPOTHESES / NOT OPERATIONAL FINDINGS ---'])
-    for name,replies in answers.items():
-        lines.append('\n'+name+' · interpretacja modelu')
-        if not replies:
-            lines.append('Brak prawidłowej odpowiedzi.')
-        for j,r in enumerate(replies,1):
-            pair=(r['start_E'],r['skutek_E'])
-            check='zgodna para' if verified(r) else 'HOLD · para niepotwierdzona'
-            lines.append('Runda '+str(j)+' · '+check+' '+(str(pair) if verified(r) else '')+' · tekst niezweryfikowany: '+r['wniosek']+' '+str(r['dowody']))
-        if replies:
-            lines.extend(['Alternatywa · '+replies[-1]['alternatywa'],'Test obalający · '+replies[-1]['falsyfikacja']])
-    lines.extend(['','5. AUDYT TECHNICZNY','Attempt audit: '+str(attempt_audit),'Model calls: %d; HTTP requests: %d'%(request_count,http_count)])
-    return '\n'.join(lines)+'\n'+str(round((time.monotonic()-started)*1000))+' ms'
+        'Relacje strukturalne: '+str(linked),
+        'Pr\u00f3by modeli: '+str(attempt_audit),
+        'Wywo\u0142ania modeli: %d | \u017c\u0105dania HTTP: %d'%(request_count,http_count),
+        'Czas: %d ms'%round((time.monotonic()-started)*1000)])
+    if linked:
+        lines.extend(['','HIPOTEZY MODELI ? NIE S? USTALENIAMI OPERACYJNYMI',
+                      '--- UNVERIFIED MODEL HYPOTHESES / NOT OPERATIONAL FINDINGS ---'])
+        for name,replies in answers.items():
+            valid=[r for r in replies if verified(r)]
+            if valid:
+                last=valid[-1]
+                lines.append(name+': '+last['wniosek'])
+                lines.append('Alternatywa: '+last['alternatywa'])
+                lines.append('Test obalaj?cy: '+last['falsyfikacja'])
+            else:lines.append(name+': brak zaakceptowanej odpowiedzi.')
+    return '\n'.join(lines)

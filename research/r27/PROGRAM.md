@@ -503,3 +503,8 @@ Nie rozpoczynamy od wymyślania kolejnych metaniezmienników. Rozpoczynamy od pr
 **Decyzje planistyczne:** przyjąłem roboczy podział na 100 iteracji, osiem bram kwalifikacyjnych oraz obowiązkową rewalidację regresyjną. Podział może ulec zmianie w zależności od wyników. Ograniczeniem początkowym pozostaje niekompletność odzyskanego materiału R26. Dokument zachowuje plan wyjściowy; wykonanie oraz ograniczenia dowodowe rejestruje STAN.md.
 
 Uruchom R27.001
+## 12. Korekta wykonawcza — R27.010-I1
+
+Najbliższy etap nie rozszerza jeszcze E01 o nowy mechanizm poznawczy. Najpierw kwalifikuje istniejące dochodzenie jako narzędzie operatorskie odporne na zmianę warunków. Obowiązuje prerejestracja evidence/R27.010-I1-prereg.md: niezależny oracle relacji, spójny graf, jednoznaczny wniosek, brak wywołań modeli bez kandydata oraz fail-closed przy utracie źródła, konflikcie i deadline.
+
+Część syntetyczna może zostać zamknięta po spełnieniu I1-G1–I1-G6. I1-G7 wymaga kontrolowanej próby read-only na MOON. Dopiero po niej wolno kwalifikować moduł do dalszego rozwoju; E01/G1 pozostaje HOLD.

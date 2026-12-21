@@ -12,7 +12,7 @@ class Iteration(unittest.TestCase):
         self.assertIn('(1, 2)',report)
     def test_empty(self):
         r=h.investigate(core,lambda *a:[dict(gap=c,why='empty') for c in ('System','Application','Microsoft-Windows-Windows Defender/Operational','Security','Microsoft-Windows-Bits-Client/Operational')],stub)
-        self.assertTrue(r.startswith('NO_EVENTS'))
+        self.assertTrue(r.startswith('BRAK ZDARZE\u0143'))
     def test_denied(self):
         r=h.investigate(core,lambda *a:[dict(gap='Security',why='inaccessible')],stub)
         self.assertTrue(r.startswith('HOLD'))

@@ -28,11 +28,13 @@ class Identity(unittest.TestCase):
     def test_budget(self):
         from test_investigation12 import core
         r=[dict(log='System',record=i,utc='2026-12-21T09:00:01Z',id=1,provider='test',data={'x':'a'*300}) for i in range(100)]
+        r += [dict(log='Security',record=101,utc='2026-12-21T09:00:02Z',id=4688,provider='Microsoft-Windows-Security-Auditing',data={'NewProcessId':'100','NewProcessName':'C:\\Lab\\Alpha.exe'}),
+              dict(log='Security',record=102,utc='2026-12-21T09:00:03Z',id=5156,provider='Microsoft-Windows-Security-Auditing',data={'ProcessId':'100','Application':'C:\\Lab\\Alpha.exe'})]
         calls=[]
         def ask(*a):calls.append(1);return None
         report=h.investigate(core,lambda *a:r,ask)
         self.assertLessEqual(len(calls),64)
-        self.assertIn('model request budget exhausted',report)
+        self.assertIn('przekroczono bud?et zapyta? modeli',report)
 
     def test_graph_100ns(self):
         from evidence_graph_fix import build
@@ -42,6 +44,8 @@ class Identity(unittest.TestCase):
         from unittest.mock import patch
         from test_investigation12 import core
         r=[dict(log='System',record=i,utc='2026-12-21T09:00:01Z',id=1,provider='test',data={'x':'a'*300}) for i in range(100)]
+        r += [dict(log='Security',record=101,utc='2026-12-21T09:00:02Z',id=4688,provider='Microsoft-Windows-Security-Auditing',data={'NewProcessId':'100','NewProcessName':'C:\\Lab\\Alpha.exe'}),
+              dict(log='Security',record=102,utc='2026-12-21T09:00:03Z',id=5156,provider='Microsoft-Windows-Security-Auditing',data={'ProcessId':'100','Application':'C:\\Lab\\Alpha.exe'})]
         calls=[]
         def transport(*a,**kw):
             calls.append(1)
@@ -51,4 +55,4 @@ class Identity(unittest.TestCase):
         with patch.object(h,'request',transport):
             report=h.investigate(core,lambda *a:r)
         self.assertLessEqual(len(calls),128)
-        self.assertIn('model request budget exhausted',report)
+        self.assertIn('przekroczono bud?et zapyta? modeli',report)

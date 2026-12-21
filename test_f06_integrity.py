@@ -23,4 +23,4 @@ class Integrity(unittest.TestCase):
             return stub(n,p,prev,t)
         r=h.investigate(core,lambda *a:sample(),ask)
         self.assertTrue(r.startswith('HOLD'))
-        self.assertIn('model contradiction',r)
+        self.assertIn('sprzeczne twierdzenie modelu',r)

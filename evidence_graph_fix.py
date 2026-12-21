@@ -34,3 +34,42 @@ def pages(graph, budget=6000):
         page.append(item)
     if page:
         yield page
+
+
+def reference_connections(rows):
+    """Independent exhaustive oracle for the supported relation types."""
+    import ntpath
+    records=list(rows)
+    def pid(value):
+        try:return int(str(value),0)
+        except (ValueError,TypeError):return None
+    def data(row):return {str(k).lower():v for k,v in row.get('data',{}).items()}
+    pairs=set()
+    for i,a in enumerate(records):
+        ad=data(a)
+        for j,b in enumerate(records):
+            if i==j or not observation_stamp(a)<observation_stamp(b):continue
+            bd=data(b)
+            if (a.get('log')=='Microsoft-Windows-Bits-Client/Operational' and
+                b.get('log')==a.get('log') and a.get('provider')==b.get('provider')=='Microsoft-Windows-Bits-Client'):
+                for field,start,end in (('jobid',3,4),('transferid',59,60)):
+                    value=ad.get(field)
+                    if a.get('id')==start and b.get('id')==end and value and str(value).strip() not in ('','-','0') and value==bd.get(field):
+                        pairs.add((i+1,j+1))
+            if (a.get('log')=='Security' and b.get('log')=='Security' and
+                a.get('provider')==b.get('provider')=='Microsoft-Windows-Security-Auditing' and
+                a.get('id')==4688 and b.get('id') in (5156,5157,4663)):
+                process=pid(ad.get('newprocessid'))
+                image=ad.get('newprocessname','')
+                other=bd.get('application') or bd.get('processname','')
+                if not process or pid(bd.get('processid'))!=process or not image or ntpath.normcase(image)!=ntpath.normcase(other):continue
+                between=[]
+                for x in records:
+                    if observation_stamp(a)<observation_stamp(x)<observation_stamp(b):
+                        xd=data(x)
+                        if x.get('log')=='Security' and x.get('provider')=='Microsoft-Windows-Security-Auditing' and (
+                            (x.get('id')==4689 and pid(xd.get('processid'))==process) or
+                            (x.get('id')==4688 and pid(xd.get('newprocessid'))==process)):
+                            between.append(x)
+                if not between:pairs.add((i+1,j+1))
+    return sorted(pairs)

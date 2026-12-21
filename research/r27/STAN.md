@@ -281,3 +281,9 @@ P26 wykonała 600/600 generacji na Q669–Q718; wszystkie odpowiedzi kompletne. 
 Tokeny łącznie: 170 100 prompt, 123 811 completion, 76 200 pakietów. Kalibracja: 9 400 wywołań; wszystkie tokenizacje 10 600; CPU/wall tokenizacji 9 359/121 061 ms. Inferencja: CPU procesu klienta 1 781 ms, wall 448 791 ms; całość 571,43 s. GPU/RAM null. Surowe archiwum MOON: 478 396 B, SHA-256 `544518d2910a66e29fa453cd619614026597dbe10f782d4f3b302e005be3ca0a`. [Raport](evidence/R27.003-P26.md), [JSON](evidence/R27.003-P26.json), [prerejestracja](evidence/R27.003-P26-prereg.md), [runner](evidence/R27.003-P26-runner.py), [testy](evidence/test_r27_p26.py).
 
 **Następne zadanie:** P27 — test wpływu kolejności i położenia informacji przy niezmienionych faktach i dokładnym dopasowaniu tokenów, na nowych fixture. Q669–Q718 wykluczyć ze strojenia. E01/G1 HOLD.
+
+## R27.010-I1 — korekta planu dochodzenia operatorskiego
+
+Przerejestrowano macierz zmian warunków i bramki I1-G1–I1-G7. Implementacja rozdziela fakty deterministyczne od hipotez modeli, porównuje krawędzie z niezależnym oracle, generuje spójny graf i pomija modele przy braku kandydata relacji. Część deterministyczna jest w rewalidacji; status całej I1 pozostaje PARTIAL do próby LIVE przejść na MOON oraz zielonego CI. E01/G1 pozostaje HOLD.
+
+**Następne zadanie:** domknąć I1-G1–I1-G6 w poprawce wydania, następnie wykonać I1-G7 jako kontrolowane odtworzenie zmian warunków względem surowego wzorca Windows, bez reakcji i bez wznawiania monitora.

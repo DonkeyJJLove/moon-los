@@ -34,7 +34,7 @@ class Investigation(TestCase):
     def test_different_image(self):
         rows=sample()
         rows[1]['data']['Application']='Beta.exe'
-        self.assertIn('HOLD',h.investigate(core,lambda *a:rows,stub))
+        self.assertIn('BRAK POTWIERDZONEJ RELACJI',h.investigate(core,lambda *a:rows,stub))
 
     def test_inverted(self):
         def wrong(*a):

@@ -713,3 +713,11 @@ parent = "R27.009"
 stage = "E01"
 task = "Koszt K2 z walidacją i potwierdzeniem GuardedKernel w syntetyce"
 status = "VERIFIED"
+
+[[subiteration]]
+id = "R27.010-I1"
+parent = "R27.010"
+stage = "E01"
+task = "Kwalifikacja dochodzenia operatorskiego przy zmianie warunków"
+status = "PARTIAL"
+preregistration = "research/r27/evidence/R27.010-I1-prereg.md"

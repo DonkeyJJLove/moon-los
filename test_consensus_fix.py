@@ -9,7 +9,7 @@ class Consensus(unittest.TestCase):
             return dict(r,start_E=pair[0],skutek_E=pair[1])
         r=h.investigate(core,lambda *a:sample(True),ask)
         self.assertTrue(r.startswith('HOLD'))
-        self.assertIn('model contradiction',r)
+        self.assertIn('sprzeczne twierdzenie modelu',r)
     def test_correct_cached(self):
         calls=[]
         def ask(*a):
