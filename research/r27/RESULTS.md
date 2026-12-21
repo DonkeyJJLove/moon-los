@@ -267,3 +267,9 @@ Tokeny łącznie: 170 100 prompt, 123 811 completion, 76 200 pakietów. Kalibrac
 Korekta P26. Nowe ID powtarzały fakty P25 we wszystkich 50 przypadkach. Kod P11 wskazuje na ziarno 2700342 w P25 i P26, inne niż metadane. [Korekta zakresu dowodu](evidence/R27.003-P26.md). Wyniki historyczne zachowano.
 
 P27 FALSIFIED. 400 kompletnych odpowiedzi, 200 par o równych długościach. Przesunięcie warunku dostępności poprawiło po jednej decyzji Bielika w każdym grupowaniu wobec wymaganych ośmiu. F1 VERIFIED w próbie 10 000 zapytań i 20 000 rankingów bez różnic. Odtworzenie historyczne wykazało osobno 0 różnic na 3360 zapytań. W R26.045 trzy metody zaakceptowały te same osiem decyzji, w tym jedną błędną. Odtworzono [R26.047](evidence/R27.001-replay-047.md). R26.048–071 nadal nieodzyskane. Dla .008 potrzebne są oryginalne prognozy R26.070–071, parametry, czasy zamrożenia i późniejsze niezależne rozstrzygnięcia. E02 pozostaje niezakwalifikowany.
+
+## 21.12.2026 — R27.008 i R27.009-GK
+
+**R27.008 PARTIAL. E01 PARTIAL, G1 HOLD, 0/10. Następne R27.008-H0.** [Raport](evidence/R27.008.md) · [Dane](evidence/R27.008.json) · [Kontrola za GuardedKernel](evidence/R27.009-GK.json).
+
+Próg przełomu niespełniony. Na 2604 historycznych prognozach zmiany TOP-2 M1 osiągnął czułość 97,405% i FPR 25,167%. Zachować pełny odczyt. M1 i K1 FALSIFIED w zakresach prerejestracji. K2 VERIFIED w pięciu panelach obliczeniowych bez błędów rankingu. Na MOON oszczędność czasu rdzenia 36,13% i 38,64%, pod Linuxem na archiwum 32,55%. Po doliczeniu walidacji i potwierdzenia na MOON czas spadł o 28,90%, CPU o 32,14%. Regresja MOON 419 OK oraz osobno 85 testów wcześniejszych prób. Wariant laboratoryjny, aktywna instalacja bez zmian.
