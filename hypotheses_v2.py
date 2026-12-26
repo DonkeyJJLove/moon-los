@@ -373,9 +373,11 @@ def native_bielik_completion(transport, timeout, body):
     fmt=body['response_format']
     limit=body['max_tokens']
     messages=body['messages']
+    seed=body.get('seed')
     if (model!=MODELS['Bielik'] or fmt['type']!='json_schema'
             or fmt['json_schema']['strict'] is not True or type(limit) is not int
-            or not 1<=limit<=650 or body['temperature']!=0):
+            or not 1<=limit<=650 or body['temperature']!=0
+            or ('seed' in body and (type(seed) is not int or not 0<=seed<=2**32-1))):
         raise ValueError('native contract')
     deadline=time.monotonic()+timeout
     def remaining():
@@ -398,9 +400,10 @@ def native_bielik_completion(transport, timeout, body):
         if pos<0:
             raise ValueError('native template altered message')
         cursor=pos+len(content)
-    reply=transport(port,'POST','/completion',remaining(),
-                    dict(model=model,prompt=prompt,json_schema=fmt['json_schema']['schema'],
-                         temperature=0,n_predict=limit,cache_prompt=False))
+    completion=dict(model=model,prompt=prompt,json_schema=fmt['json_schema']['schema'],
+                    temperature=0,n_predict=limit,cache_prompt=False)
+    if 'seed' in body:completion['seed']=seed
+    reply=transport(port,'POST','/completion',remaining(),completion)
     remaining()
     if type(reply) is not dict:
         raise ValueError('native response')

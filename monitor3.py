@@ -63,10 +63,10 @@ def decode(content,labels):
 def classify(port,payload):
     begin=time.monotonic()
     phase='models endpoint'
-    def call(method,path,body=None):
+    def call(method,path,body=None,*,timeout=14):
         nonlocal phase
         phase='transport'
-        with closing(http.client.HTTPConnection('127.0.0.1',port,timeout=14)) as c:
+        with closing(http.client.HTTPConnection('127.0.0.1',port,timeout=min(14,timeout))) as c:
             c.request(method,path,body=encode(body).encode() if body else None,headers={'Content-Type':'application/json'})
             res=c.getresponse()
             phase='status'
@@ -76,15 +76,42 @@ def classify(port,payload):
     try:
         models=call('GET','/v1/models')
         phase='models endpoint'
-        model=models['data'][0]['id']
+        native=port==MODELS['Bielik']
+        if native:
+            # The continuous monitor needs the same strict native contract as I1.09.
+            # Select before inference; never retry a failed native response via chat.
+            from hypotheses_v2 import native_bielik_completion, MODELS as expected_models
+            phase='binding'
+            inventory=models.get('data') if type(models) is dict else None
+            if not (type(inventory) is list and len(inventory)==1
+                    and type(inventory[0]) is dict
+                    and inventory[0].get('id')==expected_models['Bielik']):
+                raise ValueError('bad binding')
+            model=expected_models['Bielik']
+        else:
+            model=models['data'][0]['id']
         prompt=('Audit rows of evidence. A row is [ID, value, value]. The first number is its ID, not a value. Compare the last two values ONLY inside each row. Return the ID of the FIRST row with unequal known numbers. If all rows agree, return 0. Output only {"row":integer}. Example: [[1,9,9],[2,4,5]] -> {"row":2}. Example: [[1,12,12],[2,0,0]] -> {"row":0}.')
         schema=dict(type='object',additionalProperties=False,required=['row'],properties={'row':dict(type='integer')})
         def review(table):
             nonlocal phase
             packet,labels=model_rows(table)
-            out=call('POST','/v1/chat/completions',dict(model=model,temperature=0,seed=20261215,max_tokens=512,reasoning_effort='low',
+            body=dict(model=model,temperature=0,seed=20261215,max_tokens=512,reasoning_effort='low',
                 messages=[dict(role='system',content=prompt),dict(role='user',content=encode(packet))],
-                response_format=dict(type='json_schema',json_schema=dict(name='review',strict=True,schema=dict(schema,properties={'row':{'type':'integer','enum':list(range(len(labels)))}})))))
+                response_format=dict(type='json_schema',json_schema=dict(name='review',strict=True,schema=dict(schema,properties={'row':{'type':'integer','enum':list(range(len(labels)))}}))))
+            if native:
+                def transport(target,method,path,timeout,body=None):
+                    if target!=port or (method,path) not in {('POST','/apply-template'),('POST','/completion')}:
+                        raise ValueError('bad binding')
+                    return call(method,path,body,timeout=timeout)
+                try:
+                    out=native_bielik_completion(transport,14,body)
+                except ValueError as exc:
+                    if str(exc)!='model status':
+                        phase='binding'
+                        raise ValueError('bad binding') from exc
+                    raise
+            else:
+                out=call('POST','/v1/chat/completions',body)
             phase='schema'
             c=out['choices'][0]
             phase='binding'
@@ -92,6 +119,7 @@ def classify(port,payload):
             phase='schema'
             return decode(c['message']['content'],labels)
         o={'protocol':'ordered-v2','model':Path(model).name}
+        if native:o['transport']='native-strict-v1'
         for key in ('host','lab'):
             try:o[key+'_row'],o[key]=review(payload[key])
             except Exception as exc:

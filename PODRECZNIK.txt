@@ -187,3 +187,5 @@ Przy jawnie dostarczonych danych K2 przyspiesza wybór dwóch najlepszych rekons
 
 
 16.0.13 DEV — w karcie Dochodzenie autonomiczne wybierz dokładną sprawę i podstawę, a następnie „Eksperyment I1: kandydaci / Bielik native”. Jest to osobny, jawny tryb doradczy. Najpierw zbiera pełne trzy okna i sprawdza deterministyczne relacje; przy braku kandydata nie odpytuje modeli, a przy brakach pozostaje HOLD. Wymaga gotowości obu modeli i zgodnej migawki przed i po dochodzeniu. Nie zmienia spraw, Windows ani reakcji. Standardowe dochodzenie pozostaje dostępne.
+
+16.0.13 DEV · HOTFIX I1.17 — monitor ciągły wybiera dla przypiętej tożsamości Bielika ścisły adapter natywny (szablon i gramatyka JSON); GPT-OSS nadal używa dotychczasowego kontraktu chat. W razie błędu nie przechodzi na niezweryfikowaną odpowiedź, nie zastępuje brakującego głosu drugim modelem i zachowuje HOLD. Kadencja, uprawnienia, zapis historii i kryteria decyzji pozostają bez zmian. Zainstalowanie pakietu wymaga zatrzymania monitorowania i bezpiecznego zamknięcia ikony.
