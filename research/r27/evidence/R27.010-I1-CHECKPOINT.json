@@ -9,8 +9,8 @@
     "I1.04",
     "I1.05"
   ],
-  "next": "I1.13-VERIFY",
-  "last_result": "I1.13 source candidate 16.0.13 DEV prepared; separate mandatory engine13, five root and pin updates, upgrade and rollback compatibility maintained, 550 PASS 1 SKIP, 19 targeted PASS, 19 R27 PASS. Actual Windows package/rollback and new CI pending; no deployment.",
+  "next": "I1.14",
+  "last_result": "I1.13 versioned 16.0.13 DEV package built on MOON from clean pinned source 37d395b3e876e150f98153a3e8cbfc9b4df5f9d7: 32 engine files, 34 pins, real PE 16.0.13.0, retained installed reader. Actual isolated package dry-run/forward/rollback/reforward all PASS; 7 synthetic data files and later material unchanged, both engines retained, active package/process/STOP unchanged; no active data read or activation. 550 PASS 1 SKIP; prior CI 4/4; new CI PASS_4_OF_4.",
   "preregistration": "research/r27/evidence/R27.010-I1-prereg.md",
   "evidence": [
     "e90e8668a12e1a519bb071f69aa41924b5029ff0",
@@ -126,7 +126,7 @@
     "candidate_commit": "c94df441320225046c2c30a7a7a14103c7bdac1a",
     "ci_run": 51873995116
   },
-  "I1-G6": "PASS_FOR_A157D22_VERSIONED_CANDIDATE_PENDING",
+  "I1-G6": "PASS_FOR_37D395B",
   "live_acquisition_candidate": {
     "status": "PARTIAL",
     "evidence": "research/r27/evidence/R27.010-I1.05-live-acquisition.json",
@@ -353,7 +353,7 @@
     "next": "I1.13 — prepare a versioned isolated update candidate and verify rollback; no production activation without explicit decision"
   },
   "release_candidate": {
-    "status": "SOURCE_PREPARED",
+    "status": "VERIFIED_SCOPED",
     "version": "16.0.13.0",
     "parent_commit": "a157d22c8fb0a50165e3c79c4e6629e2171336ce",
     "production_activation": false,
@@ -369,8 +369,29 @@
       "lab": 19,
       "skip_reason": "Windows file lock on Linux"
     },
-    "actual_package_roundtrip": "PENDING",
-    "candidate_ci": "PENDING",
-    "next": "I1.13-VERIFY — isolated actual package build and roundtrip on MOON"
+    "actual_package_roundtrip": true,
+    "candidate_ci": "PASS_4_OF_4",
+    "next": "I1.14 — final isolated startup handoff and decision on controlled activation",
+    "evidence": "research/r27/evidence/R27.010-I1.13-release13.json",
+    "report": "research/r27/evidence/R27.010-I1.13-release13.md",
+    "source_commit": "37d395b3e876e150f98153a3e8cbfc9b4df5f9d7",
+    "candidate_ci_run": 51965502869,
+    "dry_run": true,
+    "forward": true,
+    "rollback": true,
+    "reforward": true,
+    "engine_retention": true,
+    "preserved_synthetic_files": 7,
+    "post_upgrade_material_preserved": true,
+    "active_package_unchanged": true,
+    "active_data_read": false,
+    "asset_count": 3,
+    "engine_file_count": 32,
+    "pin_count": 34,
+    "candidate_exe_sha256": "B70F0F031F78BA1FACD3D632331ABA99CEA0CF4DE7255E4294D9754A7920D583",
+    "candidate_manifest_sha256": "9D9D57E95912F3419FE63E92A71C8BB07D0DA325595B76C67E1871A083D6FE81",
+    "actual_pe_version": "16.0.13.0",
+    "source_clean": true,
+    "private_candidate_retained": true
   }
 }

@@ -1,0 +1,198 @@
+{
+  "schema": "R27-I1-13/1",
+  "iteration": "R27.010-I1.13",
+  "status": "VERIFIED_SCOPED",
+  "version": "16.0.13.0",
+  "source_commit": "37d395b3e876e150f98153a3e8cbfc9b4df5f9d7",
+  "parent_commit": "a157d22c8fb0a50165e3c79c4e6629e2171336ce",
+  "hypothesis": "Build an exact clean versioned candidate with retained installed reader, mandatory engine16.0.13 and correct shared-root paths. An isolated dry-run, forward, rollback and re-forward with actual package bytes preserve historical engines and all synthetic data including changes after forward.",
+  "preregistration": "Use read-only active package bytes validated against previously recorded manifest; no copying, reading or switching active user data, no process launches. Compile in clean detached-by-identity source checkout isolated under SentinelX. Apply only to synthetic target, validate all hashes and barriers at each transition.",
+  "source_regression": {
+    "total": 551,
+    "pass": 550,
+    "skip": 1,
+    "fail": 0,
+    "targeted": 19,
+    "lab": 19,
+    "skip_reason": "Windows file lock on Linux"
+  },
+  "previous_ci": {
+    "run_id": 51964537255,
+    "result": "4/4 PASS",
+    "jobs": [
+      {
+        "name": "full-regression (windows-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Run python -B -m unittest discover -v",
+            "conclusion": "success"
+          },
+          {
+            "name": "Compile Windows package",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify package provenance and pins",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run isolated UI self-check",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "name": "causal (ubuntu-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": []
+      },
+      {
+        "name": "full-regression (ubuntu-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Run python -B -m unittest discover -v",
+            "conclusion": "success"
+          },
+          {
+            "name": "Compile Windows package",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Verify package provenance and pins",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Run isolated UI self-check",
+            "conclusion": "skipped"
+          }
+        ]
+      },
+      {
+        "name": "causal (windows-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": []
+      }
+    ]
+  },
+  "candidate_ci": {
+    "run_id": 51965502869,
+    "status": "PASS_4_OF_4",
+    "jobs": [
+      {
+        "name": "full-regression (ubuntu-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Run python -B -m unittest discover -v",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Compile Windows package",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Verify package provenance and pins",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Run isolated UI self-check",
+            "status": "completed",
+            "conclusion": "skipped"
+          }
+        ]
+      },
+      {
+        "name": "full-regression (windows-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Run python -B -m unittest discover -v",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Compile Windows package",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify package provenance and pins",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run isolated UI self-check",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "name": "causal (windows-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": []
+      },
+      {
+        "name": "causal (ubuntu-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": []
+      }
+    ]
+  },
+  "host": {
+    "active_data_read": false,
+    "active_package_unchanged": true,
+    "actual_package_roundtrip": true,
+    "candidate_package_clean": true,
+    "dry_run": true,
+    "elapsed_ms": 4391,
+    "engine_retention": true,
+    "forward": true,
+    "no_gui_launch": true,
+    "package": {
+      "assets": 3,
+      "engine": 32,
+      "engine_folder": "engine16.0.13",
+      "manifest": "9D9D57E95912F3419FE63E92A71C8BB07D0DA325595B76C67E1871A083D6FE81",
+      "mode": "retain-installed",
+      "pins": 34,
+      "separate": 7,
+      "sha256": "B70F0F031F78BA1FACD3D632331ABA99CEA0CF4DE7255E4294D9754A7920D583",
+      "source": "37d395b3e876e150f98153a3e8cbfc9b4df5f9d7",
+      "ui": "16.0.13.0",
+      "validation": "package-only"
+    },
+    "post_upgrade_material_preserved": true,
+    "preserved_synthetic_files": 7,
+    "previous": "16.0.12.0",
+    "production_activation": false,
+    "reforward": true,
+    "rollback": true,
+    "rollback_barriers": [],
+    "schema": "R27-I1-release-probe/1",
+    "source": "37d395b3e876e150f98153a3e8cbfc9b4df5f9d7",
+    "state": "VERIFIED_SCOPED",
+    "version": "16.0.13.0"
+  },
+  "active_runtime_unchanged": true,
+  "actual_pe_version": "16.0.13.0",
+  "source_clean": true,
+  "candidate_retained_in_private_host_workspace": true,
+  "production_activation": false,
+  "physical_gui_click": false,
+  "physical_source_loss": "NOT_EXECUTED",
+  "next": "I1.14 — final isolated startup handoff and decision on controlled activation"
+}
