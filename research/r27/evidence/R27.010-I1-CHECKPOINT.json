@@ -8,10 +8,11 @@
     "I1.03",
     "I1.04",
     "I1.05",
-    "I1.15"
+    "I1.15",
+    "I1.16"
   ],
-  "next": "I1.16",
-  "last_result": "I1.15 PASS_INSTALLED: zatwierdzone domknięcie SQLite zachowało SHA-256 bazy. Upgrade 16.0.12 → 16.0.13 zastosowany i potwierdzony niezależnym odczytem EXE/manifestu. 282 chronione pliki niezmienione, backup SQLite i rollback pakietu zweryfikowane, poprzedni silnik zachowany, STOP i czytnik bez zmian. UI i monitor zatrzymane; powłoka interaktywna jeszcze nieuruchomiona.",
+  "next": "I1.17",
+  "last_result": "I1.16: GUI i monitor 16.0.13 w sesji operatora potwierdzone. Dwie spójne świeże migawki, 4/4 kanały, nowe ukończone okno, niezmienione procesy i pakiet. Bielik 0/12 model status, GPT-OSS 12/12 ważnych głosów; 12/12 HOLD i 0 notatek. Runtime VERIFIED_SCOPED, model consensus HOLD. Monitor pozostawiony bez ingerencji.",
   "preregistration": "research/r27/evidence/R27.010-I1-prereg.md",
   "evidence": [
     "e90e8668a12e1a519bb071f69aa41924b5029ff0",
@@ -99,7 +100,9 @@
       }
     }
   ],
-  "blockers": [],
+  "blockers": [
+    "I1.17: MODEL_STATUS_BIELIK — 12/12 host i lab błędów HTTP non-200, mimo listenera; ustalić dokładny status i przyczynę."
+  ],
   "live_qualification": "VERIFIED_SCOPED_READ_ONLY_OPERATOR_MATRIX",
   "selftest_recovery": "UNRESOLVED",
   "monitor_restart": false,
@@ -511,12 +514,147 @@
     "report": "research/r27/evidence/R27.010-I1.15-activation13.md"
   },
   "production_activation": {
-    "status": "PACKAGE_INSTALLED_RUNTIME_PENDING",
-    "evidence": "research/r27/evidence/R27.010-I1.15-activation13.json",
+    "status": "RUNTIME_VERIFIED_SCOPED_MODEL_HOLD",
+    "evidence": "research/r27/evidence/R27.010-I1.16-runtime13.json",
     "version": "16.0.13.0",
     "source": "37d395b3e876e150f98153a3e8cbfc9b4df5f9d7",
-    "ui_launched": false,
+    "ui_launched": true,
     "monitor_restart": false,
-    "automatic_response": false
+    "automatic_response": false,
+    "ui_launch_by_probe": false,
+    "monitor_running_observed": true,
+    "monitor_restart_by_probe": false
+  },
+  "runtime_candidate": {
+    "stage": "R27.010-I1.16",
+    "status": "VERIFIED_SCOPED_RUNTIME_MODEL_HOLD",
+    "observed_utc": "2026-12-26T16:24:26.357179+00:00",
+    "source": "37d395b3e876e150f98153a3e8cbfc9b4df5f9d7",
+    "installed_exe_sha256": "B70F0F031F78BA1FACD3D632331ABA99CEA0CF4DE7255E4294D9754A7920D583",
+    "installed_manifest_sha256": "9D9D57E95912F3419FE63E92A71C8BB07D0DA325595B76C67E1871A083D6FE81",
+    "package_pins_verified": true,
+    "old_engine_verified": true,
+    "rollback_package_verified": true,
+    "reader_pin_verified": true,
+    "package_after_unchanged": true,
+    "processes_before": {
+      "continuous": true,
+      "correct_path": true,
+      "monitor": 1,
+      "parent_matches": true,
+      "responding": true,
+      "resume_arg": true,
+      "session_interactive": true,
+      "stop": false,
+      "ui": 1,
+      "version_match": true
+    },
+    "processes_after": {
+      "continuous": true,
+      "correct_path": true,
+      "monitor": 1,
+      "parent_matches": true,
+      "responding": true,
+      "resume_arg": true,
+      "session_interactive": true,
+      "stop": false,
+      "ui": 1,
+      "version_match": true
+    },
+    "process_identity_unchanged": true,
+    "same_trial_and_observer_session": true,
+    "first": {
+      "complete_channels": 4,
+      "continuous": true,
+      "fresh": true,
+      "observed_channels": 4,
+      "observed_utc": "2026-12-26T16:24:09.919195+00:00",
+      "report_age_s": 51.9,
+      "report_count_consistent": true,
+      "report_db_latest_match": true,
+      "report_pending": 0,
+      "report_provenance_match": true,
+      "report_status": "running",
+      "resume_recorded_after_activation": true,
+      "row_age_s": 51.9,
+      "row_provenance_match": true,
+      "valid_model_votes": 1
+    },
+    "second": {
+      "complete_channels": 4,
+      "continuous": true,
+      "fresh": true,
+      "observed_channels": 4,
+      "observed_utc": "2026-12-26T16:24:25.931765+00:00",
+      "report_age_s": 7.9,
+      "report_count_consistent": true,
+      "report_db_latest_match": true,
+      "report_pending": 0,
+      "report_provenance_match": true,
+      "report_status": "running",
+      "resume_recorded_after_activation": true,
+      "row_age_s": 7.9,
+      "row_provenance_match": true,
+      "valid_model_votes": 1
+    },
+    "collected_windows_delta": 1,
+    "completed_windows_delta": 1,
+    "observation_elapsed_seconds": 16.9,
+    "model_audit": {
+      "completed_windows": 12,
+      "model_results": {
+        "Bielik": {
+          "valid": 0,
+          "missing": 12,
+          "categories": {
+            "model status": 12
+          },
+          "median_latency_ms": 63
+        },
+        "GPT-OSS": {
+          "valid": 12,
+          "missing": 0,
+          "categories": {},
+          "median_latency_ms": 343
+        }
+      },
+      "read_only": true,
+      "no_model_requests": true
+    },
+    "listener_presence": {
+      "Bielik": true,
+      "GPT-OSS": true
+    },
+    "fail_closed_audit": {
+      "windows": 12,
+      "hold": 12,
+      "allow": 0,
+      "missing_action": 0,
+      "other_action": 0,
+      "notes_present": 0,
+      "bielik_host_http_non200": 12,
+      "bielik_lab_http_non200": 12,
+      "bielik_missing_vote": 12,
+      "gpt_oss_valid_vote": 12,
+      "read_only": true
+    },
+    "monitor_running_observed": true,
+    "monitor_started_by_probe": false,
+    "monitor_interrupted": false,
+    "ui_started_by_probe": false,
+    "live_database_mode": "ro/query_only",
+    "direct_model_requests_by_probe": 0,
+    "physical_gui_click": false,
+    "physical_source_loss": "NOT_EXECUTED",
+    "automatic_response_by_probe": false,
+    "qualification": {
+      "runtime": "PASS_SCOPED",
+      "model_consensus": "HOLD",
+      "safety_gate": "12/12 HOLD",
+      "E01_G1": "HOLD"
+    },
+    "next": "I1.17 — ustalić dokładny błąd transportu Bielika bez ingerencji w monitor i oddzielić awarię konfiguracji/modelu od niezgodności kontraktu HTTP; następnie zaplanować kontrolowaną rekwalifikację.",
+    "evidence": "research/r27/evidence/R27.010-I1.16-runtime13.json",
+    "report": "research/r27/evidence/R27.010-I1.16-runtime13.md"
   }
 }
