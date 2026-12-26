@@ -9,8 +9,8 @@
     "I1.04",
     "I1.05"
   ],
-  "next": "I1.13",
-  "last_result": "I1.12 positive real operator envelope VERIFIED_SCOPED: 1/1 relation, 3/3 selection XML and 3/3 actual fresh XML, 2/2 model replies, 2 GET / 3 POST / 0 blocked, stale rejected, history unchanged. Windows/Ubuntu CI 4/4 for 2d854a7 including Windows package/pins/isolated UI. 544 PASS 1 SKIP. Production code unchanged; new probe CI pending; physical GUI click/source loss not executed. Prepare versioned isolated update, no production activation.",
+  "next": "I1.13-VERIFY",
+  "last_result": "I1.13 source candidate 16.0.13 DEV prepared; separate mandatory engine13, five root and pin updates, upgrade and rollback compatibility maintained, 550 PASS 1 SKIP, 19 targeted PASS, 19 R27 PASS. Actual Windows package/rollback and new CI pending; no deployment.",
   "preregistration": "research/r27/evidence/R27.010-I1-prereg.md",
   "evidence": [
     "e90e8668a12e1a519bb071f69aa41924b5029ff0",
@@ -126,7 +126,7 @@
     "candidate_commit": "c94df441320225046c2c30a7a7a14103c7bdac1a",
     "ci_run": 51873995116
   },
-  "I1-G6": "PASS_FOR_2D854A7",
+  "I1-G6": "PASS_FOR_A157D22_VERSIONED_CANDIDATE_PENDING",
   "live_acquisition_candidate": {
     "status": "PARTIAL",
     "evidence": "research/r27/evidence/R27.010-I1.05-live-acquisition.json",
@@ -345,11 +345,32 @@
     },
     "ci_run": 51962170011,
     "ci": "PASS_4_OF_4",
-    "new_test_ci": "PENDING",
+    "new_test_ci": "PASS_4_OF_4_RUN_51964537255",
     "probe_sha256": "8d744410d0e079b3fb2d2b824bde3884f7367e0f9a65867fa94e132c2c038e62",
     "physical_gui_click": false,
     "physical_source_loss": "NOT_EXECUTED",
     "deployment": false,
     "next": "I1.13 — prepare a versioned isolated update candidate and verify rollback; no production activation without explicit decision"
+  },
+  "release_candidate": {
+    "status": "SOURCE_PREPARED",
+    "version": "16.0.13.0",
+    "parent_commit": "a157d22c8fb0a50165e3c79c4e6629e2171336ce",
+    "production_activation": false,
+    "previous": "16.0.12.0",
+    "previous_ci_run": 51964537255,
+    "previous_ci": "4/4 PASS",
+    "regression": {
+      "total": 551,
+      "pass": 550,
+      "skip": 1,
+      "fail": 0,
+      "targeted": 19,
+      "lab": 19,
+      "skip_reason": "Windows file lock on Linux"
+    },
+    "actual_package_roundtrip": "PENDING",
+    "candidate_ci": "PENDING",
+    "next": "I1.13-VERIFY — isolated actual package build and roundtrip on MOON"
   }
 }
