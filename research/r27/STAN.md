@@ -287,3 +287,7 @@ Tokeny łącznie: 170 100 prompt, 123 811 completion, 76 200 pakietów. Kalibrac
 Przerejestrowano macierz zmian warunków i bramki I1-G1–I1-G7. Implementacja rozdziela fakty deterministyczne od hipotez modeli, porównuje krawędzie z niezależnym oracle, generuje spójny graf i pomija modele przy braku kandydata relacji. Część deterministyczna jest w rewalidacji; status całej I1 pozostaje PARTIAL do próby LIVE przejść na MOON oraz zielonego CI. E01/G1 pozostaje HOLD.
 
 **Następne zadanie:** domknąć I1-G1–I1-G6 w poprawce wydania, następnie wykonać I1-G7 jako kontrolowane odtworzenie zmian warunków względem surowego wzorca Windows, bez reakcji i bez wznawiania monitora.
+
+## R27.010-I2.01 — rozliczenie podstawy alarmu
+
+Zakres kandydata: wybór dowodów zdarzeniowych na podstawie odtworzonej reguły, jawne rozliczenie braków, fakty jednostkowe niezależne od grafu. I1.19 pozostaje osobną bramką; I2.01 nie zmienia reguł przyczynowych ani E01/G1 HOLD. [Checkpoint](evidence/R27.010-I2.01-CHECKPOINT.json).

@@ -293,13 +293,114 @@ def reconstruct(db, after, i, run, ask=local_vote):
                 ms=round(1000*(time.monotonic()-started)),text='\n'.join(lines))
 
 
-# 16.0.12. Stała lista kanałów, bez wykonywania treści zdarzeń lub odpowiedzi.
-def event_slice(utc, seconds):
+
+# I2.01: selected, replayed alarm basis, never text supplied by a model.
+EVENT_CHANNELS=('System','Application','Microsoft-Windows-Windows Defender/Operational','Security')
+SECURITY_IDS=(4688,4689,4663,5156,5157,4697,1102)
+MAX_TRIGGER_GROUPS=64
+
+def trigger_groups(core,basis):
+    """Return exact aggregate groups, not claims about individual record identity."""
+    import re
+    rule=next((r for r in core['rules'] if r['id']=='rule/'+basis and r['value']=='T'),None)
+    if rule is None:
+        raise ValueError('selected alarm basis is not true')
+    sources=core['sources']
+    if basis=='novel':
+        groups=rule['values']['groups']
+        if len(groups)!=4:
+            raise ValueError('novel groups')
+    elif basis=='def':
+        groups=[[],[],[k for k in sources[2]['groups'] if k.split('/')[0] in ('1116','1118','5001')],[]]
+    elif basis=='critical':
+        groups=[[k for k in x['groups'] if k.endswith('/1')] for x in sources]
+    elif re.fullmatch(r'burst[0-3]',basis):
+        j=int(basis[-1])
+        groups=[list(x['groups']) if i==j else [] for i,x in enumerate(sources)]
+    else:
+        return None  # state, aggregate relation, ledger, vote: no exact event group promised
+    if len(sources)!=4 or len(groups)!=4:
+        raise ValueError('source groups')
+    result=[]
+    for j,keys in enumerate(groups):
+        for key in sorted(set(keys)):
+            if not isinstance(key,str) or not re.fullmatch(r'[0-9]{1,5}/[0-9]{1,3}',key):
+                raise ValueError('event group format')
+            event,level=map(int,key.split('/'))
+            count=sources[j]['groups'].get(key)
+            if not 0<=event<=65535 or not 0<=level<=255 or type(count) is not int or count<=0:
+                raise ValueError('event group value')
+            result.append((EVENT_CHANNELS[j],event,level,count))
+    return result
+
+def trigger_audit(plan,rows,utc,scope,keys):
+    """Compare only the final 60-second slice; wider context is not trigger evidence."""
+    from datetime import timedelta
+    end,nanos=observation_stamp({'utc':utc})
+    lower=(end-timedelta(seconds=60),nanos)
+    upper=(end,nanos)
+    counts,states=scope
+    out=[]
+    for channel,event,level,expected in plan:
+        evidence=[]
+        late=False
+        for i,row in enumerate(rows,1):
+            if (row['log']==channel and row['id']==event and type(row.get('level')) is int
+                    and row['level']==level and lower<observation_stamp(row)<=upper):
+                if (row['log'],row['record']) in keys:
+                    evidence.append(i)
+                else:
+                    late=True
+        flags=states.get(channel,set())
+        if late:
+            status='NIESTABILNY ODCZYT'
+        elif flags-{'empty'} or (flags and counts.get(channel,0)) or (not flags and not counts.get(channel,0)):
+            status='NIEPEŁNY ODCZYT'
+        elif len(evidence)==expected:
+            status='ZGODNA LICZNOŚĆ'
+        elif evidence:
+            status='ROZBIEŻNA LICZNOŚĆ'
+        else:
+            status='BRAK DOPASOWANIA'
+        out.append((channel,event,level,expected,evidence,status))
+    return out
+
+def standalone_fact(row):
+    """Typed event descriptions, no inference from temporal proximity."""
+    data=row.get('data',{})
+    def show(*keys):
+        return ', '.join(k+'='+json.dumps(str(data[k])[:160],ensure_ascii=False) for k in keys if data.get(k))
+    p=row['provider']; event=row['id']; log=row['log']
+    if (log,p,event)==('Security','Microsoft-Windows-Security-Auditing',4799):
+        label='Zarejestrowano enumerację członkostwa lokalnej grupy zabezpieczeń'
+        fields=show('TargetUserName','TargetSid','CallerProcessName','CallerProcessId','SubjectLogonId')
+    elif (log,p,event)==('System','Service Control Manager',7040):
+        label='Zarejestrowano zmianę typu uruchamiania usługi'
+        fields=show('param1','param2','param3','param4','ServiceName')
+    elif log=='Microsoft-Windows-Bits-Client/Operational' and p=='Microsoft-Windows-Bits-Client':
+        label='Zarejestrowano zdarzenie BITS; sam rekord nie potwierdza transferu ani inicjatora'
+        fields=show('JobId','JobTitle','transferId','processPath','ClientProcessStartKey')
+    elif log=='Microsoft-Windows-Windows Defender/Operational' and p=='Microsoft-Windows-Windows Defender':
+        label='Zarejestrowano zdarzenie dostawcy ochrony Defender; nie ustalono wyniku ochrony'
+        fields=''
+    elif log=='Application' and p.lower()=='edgeupdate':
+        label='Zarejestrowano zdarzenie dostawcy aktualizacji Edge; nie ustalono wykonania ani wyniku aktualizacji'
+        fields=''
+    else:
+        label='Zarejestrowano zdarzenie dostawcy (bez interpretacji skutku)'
+        fields=''
+    return label+(' | '+fields if fields else ' | brak rozpoznanych pól identyfikacji')
+
+# Stała lista kanałów, bez wykonywania treści zdarzeń lub odpowiedzi.
+def event_slice(utc, seconds, *, trigger_ids=(), metadata=False):
     import os, subprocess
     from datetime import datetime, timezone, timedelta
     from pathlib import Path
     if seconds not in (60,300,900):
         raise ValueError('horizon')
+    if (type(metadata) is not bool or len(trigger_ids)>MAX_TRIGGER_GROUPS or
+            any(type(x) is not int or not 0<=x<=65535 for x in trigger_ids)):
+        raise ValueError('trigger filter')
     t=datetime.fromisoformat(utc)
     if t.tzinfo is None:
         raise ValueError('UTC')
@@ -312,7 +413,7 @@ $start=[datetimeoffset]::Parse($env:LOS_FROM).LocalDateTime
 $end=[datetimeoffset]::Parse($env:LOS_TO).LocalDateTime
 foreach($channel in 'System','Application','Microsoft-Windows-Windows Defender/Operational','Security','Microsoft-Windows-Sysmon/Operational','Microsoft-Windows-Bits-Client/Operational'){
  $f=@{LogName=$channel;StartTime=$start;EndTime=$end}
- if($channel -eq 'Security'){$f.Id=4688,4689,4663,5156,5157,4697,1102}
+ if($channel -eq 'Security'){$f.Id=@($env:LOS_SECURITY_IDS.Split(',') | ForEach-Object {[int]$_})}
  if($channel -like '*Sysmon*'){$f.Id=1,3,5,11,22}
  try{
   $ev=@(Get-WinEvent -FilterHashtable $f -MaxEvents 513 -ErrorAction Stop)
@@ -327,15 +428,28 @@ foreach($channel in 'System','Application','Microsoft-Windows-Windows Defender/O
      if($k -like 'param*' -and $e.ProviderName -ne 'Service Control Manager'){continue}
      $data[$k]=[string]$v.InnerText
     }
+    if($env:LOS_METADATA -eq '1'){
+     if(($channel -eq 'Security' -and $e.Id -eq 4799 -and $e.ProviderName -eq 'Microsoft-Windows-Security-Auditing' -and $k -in 'CallerProcessId','CallerProcessName','SubjectLogonId','TargetSid','TargetUserName','TargetDomainName') -or ($e.ProviderName -eq 'Service Control Manager' -and $k -eq 'param4')){
+      $data[$k]=[string]$v.InnerText
+     }
+    }
    }
-   @{log=$channel;record=$e.RecordId;utc=$e.TimeCreated.ToUniversalTime().ToString('o');id=$e.Id;provider=$e.ProviderName;data=$data}|ConvertTo-Json -Compress -Depth 4
+   $row=@{log=$channel;record=$e.RecordId;utc=$e.TimeCreated.ToUniversalTime().ToString('o');id=$e.Id;provider=$e.ProviderName;data=$data}
+   if($env:LOS_METADATA -eq '1'){
+    $row.level=$e.Level
+    $row.version=$e.Version
+    $row.activity_id=[string]$x.Event.System.Correlation.ActivityID
+   }
+   $row|ConvertTo-Json -Compress -Depth 4
   }
  }catch{$why=switch -Wildcard ($_.FullyQualifiedErrorId){'NoMatchingEventsFound*' {'empty'} 'NoMatchingLogsFound*' {'absent'} 'LogInfoUnavailable*' {'inaccessible'} default {'query_error'}};@{gap=$channel;why=$why}|ConvertTo-Json -Compress}
 }
 exit 0
 """
     raw=subprocess.check_output([str(exe),'-NoProfile','-NonInteractive','-Command',script],
-        env=dict(os.environ,LOS_FROM=(end-timedelta(seconds=seconds)).isoformat(),LOS_TO=end.isoformat()),
+        env=dict(os.environ,LOS_FROM=(end-timedelta(seconds=seconds)).isoformat(),LOS_TO=end.isoformat(),
+                 LOS_SECURITY_IDS=','.join(map(str,sorted(set(SECURITY_IDS)|set(trigger_ids)))),
+                 LOS_METADATA='1' if metadata else '0'),
         timeout=9,creationflags=subprocess.CREATE_NO_WINDOW,stderr=subprocess.DEVNULL)
     return [json.loads(line) for line in raw.decode('utf-8-sig').splitlines() if line]
 
@@ -640,7 +754,7 @@ def verified_statement(a,b,j,k):
         identity=''
     return 'E%d -> E%d | %s | %s | %s -> %s | event %s -> %s'%(j,k,kind,identity,a['utc'],b['utc'],a['id'],b['id'])
 
-def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, candidate_only=False, native_bielik=False):
+def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, candidate_only=False, native_bielik=False, basis=None):
     # Experimental opt-in: deterministic graph remains exhaustive; models receive
     # only a candidate pair and its identity/lifecycle context. Default unchanged.
     if type(candidate_only) is not bool:
@@ -652,10 +766,14 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
         raise ValueError('time budget')
     started=time.monotonic()
     deadline=started+max_seconds
+    plan=trigger_groups(core,basis) if basis is not None else None
+    if plan is not None and len(plan)>MAX_TRIGGER_GROUPS:
+        return 'HOLD | limit grup podstawy alarmu: %d/%d; nie wykonano odczytu.'%(len(plan),MAX_TRIGGER_GROUPS)
     evidence={}
     gaps=set()
     coverage=set()
     scopes={}
+    scope_keys={}
     answers={name:[] for name in MODELS}
     rules=[r['id'] for r in core['rules'] if r['value']=='T']
     sources=[(x['name'],x['quality'],x['total']) for x in core['sources']]
@@ -825,7 +943,10 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
             gaps.add('investigation time budget exhausted')
             break
         try:
-            rows=fetch(core['utc'],seconds)
+            if fetch is event_slice and basis is not None:
+                rows=fetch(core['utc'],seconds,trigger_ids=tuple(sorted({e for c,e,l,n in (plan or []) if c=='Security'})),metadata=True)
+            else:
+                rows=fetch(core['utc'],seconds)
         except Exception:
             gaps.add('odczyt '+str(seconds)+' s')
             continue
@@ -841,7 +962,7 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
             else:
                 counts[e['log']]=counts.get(e['log'],0)+1
         scopes[seconds]=(counts,states)
-        if candidate_only:
+        if candidate_only or basis is not None:
             expected_channels=('System','Application','Microsoft-Windows-Windows Defender/Operational',
                                'Security','Microsoft-Windows-Sysmon/Operational','Microsoft-Windows-Bits-Client/Operational')
             for channel in expected_channels:
@@ -851,6 +972,7 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
                 if counts.get(channel,0) and flags or len(flags)>1:
                     gaps.add('conflicting source coverage '+channel)
         current_keys={(e["log"],e["record"]) for e in rows if "gap" not in e}
+        scope_keys[seconds]=current_keys
         if set(evidence)-current_keys:
             gaps.add("record disappeared in expanded observation")
         for e in rows:
@@ -879,9 +1001,24 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
         # Oracle divergence invalidates this investigation even if later scopes agree.
         if not linked_now or 'deterministic oracle mismatch' in gaps or (candidate_only and gaps):
             continue
-        if not candidate_only:
+        if not candidate_only and basis is None:
             verify_candidates(graph,lookup,linked_now)
-    if candidate_only and evidence and not gaps and all(x[1]=='ok' for x in sources) and not expired():
+    audit=trigger_audit(plan,list(evidence.values()),core['utc'],scopes.get(60,({},{})),scope_keys.get(60,set())) if plan is not None else []
+    if plan is not None and (not plan or any(x[-1]!='ZGODNA LICZNOŚĆ' for x in audit)):
+        gaps.add('nie rozliczono grup podstawy alarmu')
+    def basis_lines():
+        if basis is None:return []
+        out=['','PODSTAWA WYBRANEGO ALARMU: '+basis]
+        if plan is None:
+            out.append('Podstawa nie wskazuje konkretnej grupy ID/poziom; nie można przypisać pojedynczego rekordu.')
+        else:
+            for channel,event,level,expected,refs,status in audit:
+                out.append('%s %d/%d | agregat %d | dopasowania w 60 s: %d | %s | %s'%(
+                    channel,event,level,expected,len(refs),status,', '.join('E%d'%i for i in refs) or 'brak'))
+            if not plan:out.append('Brak grup do rozliczenia.')
+            out.append('Zgodna liczność nie dowodzi tożsamości rekordów; pierwotny agregat nie zawiera ich ID ani dokładnego przedziału odczytu.')
+        return out
+    if (candidate_only or basis is not None) and evidence and not gaps and all(x[1]=='ok' for x in sources) and not expired():
         # All three observations have been read before any inventory/inference.
         from evidence_graph_fix import build, pages
         graph=build(evidence.values())
@@ -960,13 +1097,13 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
                 'Decyzja: brak podstaw do utworzenia incydentu lub reakcji.',
                 'Ograniczenie: brak pasuj\u0105cych rekord\u00f3w nie dowodzi bezpiecze\u0144stwa. Security i Sysmon obejmuj\u0105 tylko wybrane identyfikatory zdarze\u0144.',
                 'Modele lokalne: niewywo\u0142ane, poniewa\u017c nie by\u0142o pary zdarze\u0144 do weryfikacji.',
-                'Audyt: 0 wywo\u0142a\u0144 modeli / 0 \u017c\u0105da\u0144 HTTP.'])
+                'Audyt: 0 wywo\u0142a\u0144 modeli / 0 \u017c\u0105da\u0144 HTTP.']+basis_lines())
         return '\n'.join([
             'HOLD | NIEPE\u0141NY ODCZYT',
             'Wniosek: nie mo\u017cna rozstrzygn\u0105\u0107 badanego okna.',
             'Jako\u015b\u0107 odczytu: '+quality_summary(),
             'Braki: '+(', '.join(sorted(gaps)) or 'nie potwierdzono kompletno\u015bci \u017ar\u00f3de\u0142'),
-            'Decyzja: bez reakcji.'])
+            'Decyzja: bez reakcji.']+basis_lines())
 
     if any(x[1]!='ok' for x in sources):gaps.add('niepe\u0142ny kana\u0142 obserwatora')
     if any(any(str(r[k]).startswith('[MODEL NARRATIVE INVALID') for k in ('wniosek','alternatywa','falsyfikacja')) for replies in answers.values() for r in replies):
@@ -1002,6 +1139,16 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
 
     lines=[title,'Wniosek: '+conclusion,'Jako\u015b\u0107 odczytu: '+quality_summary(),
            'Typy zdarze\u0144: '+source_types(records),decision,'']
+    lines.extend(basis_lines())
+    if basis is not None:
+        lines.extend(['','USTALENIA O POJEDYNCZYCH ZDARZENIACH'])
+        # Bound operator text; all matching IDs remain in the audit above.
+        selected={i for a in audit for i in a[4]}
+        ordered=sorted(enumerate(records,1),key=lambda p:(p[0] not in selected,observation_stamp(p[1])))
+        for i,e in ordered[:12]:
+            lines.append('E%d | %s | rekord=%s, ID=%s, poziom=%s | %s'%(i,e['log'],e['record'],e['id'],e.get('level','?'),standalone_fact(e)))
+        if len(ordered)>12:lines.append('Dalsze rekordy: %d (bez rozwinięcia).'%(len(ordered)-12))
+        lines.append('Granice obserwacji: identyfikacja aktora i przyczyny wymaga niezależnego dowodu; brak Sysmon ogranicza rekonstrukcję procesu.' if any('Sysmon' in x and 'absent' in x for x in coverage) else 'Granice obserwacji: identyfikacja aktora i przyczyny wymaga niezależnego dowodu.')
     lines.extend(timeline(records,linked))
     lines.extend(['','POTWIERDZENIE DETERMINISTYCZNE',
         'Silnik produkcyjny: %d kraw\u0119dzi. Niezale\u017cny algorytm referencyjny: %d kraw\u0119dzi. Zgodno\u015b\u0107: %s.'%(
@@ -1023,7 +1170,7 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
             lines.append('Modele lokalne: brak podstaw do przyj\u0119cia wyniku operacyjnego.')
     lines.extend(['','AUDYT TECHNICZNY',
         'Pokrycie \u017ar\u00f3de\u0142: '+detailed_scope(),
-        'Ograniczenia: '+(', '.join(sorted(gaps)) or 'brak brak\u00f3w technicznych'),
+        'Ograniczenia: '+(', '.join(sorted(gaps)) or 'brak błędów odczytu w przyjętym zakresie'),
         'Odrzucone twierdzenia modeli: '+str(sorted(rejected)),
         'Verified consensus: '+str(sorted(consensus)),
         'Relacje strukturalne: '+str(linked),

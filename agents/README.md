@@ -184,3 +184,8 @@ Weryfikuj dwa kierunki instalacji przez upgrade16.py oraz check_package.py. Wers
 
 ## R27 — rekonstrukcja
 Moduły reconstruction27.py oraz reconstruction_report27.py. Problem, źródło, identyfikator, błędy i testy: [karta wydania](../R27-RELEASE-16.0.10-DEV.md). Nie łączyć z R21/R22 ani zapisem spraw; brak źródła daje HOLD.
+
+
+## R27.010-I2.01
+
+WindowAnalysis/1 przekazuje zweryfikowaną podstawę do hypotheses_v2.trigger_groups. event_slice dopuszcza wyłącznie ograniczoną unię całkowitych ID Security z regułą; metadane zdarzeń identyfikują obserwację, nie przyczynę. trigger_audit rozlicza pierwsze 60 s, a późniejszy kontekst nie uzupełnia podstawy. Testy: test_i2_trigger.py, test_i1_operator_entry.py i testy grafu. Brak potwierdzenia nie oznacza braku zdarzenia.

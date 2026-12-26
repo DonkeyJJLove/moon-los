@@ -39,7 +39,7 @@ class OperatorEntry(unittest.TestCase):
         with patch.object(h, 'investigate', return_value='HOLD') as investigate:
             result = self.serve()
         self.assertEqual(investigate.call_count, 1)
-        self.assertEqual(investigate.call_args.kwargs, dict(candidate_only=True, native_bielik=True))
+        self.assertEqual(investigate.call_args.kwargs, dict(candidate_only=True, native_bielik=True,basis=self.req['basis']))
         self.assertEqual(investigate.call_args.args[0]['utc'], self.req['utc'])
         self.assertEqual((result['mode'], result['hash'], result['run'], result['utc'],
                           result['number'], result['case_id'], result['basis']),
@@ -52,7 +52,7 @@ class OperatorEntry(unittest.TestCase):
     def test_legacy_reconstruct_never_passes_opt_in(self):
         with patch.object(h, 'investigate', return_value='HOLD') as investigate:
             result = self.serve(mode='reconstruct')
-        self.assertEqual(investigate.call_args.kwargs, {})
+        self.assertEqual(investigate.call_args.kwargs, {'basis':self.req['basis']})
         self.assertEqual(set(result), {'text'})
         self.assertNotIn('EKSPERYMENTALNY', result['text'])
         self.assertEqual(self.file.read_bytes(), self.before)

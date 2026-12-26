@@ -478,7 +478,8 @@ def serve(req,exchange,root=ROOT):
             if req.get('hash')!=doc['core_sha256'] or c['results']['status']=='pending':
                 raise ValueError('incomplete snapshot')
             from hypotheses_v2 import investigate
-            narrative=investigate(c,candidate_only=True,native_bielik=True) if experimental else investigate(c)
+            selection={'basis':req['basis']} if req.get('basis') else {}
+            narrative=investigate(c,candidate_only=True,native_bielik=True,**selection) if experimental else investigate(c,**selection)
             if target(root,run,False).parent.name!=run:
                 raise ValueError('trial changed')
             if experimental:
