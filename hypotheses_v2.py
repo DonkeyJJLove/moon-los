@@ -547,7 +547,11 @@ def verified_statement(a,b,j,k):
         identity=''
     return 'E%d -> E%d | %s | %s | %s -> %s | event %s -> %s'%(j,k,kind,identity,a['utc'],b['utc'],a['id'],b['id'])
 
-def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110):
+def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, candidate_only=False):
+    # Experimental opt-in: deterministic graph remains exhaustive; models receive
+    # only a candidate pair and its identity/lifecycle context. Default unchanged.
+    if type(candidate_only) is not bool:
+        raise ValueError('candidate_only mode')
     import ntpath
     if type(max_seconds) not in (int,float) or not 0<=max_seconds<=110:
         raise ValueError('time budget')
@@ -685,7 +689,7 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110):
         if set(linked_now)!=set(reference_now):
             gaps.add('deterministic oracle mismatch')
         # Oracle divergence invalidates this investigation even if later scopes agree.
-        if not linked_now or 'deterministic oracle mismatch' in gaps:
+        if not linked_now or 'deterministic oracle mismatch' in gaps or (candidate_only and gaps):
             continue
         try:
             batches=list(pages(graph,6000))
@@ -694,8 +698,9 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110):
             continue
         # Include cross-page candidate pairs without dropping any base page.
         covered=[]
-        for batch in batches:
-            covered.append({lookup[(x['record']['log'],x['record']['record'])]:x['record'] for x in batch})
+        if not candidate_only:
+            for batch in batches:
+                covered.append({lookup[(x['record']['log'],x['record']['record'])]:x['record'] for x in batch})
         records=list(evidence.values())
         def pid_value(v):
             try: return int(str(v),0)
