@@ -10,7 +10,7 @@
     "I1.05"
   ],
   "next": "I1.15",
-  "last_result": "I1.15: operator zatwierdził aktualizację. Przypięty pakiet i dry-run aktywnego celu PASS, CI 4/4 PASS. HOLD_UI_OPEN: UI nadal działa, monitor zatrzymany, STOP obecny. Nie podmieniono plików; oczekiwanie na bezpieczne zamknięcie ikony.",
+  "last_result": "I1.15: ikona zamknięta przez operatora, STOP obecny, raport stopped, monitor.lock wolny. Aktywny pakiet 16.0.12 i kandydat zweryfikowane. Bramka rollback_barriers zwróciła busy-history przed apply. Izolowana kopia: quick_check przed i po PASS, checkpoint (0,0,0), SHA-256 bazy identyczna, sidecars usunięte przez SQLite; oryginalny komplet bez zmian. HOLD do osobnej zgody.",
   "preregistration": "research/r27/evidence/R27.010-I1-prereg.md",
   "evidence": [
     "e90e8668a12e1a519bb071f69aa41924b5029ff0",
@@ -99,7 +99,7 @@
     }
   ],
   "blockers": [
-    "I1.15: HOLD_UI_OPEN — graceful tray exit required before activation"
+    "I1.15: HOLD_SQLITE_SIDECARS — empty WAL and SHM remain; independent approval required for standard SQLite cleanup."
   ],
   "live_qualification": "VERIFIED_SCOPED_READ_ONLY_OPERATOR_MATRIX",
   "selftest_recovery": "UNRESOLVED",
@@ -436,7 +436,7 @@
   "activation_candidate": {
     "stage": "R27.010-I1.15",
     "observed_utc": "2026-12-26T15:36:06.2992460Z",
-    "status": "HOLD_UI_OPEN",
+    "status": "HOLD_SQLITE_SIDECARS",
     "operator_approval": true,
     "source_commit": "37d395b3e876e150f98153a3e8cbfc9b4df5f9d7",
     "previous_version": "16.0.12.0",
@@ -450,7 +450,7 @@
     "ci_run": 51966532842,
     "ci_jobs_passed": 4,
     "ci_jobs_total": 4,
-    "ui_processes": 1,
+    "ui_processes": 0,
     "monitor_processes": 0,
     "stop_present": true,
     "installed_reader_unchanged": true,
@@ -458,9 +458,12 @@
     "production_ui_launched": false,
     "monitor_restart": false,
     "automatic_response": false,
-    "rollback_barriers": "PENDING_QUIESCENCE",
-    "history_fingerprint": "PENDING_QUIESCENCE",
-    "next": "I1.15 — po poprawnym zamknięciu ikony zweryfikować ponownie ciszę procesów, bariery rollbacku i dane; dopiero potem zastosować upgrade16.switch.",
-    "evidence": "research/r27/evidence/R27.010-I1.15-preflight13.json"
+    "rollback_barriers": "HOLD_SQLITE_SIDECARS",
+    "history_fingerprint": "ISOLATED_COPY_UNCHANGED",
+    "next": "I1.15 — po odrębnej zgodzie operatora zachować prywatną kopię kompletu SQLite, normalnie domknąć WAL/SHM, potwierdzić identyczną SHA-256 bazy i brak barier. W przeciwnym wypadku nie zmieniać historii ani pakietu.",
+    "evidence": "research/r27/evidence/R27.010-I1.15-preflight13.json",
+    "operator_graceful_exit_confirmed": true,
+    "sqlite_gate_evidence": "research/r27/evidence/R27.010-I1.15-sqlite-gate.json",
+    "sqlite_cleanup_approval": "PENDING"
   }
 }
