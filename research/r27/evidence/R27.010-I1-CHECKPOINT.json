@@ -9,8 +9,8 @@
     "I1.04",
     "I1.05"
   ],
-  "next": "I1.14",
-  "last_result": "I1.13 versioned 16.0.13 DEV package built on MOON from clean pinned source 37d395b3e876e150f98153a3e8cbfc9b4df5f9d7: 32 engine files, 34 pins, real PE 16.0.13.0, retained installed reader. Actual isolated package dry-run/forward/rollback/reforward all PASS; 7 synthetic data files and later material unchanged, both engines retained, active package/process/STOP unchanged; no active data read or activation. 550 PASS 1 SKIP; prior CI 4/4; new CI PASS_4_OF_4.",
+  "next": "I1.15",
+  "last_result": "I1.14 exact retained 16.0.13 package: full --check + shell with history + empty shell 3/3 PASS on MOON Session 0. 18 UI sections, 6 diagnostic tabs, explicit operator stale gate PASS. Synthetic history unchanged, no monitor start, exact active dry-run PASS; active runtime and retained candidate unchanged. Regression 553 PASS / 1 SKIP. Production activation pending explicit operator approval and graceful tray exit.",
   "preregistration": "research/r27/evidence/R27.010-I1-prereg.md",
   "evidence": [
     "e90e8668a12e1a519bb071f69aa41924b5029ff0",
@@ -126,7 +126,7 @@
     "candidate_commit": "c94df441320225046c2c30a7a7a14103c7bdac1a",
     "ci_run": 51873995116
   },
-  "I1-G6": "PASS_FOR_37D395B",
+  "I1-G6": "PASS_FOR_37D395B_CANDIDATE_CI_AND_HOST_STARTUP",
   "live_acquisition_candidate": {
     "status": "PARTIAL",
     "evidence": "research/r27/evidence/R27.010-I1.05-live-acquisition.json",
@@ -392,6 +392,43 @@
     "candidate_manifest_sha256": "9D9D57E95912F3419FE63E92A71C8BB07D0DA325595B76C67E1871A083D6FE81",
     "actual_pe_version": "16.0.13.0",
     "source_clean": true,
-    "private_candidate_retained": true
+    "private_candidate_retained": true,
+    "startup_qualification": "PASS_3_OF_3_ON_MOON_SESSION_0",
+    "activation_status": "AWAITING_OPERATOR_APPROVAL_AND_GRACEFUL_EXIT"
+  },
+  "startup_candidate": {
+    "status": "VERIFIED_SCOPED_READY_FOR_OPERATOR_DECISION",
+    "evidence": "research/r27/evidence/R27.010-I1.14-startup13.json",
+    "report": "research/r27/evidence/R27.010-I1.14-startup13.md",
+    "parent_commit": "ea25d665e20efff9565297daec0d22425265845c",
+    "candidate_source_commit": "37d395b3e876e150f98153a3e8cbfc9b4df5f9d7",
+    "probe_sha256": "774a4fcb10e3799408daf9893554091161f2e719f1991d50175ad38697138501",
+    "exact_candidate_exe": "B70F0F031F78BA1FACD3D632331ABA99CEA0CF4DE7255E4294D9754A7920D583",
+    "manifest": "9D9D57E95912F3419FE63E92A71C8BB07D0DA325595B76C67E1871A083D6FE81",
+    "qualified": true,
+    "tests": 3,
+    "passed": 3,
+    "session_id": 0,
+    "full_operator_stale_gate": true,
+    "exact_active_dryrun": true,
+    "active_package_unchanged": true,
+    "retained_candidate_unchanged": true,
+    "regression": {
+      "total": 554,
+      "pass": 553,
+      "skip": 1,
+      "fail": 0,
+      "new_targeted": 3,
+      "lab": 19,
+      "skip_reason": "Windows file lock on Linux"
+    },
+    "previous_ci_run": 51965807197,
+    "previous_ci": "4/4 PASS",
+    "new_test_ci": "PENDING",
+    "physical_source_loss": "NOT_EXECUTED",
+    "physical_gui_click": false,
+    "production_activation": false,
+    "operator_approval": "PENDING",
+    "next": "I1.15 — controlled activation only after operator consent and graceful closure; otherwise leave 16.0.12 active"
   }
 }
