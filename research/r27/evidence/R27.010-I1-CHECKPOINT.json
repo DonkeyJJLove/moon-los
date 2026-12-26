@@ -9,8 +9,8 @@
     "I1.04",
     "I1.05"
   ],
-  "next": "I1.12",
-  "last_result": "PARTIAL: I1.11 exact case/basis/SHA operator opt-in, real historical alert envelope NO_RELATION, 3/3 independent XML scopes, 0 GET/POST, stale rejected, history unchanged, 539 PASS 1 SKIP. I1.10 CI 4/4 PASS. New Windows UI self-check and positive real relation envelope remain. No deployment.",
+  "next": "I1.13",
+  "last_result": "I1.12 positive real operator envelope VERIFIED_SCOPED: 1/1 relation, 3/3 selection XML and 3/3 actual fresh XML, 2/2 model replies, 2 GET / 3 POST / 0 blocked, stale rejected, history unchanged. Windows/Ubuntu CI 4/4 for 2d854a7 including Windows package/pins/isolated UI. 544 PASS 1 SKIP. Production code unchanged; new probe CI pending; physical GUI click/source loss not executed. Prepare versioned isolated update, no production activation.",
   "preregistration": "research/r27/evidence/R27.010-I1-prereg.md",
   "evidence": [
     "e90e8668a12e1a519bb071f69aa41924b5029ff0",
@@ -99,11 +99,11 @@
     }
   ],
   "blockers": [],
-  "live_qualification": "PARTIAL",
+  "live_qualification": "VERIFIED_SCOPED_READ_ONLY_OPERATOR_MATRIX",
   "selftest_recovery": "UNRESOLVED",
   "monitor_restart": false,
   "automatic_response": false,
-  "I1-G7": "PARTIAL",
+  "I1-G7": "PARTIAL_PHYSICAL_SOURCE_LOSS_NOT_EXECUTED",
   "E01-G1": "HOLD",
   "offline_replay_candidate": {
     "status": "VERIFIED_SCOPED",
@@ -126,7 +126,7 @@
     "candidate_commit": "c94df441320225046c2c30a7a7a14103c7bdac1a",
     "ci_run": 51873995116
   },
-  "I1-G6": "PASS_FOR_7ACCFA5_NEW_CANDIDATE_PENDING",
+  "I1-G6": "PASS_FOR_2D854A7",
   "live_acquisition_candidate": {
     "status": "PARTIAL",
     "evidence": "research/r27/evidence/R27.010-I1.05-live-acquisition.json",
@@ -307,10 +307,49 @@
     },
     "window_analysis_sha256": "bdb188820b1fc7cca9162fc88e8f382c38b38ae6895184903df1b654c458bae4",
     "probe_sha256": "d36de620020ecea7f553c7e04aaeda2ca7105b477db19e4449fe24c87f0ba4a3",
-    "candidate_ci": "PENDING",
+    "candidate_ci": "PASS_4_OF_4_RUN_51962170011",
     "physical_source_loss": "NOT_EXECUTED",
     "positive_real_relation_envelope": false,
     "deployment": false,
     "next": "I1.12 — Windows CI / isolated positive operator-path qualification on a relational alert; no activation until qualified"
+  },
+  "positive_operator_entry_candidate": {
+    "status": "VERIFIED_SCOPED",
+    "evidence": "research/r27/evidence/R27.010-I1.12-positive-entry.json",
+    "report": "research/r27/evidence/R27.010-I1.12-positive-entry.md",
+    "parent_commit": "2d854a732e5899d474b8de740b0b8fb4e0f89f1e",
+    "actual_operator_envelope": true,
+    "result": "VERIFIED",
+    "selection_xml_matches": 3,
+    "actual_xml_matches": 3,
+    "total_windows": 3,
+    "structural_edges": 1,
+    "consensus_edges": 1,
+    "oracle_edges": 1,
+    "model_replies": 2,
+    "model_nonreplies": 0,
+    "model_get": 2,
+    "model_post": 3,
+    "blocked_requests": 0,
+    "stale_rejected": true,
+    "history_unchanged": true,
+    "explicit_contract": true,
+    "regression": {
+      "total": 545,
+      "pass": 544,
+      "skip": 1,
+      "fail": 0,
+      "new_targeted": 5,
+      "lab": 19,
+      "skip_reason": "Windows file lock on Linux"
+    },
+    "ci_run": 51962170011,
+    "ci": "PASS_4_OF_4",
+    "new_test_ci": "PENDING",
+    "probe_sha256": "8d744410d0e079b3fb2d2b824bde3884f7367e0f9a65867fa94e132c2c038e62",
+    "physical_gui_click": false,
+    "physical_source_loss": "NOT_EXECUTED",
+    "deployment": false,
+    "next": "I1.13 — prepare a versioned isolated update candidate and verify rollback; no production activation without explicit decision"
   }
 }
