@@ -340,15 +340,47 @@ exit 0
     return [json.loads(line) for line in raw.decode('utf-8-sig').splitlines() if line]
 
 
-def narrative(name, packet, previous, timeout, transport=None):
+class ModelInventoryError(ValueError):
+    """Fixed diagnostic category, without endpoint payloads or exception text."""
+
+
+def resolve_inventory(name, transport, timeout=2):
+    reply=transport(PORTS[name],'GET','/v1/models',timeout)
+    if type(reply) is not dict or type(reply.get('data')) is not list:
+        raise ModelInventoryError('invalid_inventory')
+    if any(type(m) is not dict or type(m.get('id')) is not str for m in reply['data']):
+        raise ModelInventoryError('invalid_inventory')
+    matches=[m['id'] for m in reply['data']
+             if m['id'].replace(chr(92),'/').split('/')[-1]==MODELS[name]]
+    if len(matches)!=1:
+        raise ModelInventoryError('identity_mismatch')
+    return matches[0]
+
+
+def inventory_failure(exc):
+    if isinstance(exc,ModelInventoryError):
+        return str(exc) if str(exc) in ('invalid_inventory','identity_mismatch') else 'invalid_inventory'
+    if isinstance(exc,ConnectionRefusedError):return 'connection_refused'
+    if isinstance(exc,TimeoutError):return 'timeout'
+    if isinstance(exc,(ConnectionError,OSError)):return 'connection_error'
+    if isinstance(exc,http.client.HTTPException):return 'http_error'
+    return 'invalid_response'
+
+
+def narrative(name, packet, previous, timeout, transport=None, *, model_identity=None):
     request=transport or globals()["request"]
     from window_analysis import decode
     port=PORTS[name]
-    matches=[m['id'] for m in request(port,'GET','/v1/models',min(2,timeout))['data']
-             if m['id'].replace(chr(92),'/').split('/')[-1]==MODELS[name]]
-    if len(matches)!=1:
-        raise ValueError('model')
-    model=matches[0]
+    if model_identity is None:
+        matches=[m['id'] for m in request(port,'GET','/v1/models',min(2,timeout))['data']
+                 if m['id'].replace(chr(92),'/').split('/')[-1]==MODELS[name]]
+        if len(matches)!=1:
+            raise ValueError('model')
+        model=matches[0]
+    else:
+        if type(model_identity) is not str or model_identity.replace(chr(92),'/').split('/')[-1]!=MODELS[name]:
+            raise ValueError('model')
+        model=model_identity
     fields={'start_E':{'type':'integer'},'skutek_E':{'type':'integer'},'wniosek':{'type':'string'},'alternatywa':{'type':'string'},
             'falsyfikacja':{'type':'string'},'dowody':{'type':'array','items':{'type':'integer'}}}
     schema=dict(type='object',properties=fields,required=list(fields),additionalProperties=False)
@@ -581,6 +613,12 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
                 budget_exhausted=True
                 raise ValueError("model HTTP budget exhausted")
             http_count+=1
+        if candidate_only and len(args)>=4:
+            left=deadline-time.monotonic()
+            if left<=0:
+                budget_exhausted=True
+                raise TimeoutError('investigation time budget exhausted')
+            args=(*args[:3],min(args[3],left),*args[4:])
         value=request(*args,**kwargs)
         if expired():
             budget_exhausted=True
@@ -590,7 +628,9 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
     rejected=set()
     targeted={name:set() for name in MODELS}
     attempt_audit=[]
-    def query(name):
+    inventory_audit=[]
+    inventory_models={}
+    def query(name,packet):
         def visit(p):
             key=(name,wire(p))
             if key in memo: return memo[key]
@@ -610,7 +650,11 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
                         return [],False
                     request_count+=1
                 try:
-                    result=(narrative(name,p,None,8 if attempt==0 else 20,transport=bounded_transport) if ask is narrative else ask(name,p,None,8 if attempt==0 else 20))
+                    if ask is narrative:
+                        kwargs={'model_identity':inventory_models[name]} if candidate_only else {}
+                        result=narrative(name,p,None,8 if attempt==0 else 20,transport=bounded_transport,**kwargs)
+                    else:
+                        result=ask(name,p,None,8 if attempt==0 else 20)
                     if expired():
                         budget_exhausted=True
                         with budget_lock: attempt_audit.append((name,attempt+1,"late"))
@@ -640,6 +684,76 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
                 return all_results,complete
             return ([result] if result else []),False
         return visit(packet)
+    def verify_candidates(graph,lookup,linked_now):
+        from evidence_graph_fix import pages
+        try:
+            batches=list(pages(graph,6000))
+        except ValueError:
+            gaps.add('oversized record')
+            return
+        # Include cross-page candidate pairs without dropping any base page.
+        covered=[]
+        if not candidate_only:
+            for batch in batches:
+                covered.append({lookup[(x['record']['log'],x['record']['record'])]:x['record'] for x in batch})
+        records=list(evidence.values())
+        def pid_value(v):
+            try: return int(str(v),0)
+            except ValueError: return None
+        for j,k in linked_now:
+            context={j,k}
+            start=records[j-1]
+            if start['id']==4688 and start['log']=='Security':
+                pid=pid_value(start['data'].get('NewProcessId'))
+                for i,e in enumerate(records,1):
+                    if e['log']=='Security' and e['id'] in (4688,4689):
+                        d={x.lower():v for x,v in e['data'].items()}
+                        if pid is not None and pid_value(d.get('newprocessid') if e['id']==4688 else d.get('processid'))==pid:
+                            context.add(i)
+            if not any(set(r)==context for r in covered):
+                covered.append({i:records[i-1] for i in sorted(context,key=lambda i:observation_stamp(records[i-1]))})
+        # No model inference may begin unless both live identities resolve.
+        # Injected test evaluators are already an explicit separate transport.
+        if candidate_only and ask is narrative:
+            def check(name):
+                try:
+                    return name,resolve_inventory(name,bounded_transport),'ready'
+                except Exception as exc:
+                    return name,None,inventory_failure(exc)
+            with ThreadPoolExecutor(2) as pool:
+                for name,identity,status in pool.map(check,MODELS):
+                    inventory_audit.append((name,status))
+                    if status=='ready':
+                        inventory_models[name]=identity
+                    else:
+                        gaps.add('model inventory '+name+' '+status)
+            if set(inventory_models)!=set(MODELS):
+                return
+        for refs in covered:
+            if candidate_only and gaps:
+                break
+            packet=dict(E={k:[e['utc'],e['provider'],e['id'],e['data']] for k,e in refs.items()},
+                        alert=rules,kanaly=sources,braki=sorted(gaps),
+                        pary_do_weryfikacji_start_E_skutek_E=[x for x in linked_now if set(x)<=set(refs)])
+            if len(wire(packet))>10000:
+                gaps.add('oversized packet')
+                continue
+            with ThreadPoolExecutor(2) as pool:
+                for name,result in zip(MODELS,pool.map(lambda name:query(name,packet),MODELS)):
+                    replies,complete=result
+                    for r in replies:
+                        pair=(r['start_E'],r['skutek_E'])
+                        if not validate_claim(r.get('claim'),pair,records):
+                            rejected.add((name,pair))
+                            continue
+                        if pair!=(0,0) and (pair not in linked_now or not set(pair)<=set(r['dowody'])):
+                            rejected.add((name,pair))
+                        if len(packet['pary_do_weryfikacji_start_E_skutek_E'])==1 and pair in packet['pary_do_weryfikacji_start_E_skutek_E'] and set(pair)<=set(r['dowody']):
+                            targeted[name].add(pair)
+                    answers[name].extend(replies)
+                    if not complete:
+                        gaps.add('model page missing '+name)
+
     for seconds in (60,300,900):
         if expired():
             budget_exhausted=True
@@ -662,6 +776,15 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
             else:
                 counts[e['log']]=counts.get(e['log'],0)+1
         scopes[seconds]=(counts,states)
+        if candidate_only:
+            expected_channels=('System','Application','Microsoft-Windows-Windows Defender/Operational',
+                               'Security','Microsoft-Windows-Sysmon/Operational','Microsoft-Windows-Bits-Client/Operational')
+            for channel in expected_channels:
+                flags=states.get(channel,set())
+                if not counts.get(channel,0) and not flags:
+                    gaps.add('missing source coverage '+channel)
+                if counts.get(channel,0) and flags or len(flags)>1:
+                    gaps.add('conflicting source coverage '+channel)
         current_keys={(e["log"],e["record"]) for e in rows if "gap" not in e}
         if set(evidence)-current_keys:
             gaps.add("record disappeared in expanded observation")
@@ -691,54 +814,16 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
         # Oracle divergence invalidates this investigation even if later scopes agree.
         if not linked_now or 'deterministic oracle mismatch' in gaps or (candidate_only and gaps):
             continue
-        try:
-            batches=list(pages(graph,6000))
-        except ValueError:
-            gaps.add('oversized record')
-            continue
-        # Include cross-page candidate pairs without dropping any base page.
-        covered=[]
         if not candidate_only:
-            for batch in batches:
-                covered.append({lookup[(x['record']['log'],x['record']['record'])]:x['record'] for x in batch})
-        records=list(evidence.values())
-        def pid_value(v):
-            try: return int(str(v),0)
-            except ValueError: return None
-        for j,k in linked_now:
-            context={j,k}
-            start=records[j-1]
-            if start['id']==4688 and start['log']=='Security':
-                pid=pid_value(start['data'].get('NewProcessId'))
-                for i,e in enumerate(records,1):
-                    if e['log']=='Security' and e['id'] in (4688,4689):
-                        d={x.lower():v for x,v in e['data'].items()}
-                        if pid is not None and pid_value(d.get('newprocessid') if e['id']==4688 else d.get('processid'))==pid:
-                            context.add(i)
-            if not any(set(r)==context for r in covered):
-                covered.append({i:records[i-1] for i in sorted(context,key=lambda i:observation_stamp(records[i-1]))})
-        for refs in covered:
-            packet=dict(E={k:[e['utc'],e['provider'],e['id'],e['data']] for k,e in refs.items()},
-                        alert=rules,kanaly=sources,braki=sorted(gaps),
-                        pary_do_weryfikacji_start_E_skutek_E=[x for x in linked_now if set(x)<=set(refs)])
-            if len(wire(packet))>10000:
-                gaps.add('oversized packet')
-                continue
-            with ThreadPoolExecutor(2) as pool:
-                for name,result in zip(MODELS,pool.map(query,MODELS)):
-                    replies,complete=result
-                    for r in replies:
-                        pair=(r['start_E'],r['skutek_E'])
-                        if not validate_claim(r.get('claim'),pair,records):
-                            rejected.add((name,pair))
-                            continue
-                        if pair!=(0,0) and (pair not in linked_now or not set(pair)<=set(r['dowody'])):
-                            rejected.add((name,pair))
-                        if len(packet['pary_do_weryfikacji_start_E_skutek_E'])==1 and pair in packet['pary_do_weryfikacji_start_E_skutek_E'] and set(pair)<=set(r['dowody']):
-                            targeted[name].add(pair)
-                    answers[name].extend(replies)
-                    if not complete:
-                        gaps.add('model page missing '+name)
+            verify_candidates(graph,lookup,linked_now)
+    if candidate_only and evidence and not gaps and all(x[1]=='ok' for x in sources) and not expired():
+        # All three observations have been read before any inventory/inference.
+        from evidence_graph_fix import build, pages
+        graph=build(evidence.values())
+        lookup={k:i for i,k in enumerate(evidence,1)}
+        linked_now=connections(evidence)
+        if linked_now:
+            verify_candidates(graph,lookup,linked_now)
     if expired():
         budget_exhausted=True
         gaps.add('investigation time budget exhausted')
@@ -864,7 +949,8 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
         lines.append('Modele lokalne: '+', '.join(name+' potwierdzi\u0142 '+str(len(supported[name]))+'/'+str(len(linked)) for name in MODELS)+'.')
     else:
         if request_count==0:
-            reason=('niezgodno\u015b\u0107 algorytm\u00f3w deterministycznych' if 'deterministic oracle mismatch' in gaps or not oracle_ok
+            reason=('bramka gotowości modeli' if any(status!='ready' for _,status in inventory_audit)
+                    else 'niezgodno\u015b\u0107 algorytm\u00f3w deterministycznych' if 'deterministic oracle mismatch' in gaps or not oracle_ok
                     else 'brak pary kandydackiej do weryfikacji' if not linked
                     else 'bramka bud\u017cetu lub jako\u015bci')
             lines.append('Modele lokalne: niewywo\u0142ane ('+reason+').')
@@ -876,6 +962,7 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
         'Odrzucone twierdzenia modeli: '+str(sorted(rejected)),
         'Verified consensus: '+str(sorted(consensus)),
         'Relacje strukturalne: '+str(linked),
+        'Gotowość modeli: '+str(inventory_audit),
         'Pr\u00f3by modeli: '+str(attempt_audit),
         'Wywo\u0142ania modeli: %d | \u017c\u0105dania HTTP: %d'%(request_count,http_count),
         'Czas: %d ms'%round((time.monotonic()-started)*1000)])

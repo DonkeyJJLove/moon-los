@@ -9,8 +9,8 @@
     "I1.04",
     "I1.05"
   ],
-  "next": "I1.06",
-  "last_result": "PARTIAL: I1.05 CI 4/4 PASS; isolated operator backend read-only real-data trial preserved exact structural graph, NO_RELATION and HOLD on source-loss replay; local model consensus absent in both modes. Candidate-only experiment reduced paired synthetic model calls 22 to 2 with unchanged evidence digest; post-trial Bielik inventory lookup failed.",
+  "next": "I1.08",
+  "last_result": "PARTIAL: I1.06 CI 4/4 PASS; I1.07 experimental dual-model readiness and source completeness gate passed scoped live outage and regression. Both live structural graphs matched the raw Windows oracle, but Bielik timeout/no listener prevented consensus. Zero inference POST; no service start or restart.",
   "preregistration": "research/r27/evidence/R27.010-I1-prereg.md",
   "evidence": [
     "e90e8668a12e1a519bb071f69aa41924b5029ff0",
@@ -126,7 +126,7 @@
     "candidate_commit": "c94df441320225046c2c30a7a7a14103c7bdac1a",
     "ci_run": 51873995116
   },
-  "I1-G6": "PASS_FOR_F6523CD",
+  "I1-G6": "PASS_FOR_4EF6D0A",
   "live_acquisition_candidate": {
     "status": "PARTIAL",
     "evidence": "research/r27/evidence/R27.010-I1.05-live-acquisition.json",
@@ -156,7 +156,7 @@
       "candidate_only": 2
     },
     "candidate_only_default": false,
-    "model_inventory_after": "BIELIK_QUERY_FAILED",
+    "model_inventory_after": "BIELIK_NO_LISTENER_AND_TIMEOUT",
     "deployment": false,
     "local_regression": {
       "total": 511,
@@ -166,6 +166,29 @@
       "skip_reason": "Windows file lock",
       "new_targeted_tests": 12
     },
-    "new_ci": "PENDING"
+    "new_ci": "PASS_FOR_4EF6D0A"
+  },
+  "readiness_candidate": {
+    "status": "VERIFIED_SCOPED",
+    "evidence": "research/r27/evidence/R27.010-I1.07-readiness.json",
+    "sha256": "ae8ebc13bee0d0a85ff81a8a4f1feb9016ff79c3f8b59e1635198b8888f4b2a6",
+    "qualified_live_outage_gate": true,
+    "real_model_consensus": "PENDING",
+    "model_post_count": 0,
+    "default_mode": false,
+    "regression": {
+      "total": 519,
+      "pass": 518,
+      "skip": 1,
+      "fail": 0,
+      "skip_reason": "Windows file lock",
+      "new_readiness_tests": 8
+    },
+    "new_ci": "PENDING",
+    "next_blocker": "Bielik unavailable; obtain authorized normal service availability and repeat frozen-evidence two-model qualification.",
+    "repaired_false_confirmations": [
+      "missing source coverage",
+      "conflicting source coverage"
+    ]
   }
 }

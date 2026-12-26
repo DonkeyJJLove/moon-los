@@ -18,6 +18,7 @@ import types
 
 CANDIDATE_SHA256 = "bfeb3846af8cd6ac26ab186cf0c04a120ae594e09b2110e6ce566955a3341a52"
 EXPERIMENT_SHA256 = "4756fe99448f7bf219efa7ae814e6edae39f5354af8f22c45abafe02d1580fbc"
+READINESS_SHA256 = "ae8ebc13bee0d0a85ff81a8a4f1feb9016ff79c3f8b59e1635198b8888f4b2a6"
 MAX_POSTS = 16
 MAX_HTTP = 32
 MAX_WALL_SECONDS = 100
@@ -26,8 +27,8 @@ HORIZONS = (60, 300, 900)
 
 
 def load_candidate(engine, source, *, candidate_only=False):
-    expected = EXPERIMENT_SHA256 if candidate_only else CANDIDATE_SHA256
-    if hashlib.sha256(source).hexdigest() != expected:
+    expected = (EXPERIMENT_SHA256, READINESS_SHA256) if candidate_only else (CANDIDATE_SHA256,)
+    if hashlib.sha256(source).hexdigest() not in expected:
         raise ValueError("candidate digest mismatch")
     sys.path.insert(0, str(pathlib.Path(engine).resolve(strict=True)))
     module = types.ModuleType("i1_pinned_candidate")
@@ -116,6 +117,13 @@ def run_case(h, rows, end, expected, transport_counts, *, expected_status, requi
     result["model_reply_attempts"] = sum(x[2] == "reply" for x in outcomes)
     result["model_nonreply_attempts"] = sum(x[2] != "reply" for x in outcomes)
     result["rejected_claims"] = len(ast.literal_eval(rejected))
+    readiness = next((x[len("Gotowość modeli: "):] for x in report.splitlines()
+                      if x.startswith("Gotowość modeli: ")), "[]")
+    result["inventory_readiness"] = dict(ast.literal_eval(readiness))
+    if result["inventory_readiness"] and any(v!="ready" for v in result["inventory_readiness"].values()):
+        result["unavailable_inventory_gate_pass"] = (
+            status=="HOLD" and delta["POST"]==0 and
+            result["exact_structural_and_graph_match"] and not consensus)
     result["pass"] = (status == expected_status and result["exact_structural_and_graph_match"]
                       and (status != "VERIFIED" or result["consensus_matches"])
                       and (not require_silent or not any(delta.values()))

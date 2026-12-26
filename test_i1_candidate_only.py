@@ -10,6 +10,14 @@ def unrelated(n):
                  provider='synthetic',data={'x':'a'*300}) for i in range(n)]
 
 
+def covered(rows):
+    channels=('System','Application','Microsoft-Windows-Windows Defender/Operational',
+              'Security','Microsoft-Windows-Sysmon/Operational','Microsoft-Windows-Bits-Client/Operational')
+    observed={r.get('log',r.get('gap')) for r in rows}
+    return list(rows)+[dict(gap=c,why='absent' if 'Sysmon' in c else 'empty')
+                       for c in channels if c not in observed]
+
+
 class CandidateOnly(unittest.TestCase):
     def test_only_candidate_pair_and_no_redundant_calls(self):
         calls=[]
@@ -17,7 +25,7 @@ class CandidateOnly(unittest.TestCase):
             calls.append((n,p))
             return bits_stub(n,p,prev,t)
         def fetch(_utc,seconds):
-            return bits()+unrelated({60:10,300:25,900:100}[seconds])
+            return covered(bits()+unrelated({60:10,300:25,900:100}[seconds]))
         report=h.investigate(core,fetch,ask,candidate_only=True)
         self.assertTrue(report.startswith('POTWIERDZONE RELACJE'),report[:140])
         self.assertEqual(len(calls),2)
@@ -31,7 +39,7 @@ class CandidateOnly(unittest.TestCase):
         def ask(n,p,prev,t):
             seen.append(set(p['E']))
             return dict(stub(n,p,prev,t),start_E=4,skutek_E=2)
-        report=h.investigate(core,lambda *a:sample(True),ask,candidate_only=True)
+        report=h.investigate(core,lambda *a:covered(sample(True)),ask,candidate_only=True)
         self.assertTrue(report.startswith('POTWIERDZONE RELACJE'))
         self.assertTrue(all({1,2,3,4}<=x for x in seen))
         self.assertEqual(len(seen),2)
@@ -41,12 +49,12 @@ class CandidateOnly(unittest.TestCase):
         def ask(*a):
             calls.append(a)
             return bits_stub(*a)
-        report=h.investigate(core,lambda *a:bits()+[dict(gap='Security',why='inaccessible')],ask,candidate_only=True)
+        report=h.investigate(core,lambda *a:covered(bits()+[dict(gap='Security',why='inaccessible')]),ask,candidate_only=True)
         self.assertTrue(report.startswith('HOLD'))
         self.assertEqual(calls,[])
 
     def test_full_store_digest_unchanged(self):
-        rows=bits()+unrelated(4)
+        rows=covered(bits()+unrelated(4))
         def ask(n,p,prev,t):
             if p['pary_do_weryfikacji_start_E_skutek_E']:
                 return bits_stub(n,p,prev,t)
@@ -59,7 +67,7 @@ class CandidateOnly(unittest.TestCase):
 
     def test_paired_cost_on_identical_evidence(self):
         def fetch(_utc,seconds):
-            return bits()+unrelated({60:10,300:25,900:100}[seconds])
+            return covered(bits()+unrelated({60:10,300:25,900:100}[seconds]))
         metrics=[]
         for mode in (False,True):
             calls=[]
