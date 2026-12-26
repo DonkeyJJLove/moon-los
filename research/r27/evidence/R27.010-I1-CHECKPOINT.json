@@ -4,10 +4,11 @@
   "version": "16.0.12",
   "completed": [
     "I1.01",
-    "I1.02"
+    "I1.02",
+    "I1.03"
   ],
-  "next": "I1.03",
-  "last_result": "PASS: local source, dist binaries and self-test entry point identified by read-only SentinelX commands",
+  "next": "I1.04",
+  "last_result": "PASS: clean detached baseline, public build identity, binary hashes and UI/measurement process separation confirmed by read-only SentinelX inspection",
   "preregistration": "research/r27/evidence/R27.010-I1-prereg.md",
   "evidence": [
     "e90e8668a12e1a519bb071f69aa41924b5029ff0",
@@ -30,6 +31,69 @@
       "entry": "Los.cs:385-401",
       "build": "build.ps1",
       "read_exit_code": 0
+    },
+    {
+      "step": "I1.03",
+      "checked_utc": "2026-12-26T00:25:25.5801889Z",
+      "repository": {
+        "head": "e90e8668a12e1a519bb071f69aa41924b5029ff0",
+        "checkout": "DETACHED",
+        "tracked_changes": 0,
+        "staged_changes": 0,
+        "untracked_files": 0
+      },
+      "build_identity": {
+        "schema": 2,
+        "release": 16,
+        "ui_version": "16.0.12.0",
+        "source_commit": "e90e8668a12e1a519bb071f69aa41924b5029ff0",
+        "dirty": false,
+        "build_utc": "2026-12-21T21:45:23.3623212Z",
+        "reader_mode": "retain-installed",
+        "engine_pins": 32,
+        "arena_pins": 7,
+        "asset_pins": 3
+      },
+      "artifacts": {
+        "MOON-LOS.exe": {
+          "size": 562176,
+          "version": "16.0.12.0",
+          "sha256": "7D73FD3D52F3B4F974B8891E27802C32C2A1AD708702E9821A3E47870F255C90"
+        },
+        "SecurityCounts.exe": {
+          "size": 131072,
+          "sha256": "AD55650EA2A3D829847633680191D3246B30F2C55ECEE4D47C0CF820716C9F65"
+        },
+        "build-manifest.json": {
+          "size": 5296,
+          "sha256": "1C32DE9A40DB6AE114DE049EBD25CE3EC86E235ECC1AE9E41D2181B7B910BF79"
+        }
+      },
+      "runtime_separation": {
+        "ui_processes": 1,
+        "active_ui_version": "16.0.12.0",
+        "active_executable_matches_build": true,
+        "measurement_processes": 0,
+        "processes_changed": false
+      },
+      "reference_history": {
+        "implementation_identified": [
+          "CaseJournal.cs",
+          "ReferenceJournal.cs",
+          "causal_journal21.py",
+          "ReplayCheck.cs",
+          "validate_replay.py"
+        ],
+        "runtime_history_candidates_present": true,
+        "runtime_contents_read": false,
+        "operational_paths_or_contents_published": false
+      },
+      "actions": {
+        "monitor_restart": false,
+        "automatic_response": false,
+        "active_files_modified": false,
+        "selftest_executed": false
+      }
     }
   ],
   "blockers": [],
