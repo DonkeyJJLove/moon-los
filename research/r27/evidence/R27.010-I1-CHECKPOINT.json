@@ -5,10 +5,11 @@
   "completed": [
     "I1.01",
     "I1.02",
-    "I1.03"
+    "I1.03",
+    "I1.04"
   ],
-  "next": "I1.04",
-  "last_result": "PASS: clean detached baseline, public build identity, binary hashes and UI/measurement process separation confirmed by read-only SentinelX inspection",
+  "next": "I1.05",
+  "last_result": "PARTIAL: I1.04 candidate passed CI 4/4 including Windows package and isolated UI self-check; live acquisition 6/6 exact comparisons; in-memory source-loss replay PASS. Live end-to-end candidate and physical source-loss/recovery remain unqualified.",
   "preregistration": "research/r27/evidence/R27.010-I1-prereg.md",
   "evidence": [
     "e90e8668a12e1a519bb071f69aa41924b5029ff0",
@@ -97,14 +98,14 @@
     }
   ],
   "blockers": [],
-  "live_qualification": "PENDING",
+  "live_qualification": "PARTIAL",
   "selftest_recovery": "UNRESOLVED",
   "monitor_restart": false,
   "automatic_response": false,
   "I1-G7": "PARTIAL",
   "E01-G1": "HOLD",
   "offline_replay_candidate": {
-    "status": "PARTIAL",
+    "status": "VERIFIED_SCOPED",
     "evidence": "research/r27/evidence/R27.010-I1.04-replay.md",
     "source_base": "e2500a47041213f7720919bf0a83e87ee32d09c1",
     "replay": {
@@ -118,8 +119,28 @@
       "skip": 1,
       "fail": 0
     },
-    "windows_build_and_selftest": "PENDING",
+    "windows_build_and_selftest": "PASS",
     "live_qualification": "PENDING",
+    "deployment": false,
+    "candidate_commit": "c94df441320225046c2c30a7a7a14103c7bdac1a",
+    "ci_run": 51873995116
+  },
+  "I1-G6": "PASS_FOR_C94DF44",
+  "live_acquisition_candidate": {
+    "status": "PARTIAL",
+    "evidence": "research/r27/evidence/R27.010-I1.05-live-acquisition.json",
+    "matched_windows": 6,
+    "total_windows": 6,
+    "raw_reference": "FilterXPath/raw XML",
+    "in_memory_fault_replay": "PASS",
+    "physical_source_loss": "NOT_EXECUTED",
+    "candidate_end_to_end": "PENDING",
+    "local_regression": {
+      "total": 499,
+      "pass": 498,
+      "skip": 1,
+      "fail": 0
+    },
     "deployment": false
   }
 }
