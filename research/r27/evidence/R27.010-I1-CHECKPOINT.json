@@ -7,10 +7,11 @@
     "I1.02",
     "I1.03",
     "I1.04",
-    "I1.05"
+    "I1.05",
+    "I1.15"
   ],
-  "next": "I1.15",
-  "last_result": "I1.15: ikona zamknięta przez operatora, STOP obecny, raport stopped, monitor.lock wolny. Aktywny pakiet 16.0.12 i kandydat zweryfikowane. Bramka rollback_barriers zwróciła busy-history przed apply. Izolowana kopia: quick_check przed i po PASS, checkpoint (0,0,0), SHA-256 bazy identyczna, sidecars usunięte przez SQLite; oryginalny komplet bez zmian. HOLD do osobnej zgody.",
+  "next": "I1.16",
+  "last_result": "I1.15 PASS_INSTALLED: zatwierdzone domknięcie SQLite zachowało SHA-256 bazy. Upgrade 16.0.12 → 16.0.13 zastosowany i potwierdzony niezależnym odczytem EXE/manifestu. 282 chronione pliki niezmienione, backup SQLite i rollback pakietu zweryfikowane, poprzedni silnik zachowany, STOP i czytnik bez zmian. UI i monitor zatrzymane; powłoka interaktywna jeszcze nieuruchomiona.",
   "preregistration": "research/r27/evidence/R27.010-I1-prereg.md",
   "evidence": [
     "e90e8668a12e1a519bb071f69aa41924b5029ff0",
@@ -98,9 +99,7 @@
       }
     }
   ],
-  "blockers": [
-    "I1.15: HOLD_SQLITE_SIDECARS — empty WAL and SHM remain; independent approval required for standard SQLite cleanup."
-  ],
+  "blockers": [],
   "live_qualification": "VERIFIED_SCOPED_READ_ONLY_OPERATOR_MATRIX",
   "selftest_recovery": "UNRESOLVED",
   "monitor_restart": false,
@@ -435,8 +434,8 @@
   },
   "activation_candidate": {
     "stage": "R27.010-I1.15",
-    "observed_utc": "2026-12-26T15:36:06.2992460Z",
-    "status": "HOLD_SQLITE_SIDECARS",
+    "observed_utc": "2026-12-26T16:04:56.148756+00:00",
+    "status": "PASS_INSTALLED",
     "operator_approval": true,
     "source_commit": "37d395b3e876e150f98153a3e8cbfc9b4df5f9d7",
     "previous_version": "16.0.12.0",
@@ -460,10 +459,64 @@
     "automatic_response": false,
     "rollback_barriers": "HOLD_SQLITE_SIDECARS",
     "history_fingerprint": "ISOLATED_COPY_UNCHANGED",
-    "next": "I1.15 — po odrębnej zgodzie operatora zachować prywatną kopię kompletu SQLite, normalnie domknąć WAL/SHM, potwierdzić identyczną SHA-256 bazy i brak barier. W przeciwnym wypadku nie zmieniać historii ani pakietu.",
-    "evidence": "research/r27/evidence/R27.010-I1.15-preflight13.json",
+    "next": "I1.16 — operator uruchamia ikonę w sesji interaktywnej; potwierdzić wersję procesu i bezpieczną powłokę bez automatycznego wznowienia monitorowania.",
+    "evidence": "research/r27/evidence/R27.010-I1.15-activation13.json",
     "operator_graceful_exit_confirmed": true,
     "sqlite_gate_evidence": "research/r27/evidence/R27.010-I1.15-sqlite-gate.json",
-    "sqlite_cleanup_approval": "PENDING"
+    "sqlite_cleanup_approval": true,
+    "installed_version": "16.0.13.0",
+    "candidate_source_commit": "37d395b3e876e150f98153a3e8cbfc9b4df5f9d7",
+    "installed_exe_sha256": "B70F0F031F78BA1FACD3D632331ABA99CEA0CF4DE7255E4294D9754A7920D583",
+    "installed_manifest_sha256": "9D9D57E95912F3419FE63E92A71C8BB07D0DA325595B76C67E1871A083D6FE81",
+    "package_verified": true,
+    "dryrun": true,
+    "sqlite": {
+      "initial_barriers": [
+        "busy-history"
+      ],
+      "private_backup_verified": true,
+      "isolated_recheck": true,
+      "checkpoint": [
+        0,
+        0,
+        0
+      ],
+      "database_sha256_unchanged": true,
+      "sidecars_closed": true,
+      "database_unchanged_after_upgrade": true
+    },
+    "protected_files": 282,
+    "protected_directories": 27,
+    "protected_tree_bitwise_unchanged": true,
+    "stop_unchanged": true,
+    "previous_engine_retained": true,
+    "rollback_package_verified": true,
+    "rollback_barriers_after": [],
+    "candidate_unchanged": true,
+    "staging_clean": true,
+    "final_report_before": "stopped",
+    "final_report_after": "stopped",
+    "processes_before": {
+      "monitor": 0,
+      "ui": 0
+    },
+    "processes_after": {
+      "monitor": 0,
+      "ui": 0
+    },
+    "independent_file_version": "16.0.13.0",
+    "production_package_installed": true,
+    "activation_runtime_ms": 4781,
+    "physical_source_loss": "NOT_EXECUTED",
+    "report": "research/r27/evidence/R27.010-I1.15-activation13.md"
+  },
+  "production_activation": {
+    "status": "PACKAGE_INSTALLED_RUNTIME_PENDING",
+    "evidence": "research/r27/evidence/R27.010-I1.15-activation13.json",
+    "version": "16.0.13.0",
+    "source": "37d395b3e876e150f98153a3e8cbfc9b4df5f9d7",
+    "ui_launched": false,
+    "monitor_restart": false,
+    "automatic_response": false
   }
 }
