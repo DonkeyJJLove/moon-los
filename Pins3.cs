@@ -13,7 +13,7 @@ static class Pins { public static readonly Dictionary<string,string> Hashes=new 
 {"observe5.py","d2d856622030461369fe4e181572f27598fe3b8c974f06a984e8b31cb187aac3"},
 {"window_analysis.py","2769092315e41c00ce21f1bd17b1f664caf8d0f9013b605beb6d8c1463fb0c0d"},
 {"layer_evidence.py","0cc89f43327af92f16da0331fcf1f649c7d42488df1f682a6f1dec64096685de"},
-{"hypotheses_v2.py","2114a51d06a2979626ea15ce0c64495570080f7cc023ab0715bd89e990bab15f"},
+{"hypotheses_v2.py","bfeb3846af8cd6ac26ab186cf0c04a120ae594e09b2110e6ce566955a3341a52"},
 {"window_analysis.schema.json","1f2eda2084f6650e8f515f46a793958b0ee726a05464bea5ca398e1fcf3d5bd2"},
 {"causal21.py","46bad87d9b3404871fb4dd172b1ee67238ebc26b9b3915845e76998064fedd36"},
 {"causal_integrity21.py","dffa2c8908c0f0e673ce23b078b1a69ec936d1d340d11a9ad9fa7b0df85f1ace"},

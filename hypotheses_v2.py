@@ -607,6 +607,10 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110):
                     request_count+=1
                 try:
                     result=(narrative(name,p,None,8 if attempt==0 else 20,transport=bounded_transport) if ask is narrative else ask(name,p,None,8 if attempt==0 else 20))
+                    if expired():
+                        budget_exhausted=True
+                        with budget_lock: attempt_audit.append((name,attempt+1,"late"))
+                        return [],False
                     if result:
                         pair=(result["start_E"],result["skutek_E"])
                         if not validate_claim(result.get("claim"),pair,list(evidence.values())) or (pair!=(0,0) and (pair not in p["pary_do_weryfikacji_start_E_skutek_E"] or not set(pair)<=set(result["dowody"]))):
@@ -642,6 +646,10 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110):
         except Exception:
             gaps.add('odczyt '+str(seconds)+' s')
             continue
+        if expired():
+            budget_exhausted=True
+            gaps.add('investigation time budget exhausted')
+            break
         counts={}
         states={}
         for e in rows:
@@ -676,7 +684,8 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110):
         reference_now=reference_connections(list(evidence.values()))
         if set(linked_now)!=set(reference_now):
             gaps.add('deterministic oracle mismatch')
-        if not linked_now:
+        # Oracle divergence invalidates this investigation even if later scopes agree.
+        if not linked_now or 'deterministic oracle mismatch' in gaps:
             continue
         try:
             batches=list(pages(graph,6000))
@@ -725,6 +734,9 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110):
                     answers[name].extend(replies)
                     if not complete:
                         gaps.add('model page missing '+name)
+    if expired():
+        budget_exhausted=True
+        gaps.add('investigation time budget exhausted')
     if budget_exhausted:
         gaps.add('przekroczono bud?et czasu dochodzenia' if expired() else 'przekroczono bud?et zapyta? modeli')
 
@@ -817,6 +829,7 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110):
                for name,replies in answers.items()}
     consensus=set.intersection(*supported.values()) if supported else set()
     if rejected:gaps.add('sprzeczne twierdzenie modelu')
+    if expired():gaps.add('investigation time budget exhausted')
     relation_ok=not gaps and bool(linked) and consensus==set(linked) and all(set(linked)<=v for v in targeted.values())
     no_relation_ok=not gaps and not linked and oracle_ok
     if relation_ok:
@@ -845,8 +858,13 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110):
         for j,k in sorted(consensus):lines.append(verified_statement(records[j-1],records[k-1],j,k))
         lines.append('Modele lokalne: '+', '.join(name+' potwierdzi\u0142 '+str(len(supported[name]))+'/'+str(len(linked)) for name in MODELS)+'.')
     else:
-        lines.append('Modele lokalne: niewywo\u0142ane, poniewa\u017c algorytm nie wyznaczy\u0142 pary kandydackiej do weryfikacji.' if not linked else
-                     'Modele lokalne: brak pe\u0142nej zgodno\u015bci z relacjami deterministycznymi.')
+        if request_count==0:
+            reason=('niezgodno\u015b\u0107 algorytm\u00f3w deterministycznych' if 'deterministic oracle mismatch' in gaps or not oracle_ok
+                    else 'brak pary kandydackiej do weryfikacji' if not linked
+                    else 'bramka bud\u017cetu lub jako\u015bci')
+            lines.append('Modele lokalne: niewywo\u0142ane ('+reason+').')
+        else:
+            lines.append('Modele lokalne: brak podstaw do przyj\u0119cia wyniku operacyjnego.')
     lines.extend(['','AUDYT TECHNICZNY',
         'Pokrycie \u017ar\u00f3de\u0142: '+detailed_scope(),
         'Ograniczenia: '+(', '.join(sorted(gaps)) or 'brak brak\u00f3w technicznych'),

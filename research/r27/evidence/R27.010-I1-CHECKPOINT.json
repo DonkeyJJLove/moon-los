@@ -102,5 +102,24 @@
   "monitor_restart": false,
   "automatic_response": false,
   "I1-G7": "PARTIAL",
-  "E01-G1": "HOLD"
+  "E01-G1": "HOLD",
+  "offline_replay_candidate": {
+    "status": "PARTIAL",
+    "evidence": "research/r27/evidence/R27.010-I1.04-replay.md",
+    "source_base": "e2500a47041213f7720919bf0a83e87ee32d09c1",
+    "replay": {
+      "baseline_pass": 4,
+      "candidate_pass": 8,
+      "total": 8
+    },
+    "local_regression": {
+      "total": 493,
+      "pass": 492,
+      "skip": 1,
+      "fail": 0
+    },
+    "windows_build_and_selftest": "PENDING",
+    "live_qualification": "PENDING",
+    "deployment": false
+  }
 }
