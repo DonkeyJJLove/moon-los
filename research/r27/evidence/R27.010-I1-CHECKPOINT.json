@@ -10,10 +10,11 @@
     "I1.05",
     "I1.15",
     "I1.16",
-    "I1.17"
+    "I1.17",
+    "I1.18"
   ],
-  "next": "I1.18",
-  "last_result": "I1.17: odtworzono HTTP 400 Bielika (inicjalizacja gramatyki samplera). Native I1.09 4/4; poprawka monitora w czystym pakiecie Windows 16.0.13 hotfix: GUI 3/3, syntetyczny klasyfikator 12/12 zgodnych głosów, CI 4/4, regresja 558 PASS / 1 SKIP. Aktywny pakiet i procesy niezmienione. Oczekiwanie na zgodę i zamknięcie operatora.",
+  "next": "I1.19",
+  "last_result": "I1.18 PASS_HOTFIX_INSTALLED: ten sam numer 16.0.13.0, nowy przypięty manifest I1.17. 283 chronione pliki i 28 katalogów bez zmian, brak barier SQLite, przetestowany rollback przechowuje stary silnik, STOP/czytnik bez zmian. Weryfikacja EXE i dwóch zmodyfikowanych modułów PASS. UI i monitor zatrzymane; konsensus produkcyjny jeszcze niezweryfikowany.",
   "preregistration": "research/r27/evidence/R27.010-I1-prereg.md",
   "evidence": [
     "e90e8668a12e1a519bb071f69aa41924b5029ff0",
@@ -102,7 +103,7 @@
     }
   ],
   "blockers": [
-    "I1.18: aktywacja hotfixu wymaga zgody operatora, zakończonego pomiaru/STOP oraz bezpiecznego zamknięcia ikony. Produkcyjna redundancja jeszcze HOLD."
+    "I1.19: operator musi uruchomić ikonę i jawnie wznowić pomiar; rzeczywiste nowe głosy obu modeli i bramka wymagają potwierdzenia."
   ],
   "live_qualification": "VERIFIED_SCOPED_READ_ONLY_OPERATOR_MATRIX",
   "selftest_recovery": "UNRESOLVED",
@@ -515,16 +516,13 @@
     "report": "research/r27/evidence/R27.010-I1.15-activation13.md"
   },
   "production_activation": {
-    "status": "RUNTIME_VERIFIED_SCOPED_MODEL_HOLD",
-    "evidence": "research/r27/evidence/R27.010-I1.16-runtime13.json",
+    "status": "HOTFIX_INSTALLED_RUNTIME_PENDING",
+    "evidence": "research/r27/evidence/R27.010-I1.18-activation-hotfix13.json",
     "version": "16.0.13.0",
-    "source": "37d395b3e876e150f98153a3e8cbfc9b4df5f9d7",
-    "ui_launched": true,
+    "source": "afeab104569befa4456cae8ca4697566cdb39760",
+    "ui_launched": false,
     "monitor_restart": false,
-    "automatic_response": false,
-    "ui_launch_by_probe": false,
-    "monitor_running_observed": true,
-    "monitor_restart_by_probe": false
+    "automatic_response": false
   },
   "runtime_candidate": {
     "stage": "R27.010-I1.16",
@@ -787,10 +785,10 @@
     "active_ui_identity_unchanged": true,
     "active_monitor_identity_unchanged": true,
     "monitor_running_observed": true,
-    "production_activation": false,
+    "production_activation": true,
     "model_service_restart": false,
     "monitor_interrupted": false,
-    "operator_approval": "PENDING",
+    "operator_approval": "ACTIVATION_ITERATION_REQUESTED",
     "qualification": {
       "transport_diagnosis": "VERIFIED_SCOPED",
       "synthetic_redundancy": "PASS",
@@ -799,6 +797,63 @@
     },
     "next": "I1.18 — po zgodzie operatora i bezpiecznym wstrzymaniu monitora oraz zamknięciu ikony zweryfikować quiescence, historię/rollback i przełączyć pakiet hotfix. Następnie odrębna walidacja konsensusu w rzeczywistych oknach.",
     "evidence": "research/r27/evidence/R27.010-I1.17-hotfix13.json",
-    "report": "research/r27/evidence/R27.010-I1.17-hotfix13.md"
+    "report": "research/r27/evidence/R27.010-I1.17-hotfix13.md",
+    "production_redundancy": "PENDING_RUNTIME_VALIDATION",
+    "activation_evidence": "research/r27/evidence/R27.010-I1.18-activation-hotfix13.json"
+  },
+  "hotfix_activation": {
+    "stage": "R27.010-I1.18",
+    "status": "PASS_HOTFIX_INSTALLED",
+    "observed_utc": "2026-12-26T16:38:18.388086+00:00",
+    "operator_requested_activation_iteration": true,
+    "operator_quiescence_verified": true,
+    "version": "16.0.13.0",
+    "source_commit": "afeab104569befa4456cae8ca4697566cdb39760",
+    "installed_exe_sha256": "5201F5973D30026138FA9ABA810427B287BF2D4A80E8C6D284921B8E15DD4749",
+    "installed_manifest_sha256": "1E08527D2CFAB1D47FEDF64E2BAB9D77D2B3972A2ABC09BCEEA180C7BAB58D34",
+    "monitor_sha256": "C68C6BDB17A73BC6F46F9B485B02715A8D955F9BE0DAAA0033E2A4FC7FFDDED3",
+    "adapter_sha256": "F0E3B630EFB02A9E2893A595F28889A4D11CF2F19CD8B16DA5D99EA0D2315A5B",
+    "monitor_pin_verified": true,
+    "adapter_pin_verified": true,
+    "previous_source_commit": "37d395b3e876e150f98153a3e8cbfc9b4df5f9d7",
+    "previous_exe_sha256": "B70F0F031F78BA1FACD3D632331ABA99CEA0CF4DE7255E4294D9754A7920D583",
+    "same_version_hotfix": true,
+    "package_verified": true,
+    "dryrun": true,
+    "protected_files": 283,
+    "protected_directories": 28,
+    "protected_tree_bitwise_unchanged": true,
+    "stop_unchanged": true,
+    "installed_reader_unchanged": true,
+    "old_engine_retained_in_verified_backup": true,
+    "rollback_package_verified": true,
+    "rollback_barriers_before": [],
+    "rollback_barriers_after": [],
+    "sqlite_cleanup_required": false,
+    "staging_clean": true,
+    "candidate_unchanged": true,
+    "final_report_before": "stopped",
+    "final_report_after": "stopped",
+    "processes_before": {
+      "monitor": 0,
+      "ui": 0
+    },
+    "processes_after": {
+      "monitor": 0,
+      "ui": 0
+    },
+    "production_package_installed": true,
+    "production_ui_launched": false,
+    "monitor_restart": false,
+    "model_service_restart": false,
+    "automatic_response": false,
+    "activation_runtime_ms": 2797,
+    "candidate_ci_run": 51975950238,
+    "candidate_ci_jobs_passed": 4,
+    "production_redundancy": "PENDING_RUNTIME_VALIDATION",
+    "E01_G1": "HOLD",
+    "next": "I1.19 — operator uruchamia ikonę i jawnie wznawia pomiar; sprawdzić przypięcie hotfixu, ciągłość historii, rzeczywiste nowe głosy obu modeli i zgodność bramki.",
+    "evidence": "research/r27/evidence/R27.010-I1.18-activation-hotfix13.json",
+    "report": "research/r27/evidence/R27.010-I1.18-activation-hotfix13.md"
   }
 }
