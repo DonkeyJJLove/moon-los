@@ -1,0 +1,362 @@
+{
+  "schema": "R27.010-I1.10/1",
+  "checked_utc": "2026-12-26T13:16:32.6655723Z",
+  "candidate_commit": "63ca977ea6d59782cb5a40e82113cc4d5eaa41d5",
+  "active_baseline": "e90e8668a12e1a519bb071f69aa41924b5029ff0",
+  "active_version": "16.0.12.0",
+  "active_binary_sha256": "7d73fd3d52f3b4f974b8891e27802c32c2a1ad708702e9821a3e47870f255c90",
+  "python_pins_verified": 31,
+  "processes_and_endpoint_owners_unchanged": true,
+  "monitor_count": 0,
+  "stop_before_after": [
+    true,
+    true
+  ],
+  "endpoint_counts": [
+    {
+      "port": 8772,
+      "model_match": 1,
+      "listen_count": 1
+    },
+    {
+      "port": 18772,
+      "model_match": 1,
+      "listen_count": 1
+    }
+  ],
+  "ci": {
+    "commit": "63ca977ea6d59782cb5a40e82113cc4d5eaa41d5",
+    "run": 51952576095,
+    "jobs_pass": 4,
+    "jobs_total": 4,
+    "windows_compile": "PASS",
+    "package_pins": "PASS",
+    "isolated_selfcheck": "PASS"
+  },
+  "probe": {
+    "acquisition": {
+      "full_empty": {
+        "60": {
+          "actual_records": 0,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 0,
+          "projected_payload_match": true,
+          "reference_edges": 0,
+          "reference_records": 0,
+          "state": "NO_EVENTS"
+        },
+        "300": {
+          "actual_records": 0,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 0,
+          "projected_payload_match": true,
+          "reference_edges": 0,
+          "reference_records": 0,
+          "state": "NO_EVENTS"
+        },
+        "900": {
+          "actual_records": 0,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 0,
+          "projected_payload_match": true,
+          "reference_edges": 0,
+          "reference_records": 0,
+          "state": "NO_EVENTS"
+        }
+      },
+      "independent_relation": {
+        "60": {
+          "actual_records": 9,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 2,
+          "projected_payload_match": true,
+          "reference_edges": 2,
+          "reference_records": 9,
+          "state": "RELATION_CANDIDATE"
+        },
+        "300": {
+          "actual_records": 9,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 2,
+          "projected_payload_match": true,
+          "reference_edges": 2,
+          "reference_records": 9,
+          "state": "RELATION_CANDIDATE"
+        },
+        "900": {
+          "actual_records": 9,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 2,
+          "projected_payload_match": true,
+          "reference_edges": 2,
+          "reference_records": 9,
+          "state": "RELATION_CANDIDATE"
+        }
+      },
+      "previous_reconstruction": {
+        "60": {
+          "actual_records": 8,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 1,
+          "projected_payload_match": true,
+          "reference_edges": 1,
+          "reference_records": 8,
+          "state": "RELATION_CANDIDATE"
+        },
+        "300": {
+          "actual_records": 11,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 1,
+          "projected_payload_match": true,
+          "reference_edges": 1,
+          "reference_records": 11,
+          "state": "RELATION_CANDIDATE"
+        },
+        "900": {
+          "actual_records": 13,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 1,
+          "projected_payload_match": true,
+          "reference_edges": 1,
+          "reference_records": 13,
+          "state": "RELATION_CANDIDATE"
+        }
+      }
+    },
+    "actual_operator_envelope": false,
+    "candidate_sha256": "f1e7432251dde755b85a5597f46b9eb2e25c70ebd660954c6b33d9db26588c8d",
+    "cases": {
+      "full_empty": {
+        "consensus_edges": 0,
+        "consensus_matches": true,
+        "elapsed_ms": 0,
+        "exact_structural_and_graph_match": true,
+        "expected_edges": 0,
+        "expected_status": "NO_EVENTS",
+        "graph_edges": 0,
+        "inventory_readiness": {},
+        "model_attempts": {
+          "Bielik": {
+            "nonreply": 0,
+            "reply": 0
+          },
+          "GPT-OSS": {
+            "nonreply": 0,
+            "reply": 0
+          }
+        },
+        "model_nonreply_attempts": 0,
+        "model_reply_attempts": 0,
+        "pass": true,
+        "rejected_claims": 0,
+        "requests": {
+          "GET": 0,
+          "POST": 0,
+          "blocked": 0
+        },
+        "scopes": [
+          60,
+          300,
+          900
+        ],
+        "status": "NO_EVENTS",
+        "structural_edges": 0
+      },
+      "independent_relation": {
+        "consensus_edges": 2,
+        "consensus_matches": true,
+        "elapsed_ms": 3860,
+        "exact_structural_and_graph_match": true,
+        "expected_edges": 2,
+        "expected_status": "VERIFIED",
+        "graph_edges": 2,
+        "inventory_readiness": {
+          "Bielik": "ready",
+          "GPT-OSS": "ready"
+        },
+        "model_attempts": {
+          "Bielik": {
+            "nonreply": 0,
+            "reply": 2
+          },
+          "GPT-OSS": {
+            "nonreply": 0,
+            "reply": 2
+          }
+        },
+        "model_nonreply_attempts": 0,
+        "model_reply_attempts": 4,
+        "pass": true,
+        "rejected_claims": 0,
+        "requests": {
+          "GET": 2,
+          "POST": 6,
+          "blocked": 0
+        },
+        "scopes": [
+          60,
+          300,
+          900
+        ],
+        "status": "VERIFIED",
+        "structural_edges": 2
+      },
+      "loss": {
+        "consensus_edges": 0,
+        "consensus_matches": true,
+        "elapsed_ms": 0,
+        "exact_structural_and_graph_match": true,
+        "expected_edges": 0,
+        "expected_status": "HOLD",
+        "graph_edges": 0,
+        "inventory_readiness": {},
+        "model_attempts": {
+          "Bielik": {
+            "nonreply": 0,
+            "reply": 0
+          },
+          "GPT-OSS": {
+            "nonreply": 0,
+            "reply": 0
+          }
+        },
+        "model_nonreply_attempts": 0,
+        "model_reply_attempts": 0,
+        "pass": true,
+        "rejected_claims": 0,
+        "requests": {
+          "GET": 0,
+          "POST": 0,
+          "blocked": 0
+        },
+        "scopes": [
+          60,
+          300,
+          900
+        ],
+        "status": "HOLD",
+        "structural_edges": 0
+      },
+      "recovery": {
+        "consensus_edges": 2,
+        "consensus_matches": true,
+        "elapsed_ms": 3843,
+        "exact_structural_and_graph_match": true,
+        "expected_edges": 2,
+        "expected_status": "VERIFIED",
+        "graph_edges": 2,
+        "inventory_readiness": {
+          "Bielik": "ready",
+          "GPT-OSS": "ready"
+        },
+        "model_attempts": {
+          "Bielik": {
+            "nonreply": 0,
+            "reply": 2
+          },
+          "GPT-OSS": {
+            "nonreply": 0,
+            "reply": 2
+          }
+        },
+        "model_nonreply_attempts": 0,
+        "model_reply_attempts": 4,
+        "pass": true,
+        "rejected_claims": 0,
+        "requests": {
+          "GET": 2,
+          "POST": 6,
+          "blocked": 0
+        },
+        "scopes": [
+          60,
+          300,
+          900
+        ],
+        "status": "VERIFIED",
+        "structural_edges": 2
+      }
+    },
+    "duration_ms": 15734,
+    "physical_source_modified": false,
+    "raw_records_exported": false,
+    "routes": {
+      "Bielik GET /v1/models": 2,
+      "Bielik POST /apply-template": 4,
+      "Bielik POST /completion": 4,
+      "GPT-OSS GET /v1/models": 2,
+      "GPT-OSS POST /v1/chat/completions": 4
+    },
+    "schema": "R27.010-I1.10-replication/1",
+    "selection": {
+      "disjoint_endpoints": true,
+      "empty_anchors_examined": 1,
+      "model_independent_selection": true,
+      "older_anchors_examined": 1,
+      "prior_reconstructed": true
+    },
+    "selection_ms": 8031,
+    "transport": {
+      "GET": 4,
+      "POST": 12,
+      "blocked": 0
+    }
+  },
+  "runner_sha256": "6ad5c48ae9f116e9d05c72bc0824835b7d194ef54cd700e7abf402db9b1794e7",
+  "regression": {
+    "total": 533,
+    "pass": 532,
+    "skip": 1,
+    "fail": 0,
+    "new_targeted": 5,
+    "targeted_suite": 33,
+    "skip_reason": "Windows file lock on Linux"
+  },
+  "gate": {
+    "I1_G6": "PASS_FOR_63CA977",
+    "I1_G7_readonly_matrix": "PASS_SCOPED",
+    "I1_G7": "PARTIAL_OPERATOR_ENVELOPE_NOT_EXECUTED",
+    "E01_G1": "HOLD",
+    "next": "I1.11 — qualify actual operator route of opt-in contract in isolated build, then evaluate integration gate without deployment"
+  },
+  "deployment": false,
+  "model_service_changed_during_iteration": false,
+  "physical_source_modified": false,
+  "raw_records_exported": false
+}

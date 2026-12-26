@@ -1,0 +1,433 @@
+{
+  "schema": "R27.010-I1.08/1",
+  "checked_utc": "2026-12-26T11:16:33.7872070Z",
+  "candidate_commit": "5076b5b66204bfb9186d8f5fe4cbfd8c923dc3df",
+  "active_baseline": "e90e8668a12e1a519bb071f69aa41924b5029ff0",
+  "active_version": "16.0.12.0",
+  "python_pins_verified": 31,
+  "active_binary_sha256": "7d73fd3d52f3b4f974b8891e27802c32c2a1ad708702e9821a3e47870f255c90",
+  "processes_and_endpoint_owners_unchanged": true,
+  "ui_count": 1,
+  "monitor_count": 0,
+  "stop_before_after": [
+    true,
+    true
+  ],
+  "endpoints_before_after": [
+    {
+      "port": 8772,
+      "model_match": 1,
+      "listen_count": 1
+    },
+    {
+      "port": 18772,
+      "model_match": 1,
+      "listen_count": 1
+    }
+  ],
+  "ci": {
+    "commit": "5076b5b66204bfb9186d8f5fe4cbfd8c923dc3df",
+    "run": 51918009331,
+    "jobs_pass": 4,
+    "jobs_total": 4,
+    "windows_compile": "PASS",
+    "package_pins": "PASS",
+    "isolated_selfcheck": "PASS"
+  },
+  "probe": {
+    "acquisition": {
+      "bits_completion": {
+        "60": {
+          "actual_records": 9,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 2,
+          "projected_payload_match": true,
+          "reference_edges": 2,
+          "reference_records": 9,
+          "state": "RELATION_CANDIDATE"
+        },
+        "300": {
+          "actual_records": 9,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 2,
+          "projected_payload_match": true,
+          "reference_edges": 2,
+          "reference_records": 9,
+          "state": "RELATION_CANDIDATE"
+        },
+        "900": {
+          "actual_records": 9,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 2,
+          "projected_payload_match": true,
+          "reference_edges": 2,
+          "reference_records": 9,
+          "state": "RELATION_CANDIDATE"
+        }
+      },
+      "recent": {
+        "60": {
+          "actual_records": 0,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 0,
+          "projected_payload_match": true,
+          "reference_edges": 0,
+          "reference_records": 0,
+          "state": "NO_EVENTS"
+        },
+        "300": {
+          "actual_records": 0,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 0,
+          "projected_payload_match": true,
+          "reference_edges": 0,
+          "reference_records": 0,
+          "state": "NO_EVENTS"
+        },
+        "900": {
+          "actual_records": 1,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 0,
+          "projected_payload_match": true,
+          "reference_edges": 0,
+          "reference_records": 1,
+          "state": "NO_RELATION"
+        }
+      }
+    },
+    "actual_operator_envelope": false,
+    "candidate_only": true,
+    "candidate_sha256": "ae8ebc13bee0d0a85ff81a8a4f1feb9016ff79c3f8b59e1635198b8888f4b2a6",
+    "cases": {
+      "loss": {
+        "consensus_edges": 0,
+        "consensus_matches": true,
+        "elapsed_ms": 0,
+        "exact_structural_and_graph_match": true,
+        "expected_edges": 0,
+        "expected_status": "HOLD",
+        "graph_edges": 0,
+        "inventory_readiness": {},
+        "model_nonreply_attempts": 0,
+        "model_reply_attempts": 0,
+        "pass": true,
+        "rejected_claims": 0,
+        "requests": {
+          "GET": 0,
+          "POST": 0,
+          "blocked": 0
+        },
+        "scopes": [
+          60,
+          300,
+          900
+        ],
+        "status": "HOLD",
+        "structural_edges": 0
+      },
+      "recent": {
+        "consensus_edges": 0,
+        "consensus_matches": true,
+        "elapsed_ms": 0,
+        "exact_structural_and_graph_match": true,
+        "expected_edges": 0,
+        "expected_status": "NO_RELATION",
+        "graph_edges": 0,
+        "inventory_readiness": {},
+        "model_nonreply_attempts": 0,
+        "model_reply_attempts": 0,
+        "pass": true,
+        "rejected_claims": 0,
+        "requests": {
+          "GET": 0,
+          "POST": 0,
+          "blocked": 0
+        },
+        "scopes": [
+          60,
+          300,
+          900
+        ],
+        "status": "NO_RELATION",
+        "structural_edges": 0
+      },
+      "recovery": {
+        "consensus_edges": 0,
+        "consensus_matches": false,
+        "elapsed_ms": 1187,
+        "exact_structural_and_graph_match": true,
+        "expected_edges": 2,
+        "expected_status": "VERIFIED",
+        "graph_edges": 2,
+        "inventory_readiness": {
+          "Bielik": "ready",
+          "GPT-OSS": "ready"
+        },
+        "model_nonreply_attempts": 2,
+        "model_reply_attempts": 1,
+        "pass": false,
+        "rejected_claims": 0,
+        "requests": {
+          "GET": 2,
+          "POST": 3,
+          "blocked": 0
+        },
+        "scopes": [
+          60,
+          300,
+          900
+        ],
+        "status": "HOLD",
+        "structural_edges": 2
+      },
+      "relation": {
+        "consensus_edges": 0,
+        "consensus_matches": false,
+        "elapsed_ms": 1360,
+        "exact_structural_and_graph_match": true,
+        "expected_edges": 2,
+        "expected_status": "VERIFIED",
+        "graph_edges": 2,
+        "inventory_readiness": {
+          "Bielik": "ready",
+          "GPT-OSS": "ready"
+        },
+        "model_nonreply_attempts": 2,
+        "model_reply_attempts": 1,
+        "pass": false,
+        "rejected_claims": 0,
+        "requests": {
+          "GET": 2,
+          "POST": 3,
+          "blocked": 0
+        },
+        "scopes": [
+          60,
+          300,
+          900
+        ],
+        "status": "HOLD",
+        "structural_edges": 2
+      }
+    },
+    "duration_ms": 7594,
+    "physical_source_modified": false,
+    "raw_records_exported": false,
+    "schema": "R27-I1-operator/1",
+    "transport": {
+      "GET": 4,
+      "POST": 6,
+      "blocked": 0
+    }
+  },
+  "diagnostic": {
+    "schema": "R27.010-I1.08-diagnostic/1",
+    "acquisition": {
+      "60": {
+        "actual_records": 9,
+        "reference_records": 9,
+        "keys_match": true,
+        "projected_payload_match": true,
+        "gaps_match": true,
+        "complete": true,
+        "duplicates": false,
+        "edge_comparison": "MATCH",
+        "production_edges": 2,
+        "reference_edges": 2,
+        "state": "RELATION_CANDIDATE"
+      },
+      "300": {
+        "actual_records": 9,
+        "reference_records": 9,
+        "keys_match": true,
+        "projected_payload_match": true,
+        "gaps_match": true,
+        "complete": true,
+        "duplicates": false,
+        "edge_comparison": "MATCH",
+        "production_edges": 2,
+        "reference_edges": 2,
+        "state": "RELATION_CANDIDATE"
+      },
+      "900": {
+        "actual_records": 9,
+        "reference_records": 9,
+        "keys_match": true,
+        "projected_payload_match": true,
+        "gaps_match": true,
+        "complete": true,
+        "duplicates": false,
+        "edge_comparison": "MATCH",
+        "production_edges": 2,
+        "reference_edges": 2,
+        "state": "RELATION_CANDIDATE"
+      }
+    },
+    "case": {
+      "status": "HOLD",
+      "expected_status": "VERIFIED",
+      "expected_edges": 2,
+      "structural_edges": 2,
+      "consensus_edges": 0,
+      "graph_edges": 2,
+      "exact_structural_and_graph_match": true,
+      "consensus_matches": false,
+      "requests": {
+        "GET": 2,
+        "POST": 3,
+        "blocked": 0
+      },
+      "scopes": [
+        60,
+        300,
+        900
+      ],
+      "elapsed_ms": 1109,
+      "model_reply_attempts": 1,
+      "model_nonreply_attempts": 2,
+      "rejected_claims": 0,
+      "inventory_readiness": {
+        "Bielik": "ready",
+        "GPT-OSS": "ready"
+      },
+      "pass": false
+    },
+    "diagnostics": [
+      {
+        "model": "GPT-OSS",
+        "method": "GET",
+        "http_status": 200,
+        "elapsed_ms": 15
+      },
+      {
+        "model": "Bielik",
+        "method": "GET",
+        "http_status": 200,
+        "elapsed_ms": 15
+      },
+      {
+        "model": "Bielik",
+        "method": "POST",
+        "exception_type": "ValueError",
+        "http_status": 400,
+        "error_categories": [
+          "grammar"
+        ],
+        "elapsed_ms": 16
+      },
+      {
+        "model": "Bielik",
+        "stage": "narrative",
+        "category": "transport"
+      },
+      {
+        "model": "Bielik",
+        "method": "POST",
+        "exception_type": "ValueError",
+        "http_status": 400,
+        "error_categories": [
+          "grammar"
+        ],
+        "elapsed_ms": 31
+      },
+      {
+        "model": "Bielik",
+        "stage": "narrative",
+        "category": "transport"
+      },
+      {
+        "model": "GPT-OSS",
+        "method": "POST",
+        "http_status": 200,
+        "finish_reason": "stop",
+        "identity_match": true,
+        "content_present": true,
+        "prompt_tokens": 520,
+        "completion_tokens": 197,
+        "total_tokens": 717,
+        "elapsed_ms": 1078
+      }
+    ],
+    "transport_counts": {
+      "GET": 2,
+      "POST": 3,
+      "blocked": 0
+    },
+    "raw_records_exported": false,
+    "physical_source_modified": false
+  },
+  "synthetic_contract": {
+    "same_schema": [
+      {
+        "case": "original_contract",
+        "http": 400,
+        "ms": 32,
+        "error": "Failed to initialize samplers: Unexpected empty grammar stack after accepting piece:  assistant (13892)"
+      },
+      {
+        "case": "omit_reasoning_effort",
+        "http": 400,
+        "ms": 31,
+        "error": "Failed to initialize samplers: Unexpected empty grammar stack after accepting piece:  assistant (13892)"
+      }
+    ],
+    "alternative_variants": [
+      {
+        "case": "json_object",
+        "http": 200,
+        "ms": 1172,
+        "finish_reason": "stop",
+        "matches_synthetic_schema": false
+      },
+      {
+        "case": "no_response_format",
+        "http": 200,
+        "ms": 1063,
+        "finish_reason": "stop",
+        "matches_synthetic_schema": false
+      },
+      {
+        "case": "strict_with_no_generation_prompt",
+        "http": 400,
+        "ms": 31,
+        "error": "Failed to initialize samplers: Unexpected empty grammar stack after accepting piece:  assistant (13892)"
+      }
+    ]
+  },
+  "gate": {
+    "I1_G6": "PASS_FOR_5076B5B",
+    "I1_G7": "PARTIAL",
+    "E01_G1": "HOLD",
+    "real_consensus": "FAIL",
+    "root_cause_observed": "Bielik rejects strict schema request at sampler initialization; HTTP 400, empty grammar stack",
+    "next": "I1.09 — strict-contract compatibility without relaxing post-generation evidence or two-model consensus"
+  },
+  "deployment": false,
+  "model_service_changed_during_iteration": false,
+  "physical_source_modified": false,
+  "raw_records_exported": false
+}

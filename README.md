@@ -2,7 +2,9 @@
 
 # MOON ŁOŚ · Łowca Odchyleń Systemowych
 
-**Windows x64 · Wariant rozwojowy 16.0.12 DEV · Próba ciągła do ręcznej pauzy operatora**
+**Windows x64 · Kandydat rozwojowy 16.0.13 DEV · Próba ciągła do ręcznej pauzy operatora**
+
+16.0.13 DEV · jawny tryb „Eksperyment I1: kandydaci / Bielik native”. Wymaga wybranej sprawy, podstawy i zgodnej migawki. Odczyty wszystkich trzech okien i gotowość obu modeli poprzedzają wnioskowanie; bez kandydata relacji nie ma zapytań do modeli. Dotychczasowe tryby pozostają domyślne. [Karta wydania](R27-RELEASE-16.0.13-DEV.md).
 
 16.0.12 DEV FIX · Alerty → Analizuj okno → Rozwiń analizę → Dochodzenie autonomiczne. Na żądanie wykonuje odczyt tylko do odczytu w zakresach 60, 300 i 900 sekund, maksymalnie 512 wpisów na kanał. System, Application, Defender, Security, Sysmon i BITS są czytane z uprawnieniami operatora. Wybrane pola trafiają wyłącznie do lokalnych modeli Bielik i GPT-OSS. Silnik wiąże relacje po tożsamości obiektu, kolejności UTC i typie skutku, odrzuca znikające lub sprzeczne rekordy, wymaga zgodności modeli z niezależnym wzorcem i zachowuje HOLD przy brakach. Raport oddziela zweryfikowane relacje od niezweryfikowanej narracji modeli. Analiza nie zmienia spraw ani ustawień Windows i ma twardy budżet 110 sekund.
 
@@ -143,7 +145,7 @@ python -B -m unittest test7 test8 tests test_rows test_guard test_scope test_evo
 
 W odrębnym, czystym drzewie testowym całego pakietu użyj `python -B -m unittest discover`. Obejmuje również testy osobnego modułu uruchamiające chwilowy nasłuch lokalny. Raportuj je oddzielnie. W świeżo zbudowanym katalogu bez danych scenariusz `python -B demo_fixture.py` tworzy wyłącznie syntetyczną historię i znacznik pauzy. Zobacz [procedurę testową](docs/architektura.md#walidacja-w-izolacji). Nie instaluj katalogu z próbkami.
 
-Skrypt tworzy katalog dist. Zachowaj podkatalog engine16.0.12 ze skryptami oraz poprzednie wersjonowane silniki i uruchamiaj aplikację z katalogu dist. Uruchamiaj go w katalogu z prawem zapisu. Zachowaj razem pliki aplikacji i jej zasoby. Do uruchamiania całego interfejsu używaj tylko MOON-LOS.exe. Pierwsze uruchomienie rozpoczyna lokalną próbę ciągłą. Działa do jawnej pauzy operatora, zamknięcia procesu lub błędu. Wznowienie zachowuje historię i zapisuje zdarzenie; przerwy nie są uzupełniane wstecz. Security UAC ma osobną, ograniczoną zgodę czytnika. Do pracy z istniejącą próbą zachowaj katalogi runs, diagnostics oraz model-local w katalogu instalacji.
+Skrypt tworzy katalog dist. Zachowaj podkatalog engine16.0.13 ze skryptami oraz poprzednie wersjonowane silniki i uruchamiaj aplikację z katalogu dist. Uruchamiaj go w katalogu z prawem zapisu. Zachowaj razem pliki aplikacji i jej zasoby. Do uruchamiania całego interfejsu używaj tylko MOON-LOS.exe. Pierwsze uruchomienie rozpoczyna lokalną próbę ciągłą. Działa do jawnej pauzy operatora, zamknięcia procesu lub błędu. Wznowienie zachowuje historię i zapisuje zdarzenie; przerwy nie są uzupełniane wstecz. Security UAC ma osobną, ograniczoną zgodę czytnika. Do pracy z istniejącą próbą zachowaj katalogi runs, diagnostics oraz model-local w katalogu instalacji.
 
 Opcjonalny czytnik SecurityCounts.exe jest składnikiem technicznym do odczytu liczników Security z UAC. Nie ma własnego interfejsu, skrótu ani usługi. Administrator może zainstalować zbudowany plik w `C:\Program Files\MOON-LOS\`. Program sprawdza jego SHA-256 przed użyciem. Przy aktualizacji z wcześniej zweryfikowanym czytnikiem parametr -InstalledReaderHash pozwala zachować przypisany skrót. W takim przypadku użyj istniejącego czytnika zgodnego z podanym skrótem. Decyzję o włączeniu odczytu podejmuje operator w interfejsie.
 

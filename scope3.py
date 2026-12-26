@@ -89,7 +89,7 @@ def scope_target(folder,expected,write):
 if __name__=='__main__':
     root=Path(__file__).resolve().parent
     sys.path.insert(0,str(root))
-    if root.name in ("engine14","engine15","engine16","engine16.0.3","engine16.0.4","engine16.0.5","engine16.0.6","engine16.0.7","engine16.0.8","engine16.0.9","engine16.0.10","engine16.0.11","engine16.0.12"):root=root.parent
+    if root.name in ("engine14","engine15","engine16","engine16.0.3","engine16.0.4","engine16.0.5","engine16.0.6","engine16.0.7","engine16.0.8","engine16.0.9","engine16.0.10","engine16.0.11","engine16.0.12","engine16.0.13"):root=root.parent
     if len(sys.argv) not in (5,6):raise ValueError('parameters')
     cmd,rev,mask,limit=sys.argv[1:5];rev=int(rev);mask=int(mask)
     if cmd not in ('view','preview','apply','undo'):raise ValueError('mode')

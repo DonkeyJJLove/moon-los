@@ -1,4 +1,4 @@
-"""Install or roll back a 16.0.2–16.0.12 UI without opening, moving or restoring user data.
+"""Install or roll back a 16.0.2–16.0.13 UI without opening, moving or restoring user data.
 
 Inputs are separately authenticated SHA256 fingerprints of complete manifests.
 No process control, online downloads, setup of readers, or changes to permissions.
@@ -11,8 +11,9 @@ import shutil
 import uuid
 from check_package import ENGINE, ASSETS, EXPERIMENT, require, fingerprint
 
-NEW = '16.0.12.0'
-PREVIOUS = '16.0.11.0'
+NEW = '16.0.13.0'
+PREVIOUS = '16.0.12.0'
+V1611 = '16.0.11.0'
 V1610 = '16.0.10.0'
 R27_BASE = '16.0.9.0'
 R22 = '16.0.8.0'
@@ -22,7 +23,7 @@ V1605 = '16.0.5.0'
 EARLIER = '16.0.4.0'
 OLDER = '16.0.3.0'
 LEGACY = '16.0.2.0'
-VERSIONS = (LEGACY, OLDER, EARLIER, V1605, S2G, R21, R22, R27_BASE, V1610, PREVIOUS, NEW)
+VERSIONS = (LEGACY, OLDER, EARLIER, V1605, S2G, R21, R22, R27_BASE, V1610, V1611, PREVIOUS, NEW)
 ENGINE_BY_VERSION = {
     LEGACY: 'engine16',
     OLDER: 'engine16.0.3',
@@ -33,17 +34,19 @@ ENGINE_BY_VERSION = {
     R22: 'engine16.0.8',
     R27_BASE: 'engine16.0.9',
     V1610: 'engine16.0.10',
-    PREVIOUS: 'engine16.0.11',
-    NEW: 'engine16.0.12',
+    V1611: 'engine16.0.11',
+    PREVIOUS: 'engine16.0.12',
+    NEW: 'engine16.0.13',
 }
 ADDED = {'window_analysis.py', 'layer_evidence.py', 'hypotheses_v2.py', 'window_analysis.schema.json'}
 FIX_16012 = {'evidence_graph_fix.py','observation_time_fix.py'}
 def engine_files(version):
     require(version in VERSIONS)
     files=set(ENGINE)
-    if version not in (NEW,PREVIOUS,V1610,R27_BASE):files-={'reconstruction27.py','reconstruction_report27.py'}
-    if version not in (NEW,PREVIOUS,V1610,R27_BASE,R22):files={f for f in files if not f.startswith('causal22_')}
-    if version not in (NEW,PREVIOUS,V1610,R27_BASE,R22,R21):files={f for f in files if not (f=='causal21.py' or f.startswith('causal_'))}
+    if version not in (NEW,PREVIOUS,V1611,V1610,R27_BASE):files-={'reconstruction27.py','reconstruction_report27.py'}
+    if version not in (NEW,PREVIOUS,V1611,V1610,R27_BASE,R22):files={f for f in files if not f.startswith('causal22_')}
+    if version not in (NEW,PREVIOUS,V1611,V1610,R27_BASE,R22,R21):files={f for f in files if not (f=='causal21.py' or f.startswith('causal_'))}
+    if version not in (NEW,PREVIOUS):files-=FIX_16012
     if version==LEGACY:files-=ADDED
     return files
 
@@ -76,8 +79,13 @@ def package(folder, pin, reader, *, recover_local_arena=False):
              'ReaderPin.cs':sha256(pin_code.encode('ascii')).hexdigest().upper()}
     engine = ENGINE_BY_VERSION[ver]
     expected_engine = engine_files(ver)
-    if ver == NEW and set(meta['engine']) == expected_engine-FIX_16012:
+    if ver == PREVIOUS and set(meta['engine']) == expected_engine-FIX_16012:
+        # The 16.0.12 pre-hotfix build remains a valid rollback input.
         expected_engine = expected_engine-FIX_16012
+    elif ver not in (NEW,PREVIOUS) and set(meta['engine']) == expected_engine|FIX_16012:
+        # Preserve acceptance of explicitly pinned legacy packages containing
+        # both added files; never accept only one or omit them in 16.0.13.
+        expected_engine = expected_engine|FIX_16012
     if not (folder/engine).is_dir() and ver == LEGACY:
         engine = 'engine16'
     for key, sub, expected in [('assets', '', ASSETS), ('arena', 'arena152', EXPERIMENT),

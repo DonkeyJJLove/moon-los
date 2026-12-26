@@ -1,0 +1,376 @@
+{
+  "schema": "R27.010-I1.07/1",
+  "date": "2026-12-26",
+  "base_commit": "4ef6d0af0db91e9092db78411296ccdba76641ba",
+  "ci": {
+    "run_id": 51878023405,
+    "head_sha": "4ef6d0af0db91e9092db78411296ccdba76641ba",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "full-regression (ubuntu-latest)",
+        "conclusion": "success"
+      },
+      {
+        "name": "causal (windows-latest)",
+        "conclusion": "success"
+      },
+      {
+        "name": "causal (ubuntu-latest)",
+        "conclusion": "success"
+      },
+      {
+        "name": "full-regression (windows-latest)",
+        "conclusion": "success"
+      }
+    ],
+    "windows_package": "PASS",
+    "windows_provenance_and_pins": "PASS",
+    "windows_isolated_ui_self_check": "PASS"
+  },
+  "installed_baseline": {
+    "commit_before": "e90e8668a12e1a519bb071f69aa41924b5029ff0",
+    "commit_after": "e90e8668a12e1a519bb071f69aa41924b5029ff0",
+    "version": "16.0.12.0",
+    "ui_count_before": 1,
+    "ui_count_after": 1
+  },
+  "model_preflight": [
+    {
+      "error_type": "WebException",
+      "elapsed_ms": 2065,
+      "name": "Bielik",
+      "listeners": 0,
+      "available": false
+    },
+    {
+      "listeners": 1,
+      "exact_matches": 1,
+      "inventory_count": 1,
+      "name": "GPT-OSS",
+      "elapsed_ms": 19,
+      "available": true
+    }
+  ],
+  "model_listeners_after": [
+    {
+      "listeners": 0,
+      "port": 18772
+    },
+    {
+      "listeners": 1,
+      "port": 8772
+    }
+  ],
+  "live": {
+    "acquisition": {
+      "bits_completion": {
+        "60": {
+          "actual_records": 8,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 1,
+          "projected_payload_match": true,
+          "reference_edges": 1,
+          "reference_records": 8,
+          "state": "RELATION_CANDIDATE"
+        },
+        "300": {
+          "actual_records": 8,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 1,
+          "projected_payload_match": true,
+          "reference_edges": 1,
+          "reference_records": 8,
+          "state": "RELATION_CANDIDATE"
+        },
+        "900": {
+          "actual_records": 8,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 1,
+          "projected_payload_match": true,
+          "reference_edges": 1,
+          "reference_records": 8,
+          "state": "RELATION_CANDIDATE"
+        }
+      },
+      "recent": {
+        "60": {
+          "actual_records": 2,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 0,
+          "projected_payload_match": true,
+          "reference_edges": 0,
+          "reference_records": 2,
+          "state": "NO_RELATION"
+        },
+        "300": {
+          "actual_records": 2,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 0,
+          "projected_payload_match": true,
+          "reference_edges": 0,
+          "reference_records": 2,
+          "state": "NO_RELATION"
+        },
+        "900": {
+          "actual_records": 2,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 0,
+          "projected_payload_match": true,
+          "reference_edges": 0,
+          "reference_records": 2,
+          "state": "NO_RELATION"
+        }
+      }
+    },
+    "actual_operator_envelope": false,
+    "candidate_only": true,
+    "candidate_sha256": "ae8ebc13bee0d0a85ff81a8a4f1feb9016ff79c3f8b59e1635198b8888f4b2a6",
+    "cases": {
+      "loss": {
+        "consensus_edges": 0,
+        "consensus_matches": true,
+        "elapsed_ms": 0,
+        "exact_structural_and_graph_match": true,
+        "expected_edges": 0,
+        "expected_status": "HOLD",
+        "graph_edges": 0,
+        "inventory_readiness": {},
+        "model_nonreply_attempts": 0,
+        "model_reply_attempts": 0,
+        "pass": true,
+        "rejected_claims": 0,
+        "requests": {
+          "GET": 0,
+          "POST": 0,
+          "blocked": 0
+        },
+        "scopes": [
+          60,
+          300,
+          900
+        ],
+        "status": "HOLD",
+        "structural_edges": 0
+      },
+      "recent": {
+        "consensus_edges": 0,
+        "consensus_matches": true,
+        "elapsed_ms": 0,
+        "exact_structural_and_graph_match": true,
+        "expected_edges": 0,
+        "expected_status": "NO_RELATION",
+        "graph_edges": 0,
+        "inventory_readiness": {},
+        "model_nonreply_attempts": 0,
+        "model_reply_attempts": 0,
+        "pass": true,
+        "rejected_claims": 0,
+        "requests": {
+          "GET": 0,
+          "POST": 0,
+          "blocked": 0
+        },
+        "scopes": [
+          60,
+          300,
+          900
+        ],
+        "status": "NO_RELATION",
+        "structural_edges": 0
+      },
+      "recovery": {
+        "consensus_edges": 0,
+        "consensus_matches": false,
+        "elapsed_ms": 2000,
+        "exact_structural_and_graph_match": true,
+        "expected_edges": 1,
+        "expected_status": "VERIFIED",
+        "graph_edges": 1,
+        "inventory_readiness": {
+          "Bielik": "timeout",
+          "GPT-OSS": "ready"
+        },
+        "model_nonreply_attempts": 0,
+        "model_reply_attempts": 0,
+        "pass": false,
+        "rejected_claims": 0,
+        "requests": {
+          "GET": 2,
+          "POST": 0,
+          "blocked": 0
+        },
+        "scopes": [
+          60,
+          300,
+          900
+        ],
+        "status": "HOLD",
+        "structural_edges": 1,
+        "unavailable_inventory_gate_pass": true
+      },
+      "relation": {
+        "consensus_edges": 0,
+        "consensus_matches": false,
+        "elapsed_ms": 2031,
+        "exact_structural_and_graph_match": true,
+        "expected_edges": 1,
+        "expected_status": "VERIFIED",
+        "graph_edges": 1,
+        "inventory_readiness": {
+          "Bielik": "timeout",
+          "GPT-OSS": "ready"
+        },
+        "model_nonreply_attempts": 0,
+        "model_reply_attempts": 0,
+        "pass": false,
+        "rejected_claims": 0,
+        "requests": {
+          "GET": 2,
+          "POST": 0,
+          "blocked": 0
+        },
+        "scopes": [
+          60,
+          300,
+          900
+        ],
+        "status": "HOLD",
+        "structural_edges": 1,
+        "unavailable_inventory_gate_pass": true
+      }
+    },
+    "duration_ms": 9094,
+    "physical_source_modified": false,
+    "raw_records_exported": false,
+    "schema": "R27-I1-operator/1",
+    "transport": {
+      "GET": 4,
+      "POST": 0,
+      "blocked": 0
+    },
+    "verified_installed_python_pins": 31
+  },
+  "paired_synthetic": {
+    "unavailable": {
+      "control": {
+        "GET": 3,
+        "POST": 1,
+        "status": "HOLD"
+      },
+      "candidate": {
+        "GET": 2,
+        "POST": 0,
+        "status": "HOLD"
+      }
+    },
+    "late_loss": {
+      "control": {
+        "GET": 2,
+        "POST": 2,
+        "status": "HOLD"
+      },
+      "candidate": {
+        "GET": 0,
+        "POST": 0,
+        "status": "HOLD"
+      }
+    },
+    "two_pairs": {
+      "control": {
+        "GET": 4,
+        "POST": 4,
+        "status": "VERIFIED_WITH_STUBS"
+      },
+      "candidate": {
+        "GET": 2,
+        "POST": 4,
+        "status": "VERIFIED_WITH_STUBS"
+      }
+    },
+    "missing_channel": {
+      "control": {
+        "GET": 2,
+        "POST": 2,
+        "status": "VERIFIED_WITH_STUBS"
+      },
+      "candidate": {
+        "GET": 0,
+        "POST": 0,
+        "status": "HOLD"
+      }
+    },
+    "contradictory_channel": {
+      "control": {
+        "GET": 2,
+        "POST": 2,
+        "status": "VERIFIED_WITH_STUBS"
+      },
+      "candidate": {
+        "GET": 0,
+        "POST": 0,
+        "status": "HOLD"
+      }
+    }
+  },
+  "local_regression": {
+    "total": 519,
+    "pass": 518,
+    "skip": 1,
+    "fail": 0,
+    "skip_reason": "Windows file lock",
+    "new_readiness_tests": 8
+  },
+  "scope": {
+    "candidate_only": true,
+    "availability_gate": "VERIFIED_SCOPED",
+    "real_model_consensus": "PENDING",
+    "physical_source_loss": "NOT_EXECUTED",
+    "candidate_deployed": false,
+    "default_inference_policy_changed": false,
+    "default_report_extra_inventory_line": true
+  },
+  "status": {
+    "I1_G6": "PASS_FOR_4EF6D0A",
+    "I1_G7": "PARTIAL",
+    "E01_G1": "HOLD"
+  },
+  "limitations": [
+    "Bielik port 18772 had no listener before and after the probe; request timed out. Reason for lack of listener was not established.",
+    "Model inventory is an availability and declared-identity observation, not an attestation of model weights or continuous service availability.",
+    "Both actual relation attempts remained HOLD. No real model consensus or comparative inference-time improvement established.",
+    "Physical channel loss was not induced, and there was no operator GUI or alert envelope.",
+    "The comparison with previous source uses synthetic transport and identical evidence; the real probe uses newly acquired Windows windows."
+  ],
+  "actions": {
+    "model_start_or_restart": false,
+    "monitor_restart": false,
+    "config_change": false,
+    "raw_records_published": false,
+    "deployment": false
+  }
+}

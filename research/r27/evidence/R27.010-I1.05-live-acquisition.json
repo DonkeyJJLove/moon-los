@@ -1,0 +1,281 @@
+{
+  "schema": "R27.010-I1.05/1",
+  "date": "2026-12-26",
+  "iteration": "R27.010-I1.05",
+  "candidate": "c94df441320225046c2c30a7a7a14103c7bdac1a",
+  "installed_baseline": "e90e8668a12e1a519bb071f69aa41924b5029ff0",
+  "ci": {
+    "run_id": 51873995116,
+    "head_sha": "c94df441320225046c2c30a7a7a14103c7bdac1a",
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "full-regression (ubuntu-latest)",
+        "conclusion": "success"
+      },
+      {
+        "name": "full-regression (windows-latest)",
+        "conclusion": "success"
+      },
+      {
+        "name": "causal (ubuntu-latest)",
+        "conclusion": "success"
+      },
+      {
+        "name": "causal (windows-latest)",
+        "conclusion": "success"
+      }
+    ],
+    "windows_package": "PASS",
+    "windows_provenance_and_pins": "PASS",
+    "windows_isolated_ui_self_check": "PASS"
+  },
+  "live_acquisition": {
+    "fault_replay": {
+      "passed": true,
+      "physical_source_modified": false,
+      "reference_frozen": true,
+      "states": [
+        "RELATION_CANDIDATE",
+        "HOLD",
+        "RELATION_CANDIDATE"
+      ],
+      "type": "in_memory_source_loss"
+    },
+    "mode": "read-only",
+    "model_calls": 0,
+    "raw_records_exported": false,
+    "schema": "R27-I1-live-acquisition/1",
+    "windows": [
+      {
+        "actual_records": 0,
+        "anchor": "recent",
+        "complete": true,
+        "duplicates": false,
+        "edge_comparison": "MATCH",
+        "gaps_match": true,
+        "horizon_s": 60,
+        "keys_match": true,
+        "production_edges": 0,
+        "projected_payload_match": true,
+        "reference_edges": 0,
+        "reference_records": 0,
+        "state": "NO_EVENTS"
+      },
+      {
+        "actual_records": 9,
+        "anchor": "recent",
+        "complete": true,
+        "duplicates": false,
+        "edge_comparison": "MATCH",
+        "gaps_match": true,
+        "horizon_s": 300,
+        "keys_match": true,
+        "production_edges": 0,
+        "projected_payload_match": true,
+        "reference_edges": 0,
+        "reference_records": 9,
+        "state": "NO_RELATION"
+      },
+      {
+        "actual_records": 9,
+        "anchor": "recent",
+        "complete": true,
+        "duplicates": false,
+        "edge_comparison": "MATCH",
+        "gaps_match": true,
+        "horizon_s": 900,
+        "keys_match": true,
+        "production_edges": 0,
+        "projected_payload_match": true,
+        "reference_edges": 0,
+        "reference_records": 9,
+        "state": "NO_RELATION"
+      },
+      {
+        "actual_records": 16,
+        "anchor": "bits_completion",
+        "complete": true,
+        "duplicates": false,
+        "edge_comparison": "MATCH",
+        "gaps_match": true,
+        "horizon_s": 60,
+        "keys_match": true,
+        "production_edges": 1,
+        "projected_payload_match": true,
+        "reference_edges": 1,
+        "reference_records": 16,
+        "state": "RELATION_CANDIDATE"
+      },
+      {
+        "actual_records": 16,
+        "anchor": "bits_completion",
+        "complete": true,
+        "duplicates": false,
+        "edge_comparison": "MATCH",
+        "gaps_match": true,
+        "horizon_s": 300,
+        "keys_match": true,
+        "production_edges": 1,
+        "projected_payload_match": true,
+        "reference_edges": 1,
+        "reference_records": 16,
+        "state": "RELATION_CANDIDATE"
+      },
+      {
+        "actual_records": 19,
+        "anchor": "bits_completion",
+        "complete": true,
+        "duplicates": false,
+        "edge_comparison": "MATCH",
+        "gaps_match": true,
+        "horizon_s": 900,
+        "keys_match": true,
+        "production_edges": 1,
+        "projected_payload_match": true,
+        "reference_edges": 1,
+        "reference_records": 19,
+        "state": "RELATION_CANDIDATE"
+      }
+    ],
+    "first_round_windows": [
+      {
+        "actual_records": 0,
+        "anchor": "recent",
+        "complete": true,
+        "duplicates": false,
+        "edge_comparison": "MATCH",
+        "gaps_match": true,
+        "horizon_s": 60,
+        "keys_match": true,
+        "production_edges": 0,
+        "projected_payload_match": true,
+        "reference_edges": 0,
+        "reference_records": 0,
+        "state": "NO_EVENTS"
+      },
+      {
+        "actual_records": 9,
+        "anchor": "recent",
+        "complete": true,
+        "duplicates": false,
+        "edge_comparison": "MATCH",
+        "gaps_match": true,
+        "horizon_s": 300,
+        "keys_match": true,
+        "production_edges": 0,
+        "projected_payload_match": true,
+        "reference_edges": 0,
+        "reference_records": 9,
+        "state": "NO_RELATION"
+      },
+      {
+        "actual_records": 9,
+        "anchor": "recent",
+        "complete": true,
+        "duplicates": false,
+        "edge_comparison": "MATCH",
+        "gaps_match": true,
+        "horizon_s": 900,
+        "keys_match": true,
+        "production_edges": 0,
+        "projected_payload_match": true,
+        "reference_edges": 0,
+        "reference_records": 9,
+        "state": "NO_RELATION"
+      },
+      {
+        "actual_records": 16,
+        "anchor": "bits_completion",
+        "complete": true,
+        "duplicates": false,
+        "edge_comparison": "MATCH",
+        "gaps_match": true,
+        "horizon_s": 60,
+        "keys_match": true,
+        "production_edges": 1,
+        "projected_payload_match": true,
+        "reference_edges": 1,
+        "reference_records": 16,
+        "state": "RELATION_CANDIDATE"
+      },
+      {
+        "actual_records": 16,
+        "anchor": "bits_completion",
+        "complete": true,
+        "duplicates": false,
+        "edge_comparison": "MATCH",
+        "gaps_match": true,
+        "horizon_s": 300,
+        "keys_match": true,
+        "production_edges": 1,
+        "projected_payload_match": true,
+        "reference_edges": 1,
+        "reference_records": 16,
+        "state": "RELATION_CANDIDATE"
+      },
+      {
+        "actual_records": 19,
+        "anchor": "bits_completion",
+        "complete": true,
+        "duplicates": false,
+        "edge_comparison": "MATCH",
+        "gaps_match": true,
+        "horizon_s": 900,
+        "keys_match": true,
+        "production_edges": 1,
+        "projected_payload_match": true,
+        "reference_edges": 1,
+        "reference_records": 19,
+        "state": "RELATION_CANDIDATE"
+      }
+    ],
+    "rounds": 2,
+    "independent_query": "Get-WinEvent FilterXPath + raw XML; production FilterHashtable + projected fields",
+    "relation_count_note": "Nested horizons and repeated rounds are not independent relations.",
+    "same_acquisition_and_relation_functions_as_candidate": true,
+    "elapsed_seconds": 5.89,
+    "installed_modules": [
+      {
+        "sha256": "2114A51D06A2979626EA15CE0C64495570080F7CC023AB0715BD89E990BAB15F",
+        "name": "hypotheses_v2.py"
+      },
+      {
+        "sha256": "639948FD430AE3BAA08DDFC9445A1DDB9FB8B6CC0EA3FADB8AC816F2B0677055",
+        "name": "evidence_graph_fix.py"
+      },
+      {
+        "sha256": "F9BF40CE3979095CD9FF979B7D0199D9024536E7DFD4F98314F55032C7A5BD7C",
+        "name": "observation_time_fix.py"
+      }
+    ],
+    "active_ui_count_after": 1,
+    "physical_source_loss_tested": false,
+    "candidate_investigate_executed_on_host": false
+  },
+  "regression": {
+    "linux": {
+      "total": 499,
+      "pass": 498,
+      "skip": 1,
+      "fail": 0
+    },
+    "probe_tests": {
+      "total": 6,
+      "pass": 6
+    },
+    "windows_new_commit": "PENDING"
+  },
+  "status": {
+    "I1_G6": "PASS_FOR_C94DF44",
+    "I1_G7": "PARTIAL",
+    "E01_G1": "HOLD"
+  },
+  "actions": {
+    "deployment": false,
+    "monitor_restart": false,
+    "model_calls": 0,
+    "raw_records_published": false
+  }
+}

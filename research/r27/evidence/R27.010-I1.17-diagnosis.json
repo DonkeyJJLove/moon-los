@@ -1,0 +1,117 @@
+{
+  "stage": "R27.010-I1.17",
+  "status": "DIAGNOSED_CANDIDATE_PREPARED",
+  "previous_runtime_evidence": "R27.010-I1.16-runtime13.json",
+  "base_commit": "afa1700adf4e9f7c56679a2fd499dcbc8ad3c679",
+  "synthetic_chat_probe": {
+    "Bielik": {
+      "models_status": 200,
+      "post_status": 400,
+      "error_type": "invalid_request_error",
+      "category": "sampler initialization: unexpected empty grammar stack after assistant prefix"
+    },
+    "GPT_OSS": {
+      "models_status": 200,
+      "post_status": 200,
+      "valid_schema": true,
+      "model_binding": true,
+      "oracle_correct": true
+    }
+  },
+  "existing_strict_adapter_probe": {
+    "rows": [
+      {
+        "case": "equal",
+        "pass_oracle": true,
+        "valid_schema": true,
+        "model_binding": true,
+        "elapsed_ms": 250
+      },
+      {
+        "case": "priority",
+        "pass_oracle": true,
+        "valid_schema": true,
+        "model_binding": true,
+        "elapsed_ms": 265
+      },
+      {
+        "case": "missing",
+        "pass_oracle": true,
+        "valid_schema": true,
+        "model_binding": true,
+        "elapsed_ms": 266
+      },
+      {
+        "case": "lab",
+        "pass_oracle": true,
+        "valid_schema": true,
+        "model_binding": true,
+        "elapsed_ms": 234
+      }
+    ],
+    "correct": 4,
+    "total": 4,
+    "routes": [
+      [
+        "/v1/models",
+        200
+      ],
+      [
+        "/apply-template",
+        200
+      ],
+      [
+        "/completion",
+        200
+      ],
+      [
+        "/apply-template",
+        200
+      ],
+      [
+        "/completion",
+        200
+      ],
+      [
+        "/apply-template",
+        200
+      ],
+      [
+        "/completion",
+        200
+      ],
+      [
+        "/apply-template",
+        200
+      ],
+      [
+        "/completion",
+        200
+      ]
+    ],
+    "synthetic": true,
+    "adapter": "existing I1.09 native strict grammar",
+    "source_inputs": "no production data"
+  },
+  "correction": {
+    "scope": "monitor continuous Bielik only",
+    "explicit_route": "/apply-template and /completion",
+    "native_fallback": false,
+    "identity_pin": true,
+    "strict_json_unchanged": true,
+    "seed": 20261215,
+    "max_tokens": 512,
+    "question_budget_s": 14,
+    "gpt_oss_original_route": true,
+    "production_files_changed": false,
+    "monitor_interrupted": false,
+    "service_restart": false
+  },
+  "local_regression": {
+    "total": 559,
+    "pass": 558,
+    "skip": 1,
+    "fail": 0
+  },
+  "next": "Clean Windows build, isolated --check, and candidate end-to-end synthetic model votes before approval."
+}
