@@ -9,8 +9,8 @@
     "I1.04",
     "I1.05"
   ],
-  "next": "I1.10",
-  "last_result": "PARTIAL: I1.09 strict native Bielik contract qualified on one live BITS relation and recovery. Both models gave 4/4 valid replies, 6/6 XML windows match, all four scoped cases pass, 527 PASS/1 SKIP/0 FAIL. Native route is opt-in; no deployment. New CI pending; independent relation, full NO_EVENTS and actual operator path remain.",
+  "next": "I1.11",
+  "last_result": "PARTIAL: I1.10 rederived prior record counts and verified two record-endpoint-disjoint older edges, 9/9 XML windows, true complete NO_EVENTS, 8/8 model replies with 2/2 consensus and recovered 2/2, loss silent. I1.09 CI 4/4 PASS. Read-only matrix VERIFIED_SCOPED; actual operator envelope/GUI and activation qualification remain. No deployment.",
   "preregistration": "research/r27/evidence/R27.010-I1-prereg.md",
   "evidence": [
     "e90e8668a12e1a519bb071f69aa41924b5029ff0",
@@ -126,7 +126,7 @@
     "candidate_commit": "c94df441320225046c2c30a7a7a14103c7bdac1a",
     "ci_run": 51873995116
   },
-  "I1-G6": "PENDING_I1.09_CI",
+  "I1-G6": "PASS_FOR_63CA977",
   "live_acquisition_candidate": {
     "status": "PARTIAL",
     "evidence": "research/r27/evidence/R27.010-I1.05-live-acquisition.json",
@@ -238,11 +238,46 @@
       "r27_lab": 19,
       "skip_reason": "Windows file lock on Linux"
     },
-    "ci": "PENDING",
+    "ci": "PASS_FOR_63CA977",
     "native_bielik_default": false,
     "actual_operator_envelope": false,
     "physical_source_loss": "NOT_EXECUTED",
     "deployment": false,
-    "next": "I1.10: independent relation, full NO_EVENTS, operator envelope/GUI, CI verification"
+    "next": "I1.10: independent relation, full NO_EVENTS, operator envelope/GUI, CI verification",
+    "ci_run": 51952576095
+  },
+  "replication_candidate": {
+    "status": "VERIFIED_SCOPED",
+    "evidence": "research/r27/evidence/R27.010-I1.10-replication.json",
+    "report": "research/r27/evidence/R27.010-I1.10-replication.md",
+    "candidate_commit": "63ca977ea6d59782cb5a40e82113cc4d5eaa41d5",
+    "runner_sha256": "6ad5c48ae9f116e9d05c72bc0824835b7d194ef54cd700e7abf402db9b1794e7",
+    "prior_reconstructed": true,
+    "disjoint_endpoints": true,
+    "matched_windows": 9,
+    "total_windows": 9,
+    "new_structural_edges": 2,
+    "new_consensus_edges": 2,
+    "recovery_consensus_edges": 2,
+    "unique_edges_I1_09_I1_10": 3,
+    "full_no_events": "PASS",
+    "loss_gate": "PASS",
+    "model_replies": 8,
+    "model_nonreplies": 0,
+    "regression": {
+      "total": 533,
+      "pass": 532,
+      "skip": 1,
+      "fail": 0,
+      "new_targeted": 5,
+      "targeted_suite": 33,
+      "skip_reason": "Windows file lock on Linux"
+    },
+    "read_only_matrix": "PASS_SCOPED",
+    "actual_operator_envelope": false,
+    "physical_source_loss": "NOT_EXECUTED",
+    "deployment": false,
+    "new_runner_ci": "PENDING",
+    "next": "I1.11 — isolate and qualify actual operator entry of opt-in contract, without activating changes on MOON"
   }
 }
