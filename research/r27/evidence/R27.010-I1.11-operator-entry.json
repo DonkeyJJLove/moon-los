@@ -1,0 +1,93 @@
+{
+  "schema": "R27-I1-11/1",
+  "iteration": "R27.010-I1.11",
+  "parent": "7accfa55447c8323bab050171c610671a8d70cf1",
+  "status": "VERIFIED_SCOPED",
+  "hypothesis": "An explicit operator request with an exact selected case, basis and snapshot invokes candidate-only/native Bielik, while the passive view and standard investigation remain unchanged. Reject malformed or stale envelopes before inference; reject rotated/changed snapshots and incorrectly bound results.",
+  "unit": "one completed selected alert window; latest alert in last 120 completed windows; first bound signal and basis; no selection based on model output",
+  "oracle": "separate Windows XPath/XML and independent reference graph, 60/300/900 s",
+  "candidate_sha256": {
+    "window_analysis.py": "bdb188820b1fc7cca9162fc88e8f382c38b38ae6895184903df1b654c458bae4",
+    "hypotheses_v2.py": "f1e7432251dde755b85a5597f46b9eb2e25c70ebd660954c6b33d9db26588c8d",
+    "i1_operator_entry_probe.py": "d36de620020ecea7f553c7e04aaeda2ca7105b477db19e4449fe24c87f0ba4a3",
+    "i1_operator_probe.py": "83cd60617e8f824fadb19fc74919e27efc70ee0c55f4d3b62b61c1f2e6ae8b46",
+    "i1_live_probe.py": "20bffaee948d7681837d6be50d66605c1256b412d3a5af6dc5999a74354a4ff0"
+  },
+  "host": {
+    "actual_operator_envelope": true,
+    "binding": true,
+    "complete_xml_matches": 3,
+    "consensus_edges": 0,
+    "consensus_exact": true,
+    "elapsed_ms": 3781,
+    "graph_exact": true,
+    "history_unchanged": true,
+    "oracle_edges": 0,
+    "physical_gui_click": false,
+    "physical_source_modified": false,
+    "raw_records_exported": false,
+    "schema": "R27-I1-operator-entry/1",
+    "stale_rejected": true,
+    "state": "NO_RELATION",
+    "structural_edges": 0,
+    "transport": {
+      "GET": 0,
+      "POST": 0,
+      "blocked": 0
+    },
+    "windows": 3
+  },
+  "host_runtime_unchanged": true,
+  "host_intermediate_failures": [
+    {
+      "count": 2,
+      "state": "HOLD",
+      "category": "staged module shadowed by installed baseline in isolated import",
+      "repair": "reassert staged module priority and verify module path and exact digests",
+      "model_requests_attempted": false
+    }
+  ],
+  "regression": {
+    "total": 540,
+    "pass": 539,
+    "skip": 1,
+    "fail": 0,
+    "new_targeted": 7,
+    "lab": 19,
+    "skip_reason": "Windows file lock on Linux"
+  },
+  "prior_ci": {
+    "run_id": 51953296442,
+    "head": "7accfa55447c8323bab050171c610671a8d70cf1",
+    "jobs": [
+      {
+        "name": "full-regression (windows-latest)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "causal (ubuntu-latest)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "full-regression (ubuntu-latest)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "causal (windows-latest)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "result": "4/4 PASS"
+  },
+  "candidate_ci": "PENDING",
+  "gui_self_check": "Added actual programmatic button/pipe stale snapshot test and exact response-binding test; execution pending Windows CI",
+  "positive_real_relation_envelope": "NOT_EXECUTED",
+  "physical_source_loss": "NOT_EXECUTED",
+  "deployment": false,
+  "raw_records_exported": false,
+  "next": "I1.12 — Windows CI / isolated positive operator-path qualification on a relational alert; no activation until qualified"
+}

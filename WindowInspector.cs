@@ -231,6 +231,9 @@ partial class Tray {
     workLinks.Controls.Add(blindMode);WorkButton(workLinks,"Porównaj hipotezy AI",()=>Extra(true));
    }else if(v==7){
     WorkButton(workLinks,"Uruchom dochodzenie",()=>Extra(true,true));
+    var experiment=WorkButton(workLinks,WindowHypotheses.ExperimentalLabel,()=>Extra(true,true,true));
+    experiment.Enabled=!analysis.pending&&!String.IsNullOrEmpty(route.Case)&&!String.IsNullOrEmpty(route.Basis);
+    experiment.AccessibleDescription="Jawny tryb badawczy I1 dla wybranej sprawy. Bez automatycznej reakcji.";
     if(investigationText!=null)WorkButton(workLinks,"Kopiuj raport",()=>{try{Clipboard.SetText(investigationText);}catch(Exception e){analysisInfo.Text=e.Message;}});
    }else if(v==6){
     WorkButton(workLinks,"Otwórz sprawę",()=>CaseFromWork(false));WorkButton(workLinks,"Dołącz do szkicu",()=>CaseFromWork(true));
@@ -350,23 +353,26 @@ partial class Tray {
   noteInput.Focus();
  }
  void Variant(){Extra(false);}
- async void Extra(bool ai,bool autonomous=false){
+ async void Extra(bool ai,bool autonomous=false,bool experimental=false){
   if(route==null||analysis==null)return;
+  if(experimental&&(!ai||!autonomous||analysis.pending||String.IsNullOrEmpty(route.Case)||String.IsNullOrEmpty(route.Basis))){
+   analysisInfo.Text="Eksperyment wymaga wybranej sprawy i podstawy.";return;
+  }
   if(ai&&!autonomous&&(Running()||!File.Exists(FileAt("STOP")))){analysisInfo.Text="AI dostępne na zatrzymanym archiwum. Bez wywołań.";return;}
   CancelWork();job=new CancellationTokenSource();var token=job.Token;int gen=generation;
   var next=route;var data=analysis;var rules=activeRules;
   var opts=new D{{"mode","variant"},{"number",(int)variantNumber.Value},{"channel",variantChannel.SelectedIndex},
     {"group",groupId.TextLength==0?null:groupId.Text.Trim()},{"count",(int)groupCount.Value},{"hash",data.hash}};
   bool blind=blindMode.Checked;
-  if(autonomous){investigationText=null;analysisText.Text="Odczyt dzienników Windows · dwa modele · kontrola hipotez · bez zmian w historii…";}
+  if(autonomous){investigationText=null;analysisText.Text=(experimental?"EKSPERYMENT I1 · ":"")+"Odczyt dzienników Windows · dwa modele · kontrola hipotez · bez zmian w historii…";}
   analysisInfo.Text=ai?"Dwa niezależne zapytania…":"SYMULACJA · puste ID zasłania kanał…";
   try{
-   var result=await Task.Run(()=>ai?WindowHypotheses.Compare(root,next,rules,data.hash,blind,next.Origin==HunterPage,token,autonomous):
+   var result=await Task.Run(()=>ai?WindowHypotheses.Compare(root,next,rules,data.hash,blind,next.Origin==HunterPage,token,autonomous,experimental):
                                      WindowAnalysis.Read(root,next,rules,opts,token),token);
    if(!ActiveWindow(next,gen))return;
-   if(autonomous)investigationText=result.text;else if(ai)aiText="Hipotezy · interpretacja wymaga weryfikacji\n"+result.text;else variantText=result.text;
+   if(autonomous)investigationText=(experimental?"EKSPERYMENT I1 · wynik doradczy, bez automatycznej reakcji\n":"")+result.text;else if(ai)aiText="Hipotezy · interpretacja wymaga weryfikacji\n"+result.text;else variantText=result.text;
    RenderWork();
-  }catch(Exception e){if(!IsDisposed&&gen==generation){analysisInfo.Text=e.Message;if(autonomous){investigationText="HOLD · "+e.Message;RenderWork();}}}
+  }catch(Exception e){if(!IsDisposed&&gen==generation){analysisInfo.Text=e.Message;if(autonomous){investigationText=(experimental?"EKSPERYMENT I1 · ":"")+"HOLD · "+e.Message;RenderWork();}}}
  }
 }
 
@@ -425,6 +431,32 @@ partial class Tray {
   investigationText=null;aiText=null;RenderWork();
   if(analysisText.Text.Contains("F07-REPORT-A"))throw new Exception("F07 reset");
   File.WriteAllText(FileAt("check-f07.txt"),"F07 isolation / archive / return / reset: 4/4 PASS");
+  // Actual button, actual C# / Python pipe; stale synthetic snapshot must
+  // be rejected before any Windows log or model inspection.
+  var experimentButton=workLinks.Controls.OfType<Button>().Single(b=>b.Text==WindowHypotheses.ExperimentalLabel);
+  if(!experimentButton.Enabled||route.Case!=key||String.IsNullOrEmpty(route.Basis))throw new Exception("I1 explicit selection");
+  if(!Equals(WindowHypotheses.RequestOptions(route,analysis.hash,false,false,true,false)["mode"],"reconstruct")
+    ||!Equals(WindowHypotheses.RequestOptions(route,analysis.hash,false,false,false,false)["mode"],"ai"))
+   throw new Exception("I1 default modes");
+  var binding=WindowHypotheses.RequestOptions(route,analysis.hash,false,false,true,true);
+  binding["run"]=route.Run;binding["utc"]=route.Utc;binding["i"]=route.Number-1;binding["case"]=route.Case;
+  var bound=new WindowAnalysis{mode=WindowHypotheses.ExperimentalMode,hash=analysis.hash,run=route.Run,
+   utc=route.Utc,number=route.Number,case_id=route.Case,basis=route.Basis,
+   text="HOLD\nTryb: EKSPERYMENTALNY I1 (candidate-only / native Bielik)\nSnapshot SHA256: "+analysis.hash};
+  WindowAnalysis.CheckExperimental(binding,bound);
+  bound.case_id="incorrect";
+  bool rejected=false;try{WindowAnalysis.CheckExperimental(binding,bound);}catch(IOException){rejected=true;}
+  if(!rejected)throw new Exception("I1 mismatched response accepted");
+  var originalHash=analysis.hash;
+  analysis.hash=new string(originalHash[0]=='a'?'b':'a',64);
+  try{
+   experimentButton.PerformClick();
+   var i1wait=Stopwatch.StartNew();
+   while(investigationText==null&&i1wait.ElapsedMilliseconds<15000){Application.DoEvents();Thread.Sleep(5);}
+   if(investigationText==null||!investigationText.StartsWith("EKSPERYMENT I1 · HOLD")||!investigationText.Contains("snapshot changed"))
+    throw new Exception("I1 explicit pipe / stale snapshot gate: "+investigationText);
+  }finally{analysis.hash=originalHash;CancelWork();investigationText=null;RenderWork();}
+  File.WriteAllText(FileAt("check-i1-operator.txt"),"I1 explicit button / pipe / stale snapshot / HOLD: PASS");
   SizeAnalysis(true,true);if(!work.Panel1Collapsed)throw new Exception("Analiza • obszar");
   ReturnAnalysis();if(current!=14||route!=null||!work.Panel2Collapsed||activeId!=key||noteInput.Text!="Szkic ŁÓŚ")throw new Exception("Analiza • powrót");
   noteInput.Text=saved;Remember();

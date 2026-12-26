@@ -21,6 +21,7 @@ sealed class WindowAnalysis {
  public bool pending{get;set;} public string key{get;set;} public string run{get;set;} public string utc{get;set;}
  public int number{get;set;} public string hash{get;set;} public string error{get;set;}
  public string preview{get;set;} public string later{get;set;} public string[] pages{get;set;}
+ public string mode{get;set;} public string case_id{get;set;} public string basis{get;set;}
  public string record{get;set;} public string redacted{get;set;} public string text{get;set;}
  public BasisChoice[] choices{get;set;} public long cost; public double workerMs;
  public Dictionary<string,string> objects{get;set;} public string[][] edges{get;set;}
@@ -46,6 +47,16 @@ sealed class WindowAnalysis {
   return new {token=request["token"],definition=definition,required=Engine.RequiredHistory(definition),
    rules=definition.Select((q,j)=>new EngineResult{name=q.Name,inputs=q.Inputs,val=engine.val[last][j],why=engine.why[last][j]}).ToArray()};
  }
+ public static bool IsExperimental(D req){return req.ContainsKey("mode")&&Equals(req["mode"],WindowHypotheses.ExperimentalMode);}
+ public static void CheckExperimental(D req,WindowAnalysis result){
+  if(!IsExperimental(req))return;
+  if(result==null||String.IsNullOrWhiteSpace(result.text)||result.mode!=WindowHypotheses.ExperimentalMode
+     ||!Equals(result.hash,req["hash"])||!Equals(result.run,req["run"])||!Equals(result.utc,req["utc"])
+     ||result.number!=(int)req["i"]+1||!Equals(result.case_id,req["case"])||!Equals(result.basis,req["basis"])
+     ||!result.text.Contains("Snapshot SHA256: "+result.hash)
+     ||!result.text.Contains("Tryb: EKSPERYMENTALNY I1 (candidate-only / native Bielik)"))
+   throw new IOException("Nie potwierdzono powiązania raportu eksperymentalnego z wybraną migawką.");
+ }
  public static WindowAnalysis Read(string root,WindowRoute route,List<Rule> definition,D req,CancellationToken cancel){
   cancel.ThrowIfCancellationRequested();
   if(!Tray.Verified(root))throw new IOException("Niezgodne sumy silnika.");
@@ -58,7 +69,7 @@ sealed class WindowAnalysis {
   using(var p=Process.Start(start)){
    Action stop=()=>{try{if(!p.HasExited)p.Kill();}catch(InvalidOperationException){}catch(System.ComponentModel.Win32Exception){}};
    using(cancel.Register(stop))
-   using(var deadline=new Timer(s=>stop(),null,req.ContainsKey("mode")&&(Equals(req["mode"],"ai")||Equals(req["mode"],"reconstruct"))?125000:12000,Timeout.Infinite)){
+   using(var deadline=new Timer(s=>stop(),null,req.ContainsKey("mode")&&(Equals(req["mode"],"ai")||Equals(req["mode"],"reconstruct")||IsExperimental(req))?125000:12000,Timeout.Infinite)){
     try{
      Send(p,req);
      string raw=ReadLine(p.StandardOutput);
@@ -73,6 +84,7 @@ sealed class WindowAnalysis {
      cancel.ThrowIfCancellationRequested();
      var result=js.Deserialize<WindowAnalysis>(raw);
      if(result.error!=null)throw new IOException(result.error);
+     CheckExperimental(req,result);
      if(result.text==null&&(!route.Matches(result)||result.pages.Length!=7))throw new IOException("Inna sprawa lub okno.");
      result.workerMs=p.TotalProcessorTime.TotalMilliseconds;result.cost=raw.Length*3L;return result;
     }finally{stop();}

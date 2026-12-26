@@ -9,8 +9,8 @@
     "I1.04",
     "I1.05"
   ],
-  "next": "I1.11",
-  "last_result": "PARTIAL: I1.10 rederived prior record counts and verified two record-endpoint-disjoint older edges, 9/9 XML windows, true complete NO_EVENTS, 8/8 model replies with 2/2 consensus and recovered 2/2, loss silent. I1.09 CI 4/4 PASS. Read-only matrix VERIFIED_SCOPED; actual operator envelope/GUI and activation qualification remain. No deployment.",
+  "next": "I1.12",
+  "last_result": "PARTIAL: I1.11 exact case/basis/SHA operator opt-in, real historical alert envelope NO_RELATION, 3/3 independent XML scopes, 0 GET/POST, stale rejected, history unchanged, 539 PASS 1 SKIP. I1.10 CI 4/4 PASS. New Windows UI self-check and positive real relation envelope remain. No deployment.",
   "preregistration": "research/r27/evidence/R27.010-I1-prereg.md",
   "evidence": [
     "e90e8668a12e1a519bb071f69aa41924b5029ff0",
@@ -126,7 +126,7 @@
     "candidate_commit": "c94df441320225046c2c30a7a7a14103c7bdac1a",
     "ci_run": 51873995116
   },
-  "I1-G6": "PASS_FOR_63CA977",
+  "I1-G6": "PASS_FOR_7ACCFA5_NEW_CANDIDATE_PENDING",
   "live_acquisition_candidate": {
     "status": "PARTIAL",
     "evidence": "research/r27/evidence/R27.010-I1.05-live-acquisition.json",
@@ -277,7 +277,40 @@
     "actual_operator_envelope": false,
     "physical_source_loss": "NOT_EXECUTED",
     "deployment": false,
-    "new_runner_ci": "PENDING",
+    "new_runner_ci": "PASS_4_OF_4_RUN_51953296442",
     "next": "I1.11 — isolate and qualify actual operator entry of opt-in contract, without activating changes on MOON"
+  },
+  "operator_entry_candidate": {
+    "status": "VERIFIED_SCOPED",
+    "evidence": "research/r27/evidence/R27.010-I1.11-operator-entry.json",
+    "report": "research/r27/evidence/R27.010-I1.11-operator-entry.md",
+    "parent_commit": "7accfa55447c8323bab050171c610671a8d70cf1",
+    "actual_operator_envelope": true,
+    "result": "NO_RELATION",
+    "matched_windows": 3,
+    "total_windows": 3,
+    "structural_edges": 0,
+    "consensus_edges": 0,
+    "stale_rejected": true,
+    "history_unchanged": true,
+    "model_get": 0,
+    "model_post": 0,
+    "physical_gui_click": false,
+    "regression": {
+      "total": 540,
+      "pass": 539,
+      "skip": 1,
+      "fail": 0,
+      "new_targeted": 7,
+      "lab": 19,
+      "skip_reason": "Windows file lock on Linux"
+    },
+    "window_analysis_sha256": "bdb188820b1fc7cca9162fc88e8f382c38b38ae6895184903df1b654c458bae4",
+    "probe_sha256": "d36de620020ecea7f553c7e04aaeda2ca7105b477db19e4449fe24c87f0ba4a3",
+    "candidate_ci": "PENDING",
+    "physical_source_loss": "NOT_EXECUTED",
+    "positive_real_relation_envelope": false,
+    "deployment": false,
+    "next": "I1.12 — Windows CI / isolated positive operator-path qualification on a relational alert; no activation until qualified"
   }
 }

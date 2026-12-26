@@ -11,7 +11,7 @@ static class Pins { public static readonly Dictionary<string,string> Hashes=new 
 {"health10.py","b8628567bcda2bae89c8a8e85bdd88304e3c7d918d4172c11fc6eb7ed48af14c"},
 {"evidence.py","741795b00d6fb270020d3cf78a20210bdd3e3646a36caef4c63396dee56f9409"},
 {"observe5.py","d2d856622030461369fe4e181572f27598fe3b8c974f06a984e8b31cb187aac3"},
-{"window_analysis.py","2769092315e41c00ce21f1bd17b1f664caf8d0f9013b605beb6d8c1463fb0c0d"},
+{"window_analysis.py","bdb188820b1fc7cca9162fc88e8f382c38b38ae6895184903df1b654c458bae4"},
 {"layer_evidence.py","0cc89f43327af92f16da0331fcf1f649c7d42488df1f682a6f1dec64096685de"},
 {"hypotheses_v2.py","f1e7432251dde755b85a5597f46b9eb2e25c70ebd660954c6b33d9db26588c8d"},
 {"window_analysis.schema.json","1f2eda2084f6650e8f515f46a793958b0ee726a05464bea5ca398e1fcf3d5bd2"},
