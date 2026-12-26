@@ -9,8 +9,8 @@
     "I1.04",
     "I1.05"
   ],
-  "next": "I1.09",
-  "last_result": "PARTIAL: I1.07 CI 4/4 PASS. I1.08 both model inventories ready; 6/6 live XML windows and 2/2 graph edges matched. Loss and no-relation gates silent. Relation and recovery HOLD: real consensus 0/2. Diagnostic traced Bielik HTTP 400 grammar initialization; synthetic strict JSON schema reproduces failure. No fallback or deployment.",
+  "next": "I1.10",
+  "last_result": "PARTIAL: I1.09 strict native Bielik contract qualified on one live BITS relation and recovery. Both models gave 4/4 valid replies, 6/6 XML windows match, all four scoped cases pass, 527 PASS/1 SKIP/0 FAIL. Native route is opt-in; no deployment. New CI pending; independent relation, full NO_EVENTS and actual operator path remain.",
   "preregistration": "research/r27/evidence/R27.010-I1-prereg.md",
   "evidence": [
     "e90e8668a12e1a519bb071f69aa41924b5029ff0",
@@ -126,7 +126,7 @@
     "candidate_commit": "c94df441320225046c2c30a7a7a14103c7bdac1a",
     "ci_run": 51873995116
   },
-  "I1-G6": "PASS_FOR_5076B5B",
+  "I1-G6": "PENDING_I1.09_CI",
   "live_acquisition_candidate": {
     "status": "PARTIAL",
     "evidence": "research/r27/evidence/R27.010-I1.05-live-acquisition.json",
@@ -210,5 +210,39 @@
     "physical_source_loss": "NOT_EXECUTED",
     "deployment": false,
     "next": "I1.09: qualify exact strict grammar/template compatibility and repeat frozen-evidence two-model consensus without relaxing independent validator"
+  },
+  "native_contract_candidate": {
+    "status": "VERIFIED_SCOPED",
+    "evidence": "research/r27/evidence/R27.010-I1.09-native-contract.json",
+    "report": "research/r27/evidence/R27.010-I1.09-native-contract.md",
+    "base_commit": "f8b2fd6078a508dfeda9a4db9103bc8e1be05579",
+    "sha256": "f1e7432251dde755b85a5597f46b9eb2e25c70ebd660954c6b33d9db26588c8d",
+    "matched_windows": 6,
+    "total_windows": 6,
+    "structural_edges": 1,
+    "consensus_edges": 1,
+    "recovery_consensus_edges": 1,
+    "independent_relations": 1,
+    "loss_gate": "PASS",
+    "no_relation_gate": "PASS",
+    "all_scoped_cases_pass": 4,
+    "model_replies": 4,
+    "model_nonreplies": 0,
+    "regression": {
+      "total": 528,
+      "pass": 527,
+      "skip": 1,
+      "fail": 0,
+      "new_targeted": 9,
+      "targeted_suite": 29,
+      "r27_lab": 19,
+      "skip_reason": "Windows file lock on Linux"
+    },
+    "ci": "PENDING",
+    "native_bielik_default": false,
+    "actual_operator_envelope": false,
+    "physical_source_loss": "NOT_EXECUTED",
+    "deployment": false,
+    "next": "I1.10: independent relation, full NO_EVENTS, operator envelope/GUI, CI verification"
   }
 }

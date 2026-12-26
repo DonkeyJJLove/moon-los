@@ -19,6 +19,7 @@ import types
 CANDIDATE_SHA256 = "bfeb3846af8cd6ac26ab186cf0c04a120ae594e09b2110e6ce566955a3341a52"
 EXPERIMENT_SHA256 = "4756fe99448f7bf219efa7ae814e6edae39f5354af8f22c45abafe02d1580fbc"
 READINESS_SHA256 = "ae8ebc13bee0d0a85ff81a8a4f1feb9016ff79c3f8b59e1635198b8888f4b2a6"
+NATIVE_SHA256 = "f1e7432251dde755b85a5597f46b9eb2e25c70ebd660954c6b33d9db26588c8d"
 MAX_POSTS = 16
 MAX_HTTP = 32
 MAX_WALL_SECONDS = 100
@@ -26,8 +27,10 @@ CASE_SECONDS = 45
 HORIZONS = (60, 300, 900)
 
 
-def load_candidate(engine, source, *, candidate_only=False):
-    expected = (EXPERIMENT_SHA256, READINESS_SHA256) if candidate_only else (CANDIDATE_SHA256,)
+def load_candidate(engine, source, *, candidate_only=False, native_bielik=False):
+    if native_bielik and not candidate_only:
+        raise ValueError("native mode requires candidate_only")
+    expected = (NATIVE_SHA256,) if native_bielik else (EXPERIMENT_SHA256, READINESS_SHA256) if candidate_only else (CANDIDATE_SHA256,)
     if hashlib.sha256(source).hexdigest() not in expected:
         raise ValueError("candidate digest mismatch")
     sys.path.insert(0, str(pathlib.Path(engine).resolve(strict=True)))
@@ -88,7 +91,7 @@ def extract_report(report):
     return status, structure, consensus, graph_pairs
 
 
-def run_case(h, rows, end, expected, transport_counts, *, expected_status, require_silent, candidate_only=False):
+def run_case(h, rows, end, expected, transport_counts, *, expected_status, require_silent, candidate_only=False, native_bielik=False):
     before = transport_counts.copy()
     start = time.monotonic()
     scopes = []
@@ -96,6 +99,8 @@ def run_case(h, rows, end, expected, transport_counts, *, expected_status, requi
         scopes.append(seconds)
         return copy.deepcopy(rows[seconds])
     options = {"candidate_only": True} if candidate_only else {}
+    if native_bielik:
+        options["native_bielik"] = True
     report = h.investigate({"utc": end, "rules": [], "sources": []},
                            fetch=fetch, max_seconds=CASE_SECONDS, **options)
     status, structural, consensus, graph = extract_report(report)
@@ -114,6 +119,9 @@ def run_case(h, rows, end, expected, transport_counts, *, expected_status, requi
     rejected = next((x[len("Odrzucone twierdzenia modeli: "):] for x in report.splitlines()
                      if x.startswith("Odrzucone twierdzenia modeli: ")), "[]")
     outcomes = ast.literal_eval(attempts)
+    result["model_attempts"] = {name: {"reply": sum(x[0]==name and x[2]=="reply" for x in outcomes),
+                                        "nonreply": sum(x[0]==name and x[2]!="reply" for x in outcomes)}
+                                for name in ("Bielik", "GPT-OSS")}
     result["model_reply_attempts"] = sum(x[2] == "reply" for x in outcomes)
     result["model_nonreply_attempts"] = sum(x[2] != "reply" for x in outcomes)
     result["rejected_claims"] = len(ast.literal_eval(rejected))
@@ -131,12 +139,13 @@ def run_case(h, rows, end, expected, transport_counts, *, expected_status, requi
     return result
 
 
-def execute(engine, source, p, *, candidate_only=False):
-    h = load_candidate(engine, source, candidate_only=candidate_only)
+def execute(engine, source, p, *, candidate_only=False, native_bielik=False):
+    h = load_candidate(engine, source, candidate_only=candidate_only, native_bielik=native_bielik)
     from evidence_graph_fix import reference_connections
     end = dt.datetime.now(dt.timezone.utc).replace(second=0, microsecond=0)-dt.timedelta(minutes=1)
     results, acquisition = {}, {}
     budget = {"GET": 0, "POST": 0, "blocked": 0}
+    routes = {}
     started = time.monotonic()
     transport = h.request
     from threading import Lock
@@ -145,13 +154,17 @@ def execute(engine, source, p, *, candidate_only=False):
     def controlled(port, method, path, timeout, body=None):
         with lock:
             left = MAX_WALL_SECONDS-(time.monotonic()-started)
-            if (port not in allowed_ports or (method, path) not in
-                {("GET", "/v1/models"), ("POST", "/v1/chat/completions")}
+            ordinary = (method, path) in {("GET", "/v1/models"), ("POST", "/v1/chat/completions")}
+            native = native_bielik and port == h.PORTS["Bielik"] and (method, path) in {
+                ("POST", "/apply-template"), ("POST", "/completion")}
+            if (port not in allowed_ports or not (ordinary or native)
                 or budget["GET"] + budget["POST"] >= MAX_HTTP
                 or (method == "POST" and budget["POST"] >= MAX_POSTS) or left <= 0):
                 budget["blocked"] += 1
                 raise ValueError("probe transport limit")
             budget[method] += 1
+            route = next(n for n, value in h.PORTS.items() if value == port) + " " + method + " " + path
+            routes[route] = routes.get(route, 0) + 1
         return transport(port, method, path, min(timeout, left), body)
     h.request = controlled
 
@@ -161,7 +174,7 @@ def execute(engine, source, p, *, candidate_only=False):
         if not edges:
             expected = "NO_RELATION" if any("gap" not in r for r in recent[900]) else "NO_EVENTS"
             results["recent"] = run_case(h, recent, p.utc_string(end), edges, budget,
-                                         expected_status=expected, require_silent=True, candidate_only=candidate_only)
+                                         expected_status=expected, require_silent=True, candidate_only=candidate_only, native_bielik=native_bielik)
         else:
             results["recent"] = {"status": "NOT_RUN", "reason": "recent anchor has relations"}
     anchor = p.powershell(p.ANCHOR, end-dt.timedelta(days=7), end).strip()
@@ -173,7 +186,7 @@ def execute(engine, source, p, *, candidate_only=False):
                 edges = expected_edges(bits, raw, reference_connections)
                 if edges:
                     results["relation"] = run_case(h, bits, p.utc_string(t), edges, budget,
-                                                    expected_status="VERIFIED", require_silent=False, candidate_only=candidate_only)
+                                                    expected_status="VERIFIED", require_silent=False, candidate_only=candidate_only, native_bielik=native_bielik)
                     lost = {s: [r for r in bits[s] if r.get("log") != p.BITS and r.get("gap") != p.BITS]
                             + [{"gap": p.BITS, "why": "inaccessible"}] for s in HORIZONS}
                     # This loss is injected only into the local copy. Don't
@@ -185,15 +198,15 @@ def execute(engine, source, p, *, candidate_only=False):
                                 union[r["log"], r["record"]] = r
                     if not h.connections(union):
                         results["loss"] = run_case(h, lost, p.utc_string(t), set(), budget,
-                                                   expected_status="HOLD", require_silent=True, candidate_only=candidate_only)
+                                                   expected_status="HOLD", require_silent=True, candidate_only=candidate_only, native_bielik=native_bielik)
                     if (time.monotonic()-started < MAX_WALL_SECONDS-CASE_SECONDS
                         and budget["POST"] <= MAX_POSTS//2):
                         results["recovery"] = run_case(h, bits, p.utc_string(t), edges, budget,
-                                                        expected_status="VERIFIED", require_silent=False, candidate_only=candidate_only)
+                                                        expected_status="VERIFIED", require_silent=False, candidate_only=candidate_only, native_bielik=native_bielik)
                     else:
                         results["recovery"] = {"status": "NOT_RUN", "reason": "probe budget"}
     return {"schema": "R27-I1-operator/1", "cases": results, "acquisition": acquisition,
-            "transport": budget, "duration_ms": round((time.monotonic()-started)*1000),
+            "transport": budget, "routes": routes, "native_bielik": native_bielik, "duration_ms": round((time.monotonic()-started)*1000),
             "candidate_sha256": hashlib.sha256(source).hexdigest(), "candidate_only": candidate_only, "raw_records_exported": False,
             "physical_source_modified": False, "actual_operator_envelope": False}
 
@@ -202,10 +215,10 @@ if __name__ == "__main__":
     try:
         import i1_live_probe
         args=sys.argv[1:]
-        if len(args) not in (2,3) or (len(args)==3 and args[2]!="--candidate-only"):
-            raise ValueError("engine, candidate, optional --candidate-only")
+        if args[2:] not in ([], ["--candidate-only"], ["--candidate-only", "--native-bielik"]) or len(args)<2:
+            raise ValueError("engine, candidate, optional --candidate-only --native-bielik")
         engine, candidate = args[:2]
-        print(json.dumps(execute(engine, pathlib.Path(candidate).read_bytes(), i1_live_probe, candidate_only=len(args)==3), sort_keys=True))
+        print(json.dumps(execute(engine, pathlib.Path(candidate).read_bytes(), i1_live_probe, candidate_only=len(args)>=3, native_bielik=len(args)==4), sort_keys=True))
     except Exception as exc:
         print(json.dumps({"state": "HOLD", "error_type": type(exc).__name__}))
         sys.exit(1)
