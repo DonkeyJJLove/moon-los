@@ -9,10 +9,11 @@
     "I1.04",
     "I1.05",
     "I1.15",
-    "I1.16"
+    "I1.16",
+    "I1.17"
   ],
-  "next": "I1.17",
-  "last_result": "I1.16: GUI i monitor 16.0.13 w sesji operatora potwierdzone. Dwie spójne świeże migawki, 4/4 kanały, nowe ukończone okno, niezmienione procesy i pakiet. Bielik 0/12 model status, GPT-OSS 12/12 ważnych głosów; 12/12 HOLD i 0 notatek. Runtime VERIFIED_SCOPED, model consensus HOLD. Monitor pozostawiony bez ingerencji.",
+  "next": "I1.18",
+  "last_result": "I1.17: odtworzono HTTP 400 Bielika (inicjalizacja gramatyki samplera). Native I1.09 4/4; poprawka monitora w czystym pakiecie Windows 16.0.13 hotfix: GUI 3/3, syntetyczny klasyfikator 12/12 zgodnych głosów, CI 4/4, regresja 558 PASS / 1 SKIP. Aktywny pakiet i procesy niezmienione. Oczekiwanie na zgodę i zamknięcie operatora.",
   "preregistration": "research/r27/evidence/R27.010-I1-prereg.md",
   "evidence": [
     "e90e8668a12e1a519bb071f69aa41924b5029ff0",
@@ -101,7 +102,7 @@
     }
   ],
   "blockers": [
-    "I1.17: MODEL_STATUS_BIELIK — 12/12 host i lab błędów HTTP non-200, mimo listenera; ustalić dokładny status i przyczynę."
+    "I1.18: aktywacja hotfixu wymaga zgody operatora, zakończonego pomiaru/STOP oraz bezpiecznego zamknięcia ikony. Produkcyjna redundancja jeszcze HOLD."
   ],
   "live_qualification": "VERIFIED_SCOPED_READ_ONLY_OPERATOR_MATRIX",
   "selftest_recovery": "UNRESOLVED",
@@ -656,5 +657,148 @@
     "next": "I1.17 — ustalić dokładny błąd transportu Bielika bez ingerencji w monitor i oddzielić awarię konfiguracji/modelu od niezgodności kontraktu HTTP; następnie zaplanować kontrolowaną rekwalifikację.",
     "evidence": "research/r27/evidence/R27.010-I1.16-runtime13.json",
     "report": "research/r27/evidence/R27.010-I1.16-runtime13.md"
+  },
+  "model_repair_candidate": {
+    "stage": "R27.010-I1.17",
+    "status": "VERIFIED_SCOPED_HOTFIX_READY_ACTIVATION_PENDING",
+    "diagnosis_evidence": "research/r27/evidence/R27.010-I1.17-diagnosis.json",
+    "source_commit": "afeab104569befa4456cae8ca4697566cdb39760",
+    "version": "16.0.13.0",
+    "candidate_exe": "5201F5973D30026138FA9ABA810427B287BF2D4A80E8C6D284921B8E15DD4749",
+    "candidate_manifest": "1E08527D2CFAB1D47FEDF64E2BAB9D77D2B3972A2ABC09BCEEA180C7BAB58D34",
+    "previous_exe": "B70F0F031F78BA1FACD3D632331ABA99CEA0CF4DE7255E4294D9754A7920D583",
+    "package_verified": true,
+    "engine_pins": 32,
+    "exact_active_dryrun": true,
+    "same_version_hotfix": true,
+    "isolated_gui_checks": {
+      "full": {
+        "elapsed_ms": 4343,
+        "exit_code": 0,
+        "history_unchanged": true,
+        "monitor_not_started": true,
+        "passed": true
+      },
+      "shell_empty": {
+        "elapsed_ms": 906,
+        "exit_code": 0,
+        "history_unchanged": true,
+        "monitor_not_started": true,
+        "passed": true
+      },
+      "shell_history": {
+        "elapsed_ms": 1188,
+        "exit_code": 0,
+        "history_unchanged": true,
+        "monitor_not_started": true,
+        "passed": true
+      }
+    },
+    "synthetic_votes": [
+      {
+        "case": "equal",
+        "host_correct": true,
+        "host_valid": true,
+        "lab_correct": true,
+        "lab_valid": true,
+        "model": "Bielik",
+        "ms": 562,
+        "native": true,
+        "protocol": "ordered-v2"
+      },
+      {
+        "case": "equal",
+        "host_correct": true,
+        "host_valid": true,
+        "lab_correct": true,
+        "lab_valid": true,
+        "model": "GPT-OSS",
+        "ms": 313,
+        "native": false,
+        "protocol": "ordered-v2"
+      },
+      {
+        "case": "priority",
+        "host_correct": true,
+        "host_valid": true,
+        "lab_correct": true,
+        "lab_valid": true,
+        "model": "Bielik",
+        "ms": 562,
+        "native": true,
+        "protocol": "ordered-v2"
+      },
+      {
+        "case": "priority",
+        "host_correct": true,
+        "host_valid": true,
+        "lab_correct": true,
+        "lab_valid": true,
+        "model": "GPT-OSS",
+        "ms": 391,
+        "native": false,
+        "protocol": "ordered-v2"
+      },
+      {
+        "case": "missing",
+        "host_correct": true,
+        "host_valid": true,
+        "lab_correct": true,
+        "lab_valid": true,
+        "model": "Bielik",
+        "ms": 594,
+        "native": true,
+        "protocol": "ordered-v2"
+      },
+      {
+        "case": "missing",
+        "host_correct": true,
+        "host_valid": true,
+        "lab_correct": true,
+        "lab_valid": true,
+        "model": "GPT-OSS",
+        "ms": 437,
+        "native": false,
+        "protocol": "ordered-v2"
+      }
+    ],
+    "synthetic_valid": 12,
+    "synthetic_correct": 12,
+    "synthetic_total": 12,
+    "local_regression": {
+      "total": 559,
+      "pass": 558,
+      "skip": 1,
+      "fail": 0
+    },
+    "targeted_extended": {
+      "total": 49,
+      "pass": 49,
+      "fail": 0
+    },
+    "candidate_ci_run": 51975950238,
+    "candidate_ci_jobs": {
+      "total": 4,
+      "pass": 4
+    },
+    "source_clean": true,
+    "retained_candidate_clean": true,
+    "active_package_unchanged": true,
+    "active_ui_identity_unchanged": true,
+    "active_monitor_identity_unchanged": true,
+    "monitor_running_observed": true,
+    "production_activation": false,
+    "model_service_restart": false,
+    "monitor_interrupted": false,
+    "operator_approval": "PENDING",
+    "qualification": {
+      "transport_diagnosis": "VERIFIED_SCOPED",
+      "synthetic_redundancy": "PASS",
+      "production_redundancy": "HOLD_PENDING_ACTIVATION",
+      "E01_G1": "HOLD"
+    },
+    "next": "I1.18 — po zgodzie operatora i bezpiecznym wstrzymaniu monitora oraz zamknięciu ikony zweryfikować quiescence, historię/rollback i przełączyć pakiet hotfix. Następnie odrębna walidacja konsensusu w rzeczywistych oknach.",
+    "evidence": "research/r27/evidence/R27.010-I1.17-hotfix13.json",
+    "report": "research/r27/evidence/R27.010-I1.17-hotfix13.md"
   }
 }
