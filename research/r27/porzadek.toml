@@ -727,3 +727,11 @@ parent = "R27.010"
 stage = "E01"
 task = "Rozliczenie podstawy alarmu i fakty jednostkowe"
 status = "PARTIAL"
+
+
+[[subiteration]]
+id = "R27.010-K1"
+parent = "R27.010"
+stage = "E01"
+task = "Konsolidacja ograniczonej obserwacji artefaktu i istniejącej bramki dowodowej I2.04"
+status = "PARTIAL"

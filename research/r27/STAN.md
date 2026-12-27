@@ -291,3 +291,8 @@ Przerejestrowano macierz zmian warunków i bramki I1-G1–I1-G7. Implementacja r
 ## R27.010-I2.01 — rozliczenie podstawy alarmu
 
 Zakres kandydata: wybór dowodów zdarzeniowych na podstawie odtworzonej reguły, jawne rozliczenie braków, fakty jednostkowe niezależne od grafu. I1.19 pozostaje osobną bramką; I2.01 nie zmienia reguł przyczynowych ani E01/G1 HOLD. [Checkpoint](evidence/R27.010-I2.01-CHECKPOINT.json).
+
+
+## R27.010-K1 — konsolidacja I2.04
+
+PARTIAL / HOLD. Wspólny raport ograniczonej obserwacji artefaktu, polityka dodatkowego odczytu bez etykiet i adapter istniejącej bramki dowodowej. Nie jest to integracja z aktywnym monitorem ani potwierdzenie niezależnego świadka. [Checkpoint i kolejność integracji](evidence/R27.010-I2.04-KONSOLIDACJA.md). E01 PARTIAL, G1 HOLD. Następny krok K2: rzeczywisty adapter i pionowy przepływ od okna do raportu operatorskiego, bez nowych izolowanych prób bez celu integracyjnego.
