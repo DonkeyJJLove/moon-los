@@ -454,6 +454,8 @@ def _event_xml(xml,provider,channel,event_ids):
         if one('w:System/w:Provider').get('Name')!=provider or one('w:System/w:Channel').text!=channel:
             raise ContractError("event identity")
         event_id=int(one('w:System/w:EventID').text)
+        version=int(one('w:System/w:Version').text)
+        if version<0: raise ContractError('event version')
         if event_id not in event_ids: raise ContractError("event id")
         record_id=int(one('w:System/w:EventRecordID').text)
         execution_pid=int(one('w:System/w:Execution').get('ProcessID'))
@@ -468,7 +470,7 @@ def _event_xml(xml,provider,channel,event_ids):
             name=row.get('Name')
             if type(name) is not str or not name or name in fields: raise ContractError("duplicate event data")
             fields[name]=row.text
-        return dict(event_id=event_id,channel=channel,record_id=record_id,utc=utc,
+        return dict(event_id=event_id,event_version=version,channel=channel,record_id=record_id,utc=utc,
                     provider=provider,execution_pid=execution_pid,activity_id=activity_id,
                     fields=fields,xml_sha256=hashlib.sha256(xml.encode('utf-8')).hexdigest())
     except (ET.ParseError,TypeError,ValueError,AttributeError) as exc:
@@ -505,15 +507,31 @@ def extract_bits_event(xml):
     event=_event_xml(xml,'Microsoft-Windows-Bits-Client',
                      'Microsoft-Windows-Bits-Client/Operational',BITS_EVENT_IDS)
     fields=event.pop('fields')
-    event.update(job_id=_identifier(_lookup_ci(fields,'jobId')),
-        transfer_id=_identifier(_lookup_ci(fields,'transferId')),
-        client_process_start_key=_identifier(_lookup_ci(fields,'ClientProcessStartKey')),
+    # Only observed, version-specific schemas authorize identity fields.
+    schemas={3:(3,'jobId'),16403:(0,'jobId'),4:(1,'jobId'),59:(1,'Id'),60:(1,'Id')}
+    eid=event['event_id']; schema=schemas.get(eid)
+    if schema and event['event_version']!=schema[0]:
+        raise ContractError('unsupported BITS event version')
+    if schema:
+        alias=schema[1]; other='Id' if alias=='jobId' else 'jobId'
+        if any(k.casefold()==other.casefold() for k in fields):
+            raise ContractError('unexpected BITS job identifier alias')
+        job_id=_identifier(_lookup_ci(fields,alias))
+    else:
+        job_id=None
+    event.update(job_id=job_id,
+        transfer_id=_identifier(_lookup_ci(fields,'transferId')) if eid in (59,60) else None,
+        client_process_start_key=_identifier(_lookup_ci(fields,'ClientProcessStartKey')) if eid in (3,16403) else None,
         job_title=_lookup_ci(fields,'jobTitle'),job_owner=_lookup_ci(fields,'jobOwner'),
         process_path=_lookup_ci(fields,'processPath'),
         client_process_id=_integer_field(fields,'processId'),
         remote_name=_lookup_ci(fields,'RemoteName'),local_name=_lookup_ci(fields,'LocalName'),
         bytes_total=_integer_field(fields,'bytesTotal'),
-        bytes_transferred=_integer_field(fields,'bytesTransferred'),initiator=None)
+        bytes_transferred=_integer_field(fields,'bytesTransferred'),
+        hr=_integer_field(fields,'hr') if eid==60 else None,
+        file_length=_integer_field(fields,'fileLength') if eid in (59,60) else None,
+        transfer_name=_lookup_ci(fields,'name') if eid in (59,60) else None,
+        transfer_url=_lookup_ci(fields,'url') if eid in (59,60) else None,initiator=None)
     return event
 
 
@@ -545,6 +563,15 @@ def build_multisource_graph(events,*,pid_window_seconds=2.0):
         if not {'event_id','channel','record_id','utc','provider'}.issubset(raw): raise ContractError("graph event shape")
         key=(raw['channel'],raw['record_id'])
         if type(key[0]) is not str or type(key[1]) is not int or key[1]<=0 or key in seen: raise ContractError("duplicate graph node")
+        if type(raw.get('xml_sha256')) is not str or not SHA256.fullmatch(raw['xml_sha256']):
+            raise ContractError('missing or invalid XML digest')
+        provider=raw['provider']; channel=raw['channel']; eid=raw['event_id']
+        source_ok=((provider=='Microsoft-Windows-Bits-Client' and channel=='Microsoft-Windows-Bits-Client/Operational' and eid in BITS_EVENT_IDS)
+                   or (provider=='Microsoft-Windows-Security-Auditing' and channel=='Security' and eid==4799)
+                   or (provider=='Service Control Manager' and channel=='System' and eid==7040))
+        if not source_ok: raise ContractError('unsupported graph source')
+        if channel!='Microsoft-Windows-Bits-Client/Operational' and any(raw.get(f) is not None for f in CERTIFIED_JOIN_FIELDS[:3]):
+            raise ContractError('foreign identity field')
         seen.add(key); _utc_seconds(raw['utc'])
         node=dict(raw); node['node_id']=f"{key[0]}:{key[1]}"; nodes.append(node)
     nodes.sort(key=lambda x:(_utc_seconds(x['utc']),x['channel'],x['record_id']))
@@ -555,11 +582,12 @@ def build_multisource_graph(events,*,pid_window_seconds=2.0):
             value=node.get(field)
             if value is not None:
                 if type(value) is not str or not value: raise ContractError("join value")
-                groups.setdefault(value,[]).append(node)
-        for value,group in sorted(groups.items()):
+                scope=(node['provider'],node['channel'],value)
+                groups.setdefault(scope,[]).append(node)
+        for scope,group in sorted(groups.items()):
             for left,right in zip(group,group[1:]):
                 structural.append(dict(source=left['node_id'],target=right['node_id'],
-                    relation='same_'+field,value_sha256=hashlib.sha256(value.encode()).hexdigest()))
+                    relation='same_'+field,value_sha256=digest(list(scope))))
     associations=[]
     bits=[x for x in nodes if x['channel']=='Microsoft-Windows-Bits-Client/Operational']
     security=[x for x in nodes if x['channel']=='Security' and x['event_id']==4799]
@@ -573,8 +601,8 @@ def build_multisource_graph(events,*,pid_window_seconds=2.0):
                     associations.append(dict(source=left['node_id'],target=right['node_id'],
                         relation='pid_time_association',pid=pid,delta_seconds=round(delta,6),
                         certified_identity=False,causal=False))
-    graph=dict(schema='I2.04.14.04/graph/1',
-        nodes=[{k:v for k,v in n.items() if k!='xml_sha256'} for n in nodes],
+    graph=dict(schema='I2.04.14.05/graph/2',
+        nodes=nodes,
         structural_edges=structural,associations=associations,temporal_edges=[],
         causal_certification=False,
         limitations=['time_proximity_is_not_identity','pid_may_be_reused',
@@ -585,7 +613,7 @@ def build_multisource_graph(events,*,pid_window_seconds=2.0):
 def reconstruction_options(graph):
     """Trusted renderer creates assertions; models may only order their IDs."""
     core={k:v for k,v in graph.items() if k!='graph_sha256'}
-    if graph.get('graph_sha256')!=digest(core) or graph.get('causal_certification') is not False:
+    if graph.get('schema')!='I2.04.14.05/graph/2' or graph.get('graph_sha256')!=digest(core) or graph.get('causal_certification') is not False:
         raise ContractError("graph pin")
     nodes={x['node_id']:x for x in graph['nodes']}; options={}; index=1; grouped={}
     for edge in graph['structural_edges']:
@@ -595,10 +623,30 @@ def reconstruction_options(graph):
     for (relation,value_sha256),members in sorted(grouped.items()):
         if relation not in labels or not members.issubset(nodes): raise ContractError("graph edge")
         event_ids=sorted(nodes[node]['event_id'] for node in members)
+        scopes={(nodes[node]['provider'],nodes[node]['channel']) for node in members}
+        if len(scopes)!=1: raise ContractError('cross-source identity')
+        provider,channel=next(iter(scopes))
+        label='BITS' if channel=='Microsoft-Windows-Bits-Client/Operational' else channel
         options[f'R{index}']=dict(kind='structural',
-            sentence=f"{labels[relation]} laczy {len(members)} rekordy BITS o EventID {','.join(map(str,event_ids))}.",
+            sentence=f"{labels[relation]} laczy {len(members)} rekordy {label} o EventID {','.join(map(str,event_ids))}.",
             evidence_nodes=sorted(members),relation=relation,value_sha256=value_sha256)
         index+=1
+    # A reported transfer effect requires both exact identifiers, distinct event
+    # types, temporal order and consistent byte counts. It is not content verification.
+    transfer_groups={}
+    for node in graph['nodes']:
+        if node['channel']=='Microsoft-Windows-Bits-Client/Operational' and node['event_id'] in (59,60) and node.get('job_id') and node.get('transfer_id'):
+            transfer_groups.setdefault((node['job_id'],node['transfer_id']),[]).append(node)
+    for group in transfer_groups.values():
+        if len(group)!=2 or [n['event_id'] for n in group]!=[59,60]: continue
+        a,b=group; total=b.get('bytes_total')
+        if (_utc_seconds(a['utc'])<_utc_seconds(b['utc']) and type(total) is int and total>0
+                and a.get('bytes_total')==total and b.get('bytes_transferred')==total
+                and type(b.get('hr')) is int and b['hr']==0):
+            options[f'R{index}']=dict(kind='structural',
+                sentence=f"BITS raportuje zakonczony transfer: {total} bajtow, hr=0; tresc i inicjator nie zostaly niezaleznie potwierdzone.",
+                evidence_nodes=[a['node_id'],b['node_id']],relation='reported_transfer_complete')
+            index+=1
     for assoc in graph['associations']:
         if assoc.get('relation')!='pid_time_association' or assoc.get('certified_identity') is not False or assoc.get('causal') is not False:
             raise ContractError("graph association")

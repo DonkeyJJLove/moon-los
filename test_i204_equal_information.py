@@ -274,8 +274,9 @@ class I204MultisourceTests(unittest.TestCase):
     def event(self,event_id,record,utc,data='',channel='Microsoft-Windows-Bits-Client/Operational',
               provider='Microsoft-Windows-Bits-Client',pid=100,activity=None):
         corr=f"<Correlation ActivityID='{activity}'/>" if activity else ''
+        version={3:3,16403:0,4:1,59:1,60:1}.get(event_id,0)
         return (f"<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System>"
-                f"<Provider Name='{provider}'/><EventID>{event_id}</EventID><Channel>{channel}</Channel>"
+                f"<Provider Name='{provider}'/><EventID>{event_id}</EventID><Version>{version}</Version><Channel>{channel}</Channel>"
                 f"<EventRecordID>{record}</EventRecordID><Execution ProcessID='{pid}'/>"
                 f"<TimeCreated SystemTime='{utc}'/>{corr}</System><EventData>{data}</EventData></Event>")
 
@@ -289,15 +290,15 @@ class I204MultisourceTests(unittest.TestCase):
 
     def scm(self,record,utc):
         return dict(event_id=7040,channel='System',record_id=record,utc=utc,
-                    provider='Service Control Manager',service='BITS',initiator=None)
+                    provider='Service Control Manager',service='BITS',initiator=None,xml_sha256=D)
 
     def test_exact_identifiers_create_typed_edges(self):
         job='{job-a}'; transfer='{transfer-a}'; start='12345'
         events=[
             self.bits(3,10,'2026-01-01T00:00:00Z',f"<Data Name='jobId'>{job}</Data><Data Name='ClientProcessStartKey'>{start}</Data>",activity='{activity-a}'),
             self.bits(16403,11,'2026-01-01T00:00:01Z',f"<Data Name='jobId'>{job}</Data><Data Name='ClientProcessStartKey'>{start}</Data>",activity='{activity-a}'),
-            self.bits(59,12,'2026-01-01T00:00:02Z',f"<Data Name='jobId'>{job}</Data><Data Name='transferId'>{transfer}</Data>"),
-            self.bits(60,13,'2026-01-01T00:00:03Z',f"<Data Name='jobId'>{job}</Data><Data Name='transferId'>{transfer}</Data>"),
+            self.bits(59,12,'2026-01-01T00:00:02Z',f"<Data Name='Id'>{job}</Data><Data Name='transferId'>{transfer}</Data>"),
+            self.bits(60,13,'2026-01-01T00:00:03Z',f"<Data Name='Id'>{job}</Data><Data Name='transferId'>{transfer}</Data>"),
             self.bits(4,14,'2026-01-01T00:00:04Z',f"<Data Name='jobId'>{job}</Data>")]
         graph=i2.build_multisource_graph(events)
         relations=[x['relation'] for x in graph['structural_edges']]
@@ -309,8 +310,8 @@ class I204MultisourceTests(unittest.TestCase):
         self.assertFalse(graph['causal_certification'])
 
     def test_changed_job_breaks_only_job_join(self):
-        a=self.bits(59,1,'2026-01-01T00:00:00Z',"<Data Name='jobId'>A</Data><Data Name='transferId'>T</Data>")
-        b=self.bits(60,2,'2026-01-01T00:00:01Z',"<Data Name='jobId'>B</Data><Data Name='transferId'>T</Data>")
+        a=self.bits(59,1,'2026-01-01T00:00:00Z',"<Data Name='Id'>A</Data><Data Name='transferId'>T</Data>")
+        b=self.bits(60,2,'2026-01-01T00:00:01Z',"<Data Name='Id'>B</Data><Data Name='transferId'>T</Data>")
         graph=i2.build_multisource_graph([a,b])
         self.assertEqual([x['relation'] for x in graph['structural_edges']],['same_transfer_id'])
 
@@ -358,4 +359,62 @@ class I204MultisourceTests(unittest.TestCase):
         self.assertIn('missing_source_is_not_zero',graph['limitations'])
         self.assertEqual(graph['structural_edges'],[])
         self.assertEqual(i2.reconstruction_options(graph),{})
+
+class I204SchemaFalsificationTests(unittest.TestCase):
+    def xml(self, eid, rid, version, fields, *, security=False, activity=None, time=None):
+        provider = 'Microsoft-Windows-Security-Auditing' if security else 'Microsoft-Windows-Bits-Client'
+        channel = 'Security' if security else 'Microsoft-Windows-Bits-Client/Operational'
+        correlation = f"<Correlation ActivityID='{activity}'/>" if activity else ''
+        data = ''.join(f"<Data Name='{k}'>{v}</Data>" for k,v in fields.items())
+        time = time or f"2026-01-01T00:00:{rid:02d}.0000001Z"
+        return (f"<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System>"
+                f"<Provider Name='{provider}'/><EventID>{eid}</EventID><Version>{version}</Version>"
+                f"<Channel>{channel}</Channel><EventRecordID>{rid}</EventRecordID>"
+                f"<Execution ProcessID='100'/><TimeCreated SystemTime='{time}'/>{correlation}"
+                f"</System><EventData>{data}</EventData></Event>")
+
+    def test_real_schema_alias_and_report(self):
+        rows = [(3,3,dict(jobId='J')), (16403,0,dict(jobId='J')),
+                (59,1,dict(Id='J',transferId='T',bytesTotal=40,bytesTransferred=0)),
+                (60,1,dict(Id='J',transferId='T',bytesTotal=40,bytesTransferred=40,hr=0)),
+                (4,1,dict(jobId='J',bytesTransferred=40))]
+        events = [i2.extract_bits_event(self.xml(e,n,v,f)) for n,(e,v,f) in enumerate(rows,1)]
+        graph = i2.build_multisource_graph(events)
+        self.assertEqual([x['job_id'] for x in events], ['j']*5)
+        # Independent reference: equality groups counted directly from fixture, not extractor.
+        expected = {('same_job_id', n, n+1) for n in range(1,5)} | {('same_transfer_id',3,4)}
+        actual = {(e['relation'],int(e['source'].rsplit(':',1)[1]),int(e['target'].rsplit(':',1)[1])) for e in graph['structural_edges']}
+        self.assertEqual(actual, expected)
+        self.assertTrue(any(x['relation']=='reported_transfer_complete' for x in i2.reconstruction_options(graph).values()))
+        events[3]['hr']=1
+        self.assertFalse(any(x['relation']=='reported_transfer_complete' for x in i2.reconstruction_options(i2.build_multisource_graph(events)).values()))
+
+    def test_alias_not_generic_and_unknown_version(self):
+        for eid,ver,fields in [(59,1,dict(jobId='J')), (59,1,dict(Id='J',jobId='K')),
+                               (60,99,dict(Id='J')), (3,3,dict(Id='J'))]:
+            with self.subTest(eid=eid,ver=ver,fields=fields):
+                with self.assertRaises(i2.ContractError):
+                    i2.extract_bits_event(self.xml(eid,1,ver,fields))
+        e=i2.extract_bits_event(self.xml(306,1,0,dict(Id='J')))
+        self.assertIsNone(e['job_id'])
+
+    def test_activity_provider_scope_and_renderer(self):
+        bits=i2.extract_bits_event(self.xml(3,1,3,dict(jobId='J'),activity='A'))
+        sec=[i2.extract_security4799(self.xml(4799,n,0,{},security=True,activity='A')) for n in (2,3)]
+        graph=i2.build_multisource_graph([bits]+sec)
+        edges=graph['structural_edges']
+        self.assertEqual(len(edges),1)
+        self.assertTrue(edges[0]['source'].startswith('Security:'))
+        options=i2.reconstruction_options(graph)
+        self.assertTrue(any('Security' in x['sentence'] and 'BITS' not in x['sentence'] for x in options.values()))
+
+    def test_xml_digest_binding(self):
+        a=i2.extract_bits_event(self.xml(3,1,3,dict(jobId='J',unused='x')))
+        b=i2.extract_bits_event(self.xml(3,1,3,dict(jobId='J',unused='y')))
+        ga=i2.build_multisource_graph([a]); gb=i2.build_multisource_graph([b])
+        self.assertNotEqual(ga['graph_sha256'],gb['graph_sha256'])
+        self.assertEqual(ga['nodes'][0]['xml_sha256'],a['xml_sha256'])
+        with self.assertRaises(i2.ContractError):
+            i2.build_multisource_graph([dict(a,xml_sha256='bad')])
+
 if __name__=="__main__": unittest.main()
