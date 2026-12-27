@@ -73,3 +73,28 @@ def reference_connections(rows):
                             between.append(x)
                 if not between:pairs.add((i+1,j+1))
     return sorted(pairs)
+
+
+def layered_graph(records, links, reference, gaps=()):
+    # I2.02: equal timestamps form unordered groups; no causal promotion.
+    records=list(records)
+    groups={}
+    facts=[]
+    for i,row in enumerate(records,1):
+        groups.setdefault(observation_stamp(row),[]).append(i)
+        facts.append(dict(E=i,log=row['log'],record=row['record'],id=row['id'],utc=row['utc']))
+    def checked(pairs):
+        result=set()
+        for a,b in pairs:
+            if not (type(a) is int and type(b) is int and 1<=a<=len(records) and 1<=b<=len(records)):
+                raise ValueError('invalid endpoint')
+            if observation_stamp(records[a-1])>=observation_stamp(records[b-1]):
+                raise ValueError('invalid structural chronology')
+            result.add((a,b))
+        return result
+    actual,oracle=checked(links),checked(reference)
+    consistent=actual==oracle
+    return dict(L0=facts,L1=[groups[t] for t in sorted(groups)],
+                L2=sorted(actual) if consistent and not gaps else [],
+                L3=[],oracle_ok=consistent,complete=not gaps,
+                hypothesis_status='not_evaluated')

@@ -1149,6 +1149,13 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
             lines.append('E%d | %s | rekord=%s, ID=%s, poziom=%s | %s'%(i,e['log'],e['record'],e['id'],e.get('level','?'),standalone_fact(e)))
         if len(ordered)>12:lines.append('Dalsze rekordy: %d (bez rozwinięcia).'%(len(ordered)-12))
         lines.append('Granice obserwacji: identyfikacja aktora i przyczyny wymaga niezależnego dowodu; brak Sysmon ogranicza rekonstrukcję procesu.' if any('Sysmon' in x and 'absent' in x for x in coverage) else 'Granice obserwacji: identyfikacja aktora i przyczyny wymaga niezależnego dowodu.')
+    from evidence_graph_fix import layered_graph
+    layers=layered_graph(records,linked,reference,gaps)
+    lines.extend(["", "GRAF L0-L3",
+        "L0 | Fakty: %d" % len(layers["L0"]),
+        "L1 | Grupy czasu (bez przyczynowosci): %d" % len(layers["L1"]),
+        "L2 | Relacje deterministyczne po bramce: %d" % len(layers["L2"]),
+        "L3 | Hipotezy autonomiczne: nie oceniono (I2.03)"])
     lines.extend(timeline(records,linked))
     lines.extend(['','POTWIERDZENIE DETERMINISTYCZNE',
         'Silnik produkcyjny: %d kraw\u0119dzi. Niezale\u017cny algorytm referencyjny: %d kraw\u0119dzi. Zgodno\u015b\u0107: %s.'%(
