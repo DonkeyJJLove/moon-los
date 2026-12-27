@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import hashlib
 from pathlib import Path
 import unittest
 
@@ -63,14 +64,14 @@ class I204EqualInformationTests(unittest.TestCase):
     def test_reader_called_once_per_selected_candidate(self):
         blob=self.record(); calls=[]
         def reader(item): calls.append(item["candidate_id"]); return dict(status="observed",evidence_sha256="c"*64)
-        result=i2.execute_read_only(blob,"deterministic_executor",reader)
+        result=i2.execute_read_only(blob,"deterministic_executor",reader,expected_blob_sha256=hashlib.sha256(blob).hexdigest(),expected_budget_units=2)
         self.assertEqual(calls,["C2"]); self.assertEqual(result["observations"][0]["status"],"observed")
         self.assertRegex(result["result_sha256"],r"^[0-9a-f]{64}$")
 
     def test_reader_failure_is_explicit_without_retry(self):
         blob=self.record(); calls=[]
         def reader(item): calls.append(item["candidate_id"]); raise OSError("synthetic")
-        result=i2.execute_read_only(blob,"deterministic_executor",reader)
+        result=i2.execute_read_only(blob,"deterministic_executor",reader,expected_blob_sha256=hashlib.sha256(blob).hexdigest(),expected_budget_units=2)
         self.assertEqual(calls,["C2"])
         self.assertEqual(result["observations"],[dict(candidate_id="C2",status="unavailable",evidence_sha256=None,error="OSError")])
 
@@ -86,7 +87,7 @@ class I204EqualInformationTests(unittest.TestCase):
         def reader(item):
             item["source"]="mutated-by-adapter"
             return dict(status="observed",evidence_sha256="d"*64)
-        i2.execute_read_only(blob,"deterministic_executor",reader)
+        i2.execute_read_only(blob,"deterministic_executor",reader,expected_blob_sha256=hashlib.sha256(blob).hexdigest(),expected_budget_units=2)
         self.assertEqual(blob,original)
         self.assertNotIn(b"mutated-by-adapter",blob)
     def test_boolean_and_zero_cost_do_not_pass_as_budget(self):
@@ -96,6 +97,265 @@ class I204EqualInformationTests(unittest.TestCase):
     def test_unknown_arm_and_non_callable_reader_are_rejected(self):
         blob=self.record()
         with self.assertRaises(i2.ContractError): i2.select_schedule(blob,"ai_decides")
-        with self.assertRaises(i2.ContractError): i2.execute_read_only(blob,"deterministic_executor",None)
+        with self.assertRaises(i2.ContractError): i2.execute_read_only(blob,"deterministic_executor",None,expected_blob_sha256=hashlib.sha256(blob).hexdigest(),expected_budget_units=2)
 
+class I204ExternalAnchorTests(unittest.TestCase):
+    record=I204EqualInformationTests.record
+    def test_external_anchor_rejects_rehashed_record(self):
+        import hashlib
+        blob=self.record(); pin=hashlib.sha256(blob).hexdigest(); calls=[]
+        def reader(item):
+            calls.append(item['candidate_id']); return dict(status='observed',evidence_sha256=D)
+        raw=json.loads(blob);raw['budget_units']=99;raw.pop('record_sha256');raw['record_sha256']=i2.digest(raw)
+        forged=i2.canonical(raw)
+        self.assertEqual(i2.load_record(forged)['budget_units'],99)
+        for arm in i2.ARMS:
+            with self.assertRaises(i2.ContractError): i2.anchored_execute(forged,arm,reader,expected_blob_sha256=pin,expected_budget_units=2)
+            with self.assertRaises(i2.ContractError): i2.anchored_execute(blob,arm,reader,expected_blob_sha256=pin,expected_budget_units=99)
+        for entry in (i2.execute_read_only,i2.anchored_execute):
+            with self.assertRaises(i2.ContractError): entry(blob,i2.ARMS[0],reader)
+            with self.assertRaises(i2.ContractError): entry(forged,i2.ARMS[0],reader,expected_blob_sha256=pin,expected_budget_units=2)
+        self.assertEqual(calls,[])
+        for arm in i2.ARMS:
+            result=i2.anchored_execute(blob,arm,reader,expected_blob_sha256=pin,expected_budget_units=2)
+            self.assertEqual(result['schedule']['budget_units'],2)
+        self.assertEqual(calls,['C1','C2'])
+
+class I204ManifestTests(unittest.TestCase):
+    record=I204EqualInformationTests.record
+    def test_manifest_substitution_and_scenario_binding(self):
+        blob=self.record(); calls=[]
+        def reader(item):
+            calls.append(item['candidate_id']); return dict(status='observed',evidence_sha256=D)
+        entry=dict(trial_id='I2.04.01-synthetic',scenario_id='S1',blob_sha256=hashlib.sha256(blob).hexdigest(),budget_units=2)
+        manifest=i2.canonical([entry]); pin=hashlib.sha256(manifest).hexdigest()
+        executor=i2.AnchoredExecutor(manifest,pin,reader)
+        forged=self.record(budget=99)
+        forged_manifest=i2.canonical([dict(entry,blob_sha256=hashlib.sha256(forged).hexdigest(),budget_units=99)])
+        with self.assertRaises(i2.ContractError): i2.AnchoredExecutor(forged_manifest,pin,reader)
+        with self.assertRaises(i2.ContractError): executor.execute(entry['trial_id'],'S1',forged,i2.ARMS[0])
+        with self.assertRaises(i2.ContractError): executor.execute(entry['trial_id'],'S2',blob,i2.ARMS[0])
+        wrong=i2.canonical([dict(entry,scenario_id='S2')])
+        wrong_executor=i2.AnchoredExecutor(wrong,hashlib.sha256(wrong).hexdigest(),reader)
+        with self.assertRaises(i2.ContractError): wrong_executor.execute(entry['trial_id'],'S2',blob,i2.ARMS[0])
+        self.assertEqual(calls,[])
+        for arm in i2.ARMS: executor.execute(entry['trial_id'],'S1',blob,arm)
+        self.assertEqual(calls,['C1','C2'])
+
+class I204ReplayTests(unittest.TestCase):
+    record=I204EqualInformationTests.record
+    def executor(self,reader):
+        blob=self.record(); manifest=i2.canonical([dict(trial_id='I2.04.01-synthetic',scenario_id='S1',blob_sha256=hashlib.sha256(blob).hexdigest(),budget_units=2)])
+        return blob,i2.AnchoredExecutor(manifest,hashlib.sha256(manifest).hexdigest(),reader)
+    def test_replay_and_failure_consume_budget(self):
+        calls=[]
+        def reader(item):
+            calls.append(item['candidate_id']); raise OSError('synthetic')
+        blob,executor=self.executor(reader)
+        for arm in i2.ARMS:
+            result=executor.execute('I2.04.01-synthetic','S1',blob,arm)
+            self.assertEqual(result['observations'][0]['status'],'unavailable')
+            with self.assertRaisesRegex(i2.ContractError,'replay'): executor.execute('I2.04.01-synthetic','S1',blob,arm)
+        self.assertEqual(calls,['C1','C2'])
+        self.assertEqual(executor._reserved_units,4)
+        self.assertEqual(executor._limit_units,4)
+    def test_concurrent_replay(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier
+        calls=[]; barrier=Barrier(16)
+        def reader(item):
+            calls.append(item['candidate_id']); return dict(status='observed',evidence_sha256=D)
+        blob,executor=self.executor(reader)
+        def attempt(_):
+            barrier.wait()
+            try:
+                executor.execute('I2.04.01-synthetic','S1',blob,i2.ARMS[0]); return 'pass'
+            except i2.ContractError: return 'reject'
+        with ThreadPoolExecutor(max_workers=16) as pool: results=list(pool.map(attempt,range(16)))
+        self.assertEqual(results.count('pass'),1)
+        self.assertEqual(results.count('reject'),15)
+        self.assertEqual(calls,['C1'])
+        self.assertEqual(executor._reserved_units,2)
+
+class I204DurableTests(unittest.TestCase):
+    record=I204EqualInformationTests.record
+    def test_restart_and_missing_ledger(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'ledger.db'; blob=self.record(); calls=[]
+            manifest=i2.canonical([dict(trial_id='I2.04.01-synthetic',scenario_id='S1',blob_sha256=hashlib.sha256(blob).hexdigest(),budget_units=2)])
+            pin=hashlib.sha256(manifest).hexdigest()
+            def reader(item):
+                calls.append(item['candidate_id']); raise OSError('synthetic')
+            def attempt(arm): return i2.DurableExecutor(manifest,pin,reader,path).execute('I2.04.01-synthetic','S1',blob,arm)
+            with self.assertRaises(i2.ContractError): attempt(i2.ARMS[0])
+            i2.DurableExecutor.provision(path,pin,4)
+            attempt(i2.ARMS[0])
+            with self.assertRaises(i2.ContractError): attempt(i2.ARMS[0])
+            attempt(i2.ARMS[1])
+            with self.assertRaises(i2.ContractError): attempt(i2.ARMS[1])
+            self.assertEqual(calls,['C1','C2'])
+            with self.assertRaises(FileExistsError): i2.DurableExecutor.provision(path,pin,4)
+            path.unlink()
+            with self.assertRaises(i2.ContractError): attempt(i2.ARMS[0])
+            self.assertFalse(path.exists())
+
+class I204MonotonicTests(unittest.TestCase):
+    record=I204EqualInformationTests.record
+    def test_single_domain_rollback_and_missing_witness(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger=Path(tmp)/'ledger.db'; witness=Path(tmp)/'witness.db'; blob=self.record(); calls=[]
+            manifest=i2.canonical([dict(trial_id='I2.04.01-synthetic',scenario_id='S1',blob_sha256=hashlib.sha256(blob).hexdigest(),budget_units=2)])
+            pin=hashlib.sha256(manifest).hexdigest()
+            for path in (ledger,witness): i2.DurableExecutor.provision(path,pin,4)
+            old_ledger=ledger.read_bytes(); old_witness=witness.read_bytes()
+            def reader(item):
+                calls.append(item['candidate_id']); return dict(status='observed',evidence_sha256=D)
+            def attempt(arm): return i2.MonotonicExecutor(manifest,pin,reader,ledger,witness).execute('I2.04.01-synthetic','S1',blob,arm)
+            attempt(i2.ARMS[0]); new_ledger=ledger.read_bytes(); new_witness=witness.read_bytes()
+            ledger.write_bytes(old_ledger)
+            with self.assertRaisesRegex(i2.ContractError,'monotonic divergence'): attempt(i2.ARMS[0])
+            ledger.write_bytes(new_ledger); witness.write_bytes(old_witness)
+            with self.assertRaisesRegex(i2.ContractError,'monotonic divergence'): attempt(i2.ARMS[1])
+            witness.unlink()
+            with self.assertRaises(i2.ContractError): attempt(i2.ARMS[1])
+            witness.write_bytes(new_witness); attempt(i2.ARMS[1])
+            self.assertEqual(calls,['C1','C2'])
+            # Negative control: simultaneous rollback of both domains is not protected.
+            ledger.write_bytes(old_ledger); witness.write_bytes(old_witness); attempt(i2.ARMS[0])
+            self.assertEqual(calls,['C1','C2','C1'])
+
+class I204PacketTests(unittest.TestCase):
+    record=I204EqualInformationTests.record
+    def test_material_binding(self):
+        blob=self.record(); pin=hashlib.sha256(blob).hexdigest(); arm=i2.ARMS[0]
+        material=dict(source='synthetic/C1',locator='fixture/event/1',facts=[dict(event_id=7040)])
+        result=i2.execute_read_only(blob,arm,lambda _:dict(status='observed',evidence_sha256=i2.digest(material)),expected_blob_sha256=pin,expected_budget_units=2)
+        def packet(artifacts): return i2.evidence_packet(blob,arm,result,artifacts,expected_blob_sha256=pin,expected_budget_units=2)
+        self.assertEqual(packet({'C1':material})['evidence'][0]['locator'],'fixture/event/1')
+        self.assertFalse(packet({'C1':material})['causal_certification'])
+        for bad in ({},{'C1':dict(material,locator='forged')},{'C1':material,'C2':material}):
+            with self.assertRaises(i2.ContractError): packet(bad)
+
+class I204InterpretationTests(unittest.TestCase):
+    def test_grounded_selection(self):
+        core=dict(evidence=[dict(candidate_id='C1',facts=[dict(event_id=7040)],source='System',locator='fixture/1',evidence_sha256=D)],unavailable=['C2'],causal_certification=False)
+        pin=i2.digest(core); packet=dict(core,packet_sha256=pin)
+        ref=dict(candidate_id='C1',fact_index=0)
+        def run(reply): return i2.interpret_packet(packet,lambda _:reply,expected_packet_sha256=pin)
+        result=run(dict(ordered_facts=[ref]))
+        self.assertEqual(result['claims'][0]['locator'],'fixture/1')
+        self.assertEqual(result['unavailable'],['C2'])
+        for bad in ([],[ref,ref],[dict(ref,fact_index=1)],[dict(ref,fact_index=True)]):
+            with self.assertRaises(i2.ContractError): run(dict(ordered_facts=bad))
+        with self.assertRaises(i2.ContractError): run(dict(ordered_facts=[ref],cause='attack'))
+
+class I204NarrativeTests(unittest.TestCase):
+    def test_semantic_binding(self):
+        core=dict(evidence=[dict(candidate_id='C1',facts=[dict(event_id=7040,service='BITS',operation='start type changed'),dict(event_id=4799,operation='local group enumeration')],source='synthetic',locator='fixture/1',evidence_sha256=D)],unavailable=[],causal_certification=False)
+        pin=i2.digest(core); packet=dict(core,packet_sha256=pin)
+        opts=i2.narrative_options(packet); rows=[dict(fact=k,sentence=v['variants'][0]) for k,v in opts.items()]
+        def run(r): return i2.validate_narrative(packet,dict(sentences=r),expected_packet_sha256=pin)
+        self.assertEqual(len(run(rows)['sentences']),2)
+        for bad in ([dict(rows[0],sentence='Attack confirmed'),rows[1]],[dict(rows[0],sentence=rows[1]['sentence']),rows[1]],rows[:1],[rows[0],rows[0]]):
+            with self.assertRaises(i2.ContractError): run(bad)
+
+class I204XmlTests(unittest.TestCase):
+    def test_scm(self):
+        xml="<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='Service Control Manager'/><EventID>7040</EventID><Channel>System</Channel><EventRecordID>1</EventRecordID><Execution ProcessID='2224'/><TimeCreated SystemTime='2026-01-01T00:00:00Z'/></System><EventData><Data Name='param1'>BITS</Data><Data Name='param2'>auto</Data><Data Name='param3'>demand</Data><Data Name='param4'>BITS</Data></EventData></Event>"
+        f=i2.extract_scm7040(xml)
+        self.assertEqual((f['service'],f['old_start'],f['new_start'],f['provider_execution_pid'],f['initiator']),('BITS','auto','demand',2224,None))
+        for bad in (xml.replace('7040','7041'),xml.replace('param4','param3'),xml.replace('System</Channel>','Security</Channel>'),'<!DOCTYPE x>'+xml):
+            with self.assertRaises(i2.ContractError): i2.extract_scm7040(bad)
+
+
+class I204MultisourceTests(unittest.TestCase):
+    def event(self,event_id,record,utc,data='',channel='Microsoft-Windows-Bits-Client/Operational',
+              provider='Microsoft-Windows-Bits-Client',pid=100,activity=None):
+        corr=f"<Correlation ActivityID='{activity}'/>" if activity else ''
+        return (f"<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System>"
+                f"<Provider Name='{provider}'/><EventID>{event_id}</EventID><Channel>{channel}</Channel>"
+                f"<EventRecordID>{record}</EventRecordID><Execution ProcessID='{pid}'/>"
+                f"<TimeCreated SystemTime='{utc}'/>{corr}</System><EventData>{data}</EventData></Event>")
+
+    def bits(self,event_id,record,utc,data='',pid=100,activity=None):
+        return i2.extract_bits_event(self.event(event_id,record,utc,data,pid=pid,activity=activity))
+
+    def security(self,record,utc,pid):
+        data=f"<Data Name='CallerProcessId'>0x{pid:x}</Data><Data Name='CallerProcessName'>svchost.exe</Data><Data Name='TargetSid'>S-1-5-32-544</Data><Data Name='SubjectLogonId'>0x3e7</Data>"
+        return i2.extract_security4799(self.event(4799,record,utc,data,channel='Security',
+            provider='Microsoft-Windows-Security-Auditing',pid=4))
+
+    def scm(self,record,utc):
+        return dict(event_id=7040,channel='System',record_id=record,utc=utc,
+                    provider='Service Control Manager',service='BITS',initiator=None)
+
+    def test_exact_identifiers_create_typed_edges(self):
+        job='{job-a}'; transfer='{transfer-a}'; start='12345'
+        events=[
+            self.bits(3,10,'2026-01-01T00:00:00Z',f"<Data Name='jobId'>{job}</Data><Data Name='ClientProcessStartKey'>{start}</Data>",activity='{activity-a}'),
+            self.bits(16403,11,'2026-01-01T00:00:01Z',f"<Data Name='jobId'>{job}</Data><Data Name='ClientProcessStartKey'>{start}</Data>",activity='{activity-a}'),
+            self.bits(59,12,'2026-01-01T00:00:02Z',f"<Data Name='jobId'>{job}</Data><Data Name='transferId'>{transfer}</Data>"),
+            self.bits(60,13,'2026-01-01T00:00:03Z',f"<Data Name='jobId'>{job}</Data><Data Name='transferId'>{transfer}</Data>"),
+            self.bits(4,14,'2026-01-01T00:00:04Z',f"<Data Name='jobId'>{job}</Data>")]
+        graph=i2.build_multisource_graph(events)
+        relations=[x['relation'] for x in graph['structural_edges']]
+        self.assertEqual(relations.count('same_job_id'),4)
+        self.assertEqual(relations.count('same_transfer_id'),1)
+        self.assertEqual(relations.count('same_client_process_start_key'),1)
+        self.assertEqual(relations.count('same_activity_id'),1)
+        self.assertEqual(graph['temporal_edges'],[])
+        self.assertFalse(graph['causal_certification'])
+
+    def test_changed_job_breaks_only_job_join(self):
+        a=self.bits(59,1,'2026-01-01T00:00:00Z',"<Data Name='jobId'>A</Data><Data Name='transferId'>T</Data>")
+        b=self.bits(60,2,'2026-01-01T00:00:01Z',"<Data Name='jobId'>B</Data><Data Name='transferId'>T</Data>")
+        graph=i2.build_multisource_graph([a,b])
+        self.assertEqual([x['relation'] for x in graph['structural_edges']],['same_transfer_id'])
+
+    def test_pid_time_is_weak_and_never_structural(self):
+        bits=self.bits(3,1,'2026-01-01T00:00:00Z',pid=61920)
+        security=self.security(2,'2026-01-01T00:00:00.500000Z',61920)
+        graph=i2.build_multisource_graph([bits,security])
+        self.assertEqual(graph['structural_edges'],[])
+        self.assertEqual(len(graph['associations']),1)
+        self.assertFalse(graph['associations'][0]['certified_identity'])
+        far=self.security(3,'2026-01-01T00:01:00Z',61920)
+        self.assertEqual(i2.build_multisource_graph([bits,far])['associations'],[])
+
+    def test_time_proximity_and_scm_do_not_create_edge(self):
+        bits=self.bits(306,1,'2026-01-01T00:00:00Z')
+        scm=self.scm(2,'2026-01-01T00:00:00.010000Z')
+        graph=i2.build_multisource_graph([bits,scm])
+        self.assertEqual(graph['structural_edges'],[])
+        opts=i2.reconstruction_options(graph)
+        self.assertTrue(any(x['relation']=='no_supported_identity' for x in opts.values()))
+        self.assertTrue(any('inicjator pozostaje nieustalony' in x['sentence'] for x in opts.values()))
+
+    def test_duplicate_nodes_and_unsafe_xml_fail_closed(self):
+        event=self.bits(3,1,'2026-01-01T00:00:00Z')
+        with self.assertRaises(i2.ContractError): i2.build_multisource_graph([event,event])
+        xml=self.event(3,1,'2026-01-01T00:00:00Z',"<Data Name='jobId'>A</Data><Data Name='jobId'>B</Data>")
+        with self.assertRaises(i2.ContractError): i2.extract_bits_event(xml)
+        with self.assertRaises(i2.ContractError): i2.extract_bits_event('<!DOCTYPE x>'+self.event(3,1,'2026-01-01T00:00:00Z'))
+
+    def test_models_can_order_but_not_invent_claims(self):
+        events=[self.bits(3,1,'2026-01-01T00:00:00Z',"<Data Name='jobId'>A</Data>"),
+                self.bits(4,2,'2026-01-01T00:00:01Z',"<Data Name='jobId'>A</Data>"),
+                self.scm(3,'2026-01-01T00:00:02Z')]
+        graph=i2.build_multisource_graph(events); keys=list(i2.reconstruction_options(graph))
+        result=i2.consensus_reconstruction(graph,{'bielik':{'ordered_claims':keys},
+            'gpt-oss':{'ordered_claims':list(reversed(keys))}})
+        self.assertFalse(result['model_order_consensus'])
+        self.assertFalse(result['causal_certification'])
+        self.assertTrue(any('inicjator pozostaje nieustalony' in x for x in result['report']['sentences']))
+        with self.assertRaises(i2.ContractError):
+            i2.validate_reconstruction(graph,{'ordered_claims':keys+['ATTACK']})
+
+    def test_missing_source_stays_limitation_not_zero(self):
+        graph=i2.build_multisource_graph([self.bits(3,1,'2026-01-01T00:00:00Z')])
+        self.assertIn('missing_source_is_not_zero',graph['limitations'])
+        self.assertEqual(graph['structural_edges'],[])
+        self.assertEqual(i2.reconstruction_options(graph),{})
 if __name__=="__main__": unittest.main()
