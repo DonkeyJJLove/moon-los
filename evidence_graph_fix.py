@@ -1,6 +1,28 @@
-﻿"""Lossless evidence store with bounded, explicitly paginated model context."""
+"""Lossless evidence store with bounded, explicitly paginated model context."""
 import json
 from observation_time_fix import observation_stamp
+
+# Only fields that can falsify a supported process/object hypothesis enter L0.
+# Values are bounded metadata; event messages remain outside the model packet.
+IDENTITY_FIELDS = (
+    'ProcessGuid','JobId','transferId','ClientProcessStartKey',
+    'ProcessId','NewProcessId','Image','NewProcessName','Application',
+    'ProcessName','ObjectName','TargetFilename','CallerProcessName',
+    'CallerProcessId','TargetSid','TargetUserName','ServiceName',
+)
+
+def identity_metadata(row):
+    data = row.get('data', {})
+    if type(data) is not dict:
+        return {}
+    result = {}
+    for field in IDENTITY_FIELDS:
+        value = data.get(field)
+        if type(value) in (str, int) and type(value) is not bool:
+            text = str(value).strip()
+            if text and len(text) <= 160:
+                result[field] = text
+    return result
 
 def build(rows):
     nodes, gaps = {}, []
@@ -82,7 +104,8 @@ def layered_graph(records, links, reference, gaps=()):
     facts=[]
     for i,row in enumerate(records,1):
         groups.setdefault(observation_stamp(row),[]).append(i)
-        facts.append(dict(E=i,log=row['log'],record=row['record'],id=row['id'],utc=row['utc']))
+        facts.append(dict(E=i,log=row['log'],record=row['record'],id=row['id'],utc=row['utc'],
+                          provider=row.get('provider'),identity=identity_metadata(row)))
     def checked(pairs):
         result=set()
         for a,b in pairs:
@@ -98,3 +121,20 @@ def layered_graph(records, links, reference, gaps=()):
                 L2=sorted(actual) if consistent and not gaps else [],
                 L3=[],oracle_ok=consistent,complete=not gaps,
                 hypothesis_status='not_evaluated')
+
+
+def validate_l3(graph, model, reply):
+    """Advisory-only proposal; no mutation or promotion to L2."""
+    kinds = {"shared_process", "shared_object", "independent_events", "unknown"}
+    checks = {"process_identity", "object_identity", "coverage", "none"}
+    if model not in ("bielik", "gpt-oss") or type(reply) is not dict:
+        raise ValueError("invalid planner response")
+    if set(reply) != {"hypothesis", "evidence", "counterhypothesis", "check"}:
+        raise ValueError("invalid planner fields")
+    h,c,q,refs = (reply[k] for k in ("hypothesis","counterhypothesis","check","evidence"))
+    if any(type(x) is not str for x in (h,c,q)) or h not in kinds or c not in kinds or h == c or q not in checks:
+        raise ValueError("invalid planner enums")
+    allowed = {r["E"] for r in graph["L0"]}
+    if type(refs) is not list or not 1 <= len(refs) <= 8 or any(type(x) is not int or x not in allowed for x in refs) or len(set(refs)) != len(refs):
+        raise ValueError("invalid evidence references")
+    return dict(model=model,hypothesis=h,evidence=tuple(refs),counterhypothesis=c,check=q,authority="advisory_only",status="unverified")
