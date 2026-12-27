@@ -546,11 +546,51 @@ def extract_security4799(xml):
     return event
 
 
-def _utc_seconds(value):
+def _utc_ticks(value):
+    # Windows SystemTime has up to seven fractional digits; never order via float.
     from datetime import datetime
-    if type(value) is not str or not value.endswith('Z'): raise ContractError("utc")
-    try: return datetime.fromisoformat(value[:-1]+'+00:00').timestamp()
+    if type(value) is not str: raise ContractError("utc")
+    match=re.fullmatch(r'(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,7}))?Z',value)
+    if not match: raise ContractError("utc")
+    try:
+        dt=datetime.fromisoformat(match[1])
+        delta=dt-datetime(1970,1,1)
+        return (delta.days*86400+delta.seconds)*10_000_000+int((match[2] or '').ljust(7,'0'))
     except ValueError as exc: raise ContractError("utc") from exc
+
+
+def _ambiguous_jobs(nodes):
+    starts={}
+    for n in nodes:
+        if n['channel']=='Microsoft-Windows-Bits-Client/Operational' and n['event_id']==3 and n.get('job_id'):
+            starts.setdefault(n['job_id'],[]).append(n['node_id'])
+    return {key for key,ids in starts.items() if len(ids)>1}
+
+
+def _transfer_conflict(group,ambiguous):
+    if any(n['job_id'] in ambiguous for n in group): return 'ambiguous_job_generation'
+    if len(group)!=2 or [n['event_id'] for n in group]!=[59,60]: return 'missing_or_repeated_transfer_record'
+    a,b=group; total=b.get('bytes_total'); initial=a.get('bytes_transferred')
+    if _utc_ticks(a['utc'])>=_utc_ticks(b['utc']): return 'non_increasing_time'
+    if any(a.get(k) is not None and b.get(k) is not None and a[k]!=b[k]
+           for k in ('transfer_name','transfer_url','file_length')): return 'conflicting_transfer_metadata'
+    if (type(total) is not int or total<=0 or type(initial) is not int or not 0<=initial<=total
+            or a.get('bytes_total')!=total or b.get('bytes_transferred')!=total): return 'inconsistent_reported_bytes'
+    if type(b.get('hr')) is not int or b['hr']!=0: return 'completion_not_successful'
+    return None
+
+
+def compare_artifact_bytes(observed,*,expected_sha256,expected_size):
+    # A caller must obtain the expectation independently. Equal bytes establish
+    # only a content match, never that BITS produced those bytes or their origin.
+    if (type(expected_sha256) is not str or not SHA256.fullmatch(expected_sha256)
+            or type(expected_size) is not int or expected_size<0):
+        raise ContractError('invalid artifact expectation')
+    if observed is None: return dict(status='UNAVAILABLE',causal_certification=False)
+    if type(observed) is not bytes: raise ContractError('artifact bytes')
+    actual=hashlib.sha256(observed).hexdigest()
+    return dict(status='CONTENT_MATCH' if len(observed)==expected_size and actual==expected_sha256 else 'CONTENT_MISMATCH',
+                observed_size=len(observed),observed_sha256=actual,causal_certification=False)
 
 
 def build_multisource_graph(events,*,pid_window_seconds=2.0):
@@ -572,9 +612,10 @@ def build_multisource_graph(events,*,pid_window_seconds=2.0):
         if not source_ok: raise ContractError('unsupported graph source')
         if channel!='Microsoft-Windows-Bits-Client/Operational' and any(raw.get(f) is not None for f in CERTIFIED_JOIN_FIELDS[:3]):
             raise ContractError('foreign identity field')
-        seen.add(key); _utc_seconds(raw['utc'])
+        seen.add(key); _utc_ticks(raw['utc'])
         node=dict(raw); node['node_id']=f"{key[0]}:{key[1]}"; nodes.append(node)
-    nodes.sort(key=lambda x:(_utc_seconds(x['utc']),x['channel'],x['record_id']))
+    nodes.sort(key=lambda x:(_utc_ticks(x['utc']),x['channel'],x['record_id']))
+    ambiguous=_ambiguous_jobs(nodes)
     structural=[]
     for field in CERTIFIED_JOIN_FIELDS:
         groups={}
@@ -583,6 +624,10 @@ def build_multisource_graph(events,*,pid_window_seconds=2.0):
             if value is not None:
                 if type(value) is not str or not value: raise ContractError("join value")
                 scope=(node['provider'],node['channel'],value)
+                if field in ('job_id','transfer_id') and node.get('job_id') in ambiguous: continue
+                if field=='transfer_id':
+                    if not node.get('job_id'): continue
+                    scope=scope+(node['job_id'],)
                 groups.setdefault(scope,[]).append(node)
         for scope,group in sorted(groups.items()):
             for left,right in zip(group,group[1:]):
@@ -596,24 +641,24 @@ def build_multisource_graph(events,*,pid_window_seconds=2.0):
         if type(pid) is not int: continue
         for right in security:
             if right.get('caller_process_id')==pid:
-                delta=abs(_utc_seconds(right['utc'])-_utc_seconds(left['utc']))
+                delta=abs(_utc_ticks(right['utc'])-_utc_ticks(left['utc']))/10_000_000
                 if delta<=pid_window_seconds:
                     associations.append(dict(source=left['node_id'],target=right['node_id'],
                         relation='pid_time_association',pid=pid,delta_seconds=round(delta,6),
                         certified_identity=False,causal=False))
-    graph=dict(schema='I2.04.14.05/graph/2',
+    graph=dict(schema='I2.04.14.06/graph/3',
         nodes=nodes,
         structural_edges=structural,associations=associations,temporal_edges=[],
         causal_certification=False,
         limitations=['time_proximity_is_not_identity','pid_may_be_reused',
-                     'missing_source_is_not_zero','model_output_is_advisory'])
+                     'missing_source_is_not_zero','model_output_is_advisory','unobserved_generations_not_excluded'])
     return dict(graph,graph_sha256=digest(graph))
 
 
 def reconstruction_options(graph):
     """Trusted renderer creates assertions; models may only order their IDs."""
     core={k:v for k,v in graph.items() if k!='graph_sha256'}
-    if graph.get('schema')!='I2.04.14.05/graph/2' or graph.get('graph_sha256')!=digest(core) or graph.get('causal_certification') is not False:
+    if graph.get('schema')!='I2.04.14.06/graph/3' or graph.get('graph_sha256')!=digest(core) or graph.get('causal_certification') is not False:
         raise ContractError("graph pin")
     nodes={x['node_id']:x for x in graph['nodes']}; options={}; index=1; grouped={}
     for edge in graph['structural_edges']:
@@ -637,16 +682,24 @@ def reconstruction_options(graph):
     for node in graph['nodes']:
         if node['channel']=='Microsoft-Windows-Bits-Client/Operational' and node['event_id'] in (59,60) and node.get('job_id') and node.get('transfer_id'):
             transfer_groups.setdefault((node['job_id'],node['transfer_id']),[]).append(node)
+    ambiguous=_ambiguous_jobs(graph['nodes'])
     for group in transfer_groups.values():
-        if len(group)!=2 or [n['event_id'] for n in group]!=[59,60]: continue
-        a,b=group; total=b.get('bytes_total')
-        if (_utc_seconds(a['utc'])<_utc_seconds(b['utc']) and type(total) is int and total>0
-                and a.get('bytes_total')==total and b.get('bytes_transferred')==total
-                and type(b.get('hr')) is int and b['hr']==0):
+        conflict=_transfer_conflict(group,ambiguous)
+        if conflict is None:
+            a,b=group; total=b['bytes_total']
             options[f'R{index}']=dict(kind='structural',
                 sentence=f"BITS raportuje zakonczony transfer: {total} bajtow, hr=0; tresc i inicjator nie zostaly niezaleznie potwierdzone.",
                 evidence_nodes=[a['node_id'],b['node_id']],relation='reported_transfer_complete')
-            index+=1
+        else:
+            options[f'R{index}']=dict(kind='limitation',
+                sentence=f"Nie rozstrzygnieto efektu transferu BITS: {conflict}.",
+                evidence_nodes=[n['node_id'] for n in group],relation='transfer_unresolved',reason=conflict)
+        index+=1
+    for job in sorted(ambiguous):
+        options[f'R{index}']=dict(kind='limitation',
+            sentence="Powtorzony rekord utworzenia zadania BITS; nie ustalono generacji. Relacje zadania i transferu wstrzymane.",
+            evidence_nodes=[n['node_id'] for n in graph['nodes'] if n.get('job_id')==job],relation='ambiguous_job_generation')
+        index+=1
     for assoc in graph['associations']:
         if assoc.get('relation')!='pid_time_association' or assoc.get('certified_identity') is not False or assoc.get('causal') is not False:
             raise ContractError("graph association")

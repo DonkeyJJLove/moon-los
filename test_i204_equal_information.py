@@ -313,7 +313,7 @@ class I204MultisourceTests(unittest.TestCase):
         a=self.bits(59,1,'2026-01-01T00:00:00Z',"<Data Name='Id'>A</Data><Data Name='transferId'>T</Data>")
         b=self.bits(60,2,'2026-01-01T00:00:01Z',"<Data Name='Id'>B</Data><Data Name='transferId'>T</Data>")
         graph=i2.build_multisource_graph([a,b])
-        self.assertEqual([x['relation'] for x in graph['structural_edges']],['same_transfer_id'])
+        self.assertEqual([x['relation'] for x in graph['structural_edges']],[])
 
     def test_pid_time_is_weak_and_never_structural(self):
         bits=self.bits(3,1,'2026-01-01T00:00:00Z',pid=61920)
@@ -416,5 +416,87 @@ class I204SchemaFalsificationTests(unittest.TestCase):
         self.assertEqual(ga['nodes'][0]['xml_sha256'],a['xml_sha256'])
         with self.assertRaises(i2.ContractError):
             i2.build_multisource_graph([dict(a,xml_sha256='bad')])
+
+
+class I204TransferIsolationTests(unittest.TestCase):
+    xml=I204SchemaFalsificationTests.xml
+    def event(self,eid,rid,job,transfer,**extra):
+        fields=dict(Id=job,transferId=transfer,bytesTotal=40,bytesTransferred=0 if eid==59 else 40)
+        if eid==60: fields['hr']=0
+        fields.update(extra)
+        utc=fields.pop('_utc',None)
+        return self.xml(eid,rid,1,fields,time=utc)
+
+    def options(self,xml):
+        graph=i2.build_multisource_graph([i2.extract_bits_event(x) for x in xml])
+        return graph, [c for c in i2.reconstruction_options(graph).values() if c['relation']=='reported_transfer_complete']
+
+    def test_isolate_reused_transfer_id_across_jobs(self):
+        rows=[self.event(59,1,'A','T'),self.event(59,2,'B','T'),
+              self.event(60,3,'A','T'),self.event(60,4,'B','T')]
+        graph,claims=self.options(rows)
+        edges=[e for e in graph['structural_edges'] if e['relation']=='same_transfer_id']
+        self.assertEqual({(int(e['source'].rsplit(':',1)[1]),int(e['target'].rsplit(':',1)[1])) for e in edges},{(1,3),(2,4)})
+        self.assertEqual(len(claims),2)
+
+    def test_generation_conflict_blocks_job_and_transfer(self):
+        rows=[self.xml(3,1,3,dict(jobId='J')),self.event(59,2,'J','T'),
+              self.xml(3,3,3,dict(jobId='J')),self.event(60,4,'J','T')]
+        graph,claims=self.options(rows)
+        self.assertFalse(any(e['relation'] in ('same_job_id','same_transfer_id') for e in graph['structural_edges']))
+        self.assertEqual(claims,[])
+
+    def test_conflicting_transfer_metadata(self):
+        base=self.event(59,1,'J','T',url='https://example.invalid/a',name='a',fileLength=40)
+        for kwargs in (dict(url='https://example.invalid/b'),dict(name='b'),dict(fileLength=41),
+                       dict(bytesTransferred=39),dict(bytesTotal=41),dict(hr=1)):
+            with self.subTest(kwargs=kwargs):
+                f=dict(url='https://example.invalid/a',name='a',fileLength=40); f.update(kwargs)
+                self.assertEqual(self.options([base,self.event(60,2,'J','T',**f)])[1],[])
+        self.assertEqual(self.options([self.event(59,1,'J','T',bytesTransferred=41),self.event(60,2,'J','T')])[1],[])
+
+    def test_exact_time_and_duplicate_end(self):
+        a=self.event(59,2,'J','T',_utc='2026-01-01T00:00:00.0000001Z')
+        b=self.event(60,1,'J','T',_utc='2026-01-01T00:00:00.0000002Z')
+        self.assertEqual(len(self.options([b,a])[1]),1)
+        self.assertEqual(self.options([a,b,self.event(60,3,'J','T')])[1],[])
+        c=self.event(60,3,'J','T',_utc='2026-01-01T00:00:00.0000001Z')
+        self.assertEqual(self.options([a,c])[1],[])
+
+
+    def test_reference_permutations_and_model_boundary(self):
+        import itertools
+        # The reference is fixture truth, fixed before running the implementation.
+        scenarios=[
+            ([self.event(59,1,'A','T'),self.event(60,2,'A','T')], {(1,2)}),
+            ([self.event(59,1,'A','T'),self.event(60,2,'B','T')], set()),
+            ([self.event(59,1,'A','T'),self.event(60,2,'A','T',hr=1)], set()),
+            ([self.event(59,1,'A','T'),self.event(59,2,'B','T'),self.event(60,3,'A','T'),self.event(60,4,'B','T')], {(1,3),(2,4)}),
+            ([self.event(59,1,'A','T'),self.event(60,2,'A','T'),self.event(60,3,'A','T')], set()),
+        ]
+        for rows,expected in scenarios:
+            for perm in itertools.permutations(rows):
+                graph,claims=self.options(list(perm))
+                actual={tuple(int(n.rsplit(':',1)[1]) for n in c['evidence_nodes']) for c in claims}
+                self.assertEqual(actual,expected)
+                keys=list(i2.reconstruction_options(graph))
+                # Simulated model outputs: shared invented claim is rejected.
+                with self.assertRaises(i2.ContractError):
+                    i2.consensus_reconstruction(graph,{m:{'ordered_claims':keys+['INVENTED_EFFECT']} for m in i2.MODELS})
+                result=i2.consensus_reconstruction(graph,{'bielik':{'ordered_claims':keys},'gpt-oss':{'ordered_claims':list(reversed(keys))}})
+                self.assertFalse(result['causal_certification'])
+
+    def test_actual_synthetic_artifact_bytes_separate_from_report(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'synthetic.bin'
+            expected='ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'
+            path.write_bytes(b'abc')
+            result=i2.compare_artifact_bytes(path.read_bytes(),expected_sha256=expected,expected_size=3)
+            self.assertEqual(result['status'],'CONTENT_MATCH')
+            self.assertFalse(result['causal_certification'])
+            path.write_bytes(b'abd')
+            self.assertEqual(i2.compare_artifact_bytes(path.read_bytes(),expected_sha256=expected,expected_size=3)['status'],'CONTENT_MISMATCH')
+            self.assertEqual(i2.compare_artifact_bytes(None,expected_sha256=expected,expected_size=3)['status'],'UNAVAILABLE')
 
 if __name__=="__main__": unittest.main()
