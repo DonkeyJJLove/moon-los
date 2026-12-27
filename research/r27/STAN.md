@@ -296,3 +296,7 @@ Zakres kandydata: wybór dowodów zdarzeniowych na podstawie odtworzonej reguły
 ## R27.010-K1 — konsolidacja I2.04
 
 PARTIAL / HOLD. Wspólny raport ograniczonej obserwacji artefaktu, polityka dodatkowego odczytu bez etykiet i adapter istniejącej bramki dowodowej. Nie jest to integracja z aktywnym monitorem ani potwierdzenie niezależnego świadka. [Checkpoint i kolejność integracji](evidence/R27.010-I2.04-KONSOLIDACJA.md). E01 PARTIAL, G1 HOLD. Następny krok K2: rzeczywisty adapter i pionowy przepływ od okna do raportu operatorskiego, bez nowych izolowanych prób bez celu integracyjnego.
+
+## R27.010-K2 — wspólny raport operatorski
+
+PARTIAL / HOLD. Zamrożony graf zdarzeń i ograniczona obserwacja artefaktu tworzą jeden związany skrótem przypadek operatorski. Modele mogą wyłącznie uporządkować wszystkie fakty dokładnie raz; brak, duplikat lub nieistniejący identyfikator odrzuca wynik. Braki źródeł nie kasują dostępnych ustaleń. Relacje strukturalne pozostają nieprzyczynowe, bez identyfikacji wykonawcy i bez reakcji automatycznej. [Checkpoint](evidence/R27.010-K2-CHECKPOINT.md). K2: 11/11; I2.04/K1/K2: 70/70; pełna regresja MOON: 702 wykryte, 685 zaliczonych, 17 pominiętych, 0 błędów. Bez modeli LIVE, wydania i instalacji. Następny krok K3: read-only replay zatrzymanego okna i test jednego formularza na identycznych skrótach.
