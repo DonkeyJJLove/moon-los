@@ -17,7 +17,7 @@ def identity_metadata(row):
         return {}
     result = {}
     for field in IDENTITY_FIELDS:
-        value = data.get(field)
+        value = field_value(data, field)
         if type(value) in (str, int) and type(value) is not bool:
             text = str(value).strip()
             if text and len(text) <= 160:
@@ -95,6 +95,97 @@ def reference_connections(rows):
                             between.append(x)
                 if not between:pairs.add((i+1,j+1))
     return sorted(pairs)
+
+
+
+BITS_LOG = 'Microsoft-Windows-Bits-Client/Operational'
+BITS_PROVIDER = 'Microsoft-Windows-Bits-Client'
+
+
+def field_value(data, name):
+    """Case-insensitive Windows metadata; ambiguous aliases are not evidence."""
+    if type(data) is not dict:
+        return None
+    values = [v for k, v in data.items() if type(k) is str and k.casefold() == name.casefold()]
+    return values[0] if len(values) == 1 and type(values[0]) in (str, int) else None
+
+
+def bits_object_pairs(records):
+    """Unique 3/v3 -> 16403/v0 co-reference; not a transfer-completion edge."""
+    import re
+    from uuid import UUID
+    groups = {}
+    for i, row in enumerate(records, 1):
+        if row.get('log') != BITS_LOG or row.get('provider') != BITS_PROVIDER:
+            continue
+        if type(row.get('version')) is not int or (row.get('id'), row.get('version')) not in ((3, 3), (16403, 0)):
+            continue
+        data = row.get('data', {})
+        try:
+            job = str(field_value(data, 'JobId'))
+            if not re.fullmatch(r'(?:[0-9a-fA-F-]{36}|\{[0-9a-fA-F-]{36}\})', job):
+                continue
+            parsed = UUID(job)
+            if job.lower() not in (str(parsed), '{'+str(parsed)+'}'):
+                continue
+            job = parsed
+            pid, start = (str(field_value(data, f)) for f in ('ProcessId', 'ClientProcessStartKey'))
+            if not all(re.fullmatch(r'[1-9][0-9]{0,19}', v) for v in (pid, start)):
+                continue
+            if not job.int or not int(pid) < 2**32 or not int(start) < 2**64:
+                continue
+            rid = row['record']
+            if type(rid) is not int or rid <= 0:
+                continue
+            stamp = observation_stamp(row)
+        except (ValueError, TypeError, KeyError):
+            continue
+        groups.setdefault((job, int(pid), int(start)), []).append((i, row['id'], rid, stamp))
+    result = []
+    for group in groups.values():
+        if len(group) != 2:
+            continue
+        a, b = sorted(group, key=lambda x: x[1])
+        if a[1] == 3 and b[1] == 16403 and a[2] < b[2] and a[3] < b[3]:
+            result.append((a[0], b[0]))
+    return sorted(result)
+
+
+def reference_bits_object_pairs(records):
+    """Exhaustive reference: independent field parsing and pair enumeration."""
+    import uuid
+    def signature(r):
+        if (r.get('log'), r.get('provider')) != (BITS_LOG, BITS_PROVIDER):
+            return None
+        if type(r.get('version')) is not int or (r.get('id'), r.get('version')) not in ((3, 3), (16403, 0)):
+            return None
+        try:
+            d = r['data']
+            if type(d) is not dict:
+                return None
+            fields = []
+            for name in ('jobid', 'processid', 'clientprocessstartkey'):
+                matches = [v for k,v in d.items() if isinstance(k,str) and k.lower()==name]
+                if len(matches)!=1 or type(matches[0]) not in (str,int):
+                    return None
+                fields.append(str(matches[0]))
+            j,p,k = fields
+            u = uuid.UUID(j)
+            if not u.int or j.lower() not in (str(u), '{'+str(u)+'}'):
+                return None
+            if p!=str(int(p)) or k!=str(int(k)) or not 0<int(p)<2**32 or not 0<int(k)<2**64:
+                return None
+            if type(r['record']) is not int or r['record']<=0:
+                return None
+            observation_stamp(r)
+            return (u.hex,int(p),int(k))
+        except (ValueError, TypeError, KeyError, AttributeError):
+            return None
+    sig = [signature(r) for r in records]
+    return [(i+1,j+1) for i,a in enumerate(records) for j,b in enumerate(records)
+            if sig[i] is not None and sig[i]==sig[j] and sig.count(sig[i])==2
+            and a['id']==3 and b['id']==16403 and a['record']<b['record']
+            and observation_stamp(a)<observation_stamp(b)]
 
 
 def layered_graph(records, links, reference, gaps=()):

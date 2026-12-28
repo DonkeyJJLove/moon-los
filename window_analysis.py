@@ -456,6 +456,22 @@ def present(doc,db):
 
 K3_MODE='reconstruct_k3'
 
+def security_cursor_bounds(db, core):
+    """Only contiguous committed windows with complete same-context Security counts."""
+    i=core['i']
+    if i<=0:return None
+    prior=db.execute('select channels from cycles where i=?',(i-1,)).fetchone()
+    if prior is None:return None
+    previous=make_source(3,decode(prior[0])[3])
+    current=core['sources'][3]
+    lo,hi=previous['cursor'],current['cursor']
+    if (previous['quality']==current['quality']=='ok' and previous['source']==current['source']
+        and previous['source'] and type(lo) is int and type(hi) is int
+        and 0<lo<hi<2**63 and hi-lo<=512 and current['total']==hi-lo):
+        return (lo,hi)
+    return None
+
+
 def serve(req,exchange,root=ROOT):
     mode=req.get('mode')
     if mode not in (None,'ai','reconstruct','variant',EXPERIMENTAL_MODE,K3_MODE):
@@ -484,6 +500,8 @@ def serve(req,exchange,root=ROOT):
                 raise ValueError('incomplete snapshot')
             from hypotheses_v2 import investigate
             selection={'basis':req['basis']} if req.get('basis') else {}
+            bounds=security_cursor_bounds(db,c) if consolidated else None
+            if bounds is not None:selection['cursor_bounds']=bounds
             narrative=investigate(c,candidate_only=True,native_bielik=True,**selection) if experimental else investigate(c,operator_case=True,artifact_allowed=lambda:(root/'STOP').is_file(),**selection) if consolidated else investigate(c,**selection)
             if target(root,run,False).parent.name!=run:
                 raise ValueError('trial changed')
@@ -492,6 +510,8 @@ def serve(req,exchange,root=ROOT):
             with closing(current):
                 if explain_window(current,run,i,later,checked_at)['core_sha256']!=doc['core_sha256']:
                     raise ValueError('snapshot changed during investigation')
+                if consolidated and security_cursor_bounds(current,c)!=bounds:
+                    raise ValueError('cursor changed during investigation')
             if experimental:
                 return dict(text=narrative+'\nTryb: EKSPERYMENTALNY I1 (candidate-only / native Bielik)'
                             +'\nSnapshot SHA256: '+doc['core_sha256'],mode=EXPERIMENTAL_MODE,

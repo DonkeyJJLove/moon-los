@@ -196,3 +196,7 @@ WindowInspector.cs → WindowHypotheses.cs (reconstruct_k3) → WindowAnalysis.c
 
 
 K4 rozszerza wyłącznie jawny tryb `reconstruct_k3`: `hypotheses_v2.bits_artifact_lines` i `read_bits_start` są odczytem jednej stałej wartości, z bramką STOP sprawdzaną bezpośrednio przed odczytem. `window_analysis.serve` zachowuje związanie migawki przed i po. Nie traktować wspólnego Windows jako niezależnej domeny zaufania ani próbki jako generacji historycznej. Regresja: `test_k4_bits_artifact.py`.
+
+### K5A: regresja raportu operatorskiego
+
+K3 zachowuje lokaln? to?samo?? zadania BITS (3/v3 i 16403/v0) po niezale?nej kontroli algorytmicznej; nie jest to kraw?d? skutku L2. Lokalne wnioski i zaw??ony planer nie znosz? globalnego HOLD. Security: dodatkowy odczyt tylko przy nierozliczonej grupie i pe?nych, kolejnych agregatach tego samego ?r?d?a z zakresem kursora do 512 rekord?w. Sprawd? ka?dy numer rekordu i pe?ny histogram; nie do??czaj rekord?w kursora do grafu czasowego. Bie??ce uprawnienia, brak eskalacji. WindowAnalysis/1 i hash snapshotu pozostaj? niezmienione; powt?rnie sprawd? granice kursora. Test: test_k5a_report.py. Nie publikuj danych operacyjnych.
