@@ -872,6 +872,8 @@ def bits_artifact_lines(records, allowed, budget):
                 if (e['log'],e['provider'],e['id'])==('System','Service Control Manager',7040)
                 and e.get('data',{}).get('param4')=='BITS'
                 and e.get('data',{}).get('ServiceName','BITS')=='BITS']
+    if not candidates and not any((e['log'],e['provider'],e['id'])==('System','Service Control Manager',7040) for e in records):
+        return title+['NIE DOTYCZY | brak rekordu zmiany konfiguracji z dokładnym identyfikatorem BITS; 0 dodatkowych odczytów.',limit]
     if len(candidates)!=1:
         return hold('brak jednoznacznego rekordu z dokładnym identyfikatorem BITS; 0 dodatkowych odczytów.')
     if not allowed or budget<5:
@@ -905,7 +907,56 @@ def bits_artifact_lines(records, allowed, budget):
         limit,'Decyzja K4: bez reakcji; brak certyfikacji historycznego efektu.']
 
 
-def operator_case_lines(records, scopes, gaps, layers, planner, audit=(), local_pairs=()):
+def operator_synthesis(records, layers, linked, local_pairs, audit):
+    """K5C projection only: never invent a relation or promote a model's prose."""
+    from evidence_graph_fix import field_value, BITS_LOG
+    out=['K5C | SYNTEZA DOWODOWA',
+         'Kandydaci deterministyczni: %d; L2 po bramce: %d; lokalne ustalenia BITS: %d.'
+         %(len(linked),len(layers['L2']),len(local_pairs))]
+    def value(row,key):
+        v=field_value(row.get('data',{}),key)
+        return json.dumps(str(v)[:160],ensure_ascii=False) if v is not None and v!='' else 'nieustalone'
+    for i,rec in enumerate(records,1):
+        if (rec['log'],rec['provider'],rec['id'])==('System','Service Control Manager',7040):
+            if all(field_value(rec.get('data',{}),k) for k in ('param1','param2','param3')):
+                out.append('E%d | zapis SCM: usługa %s, typ %s → %s; wykonawca nieustalony.'
+                           %(i,value(rec,'param1'),value(rec,'param2'),value(rec,'param3')))
+        if len(out)>=6:break
+    for a,b in local_pairs[:4]:
+        rec=records[a-1]
+        out.append('E%d/E%d | tożsamość zadania BITS (lokalna): JobId=%s; nazwa zadania=%s; obraz zgłoszony w rekordzie=%s.'
+                   %(a,b,value(rec,'JobId'),value(rec,'JobTitle'),value(rec,'processPath')))
+        out.append('Nazwa zadania i zgłoszona ścieżka nie identyfikują niezależnie wykonawcy ani intencji.')
+    spp=[i for i,r in enumerate(records,1) if r['log']=='Application' and r['provider']=='Microsoft-Windows-Security-SPP']
+    if spp:
+        out.append('Security-SPP (Application): '+', '.join('E%d/ID=%d'%(i,records[i-1]['id']) for i in spp[:6])+
+                   '; dostawca wspólny, wynik i relacja nieustalone. Sprawdzić zachowaną treść zdarzeń.')
+    if linked and not layers['oracle_ok']:
+        out.append('NIEZGODNE ALGORYTMY | kandydaci silnika nie są ustaleniem dowodowym.')
+    elif linked:
+        kinds=set()
+        for a,b in linked[:12]:
+            kind=claim_kind(records[a-1],records[b-1])
+            kinds.add(kind)
+            label={'job_completion':'cykl zadania BITS (JobId)','transfer_completion':'cykl transferu BITS (transferId)',
+                   'connection_allowed':'proces / dozwolone połączenie','connection_blocked':'proces / zablokowane połączenie',
+                   'object_access':'proces / dostęp do obiektu'}.get(kind,'relacja strukturalna')
+            status='L2' if (a,b) in layers['L2'] else 'tylko kandydat, poza L2'
+            out.append('E%d → E%d | %s | %s; nie dowodzi skutku poza obserwacją.'%(a,b,label,status))
+        if {'job_completion','transfer_completion'}<=kinds:
+            out.append('JobId i transferId nie zostały powiązane przez obsługiwane reguły; nie składać ich w jeden łańcuch skutku.')
+        if len(linked)>12:
+            out.append('Dalsze pary: %d (audyt techniczny).'%(len(linked)-12))
+    missing=[(ch,event,level,expected,len(refs)) for ch,event,level,expected,refs,state in audit if state!='ZGODNA LICZNOŚĆ']
+    if missing:
+        out.append('Priorytet uzupełnienia: '+ '; '.join('%s %d/%d: oczekiwano %d, odczytano %d'%x for x in missing[:4])+
+                   '; brak rozliczenia podstawy alarmu, nie wniosek o braku zdarzenia.')
+    elif not linked and not local_pairs:
+        out.append('Brak rozpoznanej relacji: nie dowodzi niezależności zdarzeń ani braku zagrożenia.')
+    return out
+
+
+def operator_case_lines(records, scopes, gaps, layers, planner, audit=(), local_pairs=(), original_sources=()):
     """K3 operator projection: observed facts, missing evidence, advisory proposals.
     No artifact sampling, cross-domain edges, actor attribution or action authority.
     """
@@ -939,7 +990,18 @@ def operator_case_lines(records, scopes, gaps, layers, planner, audit=(), local_
     out.append('Czego nie ustalono: wspólnej przyczyny, wykonawcy, intencji ani skutku poza obserwacją.')
     out.append('Artefakty K1/K2: nie pozyskano niezależnej próbki treści ani generacji obiektu; brak certyfikacji stanu historycznego.')
     counts,states=scopes.get(900,({},{}))
-    out.append('Pokrycie 900 s (w granicach filtrów):')
+    if original_sources:
+        out.append('PIERWOTNE OKNO (zapis pomiaru, nie odczyt rekonstrukcyjny):')
+        for source in original_sources:
+            total = source.get('total')
+            out.append('- %s: quality=%s, state=%s, total=%s' % (
+                source['name'], source['quality'], source.get('state', 'UNKNOWN'),
+                total if type(total) is int else 'UNKNOWN'))
+        if any(source['quality']!='ok' for source in original_sources):
+            out.append('Późniejszy pusty odczyt nie usuwa pierwotnej luki ani nie potwierdza jej przyczyny.')
+        else:
+            out.append('Pierwotne liczniki i filtrowany odczyt dotyczą różnych zakresów; same różnice nie dowodzą luki pierwotnej.')
+    out.append('ODCZYT REKONSTRUKCYJNY: Pokrycie 900 s (w granicach filtrów):')
     for ch in channels:
         flags=states.get(ch,set())
         state=('; stan='+','.join(sorted(flags))) if flags else ''
@@ -949,12 +1011,22 @@ def operator_case_lines(records, scopes, gaps, layers, planner, audit=(), local_
         out.append('Bramki: '+', '.join(sorted(gaps)))
     out.append('Następne sprawdzenie (tylko odczyt zachowanych danych, nie polecenie):')
     checks = []
+    for source in original_sources:
+        if source['quality'] != 'ok':
+            if source.get('state') == 'denied':
+                checks.append('%s: pierwotna odmowa odczytu. Sprawdź stan zgody operatora i zachowany zapis odczytu; nie zmieniaj uprawnień automatycznie.' % source['name'])
+            else:
+                checks.append('%s: pierwotny odczyt niepełny (%s). Sprawdź kolejkę i ciągłość kursora; nie uzupełniaj luki zerem.' % (source['name'], source['quality']))
+    for ch,event,level,expected,refs,status in audit:
+        if status!='ZGODNA LICZNOŚĆ':
+            checks.append('%s %d/%d: rozliczyć zachowane rekordy i granice odczytu (%d oczekiwanych, %d dopasowań).'%(ch,event,level,expected,len(refs)))
     for a,b in local_pairs:
         checks.append('E%d/E%d: sprawdzić zachowany wynik zakończenia tego samego JobId oraz niezależny dowód skutku; identyfikacja zadania już potwierdzona.'%(a,b))
+    local_nodes={i for pair in local_pairs for i in pair}
     for i,e in ordered:
         if (e['log'],e['provider'],e['id'])==('System','Service Control Manager',7040):
             checks.append(('E%d: zweryfikować zmianę typu uruchamiania w niezależnym zapisie; brak dowodu wykonawcy.' if all(e.get('data',{}).get(k) for k in ('param1','param2','param3')) else 'E%d: odczytać nazwę usługi i poprzedni/nowy typ uruchamiania; osobno dowód zmiany przez wykonawcę.')%i)
-        elif e['log']=='Microsoft-Windows-Bits-Client/Operational':
+        elif e['log']=='Microsoft-Windows-Bits-Client/Operational' and i not in local_nodes:
             checks.append('E%d: porównać JobId/transferId, cykl życia oraz niezależny dowód skutku; samo sąsiedztwo nie wystarcza.'%i)
         elif e['log']=='Security' and e['id'] in (4688,4689,4799,5156,5157,4663):
             checks.append('E%d: sprawdzić tożsamość procesu i czas życia, obraz oraz niezależny zapis skutku.'%i)
@@ -1317,7 +1389,9 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
             mark='*' if i in linked_nodes else '-'
             out.append('%s E%d  %s  %s | %s %s'%(mark,i,utc,names.get(e['log'],e['log']),e['provider'],e['id']))
         if len(ordered)>len(shown):out.append('... oraz %d dalszych rekord\u00f3w'%(len(ordered)-len(shown)))
-        if links:out.append('KRAW\u0118DZIE  '+', '.join('E%d -> E%d'%pair for pair in links))
+        if links:
+            label=('KRAWĘDZIE KANDYDACKIE (nie L2)' if operator_case and not layers['L2'] else 'KRAWĘDZIE')
+            out.append(label+'  '+', '.join('E%d -> E%d'%pair for pair in links))
         else:out.append('KRAW\u0118DZIE  brak | %d w\u0119z\u0142\u00f3w / 0 kraw\u0119dzi'%len(records))
         return out
     def deterministic_digest(records):
@@ -1326,7 +1400,7 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
         return hashlib.sha256(json.dumps(normalized,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest()
 
     def empty_operator_lines():
-        return (operator_case_lines([],scopes,gaps,{'L2':[]},{'status':'NOT_RUN — brak rekordów'},audit)
+        return (operator_case_lines([],scopes,gaps,{'L2':[]},{'status':'NOT_RUN — brak rekordów'},audit,original_sources=core['sources'])
                 +cursor_security_report(core,cursor_bounds,audit,deadline-time.monotonic())) if operator_case else []
 
     if not evidence:
@@ -1345,7 +1419,9 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
             'HOLD | NIEPE\u0141NY ODCZYT',
             'Wniosek: nie mo\u017cna rozstrzygn\u0105\u0107 badanego okna.',
             'Jako\u015b\u0107 odczytu: '+quality_summary(),
-            'Braki: '+(', '.join(sorted(gaps)) or 'nie potwierdzono kompletno\u015bci \u017ar\u00f3de\u0142'),
+            'Braki: '+(', '.join(sorted(gaps | {
+                'pierwotne okno: %s (%s/%s)' % (x['name'],x['quality'],x.get('state','UNKNOWN'))
+                for x in core['sources'] if x['quality']!='ok'})) or 'nie potwierdzono kompletno\u015bci \u017ar\u00f3de\u0142'),
             'Decyzja: bez reakcji.']+empty_operator_lines()+basis_lines())
 
     if any(x[1]!='ok' for x in sources):gaps.add('niepe\u0142ny kana\u0142 obserwatora')
@@ -1421,6 +1497,7 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
                 lines[0]='USTALENIE CZĄSTKOWE | bez automatycznej reakcji'
                 lines[4]='Decyzja: zachować ustalenie lokalne; nie łączyć automatycznie pozostałych zdarzeń.'
         elif 'niezgodność referencji identyfikacji BITS' in gaps:
+            relation_ok=False
             lines[0]='HOLD | niezgodność referencji BITS'
             lines[1]='Wniosek: nie zaakceptowano relacji cząstkowej z powodu rozbieżności algorytmów.'
             lines[4]='Decyzja: bez reakcji.'
@@ -1440,7 +1517,10 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
                 if partial_graph:planner['scope']='bits'
             except Exception:
                 planner={'status':'HOLD — błąd planera'}
-        lines.extend(operator_case_lines(records,scopes,gaps,layers,planner,audit,local_pairs))
+        # The BITS identity check can add a gap after the initial graph build.
+        layers=layered_graph(records,linked,reference,gaps)
+        lines.extend(operator_synthesis(records,layers,linked,local_pairs,audit))
+        lines.extend(operator_case_lines(records,scopes,gaps,layers,planner,audit,local_pairs,original_sources=core['sources']))
         lines.extend(cursor_security_report(core,cursor_bounds,audit,deadline-time.monotonic()))
         lines.append('Planer K3: %d wywołań generacji / %d żądań HTTP.'%(planner_calls,planner_http))
         counts,states=scopes.get(900,({},{}))
@@ -1486,16 +1566,18 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
             lines.append('Modele lokalne: brak podstaw do przyj\u0119cia wyniku operacyjnego.')
     lines.extend(['','AUDYT TECHNICZNY',
         'Pokrycie \u017ar\u00f3de\u0142: '+detailed_scope(),
-        'Ograniczenia: '+(', '.join(sorted(gaps)) or 'brak błędów odczytu w przyjętym zakresie'),
+        'Ograniczenia: '+(', '.join(sorted(gaps)) or 'brak błędów odczytu w przyjętym zakresie; niedostępne źródła wykazano osobno'),
         'Odrzucone twierdzenia modeli: '+str(sorted(rejected)),
         'Verified consensus: '+str(sorted(consensus)),
-        'Relacje strukturalne: '+str(linked),
+        ('Kandydaci strukturalni (przed bramką): ' if operator_case else 'Relacje strukturalne: ')+str(linked),
         'Gotowość modeli: '+str(inventory_audit),
         'Pr\u00f3by modeli: '+str(attempt_audit),
         'Wywo\u0142ania modeli: %d | \u017c\u0105dania HTTP: %d'%(request_count+planner_calls,http_count+planner_http),
         'Czas: %d ms'%round((time.monotonic()-started)*1000)])
-    if linked:
-        lines.extend(['','HIPOTEZY MODELI ? NIE S? USTALENIAMI OPERACYJNYMI',
+    if operator_case:
+        lines.append('Weryfikacja krawędzi: %d wywołań generacji / %d żądań HTTP.'%(request_count,http_count))
+    if linked and (not operator_case or request_count):
+        lines.extend(['','HIPOTEZY MODELI — NIE SĄ USTALENIAMI OPERACYJNYMI',
                       '--- UNVERIFIED MODEL HYPOTHESES / NOT OPERATIONAL FINDINGS ---'])
         for name,replies in answers.items():
             valid=[r for r in replies if verified(r)]

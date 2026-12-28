@@ -200,3 +200,5 @@ K4 rozszerza wyłącznie jawny tryb `reconstruct_k3`: `hypotheses_v2.bits_artifa
 ### K5A: regresja raportu operatorskiego
 
 K3 zachowuje lokaln? to?samo?? zadania BITS (3/v3 i 16403/v0) po niezale?nej kontroli algorytmicznej; nie jest to kraw?d? skutku L2. Lokalne wnioski i zaw??ony planer nie znosz? globalnego HOLD. Security: dodatkowy odczyt tylko przy nierozliczonej grupie i pe?nych, kolejnych agregatach tego samego ?r?d?a z zakresem kursora do 512 rekord?w. Sprawd? ka?dy numer rekordu i pe?ny histogram; nie do??czaj rekord?w kursora do grafu czasowego. Bie??ce uprawnienia, brak eskalacji. WindowAnalysis/1 i hash snapshotu pozostaj? niezmienione; powt?rnie sprawd? granice kursora. Test: test_k5a_report.py. Nie publikuj danych operacyjnych.
+
+K5B: hypotheses_v2.py przekazuje do K3 pierwotne sources z niezmienionej migawki, osobno od scopes rekonstrukcji. Test test_k5b_gap_report.py sprawdza denied + empty oraz more + empty; nie zmienia bramki ani uprawnień.

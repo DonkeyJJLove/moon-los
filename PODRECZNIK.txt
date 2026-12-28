@@ -198,3 +198,7 @@ R27.010-K3 (kandydat DEV, bez zmiany numeru): Okna obserwacji → wybierz ukońc
 R27.010-K4: Okna obserwacji → Dochodzenie autonomiczne → Raport operatorski K3/K4. W zatrzymanej próbie i przy dokładnym identyfikatorze usługi BITS raport pokazuje bieżący Start z rejestru i CIM, czas odczytu i skrót związany z rekordem. Brak danych, konflikt lub limit oznacza HOLD. Stan bieżący nie potwierdza stanu historycznego, transferu ani wykonawcy. Nie zmienia ustawień, nie uruchamia monitora.
 
 K5A ? raport operatorski: potwierdzone lokalne ustalenia BITS mog? pozosta? widoczne mimo nierozliczonego innego kana?u. Zgodno?? JobId, ProcessId i ClientProcessStartKey dla zdarze? 3/v3 oraz 16403/v0 nie dowodzi uko?czenia transferu ani inicjatora. Przy rozbie?no?ci Security raport mo?e osobno sprawdzi? ograniczony zakres kursora w bie??cym kontek?cie uprawnie?, bez UAC; brak dost?pu lub niezgodno?? oznacza HOLD. Planer ma zakres wy??cznie potwierdzonej pary, jego wynik pozostaje doradczy. Bez automatycznej reakcji.
+
+K5B: PIERWOTNE OKNO i ODCZYT REKONSTRUKCYJNY to dwa odrębne stany. Odmowa lub kolejka pierwotnego kanału nie znika po pustym odczycie rekonstrukcyjnym. UNKNOWN nie jest zerem. HOLD, bez zmiany uprawnień.
+
+K5C: pierwsza sekcja SYNTEZA DOWODOWA rozdziela kandydatów, L2 po bramce i lokalne ustalenia BITS. Nie rozstrzyga wykonawcy ani skutku; wskazuje konkretną nierozliczoną grupę i rozdziela liczniki AI. K4 NIE DOTYCZY, gdy brak rekordu SCM 7040 w odczytanych danych.
