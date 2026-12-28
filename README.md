@@ -4,7 +4,9 @@
 
 **Windows x64 · Kandydat rozwojowy 16.0.13 DEV · Próba ciągła do ręcznej pauzy operatora**
 
-16.0.13 DEV · jawny tryb „Eksperyment I1: kandydaci / Bielik native”. Wymaga wybranej sprawy, podstawy i zgodnej migawki. Odczyty wszystkich trzech okien i gotowość obu modeli poprzedzają wnioskowanie; bez kandydata relacji nie ma zapytań do modeli. Dotychczasowe tryby pozostają domyślne. [Karta wydania](R27-RELEASE-16.0.13-DEV.md).
+**28 grudnia 2026 · 16.0.13 DEV / R27.010-K5C.** Skonsolidowano raport operatorski K3/K4 z syntezą dowodową K5C. Wejdź w Okna obserwacji → wybierz ukończone okno → Dochodzenie autonomiczne → **Raport operatorski K3/K4**. Pierwsza sekcja „K5C | SYNTEZA DOWODOWA” oddziela fakty, kandydatów deterministycznych, lokalne ustalenia BITS i L2 po bramce. Dwa lokalne modele proponują dalsze sprawdzenia, nie nadają uprawnień. Brak lub konflikt dowodów pozostawia HOLD, bez automatycznej reakcji. [Checkpoint K5C](research/r27/evidence/R27.010-K5C-CHECKPOINT.md) · [Karta wydania](R27-RELEASE-16.0.13-DEV.md). Walidacja kodu: 737 testów Windows (720 PASS, 17 SKIP), 35/35 celowanych, build/package/izolowany --check PASS; [CI #408](https://github.com/DonkeyJJLove/moon-los/actions/runs/52294375308) 4/4. **R21 nadal niezakwalifikowany.**
+
+Historyczna karta I1 wersji 16.0.13 DEV · jawny tryb „Eksperyment I1: kandydaci / Bielik native”. Wymaga wybranej sprawy, podstawy i zgodnej migawki. Odczyty wszystkich trzech okien i gotowość obu modeli poprzedzają wnioskowanie; bez kandydata relacji nie ma zapytań do modeli. Dotychczasowe tryby pozostają domyślne. [Karta wydania](R27-RELEASE-16.0.13-DEV.md).
 
 16.0.12 DEV FIX · Alerty → Analizuj okno → Rozwiń analizę → Dochodzenie autonomiczne. Na żądanie wykonuje odczyt tylko do odczytu w zakresach 60, 300 i 900 sekund, maksymalnie 512 wpisów na kanał. System, Application, Defender, Security, Sysmon i BITS są czytane z uprawnieniami operatora. Wybrane pola trafiają wyłącznie do lokalnych modeli Bielik i GPT-OSS. Silnik wiąże relacje po tożsamości obiektu, kolejności UTC i typie skutku, odrzuca znikające lub sprzeczne rekordy, wymaga zgodności modeli z niezależnym wzorcem i zachowuje HOLD przy brakach. Raport oddziela zweryfikowane relacje od niezweryfikowanej narracji modeli. Analiza nie zmienia spraw ani ustawień Windows i ma twardy budżet 110 sekund.
 
@@ -31,7 +33,7 @@ Czy w dzienniku Windows rzeczywiście panowała cisza, czy przez kilka minut zab
 
 [Badanie rozwojowe R21: faktoryzacja kosztu S2-G](research/r21/README.md) — potwierdzona równoważność projekcji w replay; faktoryzacja włączona do 16.0.6 DEV, nie jest kwalifikacją R21.
 
-[Aktualny program badań R22–R25](research/r21/ROADMAP-16.0.7.md) · [Architektura dowodowa R21](docs/r21-architecture.md)
+[Plan badań R22–R25 (historyczny)](research/r21/ROADMAP-16.0.7.md) · [Architektura dowodowa R21](docs/r21-architecture.md)
 
 ## Zmiany w 16.0.9 DEV — R27
 

@@ -1,4 +1,8 @@
-# Walidacja 16.0.7 DEV — R21
+# Walidacja MOON ŁOŚ — aktualizacja 16.0.13 DEV / K5C
+
+## Najnowszy checkpoint funkcjonalny — 28.12.2026
+
+Kod `7b98a084f576388efc01d492724be8e6bc9397b1` (merge `77ede0d6a35bf0019318a37ffd8b63681306e305`), CI #408: 4/4 zielone na Windows i Ubuntu, Windows 737 wykrytych (720 PASS, 17 SKIP, 0 niepowodzeń), 35/35 celowanych. Kontrolowany build retain-installed, check_package (32 engine, 34 pins, 7 Arena, 3 zasoby), izolowany --check kod 0. Red test i ujawnioną regresję K4 odnotowano w [checkpoint K5C](../research/r27/evidence/R27.010-K5C-CHECKPOINT.md). Testowanie przejścia kodu i odrębna kwalifikacja badań to dwa różne wyniki. Nie wykonano nowej kwalifikacji R21. Poniżej historyczne walidacje z konkretnych rewizji.
 
 19 grudnia 2026: [CI #75](https://github.com/DonkeyJJLove/moon-los/actions/runs/50504268039) dla ad7582aeb484e11ab0807b0dc1844c756ca3019a: 337 pełnych i 63 dedykowane testy na Windows oraz Ubuntu, 800 wykonań z powtórzeniami, wszystkie pozytywne. Windows build i check_package.py: 23 pliki engine16.0.7, 25 przypięć, 3 zasoby, 7 osobnych plików. EXE SHA256 A2FF84DDB32333D12B417A7BC338459CC5EFB3D7B1FAA02388874D7A92163F36; manifest 4CA0CF53BFA8570AB69FC9162D95650870F0D8125481A69516F4452CD2546312. Izolowany --check: kod 0. [PR #2](https://github.com/DonkeyJJLove/moon-los/pull/2) scalony jako b60795d11abe633662f143bb7836cc3dc0d4d05e. Skróty dotyczą testowanego pakietu, nie aktualnej instalacji.
 

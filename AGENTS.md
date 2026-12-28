@@ -116,3 +116,7 @@ Zachowaj odrębność domyślnego K2 i porównawczego research/r27/kernel_1609.p
 
 ## Kontrakt 16.0.12 DEV FIX
 Zachowaj osobną kartę Dochodzenie autonomiczne i rozdzielenie raportu od historycznych Hipotez AI. Odczyt 60/300/900 s jest tylko do odczytu, ma limit 512 wpisów na kanał i 110 s dla backendu. Relacje wymagają zgodności tożsamości, typu skutku i czasu obserwacyjnego; tekst modelu nie jest ustaleniem. Brak, konflikt, zniknięcie rekordu, przekroczenie budżetu lub rozbieżność modeli powodują HOLD. Testuj pełną regresję, rzeczywistą ścieżkę GUI, poprawność pakietu oraz hotfix i rollback tej samej wersji. Nie publikuj surowych rekordów Windows ani prywatnego śladu fix-trace.
+
+## Kontrakt 16.0.13 DEV — R27.010-K5C
+
+Zobacz [checkpoint](research/r27/evidence/R27.010-K5C-CHECKPOINT.md). Nie zmieniaj WindowAnalysis/1, tożsamości migawki i granic budżetu przy pracy nad rendererem. Sprawdź trzy osobne liczniki relacji, błędy referencji, niejednoznaczny 7040, nierozliczony Security oraz pierwotne quality=ok/denied. Weryfikuj `test_k5c_synthesis`, `test_k5b_gap_report`, `test_k5a_report`, `test_k4_bits_artifact`. Dokumentacja, build i aktywacja to osobne wyniki; nie deklaruj kwalifikacji R21 na podstawie syntetyki. Nie publikuj surowych danych operacyjnych.

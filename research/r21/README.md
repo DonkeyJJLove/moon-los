@@ -1,5 +1,7 @@
 # Aktualizacja 16.0.6 DEV · 17 grudnia 2026
 
+**Dopisek 28.12.2026:** [16.0.13 DEV / K5C](../r27/evidence/R27.010-K5C-CHECKPOINT.md) koncentruje się na rekonstrukcji operatorskiej i zachowaniu częściowych ustaleń, nie stanowi wyniku czteroramiennej kwalifikacji R21. Progi i niezależność pozostają zamrożone; nie przenosić wyniku funkcjonalnego na twierdzenie o przewadze całego systemu.
+
 Wersja 16.0.6 włącza zweryfikowaną bezstratną faktoryzację S2-G z poniższego historycznego doświadczenia. Wydanie DEV nie oznacza kwalifikacji R21; [plan kontynuacji D28–D31](ROADMAP-16.0.6.md). D25–D27 dotyczą niezależnego materiału transakcyjnego; nie zostały automatycznie podłączone do monitora Windows. Poniższe opisy decyzji 16.0.5 pozostają historią badania.
 
 ## Uzupełniające badania przyczynowości · 19.12.2026

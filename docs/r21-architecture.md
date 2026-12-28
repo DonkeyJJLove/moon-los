@@ -57,3 +57,7 @@ Publikacja migawki Studio odbywa się przez BeginInvoke na uchwycie kontrolki; p
 ## Dalsza falsyfikacja
 
 Niezależny świadek konsumpcji, zewnętrzna monotoniczność generacji, awarie między skutkiem a potwierdzeniem, replay i podmiana źródła, ślepa próba operatora, koszt end-to-end wobec porównywalnego baseline. Nie utożsamiać wyników laboratoryjnych z detekcją Windows ani przewagą nad OpenTelemetry.
+
+## Rozdzielenie R21 od raportu K5C
+
+R27.010-K5C jest funkcją rekonstrukcji operatorskiej w 16.0.13 DEV. Lokalna tożsamość i kandydat grafu nie świadczą o konsumpcji odpowiedzi, niezależnym skutku ani rzeczywistej mediacji AI. Nie zastępuje czteroramiennego eksperymentu R21, wyrównania pełnego kosztu, niezależnych sesji i badania operatora. [Checkpoint K5C](../research/r27/evidence/R27.010-K5C-CHECKPOINT.md).

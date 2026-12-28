@@ -26,3 +26,7 @@ Wynik schematu 2 rozdziela zestaw ról, rozstrzygnięcie czteroklasowe i użycie
 Warstwa opisuje rodzaj relacji. Pochodzenie opisuje pomiar. Dwie warstwy wyprowadzone z jednej próbki nie zwiększają liczby niezależnych źródeł. Testy L1–L4 używają syntetycznych serii energii, topologii, tras i rytmu połączeń. Aplikacja nie pozyskuje takich danych samodzielnie. W zwykłej próbie L5 może zawierać sesję obserwatora, L6 projekcję agregatów, L7 wpis w lokalnym rejestrze. Nadal brakuje dowodu tożsamości zewnętrznego wykonawcy i skutku poza aplikacją.
 
 Reguła T/F/U wyraża spełnienie warunku, niespełnienie albo brak podstawy. Ślad bieżącego grafu ma osobną definicję. Brak wersji historycznej pozostaje jawny. Po zmianie dowodu sprawdź wszystkie jego zależne węzły i kontrolę niezależnej gałęzi. Zestawienie różnych historii dających identyczne liczniki musi pozostawić przyczynę otwartą. Skrót rdzenia umożliwia kontrolę zgodności z zachowanym odniesieniem. Autorstwo i czas powstania wymagają odrębnego potwierdzenia.
+
+## K5C — semantyka ustaleń operatorskich
+
+Nie utożsamiaj obserwacji L0, grupy czasowej L1, kandydata relacji, lokalnej tożsamości i krawędzi L2 po bramce. L3 jest hipotezą z testem, nie potwierdzeniem. Wspólna nazwa dostawcy, ścieżka lub czas nie identyfikują niezależnie wykonawcy. JobId i transferId zapisują odrębne identyfikatory, których wiązanie wymaga własnego dowodu. Brak rozliczenia podstawy jest ograniczeniem decyzji, a nie zerem zdarzeń. [Kontrakt K5C](../research/r27/evidence/R27.010-K5C-CHECKPOINT.md).

@@ -1,4 +1,4 @@
-MOON ŁOŚ    /    Podręcznik operatora    /    16.0.7 DEV
+MOON ŁOŚ    /    Podręcznik operatora    /    16.0.13 DEV / K5C
 
 ## R21 · klasyfikator semantyczny
 
@@ -6,7 +6,7 @@ Panel zaleceń pokazuje zapisany wynik R21: LIVE (potwierdzona mediacja w epizod
 
 ## Kontrakt techniczny i aktualizacja
 
-Wersja silnika: engine16.0.7. Zachowaj starsze silniki, runs, diagnostics, model-local, konfigurację i tożsamość czytnika. Nie instaluj katalogu z demo_fixture.py. Przed zmianą zapisz szkice i sprawdź stan pomiaru; nie przerywaj go bez uzgodnienia. Sprawdź cel skrótu i wersję EXE po aktualizacji. Procedura kwalifikacji: unittest discover, build.ps1, check_package.py, izolowany --check. Kod 0 nie zastępuje odbioru operatora. Szczegóły: R21-RELEASE-16.0.7-DEV.md, docs/walidacja.md, docs/pilot.md. Roadmap: research/r21/ROADMAP-16.0.7.md.
+Aktualny katalog silnika: engine16.0.13. Zachowaj starsze silniki, runs, diagnostics, model-local, konfigurację i tożsamość czytnika. Nie instaluj katalogu z demo_fixture.py. Przed zmianą zapisz szkice i sprawdź stan pomiaru; nie przerywaj go bez uzgodnienia. Sprawdź cel skrótu i wersję EXE po aktualizacji. Procedura kwalifikacji: unittest discover, build.ps1, check_package.py, izolowany --check. Kod 0 nie zastępuje odbioru operatora. Szczegóły: R27-RELEASE-16.0.13-DEV.md, docs/walidacja.md, docs/pilot.md. Stan badań: research/r27/STAN.md. Protokół R21 pozostaje osobny.
 
 ## Sygnał operatora · co wiadomo, a czego nie
 
@@ -197,8 +197,10 @@ R27.010-K3 (kandydat DEV, bez zmiany numeru): Okna obserwacji → wybierz ukońc
 
 R27.010-K4: Okna obserwacji → Dochodzenie autonomiczne → Raport operatorski K3/K4. W zatrzymanej próbie i przy dokładnym identyfikatorze usługi BITS raport pokazuje bieżący Start z rejestru i CIM, czas odczytu i skrót związany z rekordem. Brak danych, konflikt lub limit oznacza HOLD. Stan bieżący nie potwierdza stanu historycznego, transferu ani wykonawcy. Nie zmienia ustawień, nie uruchamia monitora.
 
-K5A ? raport operatorski: potwierdzone lokalne ustalenia BITS mog? pozosta? widoczne mimo nierozliczonego innego kana?u. Zgodno?? JobId, ProcessId i ClientProcessStartKey dla zdarze? 3/v3 oraz 16403/v0 nie dowodzi uko?czenia transferu ani inicjatora. Przy rozbie?no?ci Security raport mo?e osobno sprawdzi? ograniczony zakres kursora w bie??cym kontek?cie uprawnie?, bez UAC; brak dost?pu lub niezgodno?? oznacza HOLD. Planer ma zakres wy??cznie potwierdzonej pary, jego wynik pozostaje doradczy. Bez automatycznej reakcji.
+K5A — raport operatorski: potwierdzone lokalne ustalenia BITS mogą pozostać widoczne mimo nierozliczonego innego kanału. Zgodność JobId, ProcessId i ClientProcessStartKey dla zdarzeń 3/v3 oraz 16403/v0 nie dowodzi ukończenia transferu ani inicjatora. Przy rozbieżności Security raport może osobno sprawdzić ograniczony zakres kursora w bieżącym kontekście uprawnień, bez UAC; brak dostępu lub niezgodność oznacza HOLD. Planer ma zakres wyłącznie potwierdzonej pary, jego wynik pozostaje doradczy. Bez automatycznej reakcji.
 
 K5B: PIERWOTNE OKNO i ODCZYT REKONSTRUKCYJNY to dwa odrębne stany. Odmowa lub kolejka pierwotnego kanału nie znika po pustym odczycie rekonstrukcyjnym. UNKNOWN nie jest zerem. HOLD, bez zmiany uprawnień.
 
 K5C: pierwsza sekcja SYNTEZA DOWODOWA rozdziela kandydatów, L2 po bramce i lokalne ustalenia BITS. Nie rozstrzyga wykonawcy ani skutku; wskazuje konkretną nierozliczoną grupę i rozdziela liczniki AI. K4 NIE DOTYCZY, gdy brak rekordu SCM 7040 w odczytanych danych.
+
+Gdzie jest K5C? Okna obserwacji → ukończone okno → Dochodzenie autonomiczne → Raport operatorski K3/K4. Na początku wyniku jest SYNTEZA DOWODOWA K5C; przycisk nie zmienił nazwy. K5C działa w warstwie raportu, nie jest oddzielnym pomiarem. HOLD może zawierać potwierdzone ustalenia lokalne. Niejednoznaczny SCM 7040 nadal oznacza HOLD; nie używaj bieżącego stanu do dowodzenia historii.

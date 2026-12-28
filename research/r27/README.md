@@ -1,5 +1,7 @@
 # R27 — Odzyskiwanie dowodów i konsolidacja algorytmiczna
 
+**28.12.2026: 16.0.13 DEV / K5C** — [skonsolidowany checkpoint](evidence/R27.010-K5C-CHECKPOINT.md), [obsługa operatorska](../../docs/operator.md). E01 PARTIAL, G1 HOLD; pracę nad wiązaniem wieloobiektowym planuje K5D. Bez kwalifikacji R21. Poniżej zachowane wcześniejsze wyniki.
+
 [16.0.10 DEV](../../R27-RELEASE-16.0.10-DEV.md) zawiera K2. Porównania K1, K2 i GK korzystają z odrębnej implementacji rdzenia 16.0.9. [Stan kwalifikacji](STAN.md).
 
 Wydanie bazowe: 16.0.8 DEV, gałąź main 3cc44822c6b94fef6b1c661c63a024c20c3b7289.

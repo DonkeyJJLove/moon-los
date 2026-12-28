@@ -2,7 +2,7 @@
 
 ## Uruchomienie
 
-Otwórz wersję 16.0.10 DEV w sesji operatora. Sprawdź tytuł. Jeżeli odzywa się inne wydanie, zapisz jego szkice i zamknij tylko ikonę poprzedniego interfejsu. Aplikacje korzystają z jednego punktu aktywacji na sesję. Starsza instalacja zachowuje własną historię.
+Otwórz zweryfikowaną wersję 16.0.13 DEV w sesji operatora. Sprawdź tytuł. Jeżeli odzywa się inne wydanie, zapisz jego szkice i zamknij tylko ikonę poprzedniego interfejsu. Aplikacje korzystają z jednego punktu aktywacji na sesję. Starsza instalacja zachowuje własną historię.
 
 Przed pierwszym uruchomieniem w pustym katalogu leży plik STOP. „Więcej → Uruchom wszystko” rozpoczyna nową próbę ciągłą. Jeżeli istnieje zatrzymana, nieukończona próba, wznowienie zachowuje jej historię; wersja 16.0.5 zapisuje przejście na tryb ciągły i nie uzupełnia luk. Ukończona próba pozostaje archiwum, a start tworzy nową. Pierwszy odczyt może obejmować wcześniejsze 30 minut; oznacz go jako rozgrzewkę. Zaczekaj na pierwszy pełny odczyt Application i zakończenie oceny.
 
@@ -49,3 +49,7 @@ Nie modyfikuj historii, modeli, STOP ani czytnika systemowego.
 ## Aktualizacja 16.0.9 → 16.0.10 DEV
 
 Użyj czystych pakietów z tym samym czytnikiem. Weryfikacja dotyczy obu katalogów engine16.0.9 i engine16.0.10. Zachowaj stan STOP. Przed aktywacją zamknij interfejs po zapisaniu szkiców. Starszy silnik pozostaje na dysku. [Karta i testy K2](../R27-RELEASE-16.0.10-DEV.md).
+
+## Aktualizacja w obrębie 16.0.13 DEV — K5C
+
+Numer UI nie przesądza o rewizji: porównaj source_commit manifestu i skróty. Przerwij przygotowanie, jeżeli pomiar trwa, istnieją niezapisane szkice lub pakiet nie przeszedł kontroli. Nie zatrzymuj monitora ani nie zmieniaj STOP. W osobnym katalogu sprawdź czysty build, check_package i izolowany --check, zachowaj czytnik, stare silniki oraz kopię poprzedniego pakietu. Dane, konfiguracja, modele, historia i uprawnienia pozostają nienaruszone; wycofanie dotyczy tylko pakietu. Nie wymuszaj aktywacji nowej wersji. [Karta wydania](../R27-RELEASE-16.0.13-DEV.md) · [checkpoint](../research/r27/evidence/R27.010-K5C-CHECKPOINT.md).

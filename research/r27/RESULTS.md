@@ -1,4 +1,8 @@
-# R27 — wyniki zintegrowanego wydania 16.0.9 DEV
+# R27 — wyniki zintegrowanych wydań DEV
+
+## 28.12.2026 — R27.010-K5C
+
+Syntetyczny kontrprzykład: 2 kandydatów, 0 L2 po bramce, 1 lokalna tożsamość BITS, nierozliczona podstawa i HOLD. To poprawna synteza częściowa, a nie identyfikacja wykonawcy lub potwierdzenie transferu. 5/5 nowych testów, 35/35 ukierunkowanych, 737 wykrytych Windows (720 PASS, 17 SKIP), CI 4/4, kontrolowany build/package/izolowany --check PASS. [Checkpoint z nieudanymi próbami i warunkami wycofania](evidence/R27.010-K5C-CHECKPOINT.md). Bez nowych pomiarów skuteczności R21. Poniżej wyniki wcześniejszych wersji.
 
 ## Regresja i odtwarzalność
 

@@ -1,6 +1,12 @@
-[MOON ŁOŚ](../README.md) / Architektura · 16.0.3 DEV
+[MOON ŁOŚ](../README.md) / Architektura · 16.0.13 DEV / K5C
 
 # Jak ŁOŚ oblicza wynik
+
+## Aktualna ścieżka dochodzenia operatorskiego
+
+Pomiar (monitor3) zapisuje okno; UI na żądanie wiąże jego migawkę i podstawę alarmu w WindowAnalysis/1. Odczyt 60/300/900 s dostarcza fakty L0, grupy czasowe L1 i kandydatów deterministycznych. Niezależny algorytm sprawdza kandydatów; bramka kompletności i jakości decyduje o L2. Lokalna tożsamość BITS może pozostać poza L2; planer L3 wybiera hipotezę i kontrolę, bez wykonywania poleceń. K4 odczytuje bieżącą konfigurację tylko w dopuszczonym kontekście. Synteza K5C zachowuje osobno te klasy, status pierwotnego pomiaru, późniejszego filtra i koszt AI. Wynik HOLD nie usuwa faktów ani nie nadaje uprawnień. UI i monitor są odrębnymi procesami. [Szczegółowy kontrakt](../research/r27/evidence/R27.010-K5C-CHECKPOINT.md) · [Mapa kodu](../agents/README.md).
+
+Poniższe sekcje zachowują historyczne kontrakty pomiaru i warstw.
 
 W analizie jednego okna warto rozdzielić trzy pytania. Czy odczyt był pełny? Który sygnał ma pierwszeństwo? Jak modele poradziły sobie z tym samym porównaniem? Jeden numer priorytetu nie odpowie na wszystkie trzy.
 

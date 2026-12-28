@@ -1,5 +1,11 @@
 # 16.0.13 DEV — kandydat aktualizacji R27.010-I1
 
+## Aktualizacja karty — 28.12.2026 (K5C)
+
+Status: skonsolidowany hotfix funkcjonalny tej samej wersji DEV, nie kwalifikacja R21. Pierwotny opis I1 poniżej zachowuje zakres historyczny. Kod: `7b98a084f576388efc01d492724be8e6bc9397b1`, main po [PR #9](https://github.com/DonkeyJJLove/moon-los/pull/9): `77ede0d6a35bf0019318a37ffd8b63681306e305`. [Pełny checkpoint K5C](research/r27/evidence/R27.010-K5C-CHECKPOINT.md).
+
+Raport operatorski K3/K4 zawiera sekcję K5C i nie wymaga osobnego przycisku. K5A zachowuje lokalną tożsamość zadania mimo globalnego HOLD, K5B rozdziela pierwotny pomiar i rekonstrukcję, K5C rozróżnia kandydatów i zaakceptowane krawędzie oraz wskazuje brak rozliczenia podstawy alarmu. Zmiana nie rozszerza uprawnień ani nie włącza automatycznej reakcji. Walidacja: 35/35 celowanych; Windows 737 wykrytych (720 PASS, 17 SKIP, 0 błędów); build retain-installed, check_package i izolowany --check PASS; [CI #408](https://github.com/DonkeyJJLove/moon-los/actions/runs/52294375308) 4/4. Odbiór i wycofanie według checkpointu. Nie utożsamiać stanu pakietu, UI i procesu pomiarowego; po aktualizacji dokumentacji nie powstaje automatycznie nowy pakiet.
+
 **Zakres:** wersjonowany kandydat rozwojowy, nie aktywacja produkcyjna.
 
 ## Funkcja

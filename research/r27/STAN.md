@@ -1,4 +1,10 @@
-# Stan programu R27 — 21 grudnia 2026 r.
+# Stan programu R27 — 28 grudnia 2026 r.
+
+## R27.010-K5C — konsolidacja funkcjonalna 16.0.13 DEV
+
+[Checkpoint i dowody](evidence/R27.010-K5C-CHECKPOINT.md). PR #9 scalony, CI #408 4/4. K5C VERIFIED_SCOPED w zakresie prezentacji i rozdzielenia ustaleń; **E01 PARTIAL, G1 HOLD** (ostatni opublikowany audyt wskazał 0/10; nie przeliczano go w tej aktualizacji). R21 niezakwalifikowany. Następny proponowany falsyfikator K5D: wieloobiektowe wiązanie i niezależny dowód skutku/generacji, bez zmiany zamrożonego protokołu K5. Porządek maszynowy pozostaje rejestrem formalnego programu; otwarte zadania nie są automatycznie zamykane przez checkpoint aplikacji.
+
+Starsze sekcje niżej pozostają historią decyzji.
 
 ## 16.0.12 DEV FIX — autonomiczne dochodzenie
 

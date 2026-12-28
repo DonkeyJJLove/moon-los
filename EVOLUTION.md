@@ -1,5 +1,11 @@
 # Ewolucja · MOON ŁOŚ
 
+## 16.0.13 DEV · R27.010-K5C (28.12.2026)
+
+- Konsolidacja I1/I2/K2–K5C: raport alarmu zawiera ustalenia jednostkowe, lokalne potwierdzenie tożsamości, kandydatów i odrębną bramkę L2; modele proponują testy, nie decydują o reakcji.
+- K5A/K5B/K5C rozdzielają zakres odniesienia, odczyt kursora, pierwotny pomiar i późniejszą rekonstrukcję; nie łączą JobId i transferId bez dowodu.
+- Walidacja kodu: 737 Windows (720 PASS, 17 SKIP), 35/35 celowanych, CI 4/4. Pełne granice i błędy testów: [checkpoint](research/r27/evidence/R27.010-K5C-CHECKPOINT.md). Nie jest to kwalifikacja R21.
+
 ## 16.0.6 DEV · dokładna faktoryzacja klasyfikatora semantycznego
 
 - Integracja zweryfikowanego wariantu S2-G. Identyczność wyjść i reguł wyboru, oszczędność obliczeń komponentu, bez zmian danych wejściowych.
