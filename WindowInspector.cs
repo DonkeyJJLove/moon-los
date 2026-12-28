@@ -217,7 +217,7 @@ partial class Tray {
    workLinks.Visible=enlarged;
    analysisInfo.Text="Rekonstrukcja  ·  "+analysis.hash.Substring(0,12)+"  ·  "+(route.Basis??"całe okno");
    if(v==0){
-    WorkButton(workLinks,"Dochodzenie AI",()=>{viewMode.SelectedIndex=7;Extra(true,true);});
+    WorkButton(workLinks,"Dochodzenie AI",()=>{viewMode.SelectedIndex=7;Extra(true,true,false,true);});
     WorkButton(workLinks,"Pokaż dowody",()=>viewMode.SelectedIndex=2);
     WorkButton(workLinks,"Przejdź do sprawy",()=>CaseFromWork(false));
    }else if(v==2){
@@ -230,7 +230,9 @@ partial class Tray {
     WorkButton(workLinks,"Dochodzenie autonomiczne",()=>{viewMode.SelectedIndex=7;});
     workLinks.Controls.Add(blindMode);WorkButton(workLinks,"Porównaj hipotezy AI",()=>Extra(true));
    }else if(v==7){
-    WorkButton(workLinks,"Uruchom dochodzenie",()=>Extra(true,true));
+    var consolidated=WorkButton(workLinks,WindowHypotheses.ConsolidatedLabel,()=>Extra(true,true,false,true));
+    consolidated.Enabled=!analysis.pending;
+    consolidated.AccessibleDescription="Ustalenia, braki i doradcze hipotezy AI dla wybranego okna. Bez reakcji automatycznej.";
     var experiment=WorkButton(workLinks,WindowHypotheses.ExperimentalLabel,()=>Extra(true,true,true));
     experiment.Enabled=!analysis.pending&&!String.IsNullOrEmpty(route.Case)&&!String.IsNullOrEmpty(route.Basis);
     experiment.AccessibleDescription="Jawny tryb badawczy I1 dla wybranej sprawy. Bez automatycznej reakcji.";
@@ -299,7 +301,7 @@ partial class Tray {
  void ShowContent(){
   if(analysis==null||route==null)return;
   int v=enlarged?viewMode.SelectedIndex:0;
-  string body=v==7?(investigationText??"Uruchom dochodzenie dla wybranego okna."):enlarged?analysis.pages[v]:analysis.preview;
+  string body=v==7?(investigationText??"Wybierz Raport operatorski K3: ustalenia, braki, następne sprawdzenie i hipotezy AI."):enlarged?analysis.pages[v]:analysis.preview;
   if(v==0&&route.Case!=null){
    var selected=pickerSignal.SelectedItem as BasisChoice;
    if(selected!=null)body="Wybrana podstawa   ·   "+selected.title+"\n\nCałe okno\n"+body;
@@ -353,7 +355,7 @@ partial class Tray {
   noteInput.Focus();
  }
  void Variant(){Extra(false);}
- async void Extra(bool ai,bool autonomous=false,bool experimental=false){
+ async void Extra(bool ai,bool autonomous=false,bool experimental=false,bool consolidated=false){
   if(route==null||analysis==null)return;
   if(experimental&&(!ai||!autonomous||analysis.pending||String.IsNullOrEmpty(route.Case)||String.IsNullOrEmpty(route.Basis))){
    analysisInfo.Text="Eksperyment wymaga wybranej sprawy i podstawy.";return;
@@ -367,7 +369,7 @@ partial class Tray {
   if(autonomous){investigationText=null;analysisText.Text=(experimental?"EKSPERYMENT I1 · ":"")+"Odczyt dzienników Windows · dwa modele · kontrola hipotez · bez zmian w historii…";}
   analysisInfo.Text=ai?"Dwa niezależne zapytania…":"SYMULACJA · puste ID zasłania kanał…";
   try{
-   var result=await Task.Run(()=>ai?WindowHypotheses.Compare(root,next,rules,data.hash,blind,next.Origin==HunterPage,token,autonomous,experimental):
+   var result=await Task.Run(()=>ai?WindowHypotheses.Compare(root,next,rules,data.hash,blind,next.Origin==HunterPage,token,autonomous,experimental,consolidated):
                                      WindowAnalysis.Read(root,next,rules,opts,token),token);
    if(!ActiveWindow(next,gen))return;
    if(autonomous)investigationText=(experimental?"EKSPERYMENT I1 · wynik doradczy, bez automatycznej reakcji\n":"")+result.text;else if(ai)aiText="Hipotezy · interpretacja wymaga weryfikacji\n"+result.text;else variantText=result.text;
@@ -433,11 +435,14 @@ partial class Tray {
   File.WriteAllText(FileAt("check-f07.txt"),"F07 isolation / archive / return / reset: 4/4 PASS");
   // Actual button, actual C# / Python pipe; stale synthetic snapshot must
   // be rejected before any Windows log or model inspection.
+  var k3Button=workLinks.Controls.OfType<Button>().Single(b=>b.Text==WindowHypotheses.ConsolidatedLabel);
+  if(!k3Button.Enabled)throw new Exception("K3 raport operatorski niedostępny");
   var experimentButton=workLinks.Controls.OfType<Button>().Single(b=>b.Text==WindowHypotheses.ExperimentalLabel);
   if(!experimentButton.Enabled||route.Case!=key||String.IsNullOrEmpty(route.Basis))throw new Exception("I1 explicit selection");
   if(!Equals(WindowHypotheses.RequestOptions(route,analysis.hash,false,false,true,false)["mode"],"reconstruct")
     ||!Equals(WindowHypotheses.RequestOptions(route,analysis.hash,false,false,false,false)["mode"],"ai"))
    throw new Exception("I1 default modes");
+  if(!Equals(WindowHypotheses.RequestOptions(route,analysis.hash,false,false,true,false,true)["mode"],WindowHypotheses.ConsolidatedMode))throw new Exception("K3 mode");
   var binding=WindowHypotheses.RequestOptions(route,analysis.hash,false,false,true,true);
   binding["run"]=route.Run;binding["utc"]=route.Utc;binding["i"]=route.Number-1;binding["case"]=route.Case;
   var bound=new WindowAnalysis{mode=WindowHypotheses.ExperimentalMode,hash=analysis.hash,run=route.Run,
@@ -457,6 +462,16 @@ partial class Tray {
     throw new Exception("I1 explicit pipe / stale snapshot gate: "+investigationText);
   }finally{analysis.hash=originalHash;CancelWork();investigationText=null;RenderWork();}
   File.WriteAllText(FileAt("check-i1-operator.txt"),"I1 explicit button / pipe / stale snapshot / HOLD: PASS");
+  k3Button=workLinks.Controls.OfType<Button>().Single(b=>b.Text==WindowHypotheses.ConsolidatedLabel);
+  analysis.hash=new string(originalHash[0]=='a'?'b':'a',64);
+  try{
+   k3Button.PerformClick();
+   var k3wait=Stopwatch.StartNew();
+   while(investigationText==null&&k3wait.ElapsedMilliseconds<15000){Application.DoEvents();Thread.Sleep(5);}
+   if(investigationText==null||!investigationText.StartsWith("HOLD")||!investigationText.Contains("snapshot changed"))
+    throw new Exception("K3 pipe / stale snapshot: "+investigationText);
+  }finally{analysis.hash=originalHash;CancelWork();investigationText=null;RenderWork();}
+  File.WriteAllText(FileAt("check-k3-operator.txt"),"K3 explicit button / pipe / stale snapshot / HOLD: PASS");
   SizeAnalysis(true,true);if(!work.Panel1Collapsed)throw new Exception("Analiza • obszar");
   ReturnAnalysis();if(current!=14||route!=null||!work.Panel2Collapsed||activeId!=key||noteInput.Text!="Szkic ŁÓŚ")throw new Exception("Analiza • powrót");
   noteInput.Text=saved;Remember();

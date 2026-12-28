@@ -454,13 +454,18 @@ def present(doc,db):
                        fmt(doc),'Rejestr aplikacji · skutek zewnętrzny nieustalony\n'+fmt(op)])
 
 
+K3_MODE='reconstruct_k3'
+
 def serve(req,exchange,root=ROOT):
     mode=req.get('mode')
-    if mode not in (None,'ai','reconstruct','variant',EXPERIMENTAL_MODE):
+    if mode not in (None,'ai','reconstruct','variant',EXPERIMENTAL_MODE,K3_MODE):
         raise ValueError('unknown analysis mode')
     if 'candidate_only' in req or 'native_bielik' in req:
         raise ValueError('experimental contract requires explicit mode')
     experimental=mode==EXPERIMENTAL_MODE
+    consolidated=mode==K3_MODE
+    if consolidated and (type(req.get('hash')) is not str or re.fullmatch('[a-f0-9]{64}',req['hash']) is None):
+        raise ValueError('K3 requires exact snapshot')
     if experimental and (type(req.get('case')) is not str or not req['case']
                          or type(req.get('basis')) is not str or not req['basis']
                          or type(req.get('hash')) is not str
@@ -474,24 +479,28 @@ def serve(req,exchange,root=ROOT):
         if req.get('hash') and req['hash']!=doc['core_sha256']:raise ValueError('snapshot changed')
         if req.get('case') and req['case'] not in [s['case_id'] for s in c['signals']]:raise ValueError('case not found')
         if req.get('basis') and not any(s['case_id']==req.get('case') and req['basis'] in s['bases'] for s in c['signals']):raise ValueError('basis')
-        if mode in ('reconstruct',EXPERIMENTAL_MODE):
+        if mode in ('reconstruct',EXPERIMENTAL_MODE,K3_MODE):
             if req.get('hash')!=doc['core_sha256'] or c['results']['status']=='pending':
                 raise ValueError('incomplete snapshot')
             from hypotheses_v2 import investigate
             selection={'basis':req['basis']} if req.get('basis') else {}
-            narrative=investigate(c,candidate_only=True,native_bielik=True,**selection) if experimental else investigate(c,**selection)
+            narrative=investigate(c,candidate_only=True,native_bielik=True,**selection) if experimental else investigate(c,operator_case=True,**selection) if consolidated else investigate(c,**selection)
             if target(root,run,False).parent.name!=run:
                 raise ValueError('trial changed')
+            # K3 and I1 results must still belong to the same selected snapshot.
+            current, later, checked_at=read_snapshot(root,run,i,utc)
+            with closing(current):
+                if explain_window(current,run,i,later,checked_at)['core_sha256']!=doc['core_sha256']:
+                    raise ValueError('snapshot changed during investigation')
             if experimental:
-                # The result must still belong to the same selected snapshot.
-                current, later, checked_at=read_snapshot(root,run,i,utc)
-                with closing(current):
-                    if explain_window(current,run,i,later,checked_at)['core_sha256']!=doc['core_sha256']:
-                        raise ValueError('snapshot changed during investigation')
                 return dict(text=narrative+'\nTryb: EKSPERYMENTALNY I1 (candidate-only / native Bielik)'
                             +'\nSnapshot SHA256: '+doc['core_sha256'],mode=EXPERIMENTAL_MODE,
                             hash=doc['core_sha256'],run=run,utc=utc,number=i+1,
                             case_id=req['case'],basis=req['basis'])
+            if consolidated:
+                return dict(text=narrative+'\nTryb: RAPORT OPERATORSKI K3 (doradczy)\nSnapshot SHA256: '+doc['core_sha256'],
+                            mode=K3_MODE,hash=doc['core_sha256'],run=run,utc=utc,number=i+1,
+                            case_id=req.get('case'),basis=req.get('basis'))
             return dict(text=narrative+'\nSnapshot SHA256: '+doc['core_sha256'])
         if req.get('mode')=='ai':
             if not (root/'STOP').is_file():raise ValueError('active trial')

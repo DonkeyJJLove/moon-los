@@ -48,13 +48,16 @@ sealed class WindowAnalysis {
    rules=definition.Select((q,j)=>new EngineResult{name=q.Name,inputs=q.Inputs,val=engine.val[last][j],why=engine.why[last][j]}).ToArray()};
  }
  public static bool IsExperimental(D req){return req.ContainsKey("mode")&&Equals(req["mode"],WindowHypotheses.ExperimentalMode);}
+ public static bool IsConsolidated(D req){return req.ContainsKey("mode")&&Equals(req["mode"],WindowHypotheses.ConsolidatedMode);}
  public static void CheckExperimental(D req,WindowAnalysis result){
-  if(!IsExperimental(req))return;
-  if(result==null||String.IsNullOrWhiteSpace(result.text)||result.mode!=WindowHypotheses.ExperimentalMode
+  if(!IsExperimental(req)&&!IsConsolidated(req))return;
+  string expected=IsConsolidated(req)?WindowHypotheses.ConsolidatedMode:WindowHypotheses.ExperimentalMode;
+  string marker=IsConsolidated(req)?"Tryb: RAPORT OPERATORSKI K3 (doradczy)":"Tryb: EKSPERYMENTALNY I1 (candidate-only / native Bielik)";
+  if(result==null||String.IsNullOrWhiteSpace(result.text)||result.mode!=expected
      ||!Equals(result.hash,req["hash"])||!Equals(result.run,req["run"])||!Equals(result.utc,req["utc"])
      ||result.number!=(int)req["i"]+1||!Equals(result.case_id,req["case"])||!Equals(result.basis,req["basis"])
      ||!result.text.Contains("Snapshot SHA256: "+result.hash)
-     ||!result.text.Contains("Tryb: EKSPERYMENTALNY I1 (candidate-only / native Bielik)"))
+     ||!result.text.Contains(marker))
    throw new IOException("Nie potwierdzono powiązania raportu eksperymentalnego z wybraną migawką.");
  }
  public static WindowAnalysis Read(string root,WindowRoute route,List<Rule> definition,D req,CancellationToken cancel){
@@ -69,7 +72,7 @@ sealed class WindowAnalysis {
   using(var p=Process.Start(start)){
    Action stop=()=>{try{if(!p.HasExited)p.Kill();}catch(InvalidOperationException){}catch(System.ComponentModel.Win32Exception){}};
    using(cancel.Register(stop))
-   using(var deadline=new Timer(s=>stop(),null,req.ContainsKey("mode")&&(Equals(req["mode"],"ai")||Equals(req["mode"],"reconstruct")||IsExperimental(req))?125000:12000,Timeout.Infinite)){
+   using(var deadline=new Timer(s=>stop(),null,req.ContainsKey("mode")&&(Equals(req["mode"],"ai")||Equals(req["mode"],"reconstruct")||IsExperimental(req)||IsConsolidated(req))?125000:12000,Timeout.Infinite)){
     try{
      Send(p,req);
      string raw=ReadLine(p.StandardOutput);

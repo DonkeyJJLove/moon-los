@@ -190,3 +190,7 @@ Otwórz alert i powiększ analizę. W zakładce Hipotezy AI wybierz „Rekonstru
 
 
 16.0.13 DEV — w karcie Dochodzenie autonomiczne wybierz dokładną sprawę i podstawę, a następnie „Eksperyment I1: kandydaci / Bielik native”. Jest to osobny, jawny tryb doradczy. Najpierw zbiera pełne trzy okna i sprawdza deterministyczne relacje; przy braku kandydata nie odpytuje modeli, a przy brakach pozostaje HOLD. Wymaga gotowości obu modeli i zgodnej migawki przed i po dochodzeniu. Nie zmienia spraw, Windows ani reakcji. Standardowe dochodzenie pozostaje dostępne.
+
+### Raport operatorski K3 (kandydat DEV)
+
+W panelu Dochodzenie autonomiczne przycisk **Raport operatorski K3** jest dostępny dla ukończonej migawki. Odczytaj najpierw ustalenia E, potem braki i następne sprawdzenie. Hipotezy modeli są propozycją, nie dowodem; raport nie uruchamia proponowanych działań. Kopiowanie raportu jest odrębnym gestem. Brak Sysmon, niepasujący filtr lub brak próbki artefaktu nie jest potwierdzeniem braku zdarzenia.

@@ -252,3 +252,7 @@ Zobacz [pierwsze uruchomienie, ćwiczenie z arkuszem i powrót do poprzedniego w
 ## R20: wynik badania, bez twierdzenia o integracji
 
 W R20F ograniczona optymalizacja planowania zużyła o 46,87% mniej CPU niż silna referencja przy identycznych śladach i decyzjach na syntetycznym zbiorze kwalifikacyjnym. Nie poprawiła jakości decyzji względem tej referencji i nie została zakwalifikowana do integracji z monitorem Windows. Wskazania pozostają wsparciem operatora; nie stanowią automatycznej naprawy ani dowodu identyfikacji ukrytej AI. [Raport R20 i warunki dalszej próby](https://github.com/DonkeyJJLove/writeups/blob/master/badania/predictive-observability/R20-wyniki-i-koncepcja-kontroli-czlowieka.md).
+
+### R27.010-K3 — kandydat raportu operatorskiego
+
+W istniejącym widoku **Okna obserwacji → Dochodzenie autonomiczne → Raport operatorski K3** wyświetlane są fakty jednostkowe, braki, następne bezpieczne sprawdzenie i doradcze hipotezy lokalnych modeli, również bez strukturalnych krawędzi, jeśli bramka dowodów na to pozwala. Nie jest to kwalifikacja R21 ani nowa wersja wydania. Obserwacja artefaktów K1/K2 pozostaje odrębnym materiałem badawczym.

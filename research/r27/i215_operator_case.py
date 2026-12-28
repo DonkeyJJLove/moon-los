@@ -83,6 +83,8 @@ def build_case(graph, coverage, blob, arm, result, artifacts, *,
                expected_blob_sha256, expected_budget_units, model_replies=None):
     """Build a reproducible HOLD report; callbacks have run before this call."""
     graph_claims = _graph_facts(graph)  # validates the graph and its digest
+    if gate.load_record(blob)["graph_sha256"] != graph["graph_sha256"]:
+        raise gate.ContractError("graph / frozen record binding")
     sources = _coverage(coverage)
     packet = gate.evidence_packet(
         blob, arm, result, artifacts,

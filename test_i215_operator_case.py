@@ -34,6 +34,9 @@ def event_graph(with_relation=False):
 
 class OperatorCase(unittest.TestCase):
     def setUp(self):
+        self.prepare(event_graph())
+
+    def prepare(self, graph):
         self.observation = obs.collect(
             SCOPE, sample(0),
             [dict(sequence=1, scope=dict(SCOPE), tick=2, kind="modify")],
@@ -43,7 +46,7 @@ class OperatorCase(unittest.TestCase):
             self.observation, source="fixture-observer", locator="fixture-report")
         self.blob = gate.freeze_record(
             trial_id="fixture", scenario_id="case-1", source_commit="fixture",
-            snapshot_sha256=A, graph_sha256=B, budget_units=1,
+            snapshot_sha256=A, graph_sha256=graph["graph_sha256"], budget_units=1,
             candidates=[dict(candidate_id="C1", check="object_identity",
                              source="fixture-observer", cost_units=1,
                              evidence_ids=["E1"])],
@@ -102,6 +105,10 @@ class OperatorCase(unittest.TestCase):
         with self.assertRaises(gate.ContractError):
             self.build(replies={"bielik": self.replies["bielik"]})
 
+    def test_valid_but_different_graph_rejected(self):
+        with self.assertRaises(gate.ContractError):
+            self.build(graph=event_graph(True))
+
     def test_graph_tamper_rejected(self):
         graph = event_graph()
         graph["nodes"][0]["event_id"] = 1
@@ -123,7 +130,9 @@ class OperatorCase(unittest.TestCase):
             case.operator_report(report)
 
     def test_relation_remains_noncausal(self):
-        report = self.build(graph=event_graph(True),
+        graph = event_graph(True)
+        self.prepare(graph)
+        report = self.build(graph=graph,
                             coverage={"BITS": "complete", "System": "complete"})
         self.assertGreater(report["structural_edges"], 0)
         self.assertFalse(report["causal_certification"])

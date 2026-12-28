@@ -754,7 +754,81 @@ def verified_statement(a,b,j,k):
         identity=''
     return 'E%d -> E%d | %s | %s | %s -> %s | event %s -> %s'%(j,k,kind,identity,a['utc'],b['utc'],a['id'],b['id'])
 
-def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, candidate_only=False, native_bielik=False, basis=None):
+def operator_case_lines(records, scopes, gaps, layers, planner, audit=()):
+    """K3 operator projection: observed facts, missing evidence, advisory proposals.
+    No artifact sampling, cross-domain edges, actor attribution or action authority.
+    """
+    aliases = {'Microsoft-Windows-Windows Defender/Operational':'Defender',
+               'Microsoft-Windows-Sysmon/Operational':'Sysmon',
+               'Microsoft-Windows-Bits-Client/Operational':'BITS'}
+    channels = ('System','Application','Microsoft-Windows-Windows Defender/Operational',
+                'Security','Microsoft-Windows-Sysmon/Operational',
+                'Microsoft-Windows-Bits-Client/Operational')
+    def safe(value):
+        return json.dumps(str(value)[:160], ensure_ascii=False)
+    out = ['','K3 | RAPORT OPERATORSKI — USTALENIA I BRAKI',
+           'Co ustalono: %d unikalnych rekordów w odczytanych zakresach; %d relacji strukturalnych po bramce.' %
+           (len(records),len(layers['L2']))]
+    selected = {i for entry in audit for i in entry[4]}
+    ordered = sorted(enumerate(records,1),key=lambda p:(p[0] not in selected,observation_stamp(p[1])))
+    for i,e in ordered[:12]:
+        out.append('E%d | %s | rekord=%s | %s | %s | ID=%s | %s' %
+                   (i,e['utc'],e['record'],safe(aliases.get(e['log'],e['log'])),safe(e['provider']),e['id'],standalone_fact(e)))
+    if len(ordered)>12:
+        out.append('Dalsze rekordy: %d; odnośniki wybranych grup w audycie.'%(len(ordered)-12))
+    if not records:
+        out.append('Brak rekordów do identyfikacji zdarzenia; nie oznacza braku zagrożenia.')
+    for a,b in layers['L2'][:12]:
+        out.append('Relacja strukturalna (nie przyczyna): E%d → E%d'%(a,b))
+    out.append('Czego nie ustalono: wspólnej przyczyny, wykonawcy, intencji ani skutku poza obserwacją.')
+    out.append('Artefakty K1/K2: nie pozyskano niezależnej próbki treści ani generacji obiektu; brak certyfikacji stanu historycznego.')
+    counts,states=scopes.get(900,({},{}))
+    out.append('Pokrycie 900 s (w granicach filtrów):')
+    for ch in channels:
+        flags=states.get(ch,set())
+        state=('; stan='+','.join(sorted(flags))) if flags else ''
+        out.append('- %s: %s%s'%(aliases.get(ch,ch),str(counts[ch])+' rekordów' if ch in counts else
+                    ('0 pasujących rekordów' if flags=={'empty'} else 'brak potwierdzonego odczytu'),state))
+    if gaps:
+        out.append('Bramki: '+', '.join(sorted(gaps)))
+    out.append('Następne sprawdzenie (tylko odczyt zachowanych danych, nie polecenie):')
+    checks = []
+    for i,e in ordered:
+        if (e['log'],e['provider'],e['id'])==('System','Service Control Manager',7040):
+            checks.append(('E%d: zweryfikować zmianę typu uruchamiania w niezależnym zapisie; brak dowodu wykonawcy.' if all(e.get('data',{}).get(k) for k in ('param1','param2','param3')) else 'E%d: odczytać nazwę usługi i poprzedni/nowy typ uruchamiania; osobno dowód zmiany przez wykonawcę.')%i)
+        elif e['log']=='Microsoft-Windows-Bits-Client/Operational':
+            checks.append('E%d: porównać JobId/transferId, cykl życia oraz niezależny dowód skutku; samo sąsiedztwo nie wystarcza.'%i)
+        elif e['log']=='Security' and e['id'] in (4688,4689,4799,5156,5157,4663):
+            checks.append('E%d: sprawdzić tożsamość procesu i czas życia, obraz oraz niezależny zapis skutku.'%i)
+        elif e['log']=='Application' and e['provider'].lower()=='edgeupdate':
+            checks.append('E%d: sprawdzić zapis wyniku aktualizacji i identyfikator zadania; sama nazwa dostawcy nie jest wynikiem.'%i)
+        elif e['log']=='Microsoft-Windows-Windows Defender/Operational':
+            checks.append('E%d: sprawdzić zachowaną treść zdarzenia i niezależny wynik ochrony; nie zakładać wykrycia.'%i)
+    out.extend(checks[:8] or ['Sprawdzić dostępność oryginalnego zapisu i pola wspólnego identyfikatora.'])
+    if gaps or any(states.get(ch,set())-{'empty'} or (ch not in counts and ch not in states) for ch in channels):
+        out.append('Braki pokrycia: sprawdzić dostępność zachowanego źródła; bieżący stan nie odtwarza automatycznie historii.')
+    labels={'shared_process':'wspólny proces','shared_object':'wspólny obiekt',
+            'independent_events':'niezależne zdarzenia','unknown':'nieustalone',
+            'process_identity':'tożsamość procesu','object_identity':'tożsamość obiektu',
+            'coverage':'pokrycie źródeł','none':'brak planu'}
+    out.append('Hipotezy AI — wyłącznie doradcze, nie potwierdzenia:')
+    out.append('Status planera: '+planner['status'])
+    for p in planner.get('proposals',[]):
+        out.append('%s: %s; alternatywa: %s; sprawdzenie: %s; dowody: %s' %
+                   (p['model'],labels[p['hypothesis']],labels[p['counterhypothesis']],
+                    labels[p['check']],', '.join('E%d'%i for i in p['evidence'])))
+    if planner.get('errors'):
+        out.append('Nieuzyskane oceny: '+str(sorted(planner['errors'].items())))
+    if planner.get('proposals'):
+        out.append('Zgodność wyboru hipotez: '+('TAK' if len(planner['proposals'])==2 and
+                  all(planner['proposals'][0][k]==planner['proposals'][1][k] for k in ('hypothesis','counterhypothesis','check','evidence')) else 'NIE / niepełna'))
+    out.append('Decyzja K3: HOLD — bez automatycznej reakcji; brak dowodu relacji nie dowodzi niezależności zdarzeń.')
+    return out
+
+
+def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, candidate_only=False, native_bielik=False, basis=None, operator_case=False):
+    if type(operator_case) is not bool or operator_case and candidate_only:
+        raise ValueError('operator case mode')
     # Experimental opt-in: deterministic graph remains exhaustive; models receive
     # only a candidate pair and its identity/lifecycle context. Default unchanged.
     if type(candidate_only) is not bool:
@@ -943,7 +1017,7 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
             gaps.add('investigation time budget exhausted')
             break
         try:
-            if fetch is event_slice and basis is not None:
+            if fetch is event_slice and (basis is not None or operator_case):
                 rows=fetch(core['utc'],seconds,trigger_ids=tuple(sorted({e for c,e,l,n in (plan or []) if c=='Security'})),metadata=True)
             else:
                 rows=fetch(core['utc'],seconds)
@@ -962,7 +1036,7 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
             else:
                 counts[e['log']]=counts.get(e['log'],0)+1
         scopes[seconds]=(counts,states)
-        if candidate_only or basis is not None:
+        if candidate_only or basis is not None or operator_case:
             expected_channels=('System','Application','Microsoft-Windows-Windows Defender/Operational',
                                'Security','Microsoft-Windows-Sysmon/Operational','Microsoft-Windows-Bits-Client/Operational')
             for channel in expected_channels:
@@ -1086,6 +1160,9 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
         normalized=sorted(records,key=lambda e:(observation_stamp(e),e['log'],e['record']))
         return hashlib.sha256(json.dumps(normalized,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest()
 
+    def empty_operator_lines():
+        return operator_case_lines([],scopes,gaps,{'L2':[]},{'status':'NOT_RUN — brak rekordów'}) if operator_case else []
+
     if not evidence:
         mandatory={'System','Application','Microsoft-Windows-Windows Defender/Operational','Security','Microsoft-Windows-Bits-Client/Operational'}
         complete=all(mandatory <= {name for name,flags in scopes.get(seconds,({},{}))[1].items() if flags=={'empty'}} for seconds in (60,300,900))
@@ -1097,13 +1174,13 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
                 'Decyzja: brak podstaw do utworzenia incydentu lub reakcji.',
                 'Ograniczenie: brak pasuj\u0105cych rekord\u00f3w nie dowodzi bezpiecze\u0144stwa. Security i Sysmon obejmuj\u0105 tylko wybrane identyfikatory zdarze\u0144.',
                 'Modele lokalne: niewywo\u0142ane, poniewa\u017c nie by\u0142o pary zdarze\u0144 do weryfikacji.',
-                'Audyt: 0 wywo\u0142a\u0144 modeli / 0 \u017c\u0105da\u0144 HTTP.']+basis_lines())
+                'Audyt: 0 wywo\u0142a\u0144 modeli / 0 \u017c\u0105da\u0144 HTTP.']+empty_operator_lines()+basis_lines())
         return '\n'.join([
             'HOLD | NIEPE\u0141NY ODCZYT',
             'Wniosek: nie mo\u017cna rozstrzygn\u0105\u0107 badanego okna.',
             'Jako\u015b\u0107 odczytu: '+quality_summary(),
             'Braki: '+(', '.join(sorted(gaps)) or 'nie potwierdzono kompletno\u015bci \u017ar\u00f3de\u0142'),
-            'Decyzja: bez reakcji.']+basis_lines())
+            'Decyzja: bez reakcji.']+empty_operator_lines()+basis_lines())
 
     if any(x[1]!='ok' for x in sources):gaps.add('niepe\u0142ny kana\u0142 obserwatora')
     if any(any(str(r[k]).startswith('[MODEL NARRATIVE INVALID') for k in ('wniosek','alternatywa','falsyfikacja')) for replies in answers.values() for r in replies):
@@ -1139,8 +1216,29 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
 
     lines=[title,'Wniosek: '+conclusion,'Jako\u015b\u0107 odczytu: '+quality_summary(),
            'Typy zdarze\u0144: '+source_types(records),decision,'']
+    planner_http=0
+    planner_calls=0
+    if operator_case:
+        from evidence_graph_fix import layered_graph
+        layers=layered_graph(records,linked,reference,gaps)
+        planner={'status':'NOT_RUN — relacje weryfikuje dotychczasowa bramka modeli' if linked else
+                           'NOT_RUN — niepełne dowody albo limit'}
+        planner_http=0
+        planner_calls=0
+        if not linked and not gaps and oracle_ok and len(records)<=64 and not expired():
+            def counted_transport(port,method,path,timeout,body=None):
+                nonlocal planner_http,planner_calls
+                planner_http+=1
+                if path in ('/completion','/v1/chat/completions'):planner_calls+=1
+                return request(port,method,path,timeout,body)
+            try:
+                planner=plan_l3(layers,counted_transport,min(20,deadline-time.monotonic()),factor_checks=True)
+            except Exception:
+                planner={'status':'HOLD — błąd planera'}
+        lines.extend(operator_case_lines(records,scopes,gaps,layers,planner,audit))
+        lines.append('Planer K3: %d wywołań generacji / %d żądań HTTP.'%(planner_calls,planner_http))
     lines.extend(basis_lines())
-    if basis is not None:
+    if basis is not None and not operator_case:
         lines.extend(['','USTALENIA O POJEDYNCZYCH ZDARZENIACH'])
         # Bound operator text; all matching IDs remain in the audit above.
         selected={i for a in audit for i in a[4]}
@@ -1155,7 +1253,7 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
         "L0 | Fakty: %d" % len(layers["L0"]),
         "L1 | Grupy czasu (bez przyczynowosci): %d" % len(layers["L1"]),
         "L2 | Relacje deterministyczne po bramce: %d" % len(layers["L2"]),
-        "L3 | Hipotezy autonomiczne: nie oceniono (I2.03)"])
+        "L3 | Hipotezy autonomiczne: patrz sekcja K3 (doradcze)" if operator_case else "L3 | Hipotezy autonomiczne: nie oceniono (I2.03)"])
     lines.extend(timeline(records,linked))
     lines.extend(['','POTWIERDZENIE DETERMINISTYCZNE',
         'Silnik produkcyjny: %d kraw\u0119dzi. Niezale\u017cny algorytm referencyjny: %d kraw\u0119dzi. Zgodno\u015b\u0107: %s.'%(
@@ -1172,7 +1270,7 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
                     else 'niezgodno\u015b\u0107 algorytm\u00f3w deterministycznych' if 'deterministic oracle mismatch' in gaps or not oracle_ok
                     else 'brak pary kandydackiej do weryfikacji' if not linked
                     else 'bramka bud\u017cetu lub jako\u015bci')
-            lines.append('Modele lokalne: niewywo\u0142ane ('+reason+').')
+            lines.append(('Modele weryfikujące krawędzie: ' if operator_case else 'Modele lokalne: ')+'niewywo\u0142ane ('+reason+').')
         else:
             lines.append('Modele lokalne: brak podstaw do przyj\u0119cia wyniku operacyjnego.')
     lines.extend(['','AUDYT TECHNICZNY',
@@ -1183,7 +1281,7 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
         'Relacje strukturalne: '+str(linked),
         'Gotowość modeli: '+str(inventory_audit),
         'Pr\u00f3by modeli: '+str(attempt_audit),
-        'Wywo\u0142ania modeli: %d | \u017c\u0105dania HTTP: %d'%(request_count,http_count),
+        'Wywo\u0142ania modeli: %d | \u017c\u0105dania HTTP: %d'%(request_count+planner_calls,http_count+planner_http),
         'Czas: %d ms'%round((time.monotonic()-started)*1000)])
     if linked:
         lines.extend(['','HIPOTEZY MODELI ? NIE S? USTALENIAMI OPERACYJNYMI',
