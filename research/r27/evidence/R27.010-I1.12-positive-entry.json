@@ -1,0 +1,162 @@
+{
+  "schema": "R27-I1-12/1",
+  "iteration": "R27.010-I1.12",
+  "parent": "2d854a732e5899d474b8de740b0b8fb4e0f89f1e",
+  "status": "VERIFIED_SCOPED",
+  "hypothesis": "An actual selected positive operator alert envelope invokes the explicit strict two-model contract only after three matching fresh read scopes. The independent graph equals both model consensus and the reported graph. Incorrect snapshot is rejected before inference.",
+  "preregistration": {
+    "history_windows_max": 4320,
+    "anchors_max": 32,
+    "candidates_max": 16,
+    "selection_seconds": 85,
+    "inference_seconds": 85,
+    "max_http": 24,
+    "max_post": 18,
+    "selection": "Unique real alert windows, ranked by delay to preceding BITS completion within 900s then descending window number; fallback most recent windows. First fully covered 1–2-edge candidate with exact XML and complete bound snapshot; never select from model answers.",
+    "oracle": "Frozen independent XPath/XML and reference_connections; instrumented real investigate delegates all live event_slice acquisitions and checks fresh reads before HTTP, max_seconds 85 (production maximum 110)."
+  },
+  "candidate_sha256": {
+    "window_analysis.py": "bdb188820b1fc7cca9162fc88e8f382c38b38ae6895184903df1b654c458bae4",
+    "hypotheses_v2.py": "f1e7432251dde755b85a5597f46b9eb2e25c70ebd660954c6b33d9db26588c8d",
+    "i1_positive_entry_probe.py": "8d744410d0e079b3fb2d2b824bde3884f7367e0f9a65867fa94e132c2c038e62",
+    "i1_operator_probe.py": "83cd60617e8f824fadb19fc74919e27efc70ee0c55f4d3b62b61c1f2e6ae8b46",
+    "i1_live_probe.py": "20bffaee948d7681837d6be50d66605c1256b412d3a5af6dc5999a74354a4ff0"
+  },
+  "host": {
+    "actual_operator_envelope": true,
+    "actual_xml_matches": 3,
+    "binding": true,
+    "consensus_edges": 1,
+    "consensus_exact": true,
+    "elapsed_ms": 4250,
+    "explicit_contract": true,
+    "graph_exact": true,
+    "history_unchanged": true,
+    "model_nonreplies": 0,
+    "model_replies": {
+      "Bielik": 1,
+      "GPT-OSS": 1
+    },
+    "oracle_edges": 1,
+    "physical_gui_click": false,
+    "physical_source_modified": false,
+    "qualified": true,
+    "raw_records_exported": false,
+    "routes": {
+      "Bielik GET /v1/models": 1,
+      "Bielik POST /apply-template": 1,
+      "Bielik POST /completion": 1,
+      "GPT-OSS GET /v1/models": 1,
+      "GPT-OSS POST /v1/chat/completions": 1
+    },
+    "schema": "R27-I1-positive-entry/1",
+    "selection": {
+      "alert_windows": 138,
+      "anchors": 32,
+      "elapsed_ms": 3344,
+      "examined": 1,
+      "model_independent": true,
+      "non_candidate": 0,
+      "prior_model_requests": 0,
+      "selected": true,
+      "source_gap": 0,
+      "xml_unqualified": 0
+    },
+    "selection_xml_matches": 3,
+    "stale_rejected": true,
+    "state": "VERIFIED",
+    "structural_edges": 1,
+    "transport": {
+      "GET": 2,
+      "POST": 3,
+      "blocked": 0
+    },
+    "windows": 3
+  },
+  "host_runtime_unchanged": true,
+  "ci": {
+    "commit": "2d854a732e5899d474b8de740b0b8fb4e0f89f1e",
+    "run_id": 51962170011,
+    "jobs": [
+      {
+        "name": "full-regression (ubuntu-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Run python -B -m unittest discover -v",
+            "conclusion": "success"
+          },
+          {
+            "name": "Compile Windows package",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Verify package provenance and pins",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Run isolated UI self-check",
+            "conclusion": "skipped"
+          }
+        ]
+      },
+      {
+        "name": "causal (windows-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": []
+      },
+      {
+        "name": "causal (ubuntu-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": []
+      },
+      {
+        "name": "full-regression (windows-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Run python -B -m unittest discover -v",
+            "conclusion": "success"
+          },
+          {
+            "name": "Compile Windows package",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify package provenance and pins",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run isolated UI self-check",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "result": "4/4 PASS",
+    "windows_package": "PASS",
+    "windows_provenance": "PASS",
+    "windows_isolated_gui_self_check": "PASS"
+  },
+  "regression": {
+    "total": 545,
+    "pass": 544,
+    "skip": 1,
+    "fail": 0,
+    "new_targeted": 5,
+    "lab": 19,
+    "skip_reason": "Windows file lock on Linux"
+  },
+  "production_code_changed": false,
+  "new_test_ci": "PENDING",
+  "physical_gui_click": false,
+  "physical_source_loss": "NOT_EXECUTED",
+  "prior_relation_independence": "NOT_ESTABLISHED",
+  "deployment": false,
+  "scope": "Positive and negative real operator backend envelopes plus isolated Windows programmatic UI qualification. Physical source interruption and physical live GUI click remain outside this read-only experiment.",
+  "next": "I1.13 — prepare a versioned isolated update candidate and verify rollback; no production activation without explicit decision"
+}

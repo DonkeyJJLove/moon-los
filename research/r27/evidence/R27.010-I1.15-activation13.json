@@ -1,0 +1,61 @@
+{
+  "stage": "R27.010-I1.15",
+  "observed_utc": "2026-12-26T16:04:56.148756+00:00",
+  "status": "PASS_INSTALLED",
+  "operator_approval": true,
+  "operator_graceful_exit_confirmed": true,
+  "sqlite_cleanup_approval": true,
+  "previous_version": "16.0.12.0",
+  "installed_version": "16.0.13.0",
+  "candidate_source_commit": "37d395b3e876e150f98153a3e8cbfc9b4df5f9d7",
+  "installed_exe_sha256": "B70F0F031F78BA1FACD3D632331ABA99CEA0CF4DE7255E4294D9754A7920D583",
+  "installed_manifest_sha256": "9D9D57E95912F3419FE63E92A71C8BB07D0DA325595B76C67E1871A083D6FE81",
+  "package_verified": true,
+  "dryrun": true,
+  "sqlite": {
+    "initial_barriers": [
+      "busy-history"
+    ],
+    "private_backup_verified": true,
+    "isolated_recheck": true,
+    "checkpoint": [
+      0,
+      0,
+      0
+    ],
+    "database_sha256_unchanged": true,
+    "sidecars_closed": true,
+    "database_unchanged_after_upgrade": true
+  },
+  "protected_files": 282,
+  "protected_directories": 27,
+  "protected_tree_bitwise_unchanged": true,
+  "stop_unchanged": true,
+  "installed_reader_unchanged": true,
+  "previous_engine_retained": true,
+  "rollback_package_verified": true,
+  "rollback_barriers_after": [],
+  "candidate_unchanged": true,
+  "staging_clean": true,
+  "final_report_before": "stopped",
+  "final_report_after": "stopped",
+  "processes_before": {
+    "monitor": 0,
+    "ui": 0
+  },
+  "processes_after": {
+    "monitor": 0,
+    "ui": 0
+  },
+  "independent_file_version": "16.0.13.0",
+  "production_package_installed": true,
+  "production_ui_launched": false,
+  "monitor_restart": false,
+  "automatic_response": false,
+  "activation_runtime_ms": 4781,
+  "ci_run": 51966532842,
+  "ci_jobs_passed": 4,
+  "ci_jobs_total": 4,
+  "physical_source_loss": "NOT_EXECUTED",
+  "next": "I1.16 — operator uruchamia ikonę w sesji interaktywnej; potwierdzić wersję procesu i bezpieczną powłokę bez automatycznego wznowienia monitorowania."
+}

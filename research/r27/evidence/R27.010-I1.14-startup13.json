@@ -1,0 +1,164 @@
+{
+  "schema": "R27-I1-14/1",
+  "iteration": "R27.010-I1.14",
+  "status": "VERIFIED_SCOPED_READY_FOR_OPERATOR_DECISION",
+  "parent_commit": "ea25d665e20efff9565297daec0d22425265845c",
+  "candidate_source_commit": "37d395b3e876e150f98153a3e8cbfc9b4df5f9d7",
+  "probe_sha256": "774a4fcb10e3799408daf9893554091161f2e719f1991d50175ad38697138501",
+  "hypothesis": "Exactly the retained candidate executable starts correctly with its pinned engine in 3 isolated stopped profiles, completes its full GUI self-check and random-token shell checks with no monitor launch and unchanged synthetic history, while read-only package dry-run for active target succeeds and active runtime is unchanged.",
+  "preregistration": "Verify original source commit, executable and manifest; copy only candidate package to separate isolated synthetic history/full UI, synthetic history/shell, empty history/shell. Clear all inherited MOON_CHECK_* flags and enable only exact interpreter and random-token shell test. Check exit, exact package, history and STOP, no monitor.lock. Never launch normal main or interact with active UI, never read active history. The actual startup is Session 0 via SentinelX, not a physical operator desktop click.",
+  "host": {
+    "active_data_read": false,
+    "active_package_unchanged": true,
+    "actual_candidate_exe": "B70F0F031F78BA1FACD3D632331ABA99CEA0CF4DE7255E4294D9754A7920D583",
+    "candidate_manifest": "9D9D57E95912F3419FE63E92A71C8BB07D0DA325595B76C67E1871A083D6FE81",
+    "elapsed_ms": 8719,
+    "exact_active_dryrun": true,
+    "interactive_operator_click": false,
+    "production_activation": false,
+    "qualified": true,
+    "retained_candidate_unchanged": true,
+    "schema": "R27-I1-startup/1",
+    "source_commit": "37d395b3e876e150f98153a3e8cbfc9b4df5f9d7",
+    "state": "VERIFIED_SCOPED",
+    "tests": {
+      "full": {
+        "elapsed_ms": 4610,
+        "exact_package": true,
+        "exit_code": 0,
+        "explicit_operator_stale_gate": true,
+        "history_unchanged": true,
+        "monitor_not_started": true,
+        "passed": true,
+        "timeout": false,
+        "version_gui_marker": true
+      },
+      "shell_empty": {
+        "elapsed_ms": 953,
+        "exact_package": true,
+        "exit_code": 0,
+        "explicit_operator_stale_gate": false,
+        "history_unchanged": true,
+        "monitor_not_started": true,
+        "passed": true,
+        "timeout": false,
+        "version_gui_marker": false
+      },
+      "shell_history": {
+        "elapsed_ms": 1250,
+        "exact_package": true,
+        "exit_code": 0,
+        "explicit_operator_stale_gate": false,
+        "history_unchanged": true,
+        "monitor_not_started": true,
+        "passed": true,
+        "timeout": false,
+        "version_gui_marker": false
+      }
+    }
+  },
+  "session_id": 0,
+  "active_runtime_unchanged": true,
+  "previous_ci": {
+    "run_id": 51965807197,
+    "status": "4/4 PASS",
+    "jobs": [
+      {
+        "name": "full-regression (windows-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Run python -B -m unittest discover -v",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Compile Windows package",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify package provenance and pins",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run isolated UI self-check",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "name": "full-regression (ubuntu-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Run python -B -m unittest discover -v",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Compile Windows package",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Verify package provenance and pins",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Run isolated UI self-check",
+            "status": "completed",
+            "conclusion": "skipped"
+          }
+        ]
+      },
+      {
+        "name": "causal (windows-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": []
+      },
+      {
+        "name": "causal (ubuntu-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": []
+      }
+    ]
+  },
+  "candidate_ci": {
+    "run_id": 51965502869,
+    "status": "4/4 PASS"
+  },
+  "regression": {
+    "total": 554,
+    "pass": 553,
+    "skip": 1,
+    "fail": 0,
+    "new_targeted": 3,
+    "lab": 19,
+    "skip_reason": "Windows file lock on Linux"
+  },
+  "production_code_changed": false,
+  "new_test_ci": "PENDING",
+  "production_activation": false,
+  "operator_approval": "PENDING",
+  "physical_gui_click": false,
+  "physical_source_loss": "NOT_EXECUTED",
+  "handoff": {
+    "prerequisites": [
+      "Explicit approval for active-package change",
+      "Operator saves/discards drafts consciously and gracefully closes MOON ŁOŚ tray; no force kill",
+      "Re-verify STOP, absence of active process and monitor, exact installed and candidate manifests, rollback preflight and independent backup destination",
+      "Apply only reviewed package switch, do not modify user data, STOP, policy, reader or services",
+      "Operator launches new UI in their interactive session; verify version and read-only state before any monitoring restart"
+    ],
+    "failure": "HOLD; no implicit automation or production activation"
+  },
+  "next": "I1.15 — controlled activation only after operator consent and graceful closure; otherwise leave 16.0.12 active"
+}

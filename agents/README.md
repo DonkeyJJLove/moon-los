@@ -184,3 +184,21 @@ Weryfikuj dwa kierunki instalacji przez upgrade16.py oraz check_package.py. Wers
 
 ## R27 — rekonstrukcja
 Moduły reconstruction27.py oraz reconstruction_report27.py. Problem, źródło, identyfikator, błędy i testy: [karta wydania](../R27-RELEASE-16.0.10-DEV.md). Nie łączyć z R21/R22 ani zapisem spraw; brak źródła daje HOLD.
+
+
+## R27.010-I2.01
+
+WindowAnalysis/1 przekazuje zweryfikowaną podstawę do hypotheses_v2.trigger_groups. event_slice dopuszcza wyłącznie ograniczoną unię całkowitych ID Security z regułą; metadane zdarzeń identyfikują obserwację, nie przyczynę. trigger_audit rozlicza pierwsze 60 s, a późniejszy kontekst nie uzupełnia podstawy. Testy: test_i2_trigger.py, test_i1_operator_entry.py i testy grafu. Brak potwierdzenia nie oznacza braku zdarzenia.
+
+## R27.010-K3
+
+WindowInspector.cs → WindowHypotheses.cs (reconstruct_k3) → WindowAnalysis.cs → window_analysis.serve → hypotheses_v2.investigate(operator_case=True) → report + bound route. Stary tryb reconstruct i jawny I1 zachowują własne kontrakty. Dla 0 krawędzi, pełnej bramki grafu i najwyżej 64 rekordów, plan_l3 wybiera hipotezy i kontrolę z listy (maks. 20 s w pozostałym budżecie 110 s); nie uruchamia kolejnych odczytów, poleceń ani reakcji. Luka zachowuje L0 i blokuje automatyczne planowanie. K3 nie przekazuje artefaktów badawczych jako obserwacji Windows. Testy: test_k3_operator_report.py, test_i215_operator_case.py, test_i1_operator_entry.py i test formularza --check.
+
+
+K4 rozszerza wyłącznie jawny tryb `reconstruct_k3`: `hypotheses_v2.bits_artifact_lines` i `read_bits_start` są odczytem jednej stałej wartości, z bramką STOP sprawdzaną bezpośrednio przed odczytem. `window_analysis.serve` zachowuje związanie migawki przed i po. Nie traktować wspólnego Windows jako niezależnej domeny zaufania ani próbki jako generacji historycznej. Regresja: `test_k4_bits_artifact.py`.
+
+### K5A: regresja raportu operatorskiego
+
+K3 zachowuje lokaln? to?samo?? zadania BITS (3/v3 i 16403/v0) po niezale?nej kontroli algorytmicznej; nie jest to kraw?d? skutku L2. Lokalne wnioski i zaw??ony planer nie znosz? globalnego HOLD. Security: dodatkowy odczyt tylko przy nierozliczonej grupie i pe?nych, kolejnych agregatach tego samego ?r?d?a z zakresem kursora do 512 rekord?w. Sprawd? ka?dy numer rekordu i pe?ny histogram; nie do??czaj rekord?w kursora do grafu czasowego. Bie??ce uprawnienia, brak eskalacji. WindowAnalysis/1 i hash snapshotu pozostaj? niezmienione; powt?rnie sprawd? granice kursora. Test: test_k5a_report.py. Nie publikuj danych operacyjnych.
+
+K5B: hypotheses_v2.py przekazuje do K3 pierwotne sources z niezmienionej migawki, osobno od scopes rekonstrukcji. Test test_k5b_gap_report.py sprawdza denied + empty oraz more + empty; nie zmienia bramki ani uprawnień.

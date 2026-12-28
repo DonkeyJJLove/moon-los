@@ -1,0 +1,14 @@
+{
+  "iteration": "R27.010-I2.02",
+  "status": "LOCAL_VALIDATED",
+  "source_commit": "15940196a6686afeb21db78bfc6c95dbbfbc0e5d",
+  "scope": "L0 facts, L1 time groups, L2 gated structural relations, L3 reserved; report integration",
+  "regression": {"passed":577,"failed":0,"seconds":49.399,"job":"job_d307c0f0583a"},
+  "prior_regression": {"passed":574,"failed":3,"reason":"stale source pins"},
+  "package": {"engine":32,"pins":34,"mode":"retain-installed","exe_sha256":"A66F3C32A9684114931C0CEEC01100A7C0B7620B624C3635FFEDA0CB214DF123","manifest_sha256":"AA082C1108A5A072488AE8F14798C831892C374093EDABF79810EF1C302990B6"},
+  "self_check": {"exit":0,"job":"job_6b81db7feba6","synthetic_history_unchanged":true,"network_checks":false,"prior_failures":["missing fixture","system profile Python path"],"test_override":"MOON_CHECK_PYTHON"},
+  "deployment":false,
+  "publication":"pending",
+  "limitations":["L3 not evaluated","no real-data gain established","no physical operator test","no R21 qualification"],
+  "next":"I2.03 bounded autonomous hypothesis planner"
+}

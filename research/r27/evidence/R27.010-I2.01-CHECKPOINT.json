@@ -1,0 +1,54 @@
+{
+    "stage":  "R27.010-I2.01",
+    "base":  "e19345aebcd6dedbb0d2288da72bd40b0d9a34ef",
+    "state":  "PASS_SCOPED_PENDING_CI",
+    "version":  "16.0.13 DEV (bez zmiany numeru)",
+    "hypothesis":  "Wybrana podstawa alarmu może być rozliczona niezależnie od istnienia krawędzi.",
+    "falsifier":  "Pominięta grupa, dopasowanie złego poziomu, dopełnienie od późniejszego zakresu, zaakceptowana luka albo nowa fałszywa krawędź.",
+    "baseline_targeted":  {
+                              "tests":  25,
+                              "pass":  25
+                          },
+    "baseline_new":  {
+                         "tests":  10,
+                         "pass":  1,
+                         "error_subtests":  11
+                     },
+    "candidate_targeted":  {
+                               "tests":  38,
+                               "pass":  38
+                           },
+    "candidate_preliminary_regression":  {
+                                             "tests":  569,
+                                             "pass":  569,
+                                             "note":  "przed dodatkowymi trzema testami"
+                                         },
+    "limits":  [
+                   "Zgodna liczność nie dowodzi tożsamości rekordów.",
+                   "Dane operacyjne nie są publikowane.",
+                   "Brak kwalifikacji I1.19 i E01/G1."
+               ],
+    "deployment":  false,
+    "rollback":  "Wycofaj wyłącznie commit kandydata; nie modyfikuj danych ani aktywnego pakietu.",
+    "next":  "I2.02 — rozdzielenie faktów, relacji strukturalnych i hipotez; warunkowo po walidacji I2.01.",
+    "validation":  {
+                       "source_commit":  "d0052c755884e4000a5bf83ad5f75005b8cca3d9",
+                       "windows_unittest_total":  572,
+                       "windows_unittest_pass":  572,
+                       "windows_unittest_skipped":  0,
+                       "windows_unittest_failed":  0,
+                       "build":  "PASS",
+                       "package":  "PASS",
+                       "exe_sha256":  "76F0EDA661AC1EC661334BFCE2A3838BA9634CAB9173D7F9433A0AB9CEA3D72A",
+                       "manifest_sha256":  "05F7E9747EEAE4B7D659AE721AEE2F8AA86DE4E6CBF3C0A11EBE603DB6962122",
+                       "engine":  32,
+                       "pins":  34,
+                       "ui_selfcheck_exit":  0,
+                       "synthetic_history_unchanged":  true,
+                       "operator_selfcheck":  "PASS",
+                       "physical_operator_interaction":  "NOT_TESTED",
+                       "live_probe":  "read-only, private evidence retained locally; no model inference or production changes",
+                       "i1_19":  "PENDING",
+                       "ci":  "PENDING"
+                   }
+}

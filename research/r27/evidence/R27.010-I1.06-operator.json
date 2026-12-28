@@ -1,0 +1,484 @@
+{
+  "schema": "R27.010-I1.06/1",
+  "date": "2026-12-26",
+  "base_commit": "f6523cd631dcc108882638a09da04643dd2ae60e",
+  "installed_baseline": "e90e8668a12e1a519bb071f69aa41924b5029ff0",
+  "ci": {
+    "run_id": 51876533802,
+    "head_sha": "f6523cd631dcc108882638a09da04643dd2ae60e",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "causal (ubuntu-latest)",
+        "conclusion": "success"
+      },
+      {
+        "name": "full-regression (windows-latest)",
+        "conclusion": "success"
+      },
+      {
+        "name": "full-regression (ubuntu-latest)",
+        "conclusion": "success"
+      },
+      {
+        "name": "causal (windows-latest)",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "control": {
+    "acquisition": {
+      "bits_completion": {
+        "60": {
+          "actual_records": 16,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 1,
+          "projected_payload_match": true,
+          "reference_edges": 1,
+          "reference_records": 16,
+          "state": "RELATION_CANDIDATE"
+        },
+        "300": {
+          "actual_records": 16,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 1,
+          "projected_payload_match": true,
+          "reference_edges": 1,
+          "reference_records": 16,
+          "state": "RELATION_CANDIDATE"
+        },
+        "900": {
+          "actual_records": 19,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 1,
+          "projected_payload_match": true,
+          "reference_edges": 1,
+          "reference_records": 19,
+          "state": "RELATION_CANDIDATE"
+        }
+      },
+      "recent": {
+        "60": {
+          "actual_records": 0,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 0,
+          "projected_payload_match": true,
+          "reference_edges": 0,
+          "reference_records": 0,
+          "state": "NO_EVENTS"
+        },
+        "300": {
+          "actual_records": 1,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 0,
+          "projected_payload_match": true,
+          "reference_edges": 0,
+          "reference_records": 1,
+          "state": "NO_RELATION"
+        },
+        "900": {
+          "actual_records": 10,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 0,
+          "projected_payload_match": true,
+          "reference_edges": 0,
+          "reference_records": 10,
+          "state": "NO_RELATION"
+        }
+      }
+    },
+    "actual_operator_envelope": false,
+    "candidate_sha256": "bfeb3846af8cd6ac26ab186cf0c04a120ae594e09b2110e6ce566955a3341a52",
+    "cases": {
+      "loss": {
+        "consensus_edges": 0,
+        "consensus_matches": true,
+        "elapsed_ms": 0,
+        "exact_structural_and_graph_match": true,
+        "expected_edges": 0,
+        "expected_status": "HOLD",
+        "graph_edges": 0,
+        "pass": true,
+        "requests": {
+          "GET": 0,
+          "POST": 0,
+          "blocked": 0
+        },
+        "scopes": [
+          60,
+          300,
+          900
+        ],
+        "status": "HOLD",
+        "structural_edges": 0
+      },
+      "recent": {
+        "consensus_edges": 0,
+        "consensus_matches": true,
+        "elapsed_ms": 0,
+        "exact_structural_and_graph_match": true,
+        "expected_edges": 0,
+        "expected_status": "NO_RELATION",
+        "graph_edges": 0,
+        "pass": true,
+        "requests": {
+          "GET": 0,
+          "POST": 0,
+          "blocked": 0
+        },
+        "scopes": [
+          60,
+          300,
+          900
+        ],
+        "status": "NO_RELATION",
+        "structural_edges": 0
+      },
+      "recovery": {
+        "consensus_edges": 0,
+        "consensus_matches": false,
+        "elapsed_ms": 12032,
+        "exact_structural_and_graph_match": true,
+        "expected_edges": 1,
+        "expected_status": "VERIFIED",
+        "graph_edges": 1,
+        "pass": false,
+        "requests": {
+          "GET": 9,
+          "POST": 3,
+          "blocked": 8
+        },
+        "scopes": [
+          60,
+          300,
+          900
+        ],
+        "status": "HOLD",
+        "structural_edges": 1
+      },
+      "relation": {
+        "consensus_edges": 0,
+        "consensus_matches": false,
+        "elapsed_ms": 34203,
+        "exact_structural_and_graph_match": true,
+        "expected_edges": 1,
+        "expected_status": "VERIFIED",
+        "graph_edges": 1,
+        "pass": false,
+        "requests": {
+          "GET": 13,
+          "POST": 7,
+          "blocked": 0
+        },
+        "scopes": [
+          60,
+          300,
+          900
+        ],
+        "status": "HOLD",
+        "structural_edges": 1
+      }
+    },
+    "duration_ms": 51391,
+    "physical_source_modified": false,
+    "raw_records_exported": false,
+    "schema": "R27-I1-operator/1",
+    "transport": {
+      "GET": 22,
+      "POST": 10,
+      "blocked": 8
+    },
+    "verified_installed_python_pins": 31
+  },
+  "experiment": {
+    "acquisition": {
+      "bits_completion": {
+        "60": {
+          "actual_records": 16,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 1,
+          "projected_payload_match": true,
+          "reference_edges": 1,
+          "reference_records": 16,
+          "state": "RELATION_CANDIDATE"
+        },
+        "300": {
+          "actual_records": 16,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 1,
+          "projected_payload_match": true,
+          "reference_edges": 1,
+          "reference_records": 16,
+          "state": "RELATION_CANDIDATE"
+        },
+        "900": {
+          "actual_records": 19,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 1,
+          "projected_payload_match": true,
+          "reference_edges": 1,
+          "reference_records": 19,
+          "state": "RELATION_CANDIDATE"
+        }
+      },
+      "recent": {
+        "60": {
+          "actual_records": 2,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 0,
+          "projected_payload_match": true,
+          "reference_edges": 0,
+          "reference_records": 2,
+          "state": "NO_RELATION"
+        },
+        "300": {
+          "actual_records": 2,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 0,
+          "projected_payload_match": true,
+          "reference_edges": 0,
+          "reference_records": 2,
+          "state": "NO_RELATION"
+        },
+        "900": {
+          "actual_records": 11,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 0,
+          "projected_payload_match": true,
+          "reference_edges": 0,
+          "reference_records": 11,
+          "state": "NO_RELATION"
+        }
+      }
+    },
+    "actual_operator_envelope": false,
+    "candidate_only": true,
+    "candidate_sha256": "4756fe99448f7bf219efa7ae814e6edae39f5354af8f22c45abafe02d1580fbc",
+    "cases": {
+      "loss": {
+        "consensus_edges": 0,
+        "consensus_matches": true,
+        "elapsed_ms": 0,
+        "exact_structural_and_graph_match": true,
+        "expected_edges": 0,
+        "expected_status": "HOLD",
+        "graph_edges": 0,
+        "model_nonreply_attempts": 0,
+        "model_reply_attempts": 0,
+        "pass": true,
+        "rejected_claims": 0,
+        "requests": {
+          "GET": 0,
+          "POST": 0,
+          "blocked": 0
+        },
+        "scopes": [
+          60,
+          300,
+          900
+        ],
+        "status": "HOLD",
+        "structural_edges": 0
+      },
+      "recent": {
+        "consensus_edges": 0,
+        "consensus_matches": true,
+        "elapsed_ms": 0,
+        "exact_structural_and_graph_match": true,
+        "expected_edges": 0,
+        "expected_status": "NO_RELATION",
+        "graph_edges": 0,
+        "model_nonreply_attempts": 0,
+        "model_reply_attempts": 0,
+        "pass": true,
+        "rejected_claims": 0,
+        "requests": {
+          "GET": 0,
+          "POST": 0,
+          "blocked": 0
+        },
+        "scopes": [
+          60,
+          300,
+          900
+        ],
+        "status": "NO_RELATION",
+        "structural_edges": 0
+      },
+      "recovery": {
+        "consensus_edges": 0,
+        "consensus_matches": false,
+        "elapsed_ms": 4015,
+        "exact_structural_and_graph_match": true,
+        "expected_edges": 1,
+        "expected_status": "VERIFIED",
+        "graph_edges": 1,
+        "model_nonreply_attempts": 2,
+        "model_reply_attempts": 1,
+        "pass": false,
+        "rejected_claims": 0,
+        "requests": {
+          "GET": 3,
+          "POST": 1,
+          "blocked": 0
+        },
+        "scopes": [
+          60,
+          300,
+          900
+        ],
+        "status": "HOLD",
+        "structural_edges": 1
+      },
+      "relation": {
+        "consensus_edges": 0,
+        "consensus_matches": false,
+        "elapsed_ms": 4063,
+        "exact_structural_and_graph_match": true,
+        "expected_edges": 1,
+        "expected_status": "VERIFIED",
+        "graph_edges": 1,
+        "model_nonreply_attempts": 2,
+        "model_reply_attempts": 1,
+        "pass": false,
+        "rejected_claims": 0,
+        "requests": {
+          "GET": 3,
+          "POST": 1,
+          "blocked": 0
+        },
+        "scopes": [
+          60,
+          300,
+          900
+        ],
+        "status": "HOLD",
+        "structural_edges": 1
+      }
+    },
+    "duration_ms": 13297,
+    "physical_source_modified": false,
+    "raw_records_exported": false,
+    "schema": "R27-I1-operator/1",
+    "transport": {
+      "GET": 6,
+      "POST": 2,
+      "blocked": 0
+    },
+    "verified_installed_python_pins": 31
+  },
+  "model_inventory": {
+    "before": [
+      {
+        "available": true,
+        "name": "Bielik"
+      },
+      {
+        "available": true,
+        "name": "GPT-OSS"
+      }
+    ],
+    "after": [
+      {
+        "name": "Bielik",
+        "query_failed": true
+      },
+      {
+        "inventory_count": 1,
+        "name": "GPT-OSS",
+        "exact_matches": 1,
+        "case_insensitive_matches": 1
+      }
+    ]
+  },
+  "paired_synthetic": {
+    "expected_edges": 1,
+    "default": {
+      "calls": 22,
+      "record_instances_sent": 260,
+      "packets_without_pair": 14,
+      "status": "VERIFIED_WITH_STUBS"
+    },
+    "candidate_only": {
+      "calls": 2,
+      "record_instances_sent": 4,
+      "packets_without_pair": 0,
+      "status": "VERIFIED_WITH_STUBS"
+    },
+    "same_full_evidence_digest": true
+  },
+  "limitations": [
+    "Independent raw XML compared within each run; two live runs reacquired windows, not a paired timing benchmark.",
+    "Live genuine local model consensus absent in both runs. First run recovery also exhausted probe HTTP budget.",
+    "Inventory lookup for Bielik failed after experiment; failure cause and per-attempt attribution not established.",
+    "No actual alert envelope or GUI in this probe; source loss injected into memory, physical channel unchanged.",
+    "Experimental mode remains opt-in, default whole-evidence policy unchanged."
+  ],
+  "status": {
+    "I1_G6": "PASS_FOR_F6523CD",
+    "I1_G7": "PARTIAL",
+    "E01_G1": "HOLD"
+  },
+  "actions": {
+    "deployment": false,
+    "monitor_restart": false,
+    "raw_records_published": false,
+    "models_started_or_reconfigured": false
+  },
+  "regression": {
+    "total": 511,
+    "pass": 510,
+    "skip": 1,
+    "fail": 0,
+    "skip_reason": "Windows file lock",
+    "new_targeted_tests": 12
+  }
+}

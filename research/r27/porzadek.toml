@@ -721,3 +721,26 @@ stage = "E01"
 task = "Kwalifikacja dochodzenia operatorskiego przy zmianie warunków"
 status = "PARTIAL"
 preregistration = "research/r27/evidence/R27.010-I1-prereg.md"
+[[subiteration]]
+id = "R27.010-I2.01"
+parent = "R27.010"
+stage = "E01"
+task = "Rozliczenie podstawy alarmu i fakty jednostkowe"
+status = "PARTIAL"
+
+
+[[subiteration]]
+id = "R27.010-K1"
+parent = "R27.010"
+stage = "E01"
+task = "Konsolidacja ograniczonej obserwacji artefaktu i istniejącej bramki dowodowej I2.04"
+status = "PARTIAL"
+
+
+[[subiteration]]
+id = "R27.010-K4"
+parent = "R27.010"
+stage = "E01"
+task = "Ograniczona obserwacja bieżącego BITS.Start w raporcie K3/K4"
+status = "PARTIAL"
+preregistration = "research/r27/evidence/R27.010-K4-prereg.md"

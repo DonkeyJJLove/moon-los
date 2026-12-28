@@ -1,0 +1,380 @@
+{
+  "schema": "R27.010-I1.09/1",
+  "checked_utc": "2026-12-26T13:09:40.6860393Z",
+  "base_commit": "f8b2fd6078a508dfeda9a4db9103bc8e1be05579",
+  "candidate_sha256": "f1e7432251dde755b85a5597f46b9eb2e25c70ebd660954c6b33d9db26588c8d",
+  "active_baseline": "e90e8668a12e1a519bb071f69aa41924b5029ff0",
+  "active_version": "16.0.12.0",
+  "active_binary_sha256": "7d73fd3d52f3b4f974b8891e27802c32c2a1ad708702e9821a3e47870f255c90",
+  "python_pins_verified": 31,
+  "processes_and_endpoint_owners_unchanged": true,
+  "monitor_count": 0,
+  "stop_before_after": [
+    true,
+    true
+  ],
+  "endpoint_counts": [
+    {
+      "port": 8772,
+      "model_match": 1,
+      "listen_count": 1
+    },
+    {
+      "port": 18772,
+      "model_match": 1,
+      "listen_count": 1
+    }
+  ],
+  "synthetic_contract": {
+    "variants": [
+      {
+        "case": "baseline",
+        "http": 400,
+        "ms": 31,
+        "error": "Failed to initialize samplers: Unexpected empty grammar stack after accepting piece:  assistant (13892)"
+      },
+      {
+        "case": "assistant_prefill_empty",
+        "http": 400,
+        "ms": 32,
+        "error": "Failed to initialize samplers: Unexpected empty grammar stack after accepting piece:  assistant (13892)"
+      },
+      {
+        "case": "assistant_prefill_open_object",
+        "http": 400,
+        "ms": 31,
+        "error": "Failed to initialize samplers: Unexpected empty grammar stack after accepting piece:  assistant (13892)"
+      },
+      {
+        "case": "template_kwargs_no_thinking",
+        "http": 400,
+        "ms": 31,
+        "error": "Failed to initialize samplers: Unexpected empty grammar stack after accepting piece:  assistant (13892)"
+      },
+      {
+        "case": "top_level_schema",
+        "http": 400,
+        "ms": 31,
+        "error": "Failed to initialize samplers: Unexpected empty grammar stack after accepting piece:  assistant (13892)"
+      },
+      {
+        "case": "apply_template",
+        "http": 200
+      },
+      {
+        "case": "native_completion_schema",
+        "http": 200,
+        "ms": 1093,
+        "stopped": true,
+        "stop_type": "eos",
+        "json": true,
+        "keys": [
+          "alternatywa",
+          "claim",
+          "dowody",
+          "falsyfikacja",
+          "relation",
+          "wniosek"
+        ],
+        "semantic_match": true
+      }
+    ],
+    "native_identity": {
+      "http": 200,
+      "model_exact": true,
+      "stop": true,
+      "stop_type": "eos",
+      "truncated": false
+    },
+    "grammar": {
+      "http": 200,
+      "grammar_present": true,
+      "grammar_lazy": false,
+      "model_match": true,
+      "max_tokens": 64,
+      "n_predict": 64,
+      "stop_type": "eos",
+      "tokens_predicted": 7,
+      "truncated": false
+    }
+  },
+  "probe": {
+    "acquisition": {
+      "bits_completion": {
+        "60": {
+          "actual_records": 8,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 1,
+          "projected_payload_match": true,
+          "reference_edges": 1,
+          "reference_records": 8,
+          "state": "RELATION_CANDIDATE"
+        },
+        "300": {
+          "actual_records": 11,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 1,
+          "projected_payload_match": true,
+          "reference_edges": 1,
+          "reference_records": 11,
+          "state": "RELATION_CANDIDATE"
+        },
+        "900": {
+          "actual_records": 13,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 1,
+          "projected_payload_match": true,
+          "reference_edges": 1,
+          "reference_records": 13,
+          "state": "RELATION_CANDIDATE"
+        }
+      },
+      "recent": {
+        "60": {
+          "actual_records": 0,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 0,
+          "projected_payload_match": true,
+          "reference_edges": 0,
+          "reference_records": 0,
+          "state": "NO_EVENTS"
+        },
+        "300": {
+          "actual_records": 2,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 0,
+          "projected_payload_match": true,
+          "reference_edges": 0,
+          "reference_records": 2,
+          "state": "NO_RELATION"
+        },
+        "900": {
+          "actual_records": 2,
+          "complete": true,
+          "duplicates": false,
+          "edge_comparison": "MATCH",
+          "gaps_match": true,
+          "keys_match": true,
+          "production_edges": 0,
+          "projected_payload_match": true,
+          "reference_edges": 0,
+          "reference_records": 2,
+          "state": "NO_RELATION"
+        }
+      }
+    },
+    "actual_operator_envelope": false,
+    "candidate_only": true,
+    "candidate_sha256": "f1e7432251dde755b85a5597f46b9eb2e25c70ebd660954c6b33d9db26588c8d",
+    "cases": {
+      "loss": {
+        "consensus_edges": 0,
+        "consensus_matches": true,
+        "elapsed_ms": 0,
+        "exact_structural_and_graph_match": true,
+        "expected_edges": 0,
+        "expected_status": "HOLD",
+        "graph_edges": 0,
+        "inventory_readiness": {},
+        "model_attempts": {
+          "Bielik": {
+            "nonreply": 0,
+            "reply": 0
+          },
+          "GPT-OSS": {
+            "nonreply": 0,
+            "reply": 0
+          }
+        },
+        "model_nonreply_attempts": 0,
+        "model_reply_attempts": 0,
+        "pass": true,
+        "rejected_claims": 0,
+        "requests": {
+          "GET": 0,
+          "POST": 0,
+          "blocked": 0
+        },
+        "scopes": [
+          60,
+          300,
+          900
+        ],
+        "status": "HOLD",
+        "structural_edges": 0
+      },
+      "recent": {
+        "consensus_edges": 0,
+        "consensus_matches": true,
+        "elapsed_ms": 0,
+        "exact_structural_and_graph_match": true,
+        "expected_edges": 0,
+        "expected_status": "NO_RELATION",
+        "graph_edges": 0,
+        "inventory_readiness": {},
+        "model_attempts": {
+          "Bielik": {
+            "nonreply": 0,
+            "reply": 0
+          },
+          "GPT-OSS": {
+            "nonreply": 0,
+            "reply": 0
+          }
+        },
+        "model_nonreply_attempts": 0,
+        "model_reply_attempts": 0,
+        "pass": true,
+        "rejected_claims": 0,
+        "requests": {
+          "GET": 0,
+          "POST": 0,
+          "blocked": 0
+        },
+        "scopes": [
+          60,
+          300,
+          900
+        ],
+        "status": "NO_RELATION",
+        "structural_edges": 0
+      },
+      "recovery": {
+        "consensus_edges": 1,
+        "consensus_matches": true,
+        "elapsed_ms": 2422,
+        "exact_structural_and_graph_match": true,
+        "expected_edges": 1,
+        "expected_status": "VERIFIED",
+        "graph_edges": 1,
+        "inventory_readiness": {
+          "Bielik": "ready",
+          "GPT-OSS": "ready"
+        },
+        "model_attempts": {
+          "Bielik": {
+            "nonreply": 0,
+            "reply": 1
+          },
+          "GPT-OSS": {
+            "nonreply": 0,
+            "reply": 1
+          }
+        },
+        "model_nonreply_attempts": 0,
+        "model_reply_attempts": 2,
+        "pass": true,
+        "rejected_claims": 0,
+        "requests": {
+          "GET": 2,
+          "POST": 3,
+          "blocked": 0
+        },
+        "scopes": [
+          60,
+          300,
+          900
+        ],
+        "status": "VERIFIED",
+        "structural_edges": 1
+      },
+      "relation": {
+        "consensus_edges": 1,
+        "consensus_matches": true,
+        "elapsed_ms": 2391,
+        "exact_structural_and_graph_match": true,
+        "expected_edges": 1,
+        "expected_status": "VERIFIED",
+        "graph_edges": 1,
+        "inventory_readiness": {
+          "Bielik": "ready",
+          "GPT-OSS": "ready"
+        },
+        "model_attempts": {
+          "Bielik": {
+            "nonreply": 0,
+            "reply": 1
+          },
+          "GPT-OSS": {
+            "nonreply": 0,
+            "reply": 1
+          }
+        },
+        "model_nonreply_attempts": 0,
+        "model_reply_attempts": 2,
+        "pass": true,
+        "rejected_claims": 0,
+        "requests": {
+          "GET": 2,
+          "POST": 3,
+          "blocked": 0
+        },
+        "scopes": [
+          60,
+          300,
+          900
+        ],
+        "status": "VERIFIED",
+        "structural_edges": 1
+      }
+    },
+    "duration_ms": 9906,
+    "native_bielik": true,
+    "physical_source_modified": false,
+    "raw_records_exported": false,
+    "routes": {
+      "Bielik GET /v1/models": 2,
+      "Bielik POST /apply-template": 2,
+      "Bielik POST /completion": 2,
+      "GPT-OSS GET /v1/models": 2,
+      "GPT-OSS POST /v1/chat/completions": 2
+    },
+    "schema": "R27-I1-operator/1",
+    "transport": {
+      "GET": 4,
+      "POST": 6,
+      "blocked": 0
+    }
+  },
+  "regression": {
+    "total": 528,
+    "pass": 527,
+    "skip": 1,
+    "fail": 0,
+    "new_targeted": 9,
+    "targeted_suite": 29,
+    "r27_lab": 19,
+    "skip_reason": "Windows file lock on Linux"
+  },
+  "gate": {
+    "I1_G7": "PARTIAL",
+    "I1_G6": "PENDING_NEW_CI",
+    "E01_G1": "HOLD",
+    "scoped_native_contract": "VERIFIED",
+    "next": "I1.10: independent requalification with additional distinct relation and full NO_EVENTS case; actual operator envelope / GUI and CI."
+  },
+  "deployment": false,
+  "model_service_changed_during_iteration": false,
+  "physical_source_modified": false,
+  "raw_records_exported": false
+}

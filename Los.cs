@@ -19,7 +19,8 @@ partial class Tray : Form {
  Label live=new Label();
  internal static string EngineFolder(string dir){
   string path=Path.Combine(dir,"engine"+typeof(ReleaseInfo).Assembly.GetName().Version.ToString(3));
-  return Directory.Exists(path)?path:Path.Combine(dir,"engine16");
+  // From 16.0.13 the versioned engine is mandatory; no legacy fallback.
+  return path;
  }
  internal static bool Verified(string dir){
   try{

@@ -115,6 +115,46 @@ class Upgrade(unittest.TestCase):
                     self.assertEqual(history.read_bytes(),b'original')
                     self.assertEqual(up.package(current,pin_new,self.reader)[0],new)
 
+    def remove_fix_modules(self,folder,names):
+        meta=json.loads((folder/up.MANIFEST).read_text())
+        engine=folder/up.ENGINE_BY_VERSION[meta['ui_version']]
+        for name in names:
+            (engine/name).unlink()
+            del meta['engine'][name]
+        (folder/up.MANIFEST).write_text(json.dumps(meta))
+        return up.fingerprint(folder/up.MANIFEST)
+
+    def test_pre_fix_16012_forward_and_rollback(self):
+        pin=self.remove_fix_modules(self.current,up.FIX_16012)
+        self.assertEqual(up.package(self.current,pin,self.reader)[0],up.PREVIOUS)
+        up.switch(self.current,self.next,self.backup,pin,self.new,self.reader,True)
+        up.switch(self.current,self.backup,self.root/'rollback',self.new,pin,self.reader,True)
+        self.assertEqual(up.package(self.current,pin,self.reader)[0],up.PREVIOUS)
+        self.assertEqual(self.history.read_bytes(),b'earlier')
+
+    def test_16013_requires_both_fix_files(self):
+        for names in ({'evidence_graph_fix.py'},up.FIX_16012):
+            with self.subTest(names=names):
+                candidate=self.root/('bad-'+str(len(names)))
+                self.make(candidate,up.NEW)
+                pin=self.remove_fix_modules(candidate,names)
+                with self.assertRaises(ValueError):
+                    up.package(candidate,pin,self.reader)
+
+    def test_legacy_actual_pair_optional_but_not_partial(self):
+        legacy=self.root/'v1611'
+        old=self.make(legacy,up.V1611)
+        self.assertEqual(up.package(legacy,old,self.reader)[0],up.V1611)
+        meta=json.loads((legacy/up.MANIFEST).read_text())
+        for name in up.FIX_16012:
+            f=legacy/up.ENGINE_BY_VERSION[up.V1611]/name
+            f.write_text(name)
+            meta['engine'][name]=up.fingerprint(f)
+        (legacy/up.MANIFEST).write_text(json.dumps(meta))
+        self.assertEqual(up.package(legacy,up.fingerprint(legacy/up.MANIFEST),self.reader)[0],up.V1611)
+        partial=self.remove_fix_modules(legacy,{'observation_time_fix.py'})
+        with self.assertRaises(ValueError):up.package(legacy,partial,self.reader)
+
     def test_locked_application(self):
         old=Path.rename
         def lock(path,dest):

@@ -1,0 +1,45 @@
+{
+  "stage": "R27.010-I1.15",
+  "observed_utc": "2026-12-26T15:48:16.381811+00:00",
+  "status": "HOLD_SQLITE_SIDECARS",
+  "operator_approval": true,
+  "operator_graceful_exit_confirmed": true,
+  "ui_processes": 0,
+  "monitor_processes": 0,
+  "stop_present": true,
+  "report_finalized": true,
+  "monitor_lock": "UNLOCKED",
+  "previous_version": "16.0.12.0",
+  "candidate_version": "16.0.13.0",
+  "candidate_source_commit": "37d395b3e876e150f98153a3e8cbfc9b4df5f9d7",
+  "package_pins_verified": true,
+  "rollback_barriers": [
+    "busy-history"
+  ],
+  "blocked_histories": 1,
+  "wal_bytes": 0,
+  "shm_bytes": 32768,
+  "exclusive_read_all": true,
+  "isolated_copy_probe": {
+    "isolated_copy": true,
+    "quick_check_before": true,
+    "quick_check_after": true,
+    "schema_ok": true,
+    "checkpoint": [
+      0,
+      0,
+      0
+    ],
+    "db_sha_unchanged": true,
+    "sidecars_closed": true,
+    "production_triplet_unchanged": true,
+    "production_writes": false
+  },
+  "production_apply_attempted": false,
+  "production_files_modified": false,
+  "production_ui_launched": false,
+  "monitor_restart": false,
+  "automatic_response": false,
+  "sqlite_cleanup_approval": "PENDING",
+  "next": "I1.15 — po odrębnej zgodzie operatora zachować prywatną kopię kompletu SQLite, normalnie domknąć WAL/SHM, potwierdzić identyczną SHA-256 bazy i brak barier. W przeciwnym wypadku nie zmieniać historii ani pakietu."
+}
