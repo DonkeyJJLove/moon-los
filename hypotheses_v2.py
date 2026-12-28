@@ -754,6 +754,76 @@ def verified_statement(a,b,j,k):
         identity=''
     return 'E%d -> E%d | %s | %s | %s -> %s | event %s -> %s'%(j,k,kind,identity,a['utc'],b['utc'],a['id'],b['id'])
 
+def read_bits_start():
+    """Fixed read-only adapter, one bounded child. No event/model paths or arguments."""
+    import os, subprocess
+    from pathlib import Path
+    exe=Path(os.environ['SystemRoot'])/'System32/WindowsPowerShell/v1.0/powershell.exe'
+    script=r"""
+$ErrorActionPreference='Stop'
+[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
+$r=$null; $c=$null
+try {
+ $k=Get-Item -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Services\BITS'
+ if($k.GetValueKind('Start') -eq [Microsoft.Win32.RegistryValueKind]::DWord){$r=$k.GetValue('Start')}
+} catch {}
+try {
+ $s=@(Get-CimInstance -ClassName Win32_Service -Filter "Name='BITS'" -OperationTimeoutSec 3)
+ if($s.Count -eq 1 -and $s[0].Name -eq 'BITS'){$c=$s[0].StartMode}
+} catch {}
+@{registry=$r;cim=$c}|ConvertTo-Json -Compress
+"""
+    raw=subprocess.check_output([str(exe),'-NoProfile','-NonInteractive','-Command',script],
+        timeout=5,creationflags=subprocess.CREATE_NO_WINDOW,stderr=subprocess.DEVNULL)
+    if len(raw)>1024:
+        raise ValueError('artifact result limit')
+    return json.loads(raw.decode('utf-8-sig'))
+
+
+def bits_artifact_lines(records, allowed, budget):
+    """K4: current-state cross-check, not an independent historical effect witness."""
+    from datetime import datetime, timezone
+    title=['','K4 | BIEŻĄCY STAN OBIEKTU — BITS']
+    limit='Ograniczenie: odczyt bieżący nie dowodzi stanu historycznego, generacji obiektu, skutku transferu ani wykonawcy. Rejestr i CIM współdzielą system Windows.'
+    def hold(reason):
+        return title+['HOLD | '+reason,limit]
+    candidates=[(i,e) for i,e in enumerate(records,1)
+                if (e['log'],e['provider'],e['id'])==('System','Service Control Manager',7040)
+                and e.get('data',{}).get('param4')=='BITS'
+                and e.get('data',{}).get('ServiceName','BITS')=='BITS']
+    if len(candidates)!=1:
+        return hold('brak jednoznacznego rekordu z dokładnym identyfikatorem BITS; 0 dodatkowych odczytów.')
+    if not allowed or budget<5:
+        return hold('brak zgody trybu zatrzymanej próby, pokrycia System lub budżetu; 0 dodatkowych odczytów.')
+    i,event=candidates[0]
+    anchor=sha256(wire(event)).hexdigest()
+    begin=datetime.now(timezone.utc).isoformat()
+    started=time.monotonic()
+    try:
+        values=read_bits_start()
+    except Exception:
+        return hold('E%d | błąd lub limit czasu odczytu bieżącego; 1 próba.'%i)
+    end=datetime.now(timezone.utc).isoformat()
+    modes={0:'Boot',1:'System',2:'Auto',3:'Manual',4:'Disabled'}
+    if (type(values) is not dict or set(values)!={'registry','cim'}
+        or type(values['registry']) is not int or values['registry'] not in modes
+        or type(values['cim']) is not str or values['cim'] not in modes.values()):
+        return hold('E%d | niedostępny lub nieprawidłowy wynik odczytu; 1 próba.'%i)
+    elapsed=round((time.monotonic()-started)*1000)
+    if elapsed>5000:
+        return hold('E%d | przekroczony limit czasu odczytu; 1 próba.'%i)
+    bound=dict(record_sha256=anchor,object='BITS.Start',begin_utc=begin,end_utc=end,
+               registry=values['registry'],cim=values['cim'])
+    equal=modes[values['registry']]==values['cim']
+    return title+[
+        ('ZGODNY BIEŻĄCY STAN' if equal else 'HOLD | ROZBIEŻNOŚĆ BIEŻĄCYCH ODCZYTÓW')+' | E%d | BITS.Start'%i,
+        'Rejestr Start=%d (%s); CIM StartMode=%s.'%(values['registry'],modes[values['registry']],values['cim']),
+        'Czas odczytów UTC: '+begin+' – '+end+'; 1 próba, %d ms.'%elapsed,
+        'SHA-256 rekordu: '+anchor,
+        'SHA-256 próbki bieżącej: '+sha256(wire(bound)).hexdigest(),
+        limit,'Decyzja K4: bez reakcji; brak certyfikacji historycznego efektu.']
+
+
 def operator_case_lines(records, scopes, gaps, layers, planner, audit=()):
     """K3 operator projection: observed facts, missing evidence, advisory proposals.
     No artifact sampling, cross-domain edges, actor attribution or action authority.
@@ -826,9 +896,11 @@ def operator_case_lines(records, scopes, gaps, layers, planner, audit=()):
     return out
 
 
-def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, candidate_only=False, native_bielik=False, basis=None, operator_case=False):
+def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, candidate_only=False, native_bielik=False, basis=None, operator_case=False, artifact_allowed=None):
     if type(operator_case) is not bool or operator_case and candidate_only:
         raise ValueError('operator case mode')
+    if artifact_allowed is not None and (not operator_case or not callable(artifact_allowed)):
+        raise ValueError('artifact mode')
     # Experimental opt-in: deterministic graph remains exhaustive; models receive
     # only a candidate pair and its identity/lifecycle context. Default unchanged.
     if type(candidate_only) is not bool:
@@ -1237,6 +1309,9 @@ def investigate(core, fetch=event_slice, ask=narrative, max_seconds=110, *, cand
                 planner={'status':'HOLD — błąd planera'}
         lines.extend(operator_case_lines(records,scopes,gaps,layers,planner,audit))
         lines.append('Planer K3: %d wywołań generacji / %d żądań HTTP.'%(planner_calls,planner_http))
+        counts,states=scopes.get(900,({},{}))
+        allowed=bool(artifact_allowed and artifact_allowed() and counts.get('System') and not states.get('System') and oracle_ok and 'record disappeared in expanded observation' not in gaps)
+        lines.extend(bits_artifact_lines(records,allowed,deadline-time.monotonic()))
     lines.extend(basis_lines())
     if basis is not None and not operator_case:
         lines.extend(['','USTALENIA O POJEDYNCZYCH ZDARZENIACH'])

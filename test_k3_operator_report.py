@@ -87,7 +87,10 @@ class K3Entry(unittest.TestCase):
     def test_k3_exact_route_and_database_unchanged(self):
         with patch.object(h,'investigate',return_value='K3 report') as investigate:
             result=self.serve(mode=wa.K3_MODE)
-        self.assertEqual(investigate.call_args.kwargs,dict(basis=self.req['basis'],operator_case=True))
+        kwargs=dict(investigate.call_args.kwargs)
+        allowed=kwargs.pop('artifact_allowed')
+        self.assertTrue(callable(allowed))
+        self.assertEqual(kwargs,dict(basis=self.req['basis'],operator_case=True))
         self.assertEqual((result['mode'],result['hash'],result['run'],result['utc'],result['number'],result['case_id'],result['basis']),
                          (wa.K3_MODE,self.req['hash'],self.req['run'],self.req['utc'],self.req['i']+1,self.req['case'],self.req['basis']))
         self.assertIn('Tryb: RAPORT OPERATORSKI K3',result['text'])

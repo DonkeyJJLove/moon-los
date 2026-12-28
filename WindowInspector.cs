@@ -301,7 +301,7 @@ partial class Tray {
  void ShowContent(){
   if(analysis==null||route==null)return;
   int v=enlarged?viewMode.SelectedIndex:0;
-  string body=v==7?(investigationText??"Wybierz Raport operatorski K3: ustalenia, braki, następne sprawdzenie i hipotezy AI."):enlarged?analysis.pages[v]:analysis.preview;
+  string body=v==7?(investigationText??"Wybierz Raport operatorski K3/K4: fakty, braki, hipotezy AI i bieżący stan BITS."):enlarged?analysis.pages[v]:analysis.preview;
   if(v==0&&route.Case!=null){
    var selected=pickerSignal.SelectedItem as BasisChoice;
    if(selected!=null)body="Wybrana podstawa   ·   "+selected.title+"\n\nCałe okno\n"+body;

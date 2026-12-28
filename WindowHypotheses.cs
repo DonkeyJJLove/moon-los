@@ -7,7 +7,7 @@ static class WindowHypotheses {
  static int busy;
  public const string ExperimentalMode="reconstruct_candidate_native";
  public const string ConsolidatedMode="reconstruct_k3";
- public const string ConsolidatedLabel="Raport operatorski K3";
+ public const string ConsolidatedLabel="Raport operatorski K3/K4";
  public const string ExperimentalLabel="Eksperyment I1: kandydaci / Bielik native";
  public static Dictionary<string,object> RequestOptions(WindowRoute route,string hash,bool blind,bool hunter,bool autonomous,bool experimental,bool consolidated=false){
   if(consolidated&&(!autonomous||experimental||hash==null||!System.Text.RegularExpressions.Regex.IsMatch(hash,"^[a-f0-9]{64}$")))throw new InvalidOperationException("K3 wymaga migawki okna.");

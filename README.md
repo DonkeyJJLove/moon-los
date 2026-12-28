@@ -256,3 +256,7 @@ W R20F ograniczona optymalizacja planowania zużyła o 46,87% mniej CPU niż sil
 ### R27.010-K3 — kandydat raportu operatorskiego
 
 W istniejącym widoku **Okna obserwacji → Dochodzenie autonomiczne → Raport operatorski K3** wyświetlane są fakty jednostkowe, braki, następne bezpieczne sprawdzenie i doradcze hipotezy lokalnych modeli, również bez strukturalnych krawędzi, jeśli bramka dowodów na to pozwala. Nie jest to kwalifikacja R21 ani nowa wersja wydania. Obserwacja artefaktów K1/K2 pozostaje odrębnym materiałem badawczym.
+
+## K4 — bieżący stan obiektu
+
+Przycisk **Raport operatorski K3/K4** w tym samym formularzu, na zatrzymanej próbie, umożliwia dodatkową obserwację stałej wartości `BITS.Start`, wyłącznie przy jednoznacznym rekordzie System/SCM/7040 z `param4=BITS`. Rejestr i CIM są dwoma interfejsami tego samego Windows; zgodność nie dowodzi historycznego skutku ani niezależnego arbitra. LIMIT 5 s, brak zmiany konfiguracji, HOLD bez automatycznej reakcji. Szczegóły: [K4](research/r27/evidence/R27.010-K4-prereg.md).

@@ -305,3 +305,7 @@ PARTIAL / HOLD. Zamrożony graf zdarzeń i ograniczona obserwacja artefaktu twor
 ## R27.010-K3 — raport operatorski w jednym formularzu
 
 KANDYDAT DEV / HOLD. Raport K3 jest dostępny w istniejącym panelu Dochodzenie autonomiczne i łączy fakty L0, deterministyczne L2, braki, następny odczyt oraz jawnie doradcze hipotezy modeli. Brak krawędzi nie kończy już raportu na samym negatywnym werdykcie. Poprawny, ale inny graf jest odrzucany przez związanie z przypięciem K2. K3: 10/10; celowane 40/40; pełna regresja 713 wykrytych, 696 PASS, 17 SKIP, 0 błędów; build/package/self-check PASS. [Checkpoint](evidence/R27.010-K3-CHECKPOINT.md). Bez nowego wydania i bez kwalifikacji R21. Następny krok: niezależny, przypięty adapter jednego rzeczywistego artefaktu na zatrzymanej kopii okna.
+
+## R27.010-K4 — bieżąca obserwacja obiektu w jednym formularzu
+
+PARTIAL / HOLD. K4 dodaje ograniczony odczyt BITS.Start przez rejestr i CIM. Dwa interfejsy współdzielą Windows; brak dowodu historycznego efektu. Testy K4 8/8; pełna regresja 721 wykrytych, 704 PASS, 17 SKIP, 0 błędów. [Checkpoint](evidence/R27.010-K4-CHECKPOINT.md). Bez zmiany numeru produktu i bez kwalifikacji R21. Następny krok: niezależny dowód generacji historycznej; nie awansować bieżącego odczytu do takiego dowodu.

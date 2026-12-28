@@ -194,3 +194,8 @@ Otwórz alert i powiększ analizę. W zakładce Hipotezy AI wybierz „Rekonstru
 ### Raport operatorski K3 (kandydat DEV)
 
 W panelu Dochodzenie autonomiczne przycisk **Raport operatorski K3** jest dostępny dla ukończonej migawki. Odczytaj najpierw ustalenia E, potem braki i następne sprawdzenie. Hipotezy modeli są propozycją, nie dowodem; raport nie uruchamia proponowanych działań. Kopiowanie raportu jest odrębnym gestem. Brak Sysmon, niepasujący filtr lub brak próbki artefaktu nie jest potwierdzeniem braku zdarzenia.
+
+
+### K4 — sprawdzenie bieżącej konfiguracji BITS
+
+Wybierz ukończone okno w zatrzymanej próbie, następnie **Raport operatorski K3/K4**. Odczyt dodatkowy występuje tylko dla jednoznacznego identyfikatora BITS w SCM 7040 i zachowanego pokrycia System. Zgodność Start i StartMode dotyczy chwili odczytu, nie daty zdarzenia. W razie braku lub rozbieżności pozostaje HOLD. Nie ma reakcji automatycznej ani zapytania modelu o ścieżkę/obiekt.

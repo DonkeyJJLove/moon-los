@@ -484,7 +484,7 @@ def serve(req,exchange,root=ROOT):
                 raise ValueError('incomplete snapshot')
             from hypotheses_v2 import investigate
             selection={'basis':req['basis']} if req.get('basis') else {}
-            narrative=investigate(c,candidate_only=True,native_bielik=True,**selection) if experimental else investigate(c,operator_case=True,**selection) if consolidated else investigate(c,**selection)
+            narrative=investigate(c,candidate_only=True,native_bielik=True,**selection) if experimental else investigate(c,operator_case=True,artifact_allowed=lambda:(root/'STOP').is_file(),**selection) if consolidated else investigate(c,**selection)
             if target(root,run,False).parent.name!=run:
                 raise ValueError('trial changed')
             # K3 and I1 results must still belong to the same selected snapshot.
