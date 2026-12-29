@@ -1,9 +1,13 @@
 """O8 falsification harness: fail closed before dense Cartesian enumeration."""
 from collections import defaultdict
 import random
-import resource
 import time
 import unittest
+
+try:
+    import resource
+except ImportError:  # Windows has no POSIX resource module.
+    resource = None
 
 from research.r27.k5d_oracle2 import enumerate_components
 from research.r27.k5d_reference import evaluate_components
@@ -161,6 +165,8 @@ class O8DenseBudget(unittest.TestCase):
         self.assertEqual(all_three(rows), (global_hold("INVALID_SCENARIO"),) * 3)
 
     def test_resource_probe(self):
+        if resource is None:
+            self.skipTest("POSIX resource metrics unavailable")
         started = time.monotonic()
         for evaluator in (evaluate_components, enumerate_components, exact_o8):
             evaluator(dense_rows())
