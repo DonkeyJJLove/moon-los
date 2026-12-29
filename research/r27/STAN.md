@@ -14,6 +14,19 @@ niezakwalifikowany.** Następny falsyfikator O5 obejmuje kolizje między typami
 identyfikatorów, duplikaty, nakładające się ścieżki i skalę co najmniej czterech
 równoległych komponentów.
 
+## R27.010-K5D-O5 — granice komponentów i konflikt record ID
+
+[Checkpoint O5](evidence/R27.010-K5D-O5-CHECKPOINT.md) dokumentuje negatywny
+test falsyfikacyjny O4 na kolizjach typowanych identyfikatorów, duplikatach,
+konfliktach record ID, nakładających się ścieżkach i czterech równoległych
+komponentach. Zamrożona próba: 4096/4096 scenariuszy i 1024/1024 permutacje
+zgodne w trzech implementacjach, zero fałszywych połączeń; konflikt record ID
+zamyka cały scenariusz, a konflikt lokalny nie usuwa czterech poprawnych
+komponentów. **Nie zmieniono kodu produktu, wersji ani przypięć; E01 PARTIAL,
+G1 HOLD i R21 niezakwalifikowany.** Następny falsyfikator O6 obejmie
+normalizację Unicode/wielkości liter/białych znaków oraz nadmiarowe pola
+tożsamości, bez strojenia na O5.
+
 Starsze sekcje niżej pozostają historią decyzji.
 
 ## 16.0.12 DEV FIX — autonomiczne dochodzenie
