@@ -43,6 +43,21 @@ Następny falsyfikator O7: limity długości dokładnie 159/160/161 znaków,
 nieprawidłowe typy i złożoność 8–16 komponentów przy pomiarze kosztu względem
 liczby rekordów; bez strojenia na O6.
 
+## R27.010-K5D-O7 — granice poprawne, skala sfalsyfikowana
+
+[Checkpoint O7](evidence/R27.010-K5D-O7-CHECKPOINT.md) zachowuje wynik
+negatywny bez przesuwania progów. Granice 159/160/161 i pięć błędnych typów
+zadziałały fail-closed, 4096/4096 scenariuszy oraz 1024/1024 permutacje były
+zgodne w trzech implementacjach i nie utworzyły fałszywych połączeń. Jednak
+zamrożona bramka kosztu została przekroczona: N16/N8 = 3,070972 w teście oraz
+3,027457 w osobnym powtórzeniu, przy limicie 3,0; izolowany test trwał
+64,084 s wobec limitu 45 s. **O7 FALSIFIED. Produkt, wersja i przypięcia bez
+zmian; E01 PARTIAL, G1 HOLD, R21 niezakwalifikowany.**
+
+Następny falsyfikator O8: gęsty, niejednoznaczny komponent blisko 256 rekordów,
+z zamrożonym limitem kandydatów/stanów, pamięci i kosztu; wymagane fail-closed
+oraz zgodność trzech implementacji. Nie powtarzać O7 ani nie dostrajać progu.
+
 Starsze sekcje niżej pozostają historią decyzji.
 
 ## 16.0.12 DEV FIX — autonomiczne dochodzenie
