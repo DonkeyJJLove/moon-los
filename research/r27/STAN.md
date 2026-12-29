@@ -27,6 +27,22 @@ G1 HOLD i R21 niezakwalifikowany.** Następny falsyfikator O6 obejmie
 normalizację Unicode/wielkości liter/białych znaków oraz nadmiarowe pola
 tożsamości, bez strojenia na O5.
 
+## R27.010-K5D-O6 — kanoniczne i typowane identyfikatory
+
+[Checkpoint O6](evidence/R27.010-K5D-O6-CHECKPOINT.md) zamyka regresję granicy
+wejścia w dwóch opcjonalnych arbitrach badawczych. Identyfikatory są odtąd
+akceptowane wyłącznie jako dokładne Unicode NFC bez znaków sterujących i bez
+białych znaków na granicach; nie wykonuje się `casefold` ani naprawy w locie.
+Pole tożsamości spoza schematu relacji daje globalny `HOLD`, zamiast uczestniczyć
+w łączeniu komponentów. Zamrożona próba: 4096/4096 scenariuszy i 1024/1024
+permutacje zgodne w trzech implementacjach, zero fałszywych połączeń.
+**Produkt i raport operatorski nie są zintegrowane z O6; wersja i przypięcia
+bez zmian, E01 PARTIAL, G1 HOLD, R21 niezakwalifikowany.**
+
+Następny falsyfikator O7: limity długości dokładnie 159/160/161 znaków,
+nieprawidłowe typy i złożoność 8–16 komponentów przy pomiarze kosztu względem
+liczby rekordów; bez strojenia na O6.
+
 Starsze sekcje niżej pozostają historią decyzji.
 
 ## 16.0.12 DEV FIX — autonomiczne dochodzenie

@@ -1,5 +1,6 @@
 """Independent K5D synthetic reference; no production, host or model imports."""
 from itertools import product
+import unicodedata
 
 
 BRIDGES = {
@@ -8,11 +9,32 @@ BRIDGES = {
     "object_consumer": ("object_id", "consumer_id"),
 }
 SCOPE = ("authority_id", "generation_id")
+IDENTITIES = ("job_id", "transfer_id", "object_id", "consumer_id")
+BOUND_IDENTIFIERS = ("scenario_id", "provenance_id") + SCOPE + IDENTITIES
 
 
 def _text(row, key):
     value = row.get(key)
-    return value if type(value) is str and value.strip() and len(value) <= 160 else None
+    if (type(value) is not str or not value or len(value) > 160 or
+            value != value.strip() or unicodedata.normalize("NFC", value) != value or
+            any(unicodedata.category(char) == "Cc" for char in value)):
+        return None
+    return value
+
+
+def _boundary_error(rows):
+    """Reject dirty bridge identity rather than silently repairing or joining it."""
+    for row in rows:
+        if row.get("kind") != "bridge":
+            continue
+        for field in BOUND_IDENTIFIERS:
+            if field in row and _text(row, field) is None:
+                return "NONCANONICAL_IDENTIFIER"
+        required = BRIDGES.get(row.get("bridge"))
+        if required and any(type(row.get(field)) is str and row[field].strip()
+                            for field in IDENTITIES if field not in required):
+            return "UNEXPECTED_IDENTITY_FIELD"
+    return None
 
 
 def _result(status="HOLD", reasons=(), **values):
@@ -122,6 +144,9 @@ def evaluate_scenario(records):
     if type(records) is not list or not 1 <= len(records) <= 256:
         return _result(reasons=("INVALID_SCENARIO",))
     rows, error = _deduplicate(records)
+    if error:
+        return _result(reasons=(error,))
+    error = _boundary_error(rows)
     if error:
         return _result(reasons=(error,))
     scenarios = {_text(row, "scenario_id") for row in rows}
@@ -235,6 +260,11 @@ def evaluate_components(records):
         empty["holds"] = [{"records": (), "reasons": ("INVALID_SCENARIO",)}]
         return empty
     rows, error = _deduplicate(records)
+    if error:
+        empty["status"] = "HOLD"
+        empty["holds"] = [{"records": (), "reasons": (error,)}]
+        return empty
+    error = _boundary_error(rows)
     if error:
         empty["status"] = "HOLD"
         empty["holds"] = [{"records": (), "reasons": (error,)}]

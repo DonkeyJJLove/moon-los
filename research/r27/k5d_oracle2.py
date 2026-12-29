@@ -1,5 +1,6 @@
 """Second K5D oracle: an independent relational join over synthetic rows."""
 from collections import defaultdict
+import unicodedata
 
 
 REQUIRED = {
@@ -7,11 +8,32 @@ REQUIRED = {
     "transfer_object": ("transfer_id", "object_id"),
     "object_consumer": ("object_id", "consumer_id"),
 }
+IDENTITIES = ("job_id", "transfer_id", "object_id", "consumer_id")
+BOUND_IDENTIFIERS = ("scenario_id", "provenance_id", "authority_id",
+                      "generation_id") + IDENTITIES
 
 
 def _word(row, name):
     value = row.get(name)
-    return value if isinstance(value, str) and value.strip() and len(value) <= 160 else None
+    if (not isinstance(value, str) or not value or len(value) > 160 or
+            value != value.strip() or unicodedata.normalize("NFC", value) != value or
+            any(unicodedata.category(char) == "Cc" for char in value)):
+        return None
+    return value
+
+
+def _boundary_error(rows):
+    for row in rows:
+        if row.get("kind") != "bridge":
+            continue
+        for field in BOUND_IDENTIFIERS:
+            if field in row and _word(row, field) is None:
+                return "NONCANONICAL_IDENTIFIER"
+        required = REQUIRED.get(row.get("bridge"))
+        if required and any(isinstance(row.get(field), str) and row[field].strip()
+                            for field in IDENTITIES if field not in required):
+            return "UNEXPECTED_IDENTITY_FIELD"
+    return None
 
 
 def _hold(reason):
@@ -36,6 +58,9 @@ def enumerate_chains(records):
             return _hold("record-conflict")
         unique[number] = dict(row)
     rows = tuple(unique.values())
+    error = _boundary_error(rows)
+    if error:
+        return _hold(error.lower().replace("_", "-"))
     scenarios = {_word(row, "scenario_id") for row in rows}
     if None in scenarios or len(scenarios) != 1:
         return _hold("scenario-conflict")
@@ -153,6 +178,11 @@ def enumerate_components(records):
             return result
         unique[number] = dict(row)
     rows = tuple(unique.values())
+    error = _boundary_error(rows)
+    if error:
+        result.update(status="HOLD", holds=[{"records": (),
+                                             "reasons": (error,)}])
+        return result
     scenarios = {_word(row, "scenario_id") for row in rows}
     if None in scenarios or len(scenarios) != 1:
         result.update(status="HOLD", holds=[{"records": (),
