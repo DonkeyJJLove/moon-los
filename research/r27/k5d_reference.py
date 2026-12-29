@@ -192,3 +192,125 @@ def evaluate_scenario(records):
                    candidate_bridges=len(bridges), accepted_bridges=3,
                    effect_verified=effect, actor_verified=actor,
                    rejected_model_claims=rejected_models)
+
+
+def _bridge_components(bridges):
+    """Partition bridges by shared, typed identity without crossing fields."""
+    parent = list(range(len(bridges)))
+
+    def find(index):
+        while parent[index] != index:
+            parent[index] = parent[parent[index]]
+            index = parent[index]
+        return index
+
+    def union(left, right):
+        left, right = find(left), find(right)
+        if left != right:
+            parent[right] = left
+
+    seen = {}
+    for index, row in enumerate(bridges):
+        for field in ("job_id", "transfer_id", "object_id", "consumer_id"):
+            value = _text(row, field)
+            if not value:
+                continue
+            key = (field, value)
+            if key in seen:
+                union(index, seen[key])
+            else:
+                seen[key] = index
+    grouped = {}
+    for index, row in enumerate(bridges):
+        grouped.setdefault(find(index), []).append(row)
+    return list(grouped.values())
+
+
+def evaluate_components(records):
+    """Evaluate independent identity components while preserving local HOLD."""
+    empty = dict(status="COMPONENTS", chains=[], holds=[], candidate_bridges=0,
+                 accepted_bridges=0, rejected_model_claims=0, false_joins=0)
+    if type(records) is not list or not 1 <= len(records) <= 256:
+        empty["status"] = "HOLD"
+        empty["holds"] = [{"records": (), "reasons": ("INVALID_SCENARIO",)}]
+        return empty
+    rows, error = _deduplicate(records)
+    if error:
+        empty["status"] = "HOLD"
+        empty["holds"] = [{"records": (), "reasons": (error,)}]
+        return empty
+    scenarios = {_text(row, "scenario_id") for row in rows}
+    if None in scenarios or len(scenarios) != 1:
+        empty["status"] = "HOLD"
+        empty["holds"] = [{"records": (), "reasons": ("MIXED_SCENARIO",)}]
+        return empty
+
+    rejected_models = sum(row.get("kind") == "model" for row in rows)
+    bridges, global_reasons = _bridge_rows(rows)
+    chains, holds = [], []
+    accepted = 0
+    for component in _bridge_components(bridges):
+        reasons = set(global_reasons)
+        scopes_by_identity = {}
+        generations_by_identity = {}
+        for row in component:
+            for field in ("job_id", "transfer_id", "object_id", "consumer_id"):
+                value = _text(row, field)
+                if value:
+                    key = (field, value)
+                    scopes_by_identity.setdefault(key, set()).add(_scope(row))
+                    generations_by_identity.setdefault(key, set()).add(
+                        _text(row, "generation_id"))
+        if any(len(values) > 1 for values in scopes_by_identity.values()):
+            reasons.add("BRIDGE_SCOPE_MISMATCH")
+        if any(len(values) > 1 for values in generations_by_identity.values()):
+            reasons.add("REUSED_ID_ACROSS_GENERATIONS")
+
+        counts = {kind: [row for row in component if row.get("bridge") == kind]
+                  for kind in BRIDGES}
+        paths = []
+        chronology_conflict = False
+        for first, second, third in product(counts["job_transfer"],
+                                            counts["transfer_object"],
+                                            counts["object_consumer"]):
+            if not (_matching_scope(first, second, "transfer_id") and
+                    _matching_scope(second, third, "object_id")):
+                continue
+            if not (first["time"] < second["time"] < third["time"] and
+                    first["record"] < second["record"] < third["record"]):
+                chronology_conflict = True
+                continue
+            paths.append((first, second, third))
+        if chronology_conflict:
+            reasons.add("INVALID_BRIDGE_CHRONOLOGY")
+        if len(paths) != 1 or any(reason in reasons for reason in (
+                "BRIDGE_SCOPE_MISMATCH", "REUSED_ID_ACROSS_GENERATIONS",
+                "INVALID_BRIDGE_CHRONOLOGY")):
+            reasons.add("AMBIGUOUS_CHAIN" if len(paths) > 1
+                        else "MISSING_EXPLICIT_BRIDGE")
+            holds.append({"records": tuple(sorted(row["record"] for row in component)),
+                          "reasons": tuple(sorted(reasons))})
+            continue
+
+        chain = paths[0]
+        effect, actor, verification_reasons = _effect_and_actor(rows, chain)
+        compact = dict(
+            job_id=_text(chain[0], "job_id"),
+            transfer_id=_text(chain[0], "transfer_id"),
+            object_id=_text(chain[1], "object_id"),
+            consumer_id=_text(chain[2], "consumer_id"),
+            authority_id=_scope(chain[0])[0],
+            generation_id=_scope(chain[0])[1],
+            records=tuple(row["record"] for row in chain),
+            effect_verified=effect,
+            actor_verified=actor,
+            reasons=tuple(sorted(verification_reasons)),
+        )
+        chains.append(compact)
+        accepted += 3
+
+    empty.update(chains=sorted(chains, key=lambda row: row["records"]),
+                 holds=sorted(holds, key=lambda row: row["records"]),
+                 candidate_bridges=len(bridges), accepted_bridges=accepted,
+                 rejected_model_claims=rejected_models)
+    return empty

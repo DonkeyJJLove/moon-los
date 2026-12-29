@@ -1,8 +1,18 @@
-# Stan programu R27 — 28 grudnia 2026 r.
+# Stan programu R27 — 29 grudnia 2026 r.
 
 ## R27.010-K5C — konsolidacja funkcjonalna 16.0.13 DEV
 
 [Checkpoint i dowody](evidence/R27.010-K5C-CHECKPOINT.md). PR #9 scalony, CI #408 4/4. K5C VERIFIED_SCOPED w zakresie prezentacji i rozdzielenia ustaleń; **E01 PARTIAL, G1 HOLD** (ostatni opublikowany audyt wskazał 0/10; nie przeliczano go w tej aktualizacji). R21 niezakwalifikowany. Następny proponowany falsyfikator K5D: wieloobiektowe wiązanie i niezależny dowód skutku/generacji, bez zmiany zamrożonego protokołu K5. Porządek maszynowy pozostaje rejestrem formalnego programu; otwarte zadania nie są automatycznie zamykane przez checkpoint aplikacji.
+
+## R27.010-K5D-O4 — komponentowa semantyka 0/1/N
+
+[Checkpoint O4](evidence/R27.010-K5D-O4-CHECKPOINT.md) zachowuje negatywny
+wynik O3 i dodaje wyłącznie badawcze API komponentowe. Zamrożona syntetyczna
+próba: 2048/2048 scenariuszy i 720/720 permutacji zgodnych w trzech lustrach,
+bez cross-joinów. **Produkt nie jest zintegrowany, E01 PARTIAL, G1 HOLD, R21
+niezakwalifikowany.** Następny falsyfikator O5 obejmuje kolizje między typami
+identyfikatorów, duplikaty, nakładające się ścieżki i skalę co najmniej czterech
+równoległych komponentów.
 
 Starsze sekcje niżej pozostają historią decyzji.
 
