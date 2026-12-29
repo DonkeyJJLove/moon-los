@@ -11,6 +11,7 @@ REQUIRED = {
 IDENTITIES = ("job_id", "transfer_id", "object_id", "consumer_id")
 BOUND_IDENTIFIERS = ("scenario_id", "provenance_id", "authority_id",
                       "generation_id") + IDENTITIES
+CANDIDATE_BUDGET = 65_536
 
 
 def _word(row, name):
@@ -221,6 +222,14 @@ def enumerate_components(records):
         relations = defaultdict(list)
         for row in component:
             relations[row.get("bridge")].append(row)
+        candidate_count = (len(relations["job_transfer"]) *
+                           len(relations["transfer_object"]) *
+                           len(relations["object_consumer"]))
+        if candidate_count > CANDIDATE_BUDGET:
+            reasons.add("CANDIDATE_BUDGET_EXCEEDED")
+            holds.append({"records": tuple(sorted(row["record"] for row in component)),
+                          "reasons": tuple(sorted(reasons))})
+            continue
         found = set()
         chronology_conflict = False
         source_by_signature = {}

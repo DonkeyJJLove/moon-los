@@ -58,6 +58,21 @@ Następny falsyfikator O8: gęsty, niejednoznaczny komponent blisko 256 rekordó
 z zamrożonym limitem kandydatów/stanów, pamięci i kosztu; wymagane fail-closed
 oraz zgodność trzech implementacji. Nie powtarzać O7 ani nie dostrajać progu.
 
+## R27.010-K5D-O8 — gęsty komponent zatrzymany przed enumeracją
+
+[Checkpoint O8](evidence/R27.010-K5D-O8-CHECKPOINT.md) zachowuje negatywny B0:
+nieograniczona implementacja przekroczyła bramkę 1 s (1,697710 s). Minimalny
+precheck po podziale na komponenty zatrzymuje iloczyn ponad 65 536 lokalnym
+`CANDIDATE_BUDGET_EXCEEDED`. O8 6/6, O4–O8 30/30, pozostałe R27 165/165;
+256 permutacji stabilnych, MIX zachowuje niezależny poprawny łańcuch. Mediany
+D250 po naprawie: 6,50/4,79/0,98 ms, RSS 12 MiB. **Zakres wyłącznie badawczy;
+produkt, wersja i przypięcia bez zmian, E01 PARTIAL, G1 HOLD, R21
+niezakwalifikowany.**
+
+Następny falsyfikator O9: rzadki, tranzytywnie połączony komponent o surowym
+iloczynie ponad limit, ale jednym rzeczywistym joinie. Sprawdzić, czy
+indeksowana normalizacja ograniczy fałszywe abstencje bez utraty fail-closed.
+
 Starsze sekcje niżej pozostają historią decyzji.
 
 ## 16.0.12 DEV FIX — autonomiczne dochodzenie

@@ -11,6 +11,7 @@ BRIDGES = {
 SCOPE = ("authority_id", "generation_id")
 IDENTITIES = ("job_id", "transfer_id", "object_id", "consumer_id")
 BOUND_IDENTIFIERS = ("scenario_id", "provenance_id") + SCOPE + IDENTITIES
+CANDIDATE_BUDGET = 65_536
 
 
 def _text(row, key):
@@ -298,6 +299,14 @@ def evaluate_components(records):
 
         counts = {kind: [row for row in component if row.get("bridge") == kind]
                   for kind in BRIDGES}
+        candidate_count = (len(counts["job_transfer"]) *
+                           len(counts["transfer_object"]) *
+                           len(counts["object_consumer"]))
+        if candidate_count > CANDIDATE_BUDGET:
+            reasons.add("CANDIDATE_BUDGET_EXCEEDED")
+            holds.append({"records": tuple(sorted(row["record"] for row in component)),
+                          "reasons": tuple(sorted(reasons))})
+            continue
         paths = []
         chronology_conflict = False
         for first, second, third in product(counts["job_transfer"],
