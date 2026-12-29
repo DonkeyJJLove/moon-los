@@ -73,6 +73,20 @@ Następny falsyfikator O9: rzadki, tranzytywnie połączony komponent o surowym
 iloczynie ponad limit, ale jednym rzeczywistym joinie. Sprawdzić, czy
 indeksowana normalizacja ograniczy fałszywe abstencje bez utraty fail-closed.
 
+## R27.010-K5D-O9 — normalizowany budżet pełnego joinu
+
+[Checkpoint O9](evidence/R27.010-K5D-O9-CHECKPOINT.md) zachowuje negatywny B0:
+S255 miał surowy iloczyn 614 125 i dokładnie jeden pełny join, lecz O8 zwracał
+`CANDIDATE_BUDGET_EXCEEDED`. Dwa arbitry zliczają teraz pełne kandydaty przez
+indeksy, bez materializacji iloczynu. S255 daje 1 łańcuch i 0 HOLD; D250 nadal
+fail-closed przy 65 600; B64000 zachowuje wynik. O9 7/7, 128/128 permutacji,
+O4/O5/O6/O8/O9 30/30. **Zakres wyłącznie badawczy; produkt, wersja i
+przypięcia bez zmian, E01 PARTIAL, G1 HOLD, R21 niezakwalifikowany.**
+
+Następny falsyfikator O10: near-boundary z mieszanymi multiplikacjami,
+konfliktami chronologii i wieloma rzadkimi komponentami oraz audyt kompletności
+O1–O9. Nie integrować z produktem bez odrębnej bramki.
+
 Starsze sekcje niżej pozostają historią decyzji.
 
 ## 16.0.12 DEV FIX — autonomiczne dochodzenie

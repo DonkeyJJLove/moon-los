@@ -222,9 +222,24 @@ def enumerate_components(records):
         relations = defaultdict(list)
         for row in component:
             relations[row.get("bridge")].append(row)
-        candidate_count = (len(relations["job_transfer"]) *
-                           len(relations["transfer_object"]) *
-                           len(relations["object_consumer"]))
+        # Independently normalize the budget by the cardinality of the full
+        # typed join.  Multiplicities are counted without constructing tuples.
+        left_counts = defaultdict(int)
+        right_counts = defaultdict(int)
+        for row in relations["job_transfer"]:
+            scope = (_word(row, "authority_id"), _word(row, "generation_id"))
+            left_counts[(scope, _word(row, "transfer_id"))] += 1
+        for row in relations["object_consumer"]:
+            scope = (_word(row, "authority_id"), _word(row, "generation_id"))
+            right_counts[(scope, _word(row, "object_id"))] += 1
+        candidate_count = sum(
+            left_counts[((_word(row, "authority_id"),
+                          _word(row, "generation_id")),
+                         _word(row, "transfer_id"))] *
+            right_counts[((_word(row, "authority_id"),
+                           _word(row, "generation_id")),
+                          _word(row, "object_id"))]
+            for row in relations["transfer_object"])
         if candidate_count > CANDIDATE_BUDGET:
             reasons.add("CANDIDATE_BUDGET_EXCEEDED")
             holds.append({"records": tuple(sorted(row["record"] for row in component)),
@@ -233,18 +248,18 @@ def enumerate_components(records):
         found = set()
         chronology_conflict = False
         source_by_signature = {}
-        for first in relations["job_transfer"]:
-            for second in relations["transfer_object"]:
-                scope = (_word(first, "authority_id"), _word(first, "generation_id"))
-                if (_word(first, "transfer_id") != _word(second, "transfer_id") or
-                        scope != (_word(second, "authority_id"),
-                                  _word(second, "generation_id"))):
-                    continue
-                for third in relations["object_consumer"]:
-                    if (_word(second, "object_id") != _word(third, "object_id") or
-                            scope != (_word(third, "authority_id"),
-                                      _word(third, "generation_id"))):
-                        continue
+        left_rows = defaultdict(list)
+        right_rows = defaultdict(list)
+        for row in relations["job_transfer"]:
+            scope = (_word(row, "authority_id"), _word(row, "generation_id"))
+            left_rows[(scope, _word(row, "transfer_id"))].append(row)
+        for row in relations["object_consumer"]:
+            scope = (_word(row, "authority_id"), _word(row, "generation_id"))
+            right_rows[(scope, _word(row, "object_id"))].append(row)
+        for second in relations["transfer_object"]:
+            scope = (_word(second, "authority_id"), _word(second, "generation_id"))
+            for first in left_rows[(scope, _word(second, "transfer_id"))]:
+                for third in right_rows[(scope, _word(second, "object_id"))]:
                     if not (first["time"] < second["time"] < third["time"] and
                             first["record"] < second["record"] < third["record"]):
                         chronology_conflict = True

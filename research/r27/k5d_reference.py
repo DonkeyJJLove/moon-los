@@ -299,9 +299,23 @@ def evaluate_components(records):
 
         counts = {kind: [row for row in component if row.get("bridge") == kind]
                   for kind in BRIDGES}
-        candidate_count = (len(counts["job_transfer"]) *
-                           len(counts["transfer_object"]) *
-                           len(counts["object_consumer"]))
+        # Count only complete, scope-preserving join candidates.  This is an
+        # exact cardinality bound and does not materialize the Cartesian
+        # product rejected by O8.
+        first_by_transfer = {}
+        third_by_object = {}
+        for row in counts["job_transfer"]:
+            key = (_scope(row), _text(row, "transfer_id"))
+            first_by_transfer.setdefault(key, []).append(row)
+        for row in counts["object_consumer"]:
+            key = (_scope(row), _text(row, "object_id"))
+            third_by_object.setdefault(key, []).append(row)
+        candidate_count = 0
+        for row in counts["transfer_object"]:
+            scope = _scope(row)
+            candidate_count += (
+                len(first_by_transfer.get((scope, _text(row, "transfer_id")), ())) *
+                len(third_by_object.get((scope, _text(row, "object_id")), ())))
         if candidate_count > CANDIDATE_BUDGET:
             reasons.add("CANDIDATE_BUDGET_EXCEEDED")
             holds.append({"records": tuple(sorted(row["record"] for row in component)),
@@ -309,17 +323,19 @@ def evaluate_components(records):
             continue
         paths = []
         chronology_conflict = False
-        for first, second, third in product(counts["job_transfer"],
-                                            counts["transfer_object"],
-                                            counts["object_consumer"]):
-            if not (_matching_scope(first, second, "transfer_id") and
-                    _matching_scope(second, third, "object_id")):
-                continue
-            if not (first["time"] < second["time"] < third["time"] and
-                    first["record"] < second["record"] < third["record"]):
-                chronology_conflict = True
-                continue
-            paths.append((first, second, third))
+        for second in counts["transfer_object"]:
+            scope = _scope(second)
+            firsts = first_by_transfer.get(
+                (scope, _text(second, "transfer_id")), ())
+            thirds = third_by_object.get(
+                (scope, _text(second, "object_id")), ())
+            for first in firsts:
+                for third in thirds:
+                    if not (first["time"] < second["time"] < third["time"] and
+                            first["record"] < second["record"] < third["record"]):
+                        chronology_conflict = True
+                        continue
+                    paths.append((first, second, third))
         if chronology_conflict:
             reasons.add("INVALID_BRIDGE_CHRONOLOGY")
         if len(paths) != 1 or any(reason in reasons for reason in (
