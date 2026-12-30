@@ -464,3 +464,19 @@ package i izolowany self-check przeszły. [Checkpoint](evidence/R27.010-K5D-O13-
 **Następne zadanie:** prerejestrować związanie sekcji O13 skrótem bazowego
 raportu i wejścia O12; próba replay na zmienionym formularzu ma zakończyć się
 HOLD lub odrzuceniem. Bez integracji produktu, danych operacyjnych i instalacji.
+
+
+## R27.010-K5D-O14 — wiązanie projekcji z wejściem
+
+[Checkpoint O14](evidence/R27.010-K5D-O14-CHECKPOINT.md) dokumentuje osobny,
+badawczy adapter integralności. SHA-256 wiąże dokładne bajty raportu K3,
+kanoniczny multizbiór rekordów O12 i pełną projekcję O12/O13; weryfikator
+odbudowuje całą kopertę. Zmiana raportu, rekordów, tekstu lub pól oraz replay
+na innym K3 kończą się HOLD. O14 7/7, O4–O14 66/66, CI #448 4/4; pełne
+regresje: Ubuntu 813/813 z 1 pominiętym, Windows 813/813 z 9 pominiętymi.
+**Zakres wyłącznie badawczy; produkt, wersja i przypięcia bez zmian, R21
+niezakwalifikowany.**
+
+Następny falsyfikator O15: zaufany monotoniczny kwit epoki nad skrótem O14 i
+próba odtworzenia starszej, kompletnej i samospójnej koperty. Zwykły skrót nie
+uwierzytelnia źródła ani świeżości; brak świadka musi pozostać HOLD.
