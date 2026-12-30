@@ -262,3 +262,15 @@ W istniejącym widoku **Okna obserwacji → Dochodzenie autonomiczne → Raport 
 ## K4 — bieżący stan obiektu
 
 Przycisk **Raport operatorski K3/K4** w tym samym formularzu, na zatrzymanej próbie, umożliwia dodatkową obserwację stałej wartości `BITS.Start`, wyłącznie przy jednoznacznym rekordzie System/SCM/7040 z `param4=BITS`. Rejestr i CIM są dwoma interfejsami tego samego Windows; zgodność nie dowodzi historycznego skutku ani niezależnego arbitra. LIMIT 5 s, brak zmiany konfiguracji, HOLD bez automatycznej reakcji. Szczegóły: [K4](research/r27/evidence/R27.010-K4-prereg.md).
+
+
+### R27.010-K5D-O14 — integralność projekcji badawczej
+
+O14 wiąże syntetyczną sekcję O13 z dokładnym raportem K3, kanonicznym
+multizbiorem rekordów O12 i pełną projekcją sesyjną. Zmienione wejście,
+koperta, tekst albo replay na innym raporcie pozostają HOLD. Wynik jest
+[zweryfikowany tylko w ograniczonym zakresie](research/r27/evidence/R27.010-K5D-O14-CHECKPOINT.md):
+7/7 testów O14, 66/66 O4–O14 i 4/4 zadania CI #448. Moduł nie jest podłączony
+do aplikacji, nie zmienia wersji 16.0.13.0 i nie kwalifikuje R21. Skrót
+integralności nie jest dowodem autentyczności ani świeżości; następny test
+ma odrzucić starą, kompletną kopertę za pomocą niezależnego kwitu epoki.
