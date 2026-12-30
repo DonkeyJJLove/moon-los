@@ -274,3 +274,15 @@ koperta, tekst albo replay na innym raporcie pozostają HOLD. Wynik jest
 do aplikacji, nie zmienia wersji 16.0.13.0 i nie kwalifikuje R21. Skrót
 integralności nie jest dowodem autentyczności ani świeżości; następny test
 ma odrzucić starą, kompletną kopertę za pomocą niezależnego kwitu epoki.
+
+
+### R27.010-K5D-O15 — syntetyczny kwit świeżości
+
+O15 rozszerza badawcze wiązanie O14 o uwierzytelniony, monotoniczny kwit
+epoki i łańcuch poprzedników. Stary, kompletny pakiet jest odrzucany przy
+wyższym zaufanym progu; zmiana świadka, klucza, łańcucha lub koperty pozostaje
+HOLD. [Checkpoint](research/r27/evidence/R27.010-K5D-O15-CHECKPOINT.md)
+dokumentuje 9/9 testów O15, 75/75 O4–O15 i CI #454 4/4. Publiczny klucz
+fixture jest wyłącznie symulacją kontraktu, nie rzeczywistym niezależnym
+świadkiem. Moduł nie jest podłączony do aplikacji, nie zmienia wersji
+16.0.13.0 i nie kwalifikuje R21.
