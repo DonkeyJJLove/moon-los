@@ -480,3 +480,19 @@ niezakwalifikowany.**
 Następny falsyfikator O15: zaufany monotoniczny kwit epoki nad skrótem O14 i
 próba odtworzenia starszej, kompletnej i samospójnej koperty. Zwykły skrót nie
 uwierzytelnia źródła ani świeżości; brak świadka musi pozostać HOLD.
+
+
+## R27.010-K5D-O15 — syntetyczny monotoniczny kwit epoki
+
+[Checkpoint O15](evidence/R27.010-K5D-O15-CHECKPOINT.md) dodaje osobny
+kontrakt świeżości nad dokładnym wiązaniem O14. HMAC wiąże świadka, epokę,
+poprzedni kwit, nonce i `binding_sha256`; zaufany identyfikator, minimalna
+epoka oraz poprzednik są dostarczane z zewnątrz. Kompletny stary pakiet,
+replay na innym O14, obcy łańcuch i zmiana pól pozostają HOLD. O15 9/9,
+O4–O15 75/75, CI #454 4/4; pełne regresje: Ubuntu 822/822 z 1 pominiętym,
+Windows 822/822 z 9 pominiętymi. **Świadek jest syntetyczny; produkt,
+wersja i przypięcia bez zmian, R21 niezakwalifikowany.**
+
+Następny falsyfikator O16: wspólny rollback lokalnej koperty i lokalnego stanu
+wobec drugiego, niezależnego checkpointu append-only. Brak niezależnego
+checkpointu musi pozostać HOLD.
