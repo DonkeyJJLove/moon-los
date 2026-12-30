@@ -110,7 +110,14 @@ def exact_o9(records):
             removed.update(row["record"] for row in component)
 
     safe = [row for row in records if row.get("record") not in removed]
-    result = exact_o6(safe)
+    # An empty remainder is valid here: every bridge belonged to a local
+    # oversized component.  Calling the scenario-level O6 arbiter with []
+    # would manufacture an unrelated global INVALID_SCENARIO hold.
+    result = (exact_o6(safe) if safe else {
+        "status": "COMPONENTS", "chains": [], "holds": [],
+        "candidate_bridges": 0, "accepted_bridges": 0,
+        "rejected_model_claims": 0, "false_joins": 0,
+    })
     for component in oversized:
         result["holds"].append({
             "records": tuple(sorted(row["record"] for row in component)),

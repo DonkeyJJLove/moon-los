@@ -398,3 +398,9 @@ KANDYDAT DEV / HOLD. Raport K3 jest dostępny w istniejącym panelu Dochodzenie 
 ## R27.010-K4 — bieżąca obserwacja obiektu w jednym formularzu
 
 PARTIAL / HOLD. K4 dodaje ograniczony odczyt BITS.Start przez rejestr i CIM. Dwa interfejsy współdzielą Windows; brak dowodu historycznego efektu. Testy K4 8/8; pełna regresja 721 wykrytych, 704 PASS, 17 SKIP, 0 błędów. [Checkpoint](evidence/R27.010-K4-CHECKPOINT.md). Bez zmiany numeru produktu i bez kwalifikacji R21. Następny krok: niezależny dowód generacji historycznej; nie awansować bieżącego odczytu do takiego dowodu.
+
+## R27.010-K5D-O10 — domknięcie syntetycznej bazy
+
+VERIFIED_SCOPED po rzeczywistej korekcie arbitra dokładnego. B0 wykazał, że scenariusz złożony wyłącznie z komponentu 65 537 kandydatów otrzymywał sztuczny globalny `INVALID_SCENARIO` obok poprawnego lokalnego HOLD. B1 usuwa tylko ten artefakt pustej reszty; próg 65 536 i wszystkie bramki pozostają bez zmian. B65536/B65537, konflikt chronologii, 64 niezależne komponenty i 64 permutacje: zgodność 3/3. O10 6/6; O4–O10 43/43; R27 52/52. Pełny lokalny discover: 785 wykrytych, 777 PASS, 1 SKIP, 7 ERROR z powodu blokady `AF_UNIX/SOCK_SEQPACKET`; brak pełnego lokalnego PASS. [Checkpoint](evidence/R27.010-K5D-O10-CHECKPOINT.md), [prerejestracja](evidence/R27.010-K5D-O10-PREREG.md).
+
+**Następne zadanie:** zakończyć izolowane rozszerzanie K5D. Przerejestrować test integracyjny na zatrzymanej kopii, wiążący łańcuch z niezależnym dowodem authority/generation/object/effect i kontrolą braku źródła. Bez integracji produktu, aktywnego monitora i kwalifikacji R21 do czasu przejścia tej bramki.
