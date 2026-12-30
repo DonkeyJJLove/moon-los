@@ -10,7 +10,7 @@ BRIDGES = {
 }
 SCOPE = ("authority_id", "generation_id")
 IDENTITIES = ("job_id", "transfer_id", "object_id", "consumer_id")
-BOUND_IDENTIFIERS = ("scenario_id", "provenance_id") + SCOPE + IDENTITIES
+BOUND_IDENTIFIERS = ("scenario_id", "session_id", "provenance_id") + SCOPE + IDENTITIES
 CANDIDATE_BUDGET = 65_536
 
 
@@ -105,6 +105,11 @@ def _effect_and_actor(rows, chain):
     bridge_sources = {_text(row, "provenance_id") for row in chain}
     scope = _scope(chain[0])
     object_id = _text(chain[1], "object_id")
+    sessions = {_text(row, "session_id") for row in chain}
+    legacy_session = sessions == {None}
+    session = next(iter(sessions)) if len(sessions) == 1 and None not in sessions else None
+    last_time = max(row["time"] for row in chain)
+    last_record = max(row["record"] for row in chain)
 
     effects = []
     actors = []
@@ -114,11 +119,23 @@ def _effect_and_actor(rows, chain):
         source = _text(row, "provenance_id")
         if not source or source in bridge_sources or _scope(row) != scope:
             continue
-        if row.get("kind") == "effect" and _text(row, "object_id") == object_id:
+        if row.get("kind") not in ("effect", "attribution") or _text(row, "object_id") != object_id:
+            continue
+        prefix = "EFFECT" if row.get("kind") == "effect" else "ATTRIBUTION"
+        if session is None and not legacy_session:
+            reasons.add(prefix + "_SESSION_UNBOUND")
+            continue
+        if not legacy_session and _text(row, "session_id") != session:
+            reasons.add(prefix + "_SESSION_MISMATCH")
+            continue
+        if not legacy_session and (row["time"] <= last_time or row["record"] <= last_record):
+            reasons.add(prefix + "_CHRONOLOGY_INVALID")
+            continue
+        if row.get("kind") == "effect":
             value = _text(row, "effect")
             if value:
                 effects.append((source, value))
-        if row.get("kind") == "attribution" and _text(row, "object_id") == object_id:
+        else:
             value = _text(row, "actor_id")
             if value:
                 actors.append((source, value))

@@ -404,3 +404,21 @@ PARTIAL / HOLD. K4 dodaje ograniczony odczyt BITS.Start przez rejestr i CIM. Dwa
 VERIFIED_SCOPED po rzeczywistej korekcie arbitra dokładnego. B0 wykazał, że scenariusz złożony wyłącznie z komponentu 65 537 kandydatów otrzymywał sztuczny globalny `INVALID_SCENARIO` obok poprawnego lokalnego HOLD. B1 usuwa tylko ten artefakt pustej reszty; próg 65 536 i wszystkie bramki pozostają bez zmian. B65536/B65537, konflikt chronologii, 64 niezależne komponenty i 64 permutacje: zgodność 3/3. O10 6/6; O4–O10 43/43; R27 52/52. Pełny lokalny discover: 785 wykrytych, 777 PASS, 1 SKIP, 7 ERROR z powodu blokady `AF_UNIX/SOCK_SEQPACKET`; brak pełnego lokalnego PASS. [Checkpoint](evidence/R27.010-K5D-O10-CHECKPOINT.md), [prerejestracja](evidence/R27.010-K5D-O10-PREREG.md).
 
 **Następne zadanie:** zakończyć izolowane rozszerzanie K5D. Przerejestrować test integracyjny na zatrzymanej kopii, wiążący łańcuch z niezależnym dowodem authority/generation/object/effect i kontrolą braku źródła. Bez integracji produktu, aktywnego monitora i kwalifikacji R21 do czasu przejścia tej bramki.
+
+## R27.010-K5D-O11 — sesyjna bramka skutku
+
+VERIFIED_SCOPED lokalnie, CI oczekuje. O11 wykrył, że zgodny
+`authority/generation/object` mógł awansować stary albo międzysesyjny rekord
+skutku, ponieważ brakowało związania z sesją i chronologią po łańcuchu.
+Przed domknięciem obu torów test dał 3/6; po poprawce dwa niezależne
+evaluatory i projekcja dokładna są zgodne dla P1/N1–N4 oraz 24/24
+permutacji. Zgodność wsteczna logów całkowicie bez `session_id` została
+zachowana po wykryciu regresji 58/61; końcowo O4–O11 61/61. Pełny lokalny
+discover: 791 wykrytych, 783 PASS, 1 SKIP, 7 znanych ERROR blokady
+`AF_UNIX/SOCK_SEQPACKET`. [Checkpoint](evidence/R27.010-K5D-O11-CHECKPOINT.md),
+[prerejestracja](evidence/R27.010-K5D-O11-PREREG.md).
+
+**Następne zadanie:** po zielonym CI włączyć jawny `session_id` do
+kontrolowanego adaptera raportu na publicznej, syntetycznej kopii. Brak lub
+zmiana sesji ma pozostawać HOLD; bez odczytu aktywnego monitora i bez tezy o
+kwalifikacji R21.

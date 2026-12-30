@@ -9,7 +9,7 @@ REQUIRED = {
     "object_consumer": ("object_id", "consumer_id"),
 }
 IDENTITIES = ("job_id", "transfer_id", "object_id", "consumer_id")
-BOUND_IDENTIFIERS = ("scenario_id", "provenance_id", "authority_id",
+BOUND_IDENTIFIERS = ("scenario_id", "session_id", "provenance_id", "authority_id",
                       "generation_id") + IDENTITIES
 CANDIDATE_BUDGET = 65_536
 
@@ -283,13 +283,31 @@ def enumerate_components(records):
         chain_rows = source_by_signature[signature]
         bridge_sources = {_word(row, "provenance_id") for row in chain_rows}
         object_id, scope = signature[2], (signature[4], signature[5])
+        sessions = {_word(row, "session_id") for row in chain_rows}
+        legacy_session = sessions == {None}
+        session = next(iter(sessions)) if len(sessions) == 1 and None not in sessions else None
+        last_time = max(row["time"] for row in chain_rows)
+        last_record = max(row["record"] for row in chain_rows)
         effects, actors = [], []
+        verification_reasons = set()
         for row in rows:
             source = _word(row, "provenance_id")
             row_scope = (_word(row, "authority_id"), _word(row, "generation_id"))
             if (row.get("provenance_verified") is not True or not source or
                     source in bridge_sources or row_scope != scope or
                     _word(row, "object_id") != object_id):
+                continue
+            if row.get("kind") not in ("effect", "attribution"):
+                continue
+            prefix = "EFFECT" if row.get("kind") == "effect" else "ATTRIBUTION"
+            if session is None and not legacy_session:
+                verification_reasons.add(prefix + "_SESSION_UNBOUND")
+                continue
+            if not legacy_session and _word(row, "session_id") != session:
+                verification_reasons.add(prefix + "_SESSION_MISMATCH")
+                continue
+            if not legacy_session and (row["time"] <= last_time or row["record"] <= last_record):
+                verification_reasons.add(prefix + "_CHRONOLOGY_INVALID")
                 continue
             if row.get("kind") == "effect" and _word(row, "effect"):
                 effects.append((source, _word(row, "effect")))
@@ -299,7 +317,6 @@ def enumerate_components(records):
         actor_values = {value for _, value in actors}
         effect = len(effect_values) == 1
         actor = len(actor_values) == 1
-        verification_reasons = set()
         if len(effect_values) > 1:
             verification_reasons.add("CONFLICTING_EFFECT_SOURCES")
         if len(actor_values) > 1:
