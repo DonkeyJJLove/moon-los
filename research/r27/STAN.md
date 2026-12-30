@@ -427,7 +427,7 @@ kwalifikacji R21.
 
 ## R27.010-K5D-O12 — neutralny adapter raportowy
 
-VERIFIED_SCOPED lokalnie, CI oczekuje. Adapter ponownie ocenia surowe rekordy
+VERIFIED_SCOPED. Adapter ponownie ocenia surowe rekordy
 i awansuje wyłącznie jeden jawnie sesyjny, pozbawiony lokalnych HOLD łańcuch z
 niezależnym skutkiem. Stary wynik bez sesji, brak lub zmiana sesji, skutek
 sprzed łańcucha, wiele łańcuchów i lokalny HOLD pozostają HOLD. Raport zawsze
@@ -437,6 +437,8 @@ O4–O12 69/69. Pełny lokalny discover: 799 wykrytych, 791 PASS, 1 SKIP,
 7 znanych ERROR `AF_UNIX/SOCK_SEQPACKET`.
 [Checkpoint](evidence/R27.010-K5D-O12-CHECKPOINT.md),
 [prerejestracja](evidence/R27.010-K5D-O12-PREREG.md).
+GitHub Actions #438 zakończył 4/4 zadania powodzeniem; pełne Ubuntu i Windows
+wykonały po 799 testów, a build/package/izolowany self-check Windows przeszły.
 
 **Następne zadanie:** po zielonym CI połączyć neutralną projekcję O12 z
 istniejącym syntetycznym formularzem K5C/K3. Negatywne przypadki muszą nadal
