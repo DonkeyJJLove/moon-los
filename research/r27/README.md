@@ -108,3 +108,19 @@ i nie przypisuje aktora.
 ## Publikacje naukowo-techniczne
 
 - [MOON ŁOŚ — rekurencyjna inteligencja obserwacyjna: wyniki programu R27](publikacje/2026-12-20/README.md) (20.12.2026) · [pełny raport PDF](publikacje/2026-12-20/MOON-LOS-R27-WRITEUP-2026-12-20.pdf) · [źródło Markdown](publikacje/2026-12-20/MOON-LOS-R27-WRITEUP-2026-12-20.md). Synteza badań, nie nowa kwalifikacja.
+
+
+## O13 — odtworzenie projekcji sesyjnej do K3
+
+```bash
+python -B -m unittest -v test_k5d_o13_k3_projection
+python -B -m unittest -v test_k5c_synthesis test_k3_operator_report test_k5d_o13_k3_projection
+```
+
+O13 działa wyłącznie na publicznym materiale syntetycznym. Gotowy raport
+K5C/K3 jest zachowywany jako dokładny prefiks, a wynik O12 trafia do osobnej
+sekcji sesyjnej. Nawet przy lokalnym `VERIFIED_EFFECT` globalny wynik
+pozostaje `HOLD`, działanie `NONE`, aktor nieustalony. Brak lub zmiana
+sesji, stary skutek, wiele łańcuchów, lokalny HOLD oraz nierozpoznawalna forma
+nie są naprawiane. [Checkpoint O13](evidence/R27.010-K5D-O13-CHECKPOINT.md) ·
+[prerejestracja](evidence/R27.010-K5D-O13-PREREG.md).
