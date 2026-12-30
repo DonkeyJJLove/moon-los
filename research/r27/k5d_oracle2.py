@@ -325,12 +325,15 @@ def enumerate_components(records):
             verification_reasons.add("EFFECT_UNVERIFIED")
         if not actor:
             verification_reasons.add("ACTOR_UNVERIFIED")
-        chains.append(dict(job_id=signature[0], transfer_id=signature[1],
-                           object_id=signature[2], consumer_id=signature[3],
-                           authority_id=signature[4], generation_id=signature[5],
-                           records=signature[6], effect_verified=effect,
-                           actor_verified=actor,
-                           reasons=tuple(sorted(verification_reasons))))
+        compact = dict(job_id=signature[0], transfer_id=signature[1],
+                       object_id=signature[2], consumer_id=signature[3],
+                       authority_id=signature[4], generation_id=signature[5],
+                       records=signature[6], effect_verified=effect,
+                       actor_verified=actor,
+                       reasons=tuple(sorted(verification_reasons)))
+        if session is not None and not legacy_session:
+            compact["session_id"] = session
+        chains.append(compact)
         accepted += 3
 
     result.update(chains=sorted(chains, key=lambda row: row["records"]),

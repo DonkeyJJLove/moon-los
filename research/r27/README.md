@@ -69,6 +69,13 @@ i rozstrzyganie remisów po kwantyzacji. W repozytorium nie umieszczono
 danych klientów, prywatnych fragmentów kontekstu, kluczy ani zapisów
 operacyjnych.
 
+Adapter raportowy K5D-O12 odtwarza się poleceniem
+`python -B -m unittest -v test_k5d_o12_report_adapter`. Jest to syntetyczna
+projekcja badawcza: `VERIFIED_EFFECT` wymaga jednej jawnej sesji i niezależnego,
+późniejszego skutku; brak sesji, konflikt, wiele komponentów lub lokalny HOLD
+nie są naprawiane ani wybierane heurystycznie. Adapter nie wykonuje działania
+i nie przypisuje aktora.
+
 ## Nowe kierunki badań — R27.003 i kolejne
 
 1. Dynamiczna równoważność ilorazowa podczas dryfu: rozdrobnienie podziału,

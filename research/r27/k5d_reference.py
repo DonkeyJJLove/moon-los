@@ -366,6 +366,10 @@ def evaluate_components(records):
 
         chain = paths[0]
         effect, actor, verification_reasons = _effect_and_actor(rows, chain)
+        chain_sessions = {_text(row, "session_id") for row in chain}
+        chain_session = (next(iter(chain_sessions))
+                         if len(chain_sessions) == 1 and None not in chain_sessions
+                         else None)
         compact = dict(
             job_id=_text(chain[0], "job_id"),
             transfer_id=_text(chain[0], "transfer_id"),
@@ -378,6 +382,8 @@ def evaluate_components(records):
             actor_verified=actor,
             reasons=tuple(sorted(verification_reasons)),
         )
+        if chain_session is not None:
+            compact["session_id"] = chain_session
         chains.append(compact)
         accepted += 3
 
