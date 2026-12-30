@@ -443,3 +443,24 @@ wykonały po 799 testów, a build/package/izolowany self-check Windows przeszły
 **Następne zadanie:** po zielonym CI połączyć neutralną projekcję O12 z
 istniejącym syntetycznym formularzem K5C/K3. Negatywne przypadki muszą nadal
 kończyć się HOLD; bez danych operacyjnych i bez instalacji.
+
+
+## R27.010-K5D-O13 — projekcja sesyjna w formularzu K3
+
+VERIFIED_SCOPED / PRODUCT NOT INTEGRATED / R21 UNQUALIFIED. O13 łączy
+neutralny wynik O12 z istniejącym syntetycznym raportem K5C/K3, zachowując
+cały raport bazowy jako dokładny prefiks. Jeden zweryfikowany skutek sesyjny
+jest tylko ustaleniem cząstkowym; globalna decyzja pozostaje HOLD,
+`action=NONE`, aktor nieustalony. Brak lub zmiana sesji, stary skutek, wiele
+łańcuchów, lokalny HOLD oraz niepoprawna forma nie są awansowane.
+
+O13 7/7, O4–O13 59/59, integracja K5C/K3/O13 22/22, R27 52/52. Lokalny
+discover: 806 wykrytych, 798 PASS, 1 SKIP, 7 znanych ERROR blokady
+`AF_UNIX/SOCK_SEQPACKET`. GitHub Actions #442: 4/4; Ubuntu 806 (805 PASS,
+1 SKIP), Windows 806 (797 PASS, 9 SKIP), causal 73/73 na obu. Windows
+package i izolowany self-check przeszły. [Checkpoint](evidence/R27.010-K5D-O13-CHECKPOINT.md),
+[prerejestracja](evidence/R27.010-K5D-O13-PREREG.md).
+
+**Następne zadanie:** prerejestrować związanie sekcji O13 skrótem bazowego
+raportu i wejścia O12; próba replay na zmienionym formularzu ma zakończyć się
+HOLD lub odrzuceniem. Bez integracji produktu, danych operacyjnych i instalacji.
