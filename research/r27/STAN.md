@@ -407,7 +407,7 @@ VERIFIED_SCOPED po rzeczywistej korekcie arbitra dokładnego. B0 wykazał, że s
 
 ## R27.010-K5D-O11 — sesyjna bramka skutku
 
-VERIFIED_SCOPED lokalnie, CI oczekuje. O11 wykrył, że zgodny
+VERIFIED_SCOPED. O11 wykrył, że zgodny
 `authority/generation/object` mógł awansować stary albo międzysesyjny rekord
 skutku, ponieważ brakowało związania z sesją i chronologią po łańcuchu.
 Przed domknięciem obu torów test dał 3/6; po poprawce dwa niezależne
@@ -417,6 +417,8 @@ zachowana po wykryciu regresji 58/61; końcowo O4–O11 61/61. Pełny lokalny
 discover: 791 wykrytych, 783 PASS, 1 SKIP, 7 znanych ERROR blokady
 `AF_UNIX/SOCK_SEQPACKET`. [Checkpoint](evidence/R27.010-K5D-O11-CHECKPOINT.md),
 [prerejestracja](evidence/R27.010-K5D-O11-PREREG.md).
+GitHub Actions #435 zakończył 4/4 zadania powodzeniem; pełne Ubuntu i Windows
+wykonały po 791 testów, a build/package/izolowany self-check Windows przeszły.
 
 **Następne zadanie:** po zielonym CI włączyć jawny `session_id` do
 kontrolowanego adaptera raportu na publicznej, syntetycznej kopii. Brak lub
